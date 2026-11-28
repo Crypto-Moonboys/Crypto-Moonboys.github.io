@@ -22,6 +22,8 @@ const GROUPS = {
     ['node', 'scripts/wiki-aliases.test.mjs'],
     ['node', 'scripts/audit-and-purge-stale-sam-noise.test.mjs'],
     ['node', 'scripts/wiki-publish-gate.test.mjs'],
+    ['node', '--test', 'scripts/community-wiki-publish-gate.test.mjs'],
+    ['node', '--test', 'scripts/stage-community-wiki-bundle.test.mjs'],
     ['node', 'scripts/wiki-html-structure-security.test.mjs'],
     ['node', 'scripts/validate-website-publish-payloads.test.mjs'],
     ['node', 'scripts/validate-website-publish-payloads.mjs'],
@@ -86,7 +88,7 @@ const GROUPS = {
     ['node', 'scripts/telegram-link-token-security.test.mjs'],
     ['node', 'scripts/telegram-webhook-auth.test.mjs'],
     ['node', 'scripts/telegram-webhook-deployment.test.mjs'],
-    ['node', '--test', 'scripts/telegram-support-cases.test.mjs', 'scripts/sam-wiki-drafts.test.mjs', 'scripts/telegram-doctor-approvals.test.mjs'],
+    ['node', '--test', 'scripts/telegram-support-cases.test.mjs', 'scripts/sam-wiki-drafts.test.mjs', 'scripts/sam-wiki-community-bundle.test.mjs', 'scripts/telegram-doctor-approvals.test.mjs'],
     ['node', 'scripts/admin-grant-telegram-auth-security.test.mjs'],
     ['node', 'scripts/telegram-daily-digest-and-missed-perks.test.mjs'],
     ['node', 'scripts/telegram-daily-loop-commands.test.mjs'],
@@ -430,3 +432,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`[ci:${group}] FAILED (exit ${failure.status}): ${failure.command}`);
   process.exit(1);
 }
+
