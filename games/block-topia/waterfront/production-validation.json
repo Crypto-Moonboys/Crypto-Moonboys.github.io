@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 8,
-  "attempt": 2,
-  "testedBase": "25e6738a78f8303888f49e9a433d9a1afc8abcdd",
-  "generatedAt": "2026-11-28T22:08:04.202Z",
+  "round": 9,
+  "attempt": 4,
+  "testedBase": "a51191557e379c1b9f048ca05ac06a3813eeadce",
+  "generatedAt": "2026-11-28T23:23:18.275Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "e0918346",
-    "desktopChecksum": "430e389c",
-    "mobileChecksum": "430e389c",
+    "baselineChecksum": "430e389c",
+    "desktopChecksum": "eff62f6f",
+    "mobileChecksum": "eff62f6f",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791708
+        "bytes": 791712
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76250
+        "bytes": 76269
       }
     ],
     "proposal": {
-      "x": 16,
+      "x": 21,
       "y": 23,
       "zone": "west-meadow",
-      "asset": "tree-3",
-      "class": "tree",
+      "asset": "flowers-11",
+      "class": "flowers",
       "purpose": "Walkable garden link between the older streets and southern route",
-      "playerBenefit": "Adds a tree and flowers to enhance the garden aesthetic while preserving procedural tree sequence integrity"
+      "playerBenefit": "Adds a new tree and flowers to enhance the garden atmosphere and improve visual variety in the West Meadow zone."
     }
   },
   "ledgerBefore": {
@@ -337,16 +337,26 @@
         "class": "furniture",
         "source": "automated",
         "zone": "west-meadow"
+      },
+      {
+        "x": 16,
+        "y": 23,
+        "asset": "tree-3",
+        "class": "tree",
+        "source": "automated",
+        "zone": "west-meadow"
       }
     ],
     "zones": {
       "west-meadow": {
-        "count": 1,
+        "count": 2,
         "classes": {
-          "furniture": 1
+          "furniture": 1,
+          "tree": 1
         },
         "assets": {
-          "furniture-11": 1
+          "furniture-11": 1,
+          "tree-3": 1
         },
         "complete": false
       },
@@ -396,8 +406,8 @@
       }
     },
     "recentClasses": [
-      "flowers",
-      "furniture"
+      "furniture",
+      "tree"
     ],
     "complete": false
   }
