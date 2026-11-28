@@ -8,7 +8,7 @@ const test = require("node:test");
 const { pathToFileURL } = require("node:url");
 
 const runnerPath = path.join(__dirname, "block-topia-build-queue.cjs");
-const { applyDistrictEdits, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlacement, productionVisualCheck, selectOllamaModel, validateDistrict, waterfrontTemplate, zoneForLot } = require(runnerPath);
+const { applyDistrictEdits, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacement, productionVisualCheck, selectOllamaModel, validateDistrict, waterfrontTemplate, zoneForLot } = require(runnerPath);
 
 async function liveWaterfrontDistrict(root) {
   const districtSource = fs.readFileSync(path.join(__dirname, "..", "workers", "moonboys-api", "blocktopia", "waterfront-district.js"), "utf8");
@@ -124,18 +124,47 @@ test("the starter preview can be rendered without queue credentials", () => {
 });
 
 
-test("production planner receives full structured context without lossy prefix slices", () => {
+test("production planner receives bounded active-zone context with a deterministic fallback", () => {
   const source = fs.readFileSync(runnerPath, "utf8");
-  const brief = fs.readFileSync(path.join(__dirname, "..", "games", "block-topia", "waterfront", "CITY-BRIEF.md"), "utf8");
-  const library = fs.readFileSync(path.join(__dirname, "..", "games", "block-topia", "waterfront", "SPRITE-LIBRARY.md"), "utf8");
-  assert.ok(markdownSections(brief).some(section => section.heading === "VPS build worker"));
-  assert.ok(markdownSections(library).some(section => section.heading === "Bot fish"));
-  assert.match(source, /cityBrief: markdownSections\(brief\)/);
-  assert.match(source, /spriteLibrary: markdownSections\(library\)/);
-  assert.match(source, /contextTokens: 16384/);
-  assert.match(source, /numPredict: 320/);
-  assert.doesNotMatch(source, /brief\.slice\(0, 4000\)/);
-  assert.doesNotMatch(source, /library\.slice\(0, 3000\)/);
+  const plan = {
+    version: 2,
+    source: "CITY-BRIEF.md",
+    rules: { maxSameAssetPerZone: 1, minChebyshevSpacing: 2 },
+    zones: [
+      { id: "west", name: "West", priority: 1, purpose: "Garden link", maxPlacements: 2,
+        targets: { tree: 1, flowers: 1 }, allowedClasses: ["tree", "flowers"] },
+      { id: "east", name: "East", priority: 2, purpose: "Market edge", maxPlacements: 1,
+        targets: { furniture: 1 }, allowedClasses: ["furniture"] }
+    ],
+    assets: {
+      tree: [{ id: "tree-0", class: "tree" }],
+      flowers: [{ id: "flowers-0", class: "flowers" }],
+      furniture: [{ id: "furniture-0", class: "furniture" }]
+    }
+  };
+  const ledger = {
+    zones: {
+      west: { count: 1, classes: { tree: 1 }, assets: { "tree-0": 1 } },
+      east: { count: 0, classes: {}, assets: {} }
+    },
+    recentClasses: ["tree"]
+  };
+  const candidates = Array.from({ length: 20 }, (_, index) => ({
+    x: index, y: 4, zone: "west", allowedClasses: ["flowers"], priority: 1
+  }));
+  const context = productionPlannerContext({ number: 1930, title: "Waterfront" }, plan, ledger, candidates, "retry");
+  assert.equal(context.zone.id, "west");
+  assert.equal(context.zone.remainingTargets.tree, 0);
+  assert.equal(context.zone.remainingTargets.flowers, 1);
+  assert.equal(context.candidateLots.length, 12);
+  assert.deepEqual(context.registeredAssets.map(asset => asset.id), ["flowers-0"]);
+  assert.equal(context.briefAuthority.source, "CITY-BRIEF.md");
+  assert.match(source, /contextTokens: 4096/);
+  assert.match(source, /numPredict: 160/);
+  assert.match(source, /timeoutMs: 180_000/);
+  assert.match(source, /Deterministic safe placement used because the optional local planner failed/);
+  assert.doesNotMatch(source, /cityBrief: markdownSections\(brief\)/);
+  assert.doesNotMatch(source, /spriteLibrary: markdownSections\(library\)/);
   assert.match(source, /request\.setTimeout\(timeoutMs/);
   assert.doesNotMatch(source, /fetch\("http:\/\/127\.0\.0\.1:11434/);
 });
