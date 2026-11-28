@@ -67,6 +67,8 @@ test("production replacement PRs retire every earlier attempt for the same round
   assert.match(source, /\{ state: "closed" \}, "PATCH"/);
   assert.match(source, /current\.head\?\.ref !== priorBranch/);
   assert.match(source, /current\.head\?\.repo\?\.full_name !== repo/);
+  assert.match(source, /const comments = await issueComments\(current\.number\)/);
+  assert.equal((source.match(/issueComments\(/g) || []).length, 3);
 });
 
 test("planned production candidates preserve valid choices and replace invalid guesses", () => {
