@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 7,
-  "attempt": 4,
-  "testedBase": "ee57fa2fd9c5568f38b943289aac01a2afed9daa",
-  "generatedAt": "2026-11-28T21:50:28.312Z",
+  "round": 8,
+  "attempt": 1,
+  "testedBase": "25e6738a78f8303888f49e9a433d9a1afc8abcdd",
+  "generatedAt": "2026-11-28T21:57:30.420Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "b3017d13",
-    "desktopChecksum": "e0918346",
-    "mobileChecksum": "e0918346",
+    "baselineChecksum": "e0918346",
+    "desktopChecksum": "430e389c",
+    "mobileChecksum": "430e389c",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791821
+        "bytes": 791708
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76214
+        "bytes": 76250
       }
     ],
     "proposal": {
-      "x": 13,
+      "x": 16,
       "y": 23,
       "zone": "west-meadow",
-      "asset": "furniture-11",
-      "class": "furniture",
+      "asset": "tree-3",
+      "class": "tree",
       "purpose": "Walkable garden link between the older streets and southern route",
-      "playerBenefit": "Adds a balanced mix of trees, flowers, and furniture to enhance the garden's aesthetic and functionality, with proper spacing and variety to support natural growth and pedestrian flow."
+      "playerBenefit": "Adds a new tree and flowers to enhance the garden aesthetic and ecological diversity of the West Meadow zone, fulfilling remaining targets while maintaining visual variety and spacing rules."
     }
   },
   "ledgerBefore": {
@@ -329,13 +329,25 @@
         "class": "flowers",
         "source": "automated",
         "zone": "east-common"
+      },
+      {
+        "x": 13,
+        "y": 23,
+        "asset": "furniture-11",
+        "class": "furniture",
+        "source": "automated",
+        "zone": "west-meadow"
       }
     ],
     "zones": {
       "west-meadow": {
-        "count": 0,
-        "classes": {},
-        "assets": {},
+        "count": 1,
+        "classes": {
+          "furniture": 1
+        },
+        "assets": {
+          "furniture-11": 1
+        },
         "complete": false
       },
       "southwest-park": {
@@ -385,7 +397,7 @@
     },
     "recentClasses": [
       "flowers",
-      "flowers"
+      "furniture"
     ],
     "complete": false
   }
