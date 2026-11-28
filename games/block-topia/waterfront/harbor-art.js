@@ -1142,6 +1142,8 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       queue(y + 24, () => detail("flowers-11", x + 16, y + 24, 9));
     } else if (tile === "." && col === 11 && row === 20 && "p" === rows[19]?.[11]) {
       queue(y + 24, () => detail("flowers-0", x + 16, y + 24, 9));
+    } else if (tile === "." && col === 23 && row === 27 && "r" === rows[27]?.[24]) {
+      queue(y + 24, () => detail("furniture-11", x + 16, y + 24, 12));
     } else if (Object.hasOwn(waterfrontSprites, tile)) {
       const bounds = buildingBounds(tile, col, row);
       const left = bounds?.left ?? x + 3;
