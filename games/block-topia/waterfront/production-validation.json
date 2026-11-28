@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 9,
-  "attempt": 4,
-  "testedBase": "a51191557e379c1b9f048ca05ac06a3813eeadce",
-  "generatedAt": "2026-11-28T23:23:18.275Z",
+  "round": 10,
+  "attempt": 1,
+  "testedBase": "7ae3ce36e104454cf592fe79e54a640a494e4fb6",
+  "generatedAt": "2026-11-28T23:32:35.389Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "430e389c",
-    "desktopChecksum": "eff62f6f",
-    "mobileChecksum": "eff62f6f",
+    "baselineChecksum": "eff62f6f",
+    "desktopChecksum": "8fefe0b7",
+    "mobileChecksum": "8fefe0b7",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791712
+        "bytes": 791749
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76269
+        "bytes": 76286
       }
     ],
     "proposal": {
-      "x": 21,
-      "y": 23,
+      "x": 11,
+      "y": 20,
       "zone": "west-meadow",
-      "asset": "flowers-11",
+      "asset": "flowers-0",
       "class": "flowers",
       "purpose": "Walkable garden link between the older streets and southern route",
-      "playerBenefit": "Adds a new tree and flowers to enhance the garden atmosphere and improve visual variety in the West Meadow zone."
+      "playerBenefit": "Adds a final tree and flower to complete the garden link, enhancing visual continuity and ecological balance between districts."
     }
   },
   "ledgerBefore": {
@@ -345,18 +345,28 @@
         "class": "tree",
         "source": "automated",
         "zone": "west-meadow"
+      },
+      {
+        "x": 21,
+        "y": 23,
+        "asset": "flowers-11",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "west-meadow"
       }
     ],
     "zones": {
       "west-meadow": {
-        "count": 2,
+        "count": 3,
         "classes": {
           "furniture": 1,
-          "tree": 1
+          "tree": 1,
+          "flowers": 1
         },
         "assets": {
           "furniture-11": 1,
-          "tree-3": 1
+          "tree-3": 1,
+          "flowers-11": 1
         },
         "complete": false
       },
@@ -406,8 +416,8 @@
       }
     },
     "recentClasses": [
-      "furniture",
-      "tree"
+      "tree",
+      "flowers"
     ],
     "complete": false
   }
