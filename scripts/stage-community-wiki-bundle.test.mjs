@@ -23,7 +23,7 @@ test('verifies commit-pinned sources and stages exactly five non-canon pages', a
   cpSync(new URL('../_article-template.html', import.meta.url), join(root, '_article-template.html'));
   mkdirSync(join(source, 'community-wikis/alice/assets'), { recursive: true });
   writeFileSync(join(source, 'community-wikis/registry.json'), JSON.stringify({ version: 1, members: [
-    { github_login: 'Alice-Builder', slug: 'alice', active: true },
+    { github_login: 'Alice-Builder', slug: 'alice', source_dir: 'community-wikis/alice', active: true },
   ] }));
   const kinds = ['profile', 'timeline', 'world', 'gallery', 'sources'];
   const artwork = Buffer.from('community-art');
