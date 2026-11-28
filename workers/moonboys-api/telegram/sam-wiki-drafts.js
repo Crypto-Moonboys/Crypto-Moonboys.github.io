@@ -84,16 +84,18 @@ export async function handleSamWikiUpdate(update, env) {
     await reply('Use the latest SAM Wiki draft message.');
     return true;
   }
-  if (action === 'edit' && isCallback) {
+  if (action === 'edit') {
     try {
       if (JSON.parse(row.payload)?.type === 'community_wiki_bundle_v1') {
         await reply('Community pages must be edited by their creator in GitHub.');
         return true;
       }
     } catch {}
-    await reply('Send your changes in this private chat.');
-    await say(env, chat.id, `/sam_edit ${id} ${revision} followed by your editorial instructions.`);
-    return true;
+    if (isCallback) {
+      await reply('Send your changes in this private chat.');
+      await say(env, chat.id, `/sam_edit ${id} ${revision} followed by your editorial instructions.`);
+      return true;
+    }
   }
   if (action === 'merge' && (!row.reviewed || !SHA.test(row.head_sha) || !['ready', 'left'].includes(row.state))) {
     await reply('This revision needs a completed Codex review.');
