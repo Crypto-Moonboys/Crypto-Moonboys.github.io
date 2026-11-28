@@ -37,27 +37,29 @@ function actions(row) {
 
 async function deliver(row, env) {
   const payload = JSON.parse(row.payload);
-  const community = payload?.type === 'community_wiki_bundle_v1';
-  const summary = community
-    ? [
-      `Community Wiki bundle #${row.id} · ${row.state.replaceAll('_', ' ')}`,
-      `GitHub: @${limited(payload.member?.github_login, 40)} · ${limited(payload.member?.slug, 100)}`,
-      `Five non-canon pages:\n${payload.pages.map(page => `• ${limited(page.title, 120)}`).join('\n')}`,
-      'One website PR. Creator Markdown is never rewritten by the publisher.',
-    ]
-    : [
-      `SAM Wiki draft #${row.id} · ${row.state.replaceAll('_', ' ')}`,
-      limited(payload.title, 180),
-      limited(payload.description, 320),
-      limited(payload.article_html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), 1100),
-    ];
   const message = row.state === DELIVERY_TEST
     ? `SAM Wiki delivery test · GitHub Actions run ${payload.run_id}\n\nThe private Telegram handoff is working. No action is needed.`
-    : [
-    ...summary,
-    row.note, row.pr_number ? REPO + row.pr_number : '',
-    row.head_sha ? 'Commit ' + row.head_sha.slice(0, 12) : '',
-  ].filter(Boolean).join('\n\n');
+    : (() => {
+      const community = payload?.type === 'community_wiki_bundle_v1';
+      const summary = community
+        ? [
+          `Community Wiki bundle #${row.id} · ${row.state.replaceAll('_', ' ')}`,
+          `GitHub: @${limited(payload.member?.github_login, 40)} · ${limited(payload.member?.slug, 100)}`,
+          `Five non-canon pages:\n${payload.pages.map(page => `• ${limited(page.title, 120)}`).join('\n')}`,
+          'One website PR. Creator Markdown is never rewritten by the publisher.',
+        ]
+        : [
+          `SAM Wiki draft #${row.id} · ${row.state.replaceAll('_', ' ')}`,
+          limited(payload.title, 180),
+          limited(payload.description, 320),
+          limited(String(payload.article_html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), 1100),
+        ];
+      return [
+        ...summary,
+        row.note, row.pr_number ? REPO + row.pr_number : '',
+        row.head_sha ? 'Commit ' + row.head_sha.slice(0, 12) : '',
+      ].filter(Boolean).join('\n\n');
+    })();
   await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, actions(row));
   await env.DB.prepare('UPDATE sam_wiki_drafts SET owner_notice = 0 WHERE id = ? AND revision = ?')
     .bind(row.id, row.revision).run();
