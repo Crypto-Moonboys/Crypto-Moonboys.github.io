@@ -359,15 +359,19 @@ async function publish(number, files) {
   return pr.html_url;
 }
 
+async function issueComments(number) {
+  const comments = [];
+  for (let page = 1; ; page++) {
+    const batch = await github(`/issues/${number}/comments?per_page=100&page=${page}`);
+    comments.push(...batch);
+    if (batch.length < 100) return comments;
+  }
+}
+
 async function codexReview(pr, head) {
   const endpoint = `/issues/${pr.number}/comments`;
   const marker = `<!-- block-topia-review:${head} -->`;
-  const comments = [];
-  for (let page = 1; ; page++) {
-    const batch = await github(`${endpoint}?per_page=100&page=${page}`);
-    comments.push(...batch);
-    if (batch.length < 100) break;
-  }
+  const comments = await issueComments(pr.number);
   for (const comment of comments) {
     if (!["chatgpt-codex-connector[bot]", "chatgpt-codex-connector"].includes(comment.user?.login)) continue;
     const record = comment.body?.match(/<!-- codex-review-state:v1 (.+?) -->/);
@@ -388,6 +392,37 @@ async function codexReview(pr, head) {
     await github(endpoint, { body: `@codex review\n\nPlease describe concrete fixes for any layout or preview problems you find.\n\n${marker}` });
   }
   return { waiting: true };
+}
+
+function supersededAttemptNumbers(attempt) {
+  if (!Number.isSafeInteger(attempt) || attempt < 1) {
+    throw new Error("Waterfront production attempt must be a positive integer.");
+  }
+  return Array.from({ length: attempt - 1 }, (_, index) => index + 1);
+}
+
+async function closeSupersededProductionAttempts(issue, round, attempt, replacement) {
+  const marker = `<!-- block-topia-superseded-by:${replacement.number} -->`;
+  for (const priorAttempt of supersededAttemptNumbers(attempt)) {
+    const priorBranch = `block-topia/issue-${issue.number}-production-round-${round}-attempt-${priorAttempt}`;
+    const query = `/pulls?state=open&head=${encodeURIComponent("Crypto-Moonboys:" + priorBranch)}&base=${encodeURIComponent(productionTarget)}`;
+    for (const candidate of await github(query)) {
+      const current = await github(`/pulls/${candidate.number}`);
+      if (current.number === replacement.number || current.state !== "open" || current.merged
+          || current.base?.ref !== productionTarget || current.head?.ref !== priorBranch
+          || current.head?.repo?.full_name !== repo) continue;
+      const comments = await issueComments(current.number);
+      if (!comments.some(comment => String(comment.body || "").includes(marker))) {
+        await github(`/issues/${current.number}/comments`, {
+          body: `Superseded by #${replacement.number}. Automated Waterfront repair attempt ${attempt} replaces this attempt for issue #${issue.number}, round ${round}. Only the replacement remains eligible for review or merge.\n\n${marker}`
+        });
+      }
+      const closed = await github(`/pulls/${current.number}`, { state: "closed" }, "PATCH");
+      if (closed.state !== "closed") {
+        throw new Error(`GitHub did not close superseded Waterfront PR #${current.number}.`);
+      }
+    }
+  }
 }
 
 async function publishRound(issue, round, attempt, dir, files, production = null) {
@@ -442,6 +477,7 @@ async function publishRound(issue, round, attempt, dir, files, production = null
       ? `Part of #${number}. Advances the next incomplete Waterfront zone with an allow-listed asset. The exact head passed deterministic spacing, variety, route, syntax, desktop Chromium and mobile Chromium checks; see \`${validationPath}\` in this PR. This targets main and requires a clean current-head Codex review, unchanged approval and a clean merge. Please check placement, purpose, scale, sightlines and visual fit.`
       : `Part of #${number}. This integration-only round passed local route and Chromium rendering checks.`
   });
+  if (production) await closeSupersededProductionAttempts(issue, round, attempt, pr);
   await checkApproval(issue, iterationLabel);
   const review = await codexReview(pr, publication.head);
   if (!review.passed) return review;
@@ -1170,4 +1206,4 @@ if (require.main === module) {
     : runQueue();
   command.catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { validateDistrict, applyDistrictEdits, waterfrontTemplate, render, browserCheck, selectOllamaModel, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacements, productionPlacement, productionVisualCheck, zoneForLot };
+module.exports = { validateDistrict, applyDistrictEdits, waterfrontTemplate, render, browserCheck, selectOllamaModel, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacements, productionPlacement, productionVisualCheck, supersededAttemptNumbers, zoneForLot };
