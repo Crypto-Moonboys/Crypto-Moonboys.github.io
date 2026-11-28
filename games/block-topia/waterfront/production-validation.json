@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 10,
+  "round": 11,
   "attempt": 1,
-  "testedBase": "7ae3ce36e104454cf592fe79e54a640a494e4fb6",
-  "generatedAt": "2026-11-28T23:32:35.389Z",
+  "testedBase": "220398116de1af4d6f153f81f5bdff08cf644f53",
+  "generatedAt": "2026-11-28T23:42:34.092Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "eff62f6f",
-    "desktopChecksum": "8fefe0b7",
-    "mobileChecksum": "8fefe0b7",
+    "baselineChecksum": "8fefe0b7",
+    "desktopChecksum": "70dc5a",
+    "mobileChecksum": "70dc5a",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791749
+        "bytes": 791842
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76286
+        "bytes": 76292
       }
     ],
     "proposal": {
-      "x": 11,
-      "y": 20,
-      "zone": "west-meadow",
-      "asset": "flowers-0",
-      "class": "flowers",
-      "purpose": "Walkable garden link between the older streets and southern route",
-      "playerBenefit": "Adds a final tree and flower to complete the garden link, enhancing visual continuity and ecological balance between districts."
+      "x": 23,
+      "y": 27,
+      "zone": "southwest-park",
+      "asset": "furniture-11",
+      "class": "furniture",
+      "purpose": "Accessible neighborhood park with rest points, planted edges and clear sightlines.",
+      "playerBenefit": "Adds a new piece of furniture to the park, enhancing rest opportunities and visual appeal within the neighborhood."
     }
   },
   "ledgerBefore": {
@@ -353,20 +353,29 @@
         "class": "flowers",
         "source": "automated",
         "zone": "west-meadow"
+      },
+      {
+        "x": 11,
+        "y": 20,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "west-meadow"
       }
     ],
     "zones": {
       "west-meadow": {
-        "count": 3,
+        "count": 4,
         "classes": {
           "furniture": 1,
           "tree": 1,
-          "flowers": 1
+          "flowers": 2
         },
         "assets": {
           "furniture-11": 1,
           "tree-3": 1,
-          "flowers-11": 1
+          "flowers-11": 1,
+          "flowers-0": 1
         },
         "complete": false
       },
@@ -416,7 +425,7 @@
       }
     },
     "recentClasses": [
-      "tree",
+      "flowers",
       "flowers"
     ],
     "complete": false
