@@ -359,15 +359,19 @@ async function publish(number, files) {
   return pr.html_url;
 }
 
+async function issueComments(number) {
+  const comments = [];
+  for (let page = 1; ; page++) {
+    const batch = await github(`/issues/${number}/comments?per_page=100&page=${page}`);
+    comments.push(...batch);
+    if (batch.length < 100) return comments;
+  }
+}
+
 async function codexReview(pr, head) {
   const endpoint = `/issues/${pr.number}/comments`;
   const marker = `<!-- block-topia-review:${head} -->`;
-  const comments = [];
-  for (let page = 1; ; page++) {
-    const batch = await github(`${endpoint}?per_page=100&page=${page}`);
-    comments.push(...batch);
-    if (batch.length < 100) break;
-  }
+  const comments = await issueComments(pr.number);
   for (const comment of comments) {
     if (!["chatgpt-codex-connector[bot]", "chatgpt-codex-connector"].includes(comment.user?.login)) continue;
     const record = comment.body?.match(/<!-- codex-review-state:v1 (.+?) -->/);
@@ -407,7 +411,7 @@ async function closeSupersededProductionAttempts(issue, round, attempt, replacem
       if (current.number === replacement.number || current.state !== "open" || current.merged
           || current.base?.ref !== productionTarget || current.head?.ref !== priorBranch
           || current.head?.repo?.full_name !== repo) continue;
-      const comments = await github(`/issues/${current.number}/comments?per_page=100`);
+      const comments = await issueComments(current.number);
       if (!comments.some(comment => String(comment.body || "").includes(marker))) {
         await github(`/issues/${current.number}/comments`, {
           body: `Superseded by #${replacement.number}. Automated Waterfront repair attempt ${attempt} replaces this attempt for issue #${issue.number}, round ${round}. Only the replacement remains eligible for review or merge.\n\n${marker}`
