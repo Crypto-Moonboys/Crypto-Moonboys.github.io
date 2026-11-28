@@ -1,3 +1,6 @@
+/* Allow consecutive fragment jumps to settle before the next keyboard action. */
+html:has(.page-my-moonboy) { scroll-behavior: auto; }
+
 body.page-my-moonboy #content {
   max-width: none;
   padding: 0;
@@ -617,6 +620,5 @@ body.page-my-moonboy #content {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(.page-my-moonboy) { scroll-behavior: auto; }
   .mm-page *, .mm-page *::before, .mm-page *::after { transition: none; }
 }

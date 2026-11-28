@@ -247,13 +247,15 @@ for (const [width, reducedMotion] of [[390, 'reduce'], [1440, 'no-preference']])
       await openDashboard.press('Enter');
       await page.waitForURL(url => url.hash === '#mm-overview');
       await dashboard.getByRole('link', {name:'Ledger', exact:true}).press('Enter');
-      await page.waitForFunction(() => {
+      const anchor = await page.evaluate(() => {
         const header = document.getElementById('site-shell-top').getBoundingClientRect();
         const menu = document.querySelector('.mm-console-nav').getBoundingClientRect();
         const ledger = document.getElementById('mm-ledger').getBoundingClientRect();
-        return location.hash === '#mm-ledger' && Math.abs(menu.top - header.bottom) <= 1 &&
-          Math.abs(ledger.top - menu.bottom - 12) <= 2;
+        return {hash: location.hash, menuGap: menu.top - header.bottom, ledgerGap: ledger.top - menu.bottom};
       });
+      assert.equal(anchor.hash, '#mm-ledger');
+      assert.ok(Math.abs(anchor.menuGap) <= 1, `dashboard menu gap: ${anchor.menuGap}px`);
+      assert.ok(Math.abs(anchor.ledgerGap - 12) <= 2, `Ledger must land below the menu immediately (gap: ${anchor.ledgerGap}px)`);
       assert.equal(await page.evaluate(() => document.activeElement.id), 'mm-ledger');
       await page.locator('[data-mm-tab="claims"]').click();
       assert.equal(new URL(page.url()).searchParams.get('tab'), 'claims');

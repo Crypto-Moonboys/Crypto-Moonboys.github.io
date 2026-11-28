@@ -58,7 +58,7 @@ test('only the trusted workflow and exact reviewed PR head qualify as pre-merge 
   assert.ok(!matchesValidationRun(run, '42', 'b'.repeat(40)));
 });
 
-test('manual recovery permits the release fix and Waterfront queue edits only', t => {
+test('manual recovery permits the known release and frontend-only edits', t => {
   const directory = mkdtempSync(path.join(tmpdir(), 'cloudflare-release-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', ...args],
@@ -80,6 +80,9 @@ test('manual recovery permits the release fix and Waterfront queue edits only', 
   const merge = commit('approved release');
   write('scripts/block-topia-build-queue.cjs', 'updated queue\n');
   write('scripts/cloudflare-pr-release.mjs', 'release recovery\n');
+  write('css/my-moonboy.css', 'dashboard scroll fix\n');
+  write('my-moonboy.html', 'stylesheet version\n');
+  write('scripts/my-moonboy-browser.test.mjs', 'dashboard regression\n');
   const current = commit('later main');
   assert.doesNotThrow(() => requireRecoveryTree(merge, current, directory));
 
