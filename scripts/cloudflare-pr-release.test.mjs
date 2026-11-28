@@ -80,17 +80,27 @@ test('manual recovery permits the known release and frontend-only edits', t => {
   const merge = commit('approved release');
   write('scripts/block-topia-build-queue.cjs', 'updated queue\n');
   write('scripts/cloudflare-pr-release.mjs', 'release recovery\n');
+  write('games/block-topia/waterfront/harbor-art.js', 'render update\n');
+  write('games/block-topia/waterfront/new-scene/validation.json', '{}\n');
   write('css/my-moonboy.css', 'dashboard scroll fix\n');
   write('my-moonboy.html', 'stylesheet version\n');
   write('scripts/my-moonboy-browser.test.mjs', 'dashboard regression\n');
   const current = commit('later main');
   assert.doesNotThrow(() => requireRecoveryTree(merge, current, directory));
+  assert.throws(() => requireRecoveryTree(merge, current, directory, false), /outside the recovery allowlist/);
+  write('games/block-topia/waterfront/another-render.js', 'new render\n');
+  const advanced = commit('waterfront advances during validation');
+  assert.doesNotThrow(() => requireRecoveryTree(current, advanced, directory, false));
 
   for (const changed of ['workers/moonboys-api/deployment-entry.js', 'workers/shared/deployment-provenance.js',
-    'package-lock.json', 'scripts/deploy-worker-with-provenance.mjs', 'unknown-build-input.js']) {
+    'workers/moonboys-api/migrations/140_new.sql', 'js/waterfront-faction-identities.mjs',
+    'scripts/tag-run-v2-draw-entropy.mjs', 'package-lock.json', 'unknown-build-input.js']) {
     git('reset', '--hard', current);
     write(changed, 'different input\n');
     const altered = commit(changed);
     assert.throws(() => requireRecoveryTree(merge, altered, directory), /outside the recovery allowlist/);
   }
+  write('scripts/deploy-worker-with-provenance.mjs', 'changed deploy helper');
+  const changedTool = commit('changed deployment tooling');
+  assert.throws(() => requireRecoveryTree(current, changedTool, directory, false), /outside the recovery allowlist/);
 });
