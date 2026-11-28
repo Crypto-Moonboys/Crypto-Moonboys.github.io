@@ -36,6 +36,7 @@ const WIKI_DIR        = path.join(ROOT, 'wiki');
 const AUDIT_OUTPUT    = path.join(ROOT, 'js', 'wiki-publish-audit.json');
 const BRAND_CANON_DIR = path.join(ROOT, 'brand-canon');
 const WEBSITE_PAYLOAD_DIR = path.join(ROOT, 'website-publish-payloads');
+const COMMUNITY_REGISTRY = path.join(ROOT, 'community-wikis', 'registry.json');
 
 const MIN_WORD_COUNT = 250;
 
@@ -44,6 +45,7 @@ const MIN_WORD_COUNT = 250;
 const STATUS = Object.freeze({
   APPROVED_CANON_PAGE:     'APPROVED_CANON_PAGE',
   APPROVED_ALIAS_REDIRECT: 'APPROVED_ALIAS_REDIRECT',
+  APPROVED_COMMUNITY_PAGE:  'APPROVED_COMMUNITY_PAGE',
   NEEDS_BRAND_REVIEW:      'NEEDS_BRAND_REVIEW',
   BLOCKED_THIN_PAGE:       'BLOCKED_THIN_PAGE',
   BLOCKED_SYNTHETIC_SLUG:  'BLOCKED_SYNTHETIC_SLUG',
@@ -77,6 +79,7 @@ function loadBrandCanon() {
   );
   const payloadApprovedSlugs = loadWebsitePayloadApprovedSlugs();
   for (const slug of payloadApprovedSlugs) approvedSlugs.add(slug);
+  const communitySlugs = loadCommunitySlugs();
   const reviewSlugs = new Set(
     (reviewNeededConfig.review_needed_slugs || []).map(normalizeSlug).filter(Boolean)
   );
@@ -109,7 +112,21 @@ function loadBrandCanon() {
     }
   }
 
-  return { blockedPatterns, approvedSlugs, payloadApprovedSlugs, reviewSlugs, brandIds, genericWords };
+  return { blockedPatterns, approvedSlugs, payloadApprovedSlugs, communitySlugs, reviewSlugs, brandIds, genericWords };
+}
+
+function loadCommunitySlugs() {
+  const slugs = new Set();
+  const registry = loadJson(COMMUNITY_REGISTRY);
+  if (!registry || registry.version !== 1 || !Array.isArray(registry.members)) return slugs;
+  for (const member of registry.members) {
+    if (member?.canonical_status !== 'community_authored_non_canon' || !Array.isArray(member.pages)) continue;
+    for (const slug of member.pages) {
+      const normalized = normalizeSlug(slug);
+      if (normalized) slugs.add(normalized);
+    }
+  }
+  return slugs;
 }
 
 function loadWebsitePayloadApprovedSlugs() {
@@ -256,6 +273,10 @@ function classifySlug(slug, canon) {
     return { status: STATUS.APPROVED_CANON_PAGE, reason: 'Approved by validated website-publish-payloads middle_content_only contract.' };
   }
 
+  if (canon.communitySlugs && canon.communitySlugs.has(normalized)) {
+    return { status: STATUS.APPROVED_COMMUNITY_PAGE, reason: 'Registered creator-owned, non-canon Community Wiki page.' };
+  }
+
   // Manually approved overrides everything
   if (canon.approvedSlugs.has(normalized)) {
     return { status: STATUS.APPROVED_CANON_PAGE, reason: 'Manually approved in brand-canon/approved-pages.json.' };
@@ -390,7 +411,8 @@ function classifyPage(slug, html, canon) {
   const wordCount = countMeaningfulWords(html);
 
   // Thin page check (only for non-approved pages)
-  if (slugResult.status !== STATUS.APPROVED_CANON_PAGE && wordCount < MIN_WORD_COUNT) {
+  if (![STATUS.APPROVED_CANON_PAGE, STATUS.APPROVED_COMMUNITY_PAGE].includes(slugResult.status)
+      && wordCount < MIN_WORD_COUNT) {
     return {
       slug: normalized,
       status: STATUS.BLOCKED_THIN_PAGE,
@@ -512,6 +534,7 @@ function run() {
     };
 
     if (result.status === STATUS.APPROVED_CANON_PAGE ||
+        result.status === STATUS.APPROVED_COMMUNITY_PAGE ||
         result.status === STATUS.APPROVED_ALIAS_REDIRECT) {
       approved.push(entry);
     } else if (result.status === STATUS.NEEDS_BRAND_REVIEW) {
@@ -573,3 +596,4 @@ module.exports = {
 if (require.main === module) {
   run();
 }
+
