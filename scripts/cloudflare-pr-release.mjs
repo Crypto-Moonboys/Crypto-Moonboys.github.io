@@ -18,6 +18,9 @@ const recoveryExclusions = [
   'scripts/cloudflare-pr-release.test.mjs',
   'scripts/block-topia-build-queue.cjs',
   'scripts/block-topia-build-queue.test.cjs',
+  'css/my-moonboy.css',
+  'my-moonboy.html',
+  'scripts/my-moonboy-browser.test.mjs',
 ];
 
 function run(bin, args) {
