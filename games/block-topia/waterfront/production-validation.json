@@ -1,0 +1,392 @@
+{
+  "issue": 1930,
+  "round": 7,
+  "attempt": 4,
+  "testedBase": "ee57fa2fd9c5568f38b943289aac01a2afed9daa",
+  "generatedAt": "2026-11-28T21:50:28.312Z",
+  "planVersion": 1,
+  "visual": {
+    "status": "passed",
+    "baselineChecksum": "b3017d13",
+    "desktopChecksum": "e0918346",
+    "mobileChecksum": "e0918346",
+    "viewports": {
+      "desktop": [
+        1440,
+        1000
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    },
+    "screenshots": [
+      {
+        "name": "candidate-desktop.png",
+        "bytes": 791821
+      },
+      {
+        "name": "candidate-mobile.png",
+        "bytes": 76214
+      }
+    ],
+    "proposal": {
+      "x": 13,
+      "y": 23,
+      "zone": "west-meadow",
+      "asset": "furniture-11",
+      "class": "furniture",
+      "purpose": "Walkable garden link between the older streets and southern route",
+      "playerBenefit": "Adds a balanced mix of trees, flowers, and furniture to enhance the garden's aesthetic and functionality, with proper spacing and variety to support natural growth and pedestrian flow."
+    }
+  },
+  "ledgerBefore": {
+    "placements": [
+      {
+        "x": 18,
+        "y": 11,
+        "asset": "tree-1",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 20,
+        "y": 12,
+        "asset": "tree-7",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 25,
+        "y": 12,
+        "asset": "tree-4",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 28,
+        "y": 15,
+        "asset": "tree-2",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 21,
+        "y": 19,
+        "asset": "tree-4",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 30,
+        "y": 19,
+        "asset": "tree-7",
+        "class": "tree",
+        "source": "waterfrontGroves",
+        "zone": null
+      },
+      {
+        "x": 17,
+        "y": 11,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 19,
+        "y": 11,
+        "asset": "flowers-1",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 18,
+        "y": 12,
+        "asset": "flowers-2",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 19,
+        "y": 12,
+        "asset": "flowers-3",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 24,
+        "y": 12,
+        "asset": "flowers-4",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 26,
+        "y": 12,
+        "asset": "flowers-5",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 27,
+        "y": 12,
+        "asset": "flowers-6",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 29,
+        "y": 12,
+        "asset": "flowers-7",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 22,
+        "y": 16,
+        "asset": "flowers-8",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 25,
+        "y": 16,
+        "asset": "flowers-9",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 29,
+        "y": 16,
+        "asset": "flowers-10",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 31,
+        "y": 18,
+        "asset": "flowers-11",
+        "class": "flowers",
+        "source": "planterLots",
+        "zone": null
+      },
+      {
+        "x": 10,
+        "y": 10,
+        "asset": "furniture-0",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 15,
+        "y": 10,
+        "asset": "furniture-4",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 17,
+        "y": 10,
+        "asset": "furniture-5",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 20,
+        "y": 10,
+        "asset": "furniture-1",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 35,
+        "y": 10,
+        "asset": "furniture-2",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 37,
+        "y": 10,
+        "asset": "furniture-6",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 14,
+        "y": 18,
+        "asset": "furniture-3",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 29,
+        "y": 18,
+        "asset": "furniture-7",
+        "class": "furniture",
+        "source": "furnitureLots",
+        "zone": null
+      },
+      {
+        "x": 15,
+        "y": 26,
+        "asset": "furniture-5",
+        "class": "furniture",
+        "source": "southwestParkDetails",
+        "zone": "southwest-park"
+      },
+      {
+        "x": 15,
+        "y": 27,
+        "asset": "flowers-8",
+        "class": "flowers",
+        "source": "southwestParkDetails",
+        "zone": "southwest-park"
+      },
+      {
+        "x": 37,
+        "y": 26,
+        "asset": "flowers-2",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "south-point"
+      },
+      {
+        "x": 16,
+        "y": 28,
+        "asset": "flowers-6",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "southwest-park"
+      },
+      {
+        "x": 45,
+        "y": 14,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-shore"
+      },
+      {
+        "x": 43,
+        "y": 15,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-common"
+      },
+      {
+        "x": 45,
+        "y": 15,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-shore"
+      },
+      {
+        "x": 43,
+        "y": 16,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-common"
+      },
+      {
+        "x": 45,
+        "y": 16,
+        "asset": "flowers-0",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-shore"
+      },
+      {
+        "x": 43,
+        "y": 19,
+        "asset": "flowers-3",
+        "class": "flowers",
+        "source": "automated",
+        "zone": "east-common"
+      }
+    ],
+    "zones": {
+      "west-meadow": {
+        "count": 0,
+        "classes": {},
+        "assets": {},
+        "complete": false
+      },
+      "southwest-park": {
+        "count": 3,
+        "classes": {
+          "furniture": 1,
+          "flowers": 2
+        },
+        "assets": {
+          "furniture-5": 1,
+          "flowers-8": 1,
+          "flowers-6": 1
+        },
+        "complete": false
+      },
+      "south-point": {
+        "count": 1,
+        "classes": {
+          "flowers": 1
+        },
+        "assets": {
+          "flowers-2": 1
+        },
+        "complete": false
+      },
+      "east-common": {
+        "count": 3,
+        "classes": {
+          "flowers": 3
+        },
+        "assets": {
+          "flowers-0": 2,
+          "flowers-3": 1
+        },
+        "complete": true
+      },
+      "east-shore": {
+        "count": 3,
+        "classes": {
+          "flowers": 3
+        },
+        "assets": {
+          "flowers-0": 3
+        },
+        "complete": true
+      }
+    },
+    "recentClasses": [
+      "flowers",
+      "flowers"
+    ],
+    "complete": false
+  }
+}
