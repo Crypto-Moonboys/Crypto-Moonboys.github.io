@@ -18,6 +18,8 @@ const recoveryExclusions = [
   'scripts/cloudflare-pr-release.test.mjs',
   'scripts/block-topia-build-queue.cjs',
   'scripts/block-topia-build-queue.test.cjs',
+  'games/block-topia/waterfront/harbor-art.js',
+  'games/block-topia/waterfront/production-validation.json',
   'css/my-moonboy.css',
   'my-moonboy.html',
   'scripts/my-moonboy-browser.test.mjs',

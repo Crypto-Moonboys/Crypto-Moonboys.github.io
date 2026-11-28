@@ -79,6 +79,8 @@ test('manual recovery permits the known release and frontend-only edits', t => {
   write('scripts/block-topia-build-queue.cjs', 'old queue\n');
   const merge = commit('approved release');
   write('scripts/block-topia-build-queue.cjs', 'updated queue\n');
+  write('games/block-topia/waterfront/harbor-art.js', 'updated render data\n');
+  write('games/block-topia/waterfront/production-validation.json', '{}\n');
   write('scripts/cloudflare-pr-release.mjs', 'release recovery\n');
   write('css/my-moonboy.css', 'dashboard scroll fix\n');
   write('my-moonboy.html', 'stylesheet version\n');
@@ -87,7 +89,8 @@ test('manual recovery permits the known release and frontend-only edits', t => {
   assert.doesNotThrow(() => requireRecoveryTree(merge, current, directory));
 
   for (const changed of ['workers/moonboys-api/deployment-entry.js', 'workers/shared/deployment-provenance.js',
-    'package-lock.json', 'scripts/deploy-worker-with-provenance.mjs', 'unknown-build-input.js']) {
+    'package-lock.json', 'scripts/deploy-worker-with-provenance.mjs',
+    'games/block-topia/waterfront/unknown-build-input.js']) {
     git('reset', '--hard', current);
     write(changed, 'different input\n');
     const altered = commit(changed);
