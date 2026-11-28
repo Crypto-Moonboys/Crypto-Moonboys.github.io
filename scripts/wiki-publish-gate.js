@@ -273,13 +273,13 @@ function classifySlug(slug, canon) {
     return { status: STATUS.APPROVED_CANON_PAGE, reason: 'Approved by validated website-publish-payloads middle_content_only contract.' };
   }
 
-  if (canon.communitySlugs && canon.communitySlugs.has(normalized)) {
-    return { status: STATUS.APPROVED_COMMUNITY_PAGE, reason: 'Registered creator-owned, non-canon Community Wiki page.' };
-  }
-
   // Manually approved overrides everything
   if (canon.approvedSlugs.has(normalized)) {
     return { status: STATUS.APPROVED_CANON_PAGE, reason: 'Manually approved in brand-canon/approved-pages.json.' };
+  }
+
+  if (canon.communitySlugs && canon.communitySlugs.has(normalized)) {
+    return { status: STATUS.APPROVED_COMMUNITY_PAGE, reason: 'Registered creator-owned, non-canon Community Wiki page.' };
   }
 
   // Manually flagged for review
