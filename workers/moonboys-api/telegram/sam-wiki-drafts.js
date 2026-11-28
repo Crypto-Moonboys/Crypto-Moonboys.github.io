@@ -7,6 +7,12 @@ const TEST_ID = /^[1-9]\d{0,19}-[1-9]\d{0,8}$/;
 const SHA = /^[a-f0-9]{40}$/;
 const SECRET = /^[A-Za-z0-9_-]{32,256}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+const HASH = /^[a-f0-9]{64}$/;
+const COMMUNITY_REPOSITORY = 'HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE';
+const COMMUNITY_KINDS = ['profile', 'timeline', 'world', 'gallery', 'sources'];
+const COMMUNITY_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const COMMUNITY_ASSET_PATH = /^community-wikis\/[a-z0-9]+(?:-[a-z0-9]+)*\/assets\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/i;
 const ACTIVE = "'queued','editing','reviewing','merging','merge_queued','closing'";
 const VISIBLE = new Set(['reviewing', 'ready', 'needs_changes', 'blocked', 'left']);
 const REPO = 'https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/';
@@ -20,20 +26,35 @@ const configured = env => env.SAM_WIKI_DRAFTS_ENABLED === 'true' && env.DB && en
 function actions(row) {
   const button = (label, action) => ({ text: label, callback_data: `samwiki:${action}:${row.id}:${row.revision}` });
   if (!VISIBLE.has(row.state)) return undefined;
-  const choices = [button('Edit', 'edit'), button('Leave', 'leave'), button('Close', 'close')];
+  let community = false;
+  try { community = JSON.parse(row.payload)?.type === 'community_wiki_bundle_v1'; } catch {}
+  const choices = community
+    ? [button('Leave', 'leave'), button('Close', 'close')]
+    : [button('Edit', 'edit'), button('Leave', 'leave'), button('Close', 'close')];
   if (row.reviewed && (row.state === 'ready' || row.state === 'left')) choices.unshift(button('Merge', 'merge'));
   return [choices];
 }
 
 async function deliver(row, env) {
   const payload = JSON.parse(row.payload);
+  const community = payload?.type === 'community_wiki_bundle_v1';
+  const summary = community
+    ? [
+      `Community Wiki bundle #${row.id} · ${row.state.replaceAll('_', ' ')}`,
+      `GitHub: @${limited(payload.member?.github_login, 40)} · ${limited(payload.member?.slug, 100)}`,
+      `Five non-canon pages:\n${payload.pages.map(page => `• ${limited(page.title, 120)}`).join('\n')}`,
+      'One website PR. Creator Markdown is never rewritten by the publisher.',
+    ]
+    : [
+      `SAM Wiki draft #${row.id} · ${row.state.replaceAll('_', ' ')}`,
+      limited(payload.title, 180),
+      limited(payload.description, 320),
+      limited(payload.article_html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), 1100),
+    ];
   const message = row.state === DELIVERY_TEST
     ? `SAM Wiki delivery test · GitHub Actions run ${payload.run_id}\n\nThe private Telegram handoff is working. No action is needed.`
     : [
-    `SAM Wiki draft #${row.id} · ${row.state.replaceAll('_', ' ')}`,
-    limited(payload.title, 180),
-    limited(payload.description, 320),
-    limited(payload.article_html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), 1100),
+    ...summary,
     row.note, row.pr_number ? REPO + row.pr_number : '',
     row.head_sha ? 'Commit ' + row.head_sha.slice(0, 12) : '',
   ].filter(Boolean).join('\n\n');
@@ -64,6 +85,12 @@ export async function handleSamWikiUpdate(update, env) {
     return true;
   }
   if (action === 'edit' && isCallback) {
+    try {
+      if (JSON.parse(row.payload)?.type === 'community_wiki_bundle_v1') {
+        await reply('Community pages must be edited by their creator in GitHub.');
+        return true;
+      }
+    } catch {}
     await reply('Send your changes in this private chat.');
     await say(env, chat.id, `/sam_edit ${id} ${revision} followed by your editorial instructions.`);
     return true;
@@ -80,12 +107,77 @@ export async function handleSamWikiUpdate(update, env) {
   return true;
 }
 
-function validDraft(body) {
+function validSingleDraft(body) {
   const p = body?.payload;
   return SHA.test(body?.base_sha || '') && p?.publish_mode === 'middle_content_only'
     && typeof p.slug === 'string' && p.slug.length <= 100 && SLUG.test(p.slug)
     && limited(p.title, 180) && limited(p.description, 400)
     && typeof p.article_html === 'string' && p.article_html.length > 0 && p.article_html.length <= 20_000;
+}
+
+export function validCommunityBundle(body) {
+  const bundle = body?.payload;
+  if (!SHA.test(body?.base_sha || '') || bundle?.type !== 'community_wiki_bundle_v1') return false;
+  const source = bundle.source;
+  const member = bundle.member;
+  if (source?.repository !== COMMUNITY_REPOSITORY || !SHA.test(source?.commit_sha || '')
+      || !SLUG.test(member?.slug || '') || !GITHUB_LOGIN.test(member?.github_login || '')
+      || source.member_dir !== `community-wikis/${member.slug}`
+      || bundle.bundle_id !== `${member.slug}@${source.commit_sha.slice(0, 12)}`
+      || bundle.review?.status !== 'pending_brain_review'
+      || bundle.review?.queue !== 'existing_private_sam_wiki_queue'
+      || bundle.review?.publisher !== 'the-brain'
+      || bundle.review?.repair_owner !== 'doctor'
+      || !Array.isArray(bundle.pages) || bundle.pages.length !== COMMUNITY_KINDS.length
+      || !Array.isArray(bundle.asset_manifest) || bundle.asset_manifest.length > 30) return false;
+
+  const assetPrefix = `${source.member_dir}/assets/`;
+  const assets = new Map();
+  let totalAssetBytes = 0;
+  for (const asset of bundle.asset_manifest) {
+    const expectedUrl = `https://raw.githubusercontent.com/${COMMUNITY_REPOSITORY}/${source.commit_sha}/${asset?.source_path}`;
+    if (typeof asset?.source_path !== 'string' || !asset.source_path.startsWith(assetPrefix)
+        || !COMMUNITY_ASSET_PATH.test(asset.source_path)
+        || asset.source_path.includes('..') || asset.source_url !== expectedUrl
+        || !HASH.test(asset.sha256 || '') || !Number.isInteger(asset.bytes)
+        || asset.bytes < 1 || asset.bytes > 8_388_608 || !COMMUNITY_MIME_TYPES.has(asset.mime_type)
+        || assets.has(asset.source_path)) return false;
+    assets.set(asset.source_path, asset);
+    totalAssetBytes += asset.bytes;
+  }
+  if (totalAssetBytes > 40 * 1024 * 1024) return false;
+
+  const expectedLinks = new Set(COMMUNITY_KINDS.map(kind =>
+    `/wiki/${kind === 'profile' ? member.slug : `${member.slug}-${kind}`}.html`));
+  for (const [index, kind] of COMMUNITY_KINDS.entries()) {
+    const page = bundle.pages[index];
+    const slug = kind === 'profile' ? member.slug : `${member.slug}-${kind}`;
+    if (page?.type !== 'wiki_payload_v1' || page.page_kind !== kind || page.slug !== slug
+        || page.source_path !== `${source.member_dir}/${kind}.md`
+        || page.owner_github_login?.toLowerCase() !== member.github_login.toLowerCase()
+        || page.publish_mode !== 'full_width_only' || page.community_authored !== true
+        || page.canonical_status !== 'community_authored_non_canon' || page.category !== 'community'
+        || typeof page.title !== 'string' || !page.title.trim() || page.title.length > 180
+        || typeof page.description !== 'string' || !page.description.trim() || page.description.length > 400
+        || typeof page.content_md !== 'string' || page.content_md.length < 1 || page.content_md.length > 65_536
+        || /[<>]/.test(page.content_md) || !HASH.test(page.source_sha256 || '')
+        || !Array.isArray(page.blocks) || page.blocks.length < 1 || page.blocks.length > 20
+        || !Array.isArray(page.links) || page.links.length !== 5
+        || new Set(page.links.map(link => link?.url)).size !== 5
+        || page.links.some(link => !expectedLinks.has(link?.url))
+        || !Array.isArray(page.media_refs)) return false;
+    for (const media of page.media_refs) {
+      const asset = assets.get(media?.source_path);
+      if (!asset || media.type !== 'image' || media.src !== asset.source_url
+          || media.sha256 !== asset.sha256 || typeof media.caption !== 'string'
+          || !media.caption.trim() || media.caption.length > 300) return false;
+    }
+  }
+  return true;
+}
+
+function validDraft(body) {
+  return validSingleDraft(body) || validCommunityBundle(body);
 }
 
 const progress = {
@@ -119,7 +211,7 @@ export async function handleSamWikiRequest(request, env) {
     return response({ cases: cases.results, notices: notices.results });
   }
   if (request.method !== 'POST') return response({ error: 'method_not_allowed' }, 405);
-  const body = await readBoundedJson(request, 45_000);
+  const body = await readBoundedJson(request, 800_000);
   if (intake) {
     if (body && Object.hasOwn(body, DELIVERY_TEST)) {
       const id = body.delivery_test;
@@ -171,6 +263,7 @@ export async function handleSamWikiRequest(request, env) {
   }
   if (body.action === 'prepare_edit' && row.state === 'editing' && !row.pending_payload
       && validDraft({ payload: body.payload, base_sha: row.base_sha })
+      && JSON.parse(row.payload)?.type !== 'community_wiki_bundle_v1'
       && body.payload.slug === JSON.parse(row.payload).slug) {
     const saved = await db.prepare(`UPDATE sam_wiki_drafts SET pending_payload = ?
       WHERE id = ? AND revision = ? AND state = 'editing' AND pending_payload = ''`)
@@ -198,3 +291,4 @@ export async function handleSamWikiRequest(request, env) {
       Date.now(), body.state, row.id, row.revision, row.state).run();
   return result.meta.changes === 1 ? response({ ok: true }) : response({ error: 'stale_draft' }, 409);
 }
+
