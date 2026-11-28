@@ -167,8 +167,30 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
   }
   const registered = Array.isArray(sourceRegistry?.members) && sourceRegistry.members.find(item =>
     item?.slug === memberSlug && item?.active === true
+    && item?.source_dir === bundle.source.member_dir
     && String(item?.github_login || '').toLowerCase() === String(bundle.member.github_login || '').toLowerCase());
   if (!registered) throw new CommunityWikiStageError('The bundle member is not active in its commit-pinned source registry.');
+
+  const registryPath = path.join(rootDir, COMMUNITY_REGISTRY);
+  let websiteRegistry = { version: 1, members: [] };
+  if (fs.existsSync(registryPath)) websiteRegistry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  if (websiteRegistry?.version !== 1 || !Array.isArray(websiteRegistry.members)) {
+    throw new CommunityWikiStageError('The website Community Wiki registry is malformed.');
+  }
+  const existingMember = websiteRegistry.members.find(item => item?.slug === memberSlug);
+  if (existingMember && String(existingMember.github_login || '').toLowerCase()
+      !== String(bundle.member.github_login || '').toLowerCase()) {
+    throw new CommunityWikiStageError('The website member slug already belongs to another GitHub login.');
+  }
+  const ownedPages = new Set(existingMember?.pages || []);
+  for (const page of bundle.pages) {
+    const target = path.join(rootDir, 'wiki', `${page.slug}.html`);
+    const otherOwner = websiteRegistry.members.find(item => item?.slug !== memberSlug
+      && Array.isArray(item?.pages) && item.pages.includes(page.slug));
+    if (otherOwner || (fs.existsSync(target) && !ownedPages.has(page.slug))) {
+      throw new CommunityWikiStageError(`Community Wiki route collides with an existing website page: ${page.slug}`);
+    }
+  }
 
   const totalAssetBytes = bundle.asset_manifest.reduce((total, asset) => total + Number(asset?.bytes || 0), 0);
   if (totalAssetBytes > 40 * 1024 * 1024) throw new CommunityWikiStageError('Community asset manifest exceeds 40 MiB.');
@@ -219,12 +241,6 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, html);
     written.push(path.relative(rootDir, target).split(path.sep).join('/'));
-  }
-  const registryPath = path.join(rootDir, COMMUNITY_REGISTRY);
-  let websiteRegistry = { version: 1, members: [] };
-  if (fs.existsSync(registryPath)) websiteRegistry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-  if (websiteRegistry?.version !== 1 || !Array.isArray(websiteRegistry.members)) {
-    throw new CommunityWikiStageError('The website Community Wiki registry is malformed.');
   }
   const entry = {
     github_login: bundle.member.github_login,
