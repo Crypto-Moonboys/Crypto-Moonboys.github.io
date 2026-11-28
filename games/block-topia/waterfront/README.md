@@ -114,6 +114,16 @@ The six building sprites are AutoSprite originals. Their transparent game PNGs a
 
 Follow the [production conflict-recovery rule](CITY-BRIEF.md) if an open Waterfront PR can no longer merge into `main`. Reapply the scoped change on current `main`, rerun the affected checks, and get Codex clearance on the updated head before an authorised merge.
 
+## November 2026 builder update
+
+- The production builder now receives structured zone targets and bounded active-zone context instead of truncated brief excerpts.
+- Density, spacing, sprite variety, tree support, protected tiles, doors and spawn clearance are enforced before a proposal can proceed.
+- Local Ollama is an optional bounded planner only. A deterministic fallback keeps builds moving when the model is unavailable or too slow. Hermes is disconnected from Waterfront.
+- Every production candidate is rendered in real headless Chromium at desktop and mobile sizes before publication.
+- Repairs rebuild from current `main`, discard rejected placements and keep squash-only linear history.
+- Replacement attempts automatically mark and close older production PRs, so only the newest attempt remains active.
+- The builder stops when each district reaches its finite approved targets. New buildings, paths, mechanics or unrestricted code generation still require a separately allow-listed action and GK approval.
+
 ## Autonomous production guardrails
 
 Waterfront production is driven by issue #1930 and [BUILD-ZONES.json](BUILD-ZONES.json). The zone plan turns the broad city brief into finite targets for West Meadow, Southwest Park, South Point, East Common and East Shore. Existing automated placements are counted before a new proposal is considered.
