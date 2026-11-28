@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 11,
+  "round": 12,
   "attempt": 1,
-  "testedBase": "220398116de1af4d6f153f81f5bdff08cf644f53",
-  "generatedAt": "2026-11-28T23:42:34.092Z",
+  "testedBase": "8dc31fcd24fd2411956f2ed8be6ee3ffcb929cea",
+  "generatedAt": "2026-11-28T23:53:04.790Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "8fefe0b7",
-    "desktopChecksum": "70dc5a",
-    "mobileChecksum": "70dc5a",
+    "baselineChecksum": "70dc5a",
+    "desktopChecksum": "fbdbfffc",
+    "mobileChecksum": "fbdbfffc",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791842
+        "bytes": 791870
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76292
+        "bytes": 76310
       }
     ],
     "proposal": {
-      "x": 23,
-      "y": 27,
-      "zone": "southwest-park",
-      "asset": "furniture-11",
+      "x": 27,
+      "y": 25,
+      "zone": "south-point",
+      "asset": "furniture-8",
       "class": "furniture",
-      "purpose": "Accessible neighborhood park with rest points, planted edges and clear sightlines.",
-      "playerBenefit": "Adds a new piece of furniture to the park, enhancing rest opportunities and visual appeal within the neighborhood."
+      "purpose": "Open shoreline lookout and promenade without blocking the water edge.",
+      "playerBenefit": "Adds a tall furniture piece to enhance visual interest and usability of the promenade while maintaining open water views and adhering to spacing and variety rules."
     }
   },
   "ledgerBefore": {
@@ -361,6 +361,14 @@
         "class": "flowers",
         "source": "automated",
         "zone": "west-meadow"
+      },
+      {
+        "x": 23,
+        "y": 27,
+        "asset": "furniture-11",
+        "class": "furniture",
+        "source": "automated",
+        "zone": "southwest-park"
       }
     ],
     "zones": {
@@ -380,15 +388,16 @@
         "complete": false
       },
       "southwest-park": {
-        "count": 3,
+        "count": 4,
         "classes": {
-          "furniture": 1,
+          "furniture": 2,
           "flowers": 2
         },
         "assets": {
           "furniture-5": 1,
           "flowers-8": 1,
-          "flowers-6": 1
+          "flowers-6": 1,
+          "furniture-11": 1
         },
         "complete": false
       },
@@ -426,7 +435,7 @@
     },
     "recentClasses": [
       "flowers",
-      "flowers"
+      "furniture"
     ],
     "complete": false
   }
