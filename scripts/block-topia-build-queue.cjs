@@ -729,6 +729,29 @@ function eligibleAssets(candidate, plan, ledger) {
     .filter(asset => (zoneState.assets[asset.id] ?? 0) < plan.rules.maxSameAssetPerZone);
 }
 
+function productionPlannerContext(issue, plan, ledger, candidates, feedback = "") {
+  const activeZone = plan.zones.find(zone => candidates.some(candidate => candidate.zone === zone.id));
+  if (!activeZone) throw new Error("No incomplete Waterfront zone has an eligible candidate.");
+  const zoneState = ledger.zones[activeZone.id];
+  const candidateLots = candidates.filter(candidate => candidate.zone === activeZone.id).slice(0, 12);
+  const registeredAssets = Object.values(plan.assets).flat()
+    .filter(asset => activeZone.allowedClasses.includes(asset.class))
+    .filter(asset => (zoneState.assets[asset.id] ?? 0) < plan.rules.maxSameAssetPerZone);
+  const remainingTargets = Object.fromEntries(Object.entries(activeZone.targets)
+    .map(([name, target]) => [name, Math.max(0, target - (zoneState.classes[name] ?? 0))]));
+  return {
+    mission: { issue: issue.number, title: issue.title, objective: "Advance one incomplete Waterfront zone." },
+    briefAuthority: { source: plan.source, planVersion: plan.version },
+    rules: plan.rules,
+    zone: { ...activeZone, remainingTargets },
+    zoneState,
+    recentClasses: ledger.recentClasses,
+    candidateLots,
+    registeredAssets,
+    reviewFeedback: feedback
+  };
+}
+
 function enforceProductionCandidate(proposal, candidates, plan, ledger, seed) {
   if (!candidates.length) throw new Error("No eligible uncrowded production placement candidates remain.");
   const chosen = candidates.find(({ x, y, zone }) =>
@@ -999,17 +1022,15 @@ async function buildProduction(issue, dir, round, attempt, repair) {
   let placementFeedback = repair.feedback || "";
   for (let retry = 0; retry < 3; retry++) {
     if (!proposal) {
+      const plannerContext = productionPlannerContext(issue, plan, ledger, candidates, placementFeedback);
       proposal = await model("Waterfront district planner",
-        'Choose one candidate that advances an incomplete zone. Return keys zone, purpose, playerBenefit, x, y and asset. Respect target mix, spacing, variety, scale, paths, doorways and sightlines. Use only supplied candidates and registered assets.',
-        {
-          mission: markdownSections(issue.body),
-          cityBrief: markdownSections(brief),
-          spriteLibrary: markdownSections(library),
-          zonePlan: plan,
-          ledger,
-          candidateLots: candidates,
-          reviewFeedback: placementFeedback
-        }, "json", { numPredict: 320, contextTokens: 16384, timeoutMs: 900_000 });
+        'Choose one supplied candidate lot and one registered asset for the active zone. Return keys zone, purpose, playerBenefit, x, y and asset. Respect the compiled brief rules, remaining target mix, spacing, variety, scale, paths, doorways and sightlines.',
+        plannerContext, "json", { numPredict: 160, contextTokens: 4096, timeoutMs: 180_000 })
+        .catch(error => ({
+          zone: plannerContext.zone.id,
+          purpose: plannerContext.zone.purpose,
+          playerBenefit: `Deterministic safe placement used because the optional local planner failed: ${error.message}`
+        }));
     }
     try {
       selected = enforceProductionCandidate(proposal, candidates, plan, ledger, round + attempt + retry);
@@ -1149,4 +1170,4 @@ if (require.main === module) {
     : runQueue();
   command.catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { validateDistrict, applyDistrictEdits, waterfrontTemplate, render, browserCheck, selectOllamaModel, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlacements, productionPlacement, productionVisualCheck, zoneForLot };
+module.exports = { validateDistrict, applyDistrictEdits, waterfrontTemplate, render, browserCheck, selectOllamaModel, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacements, productionPlacement, productionVisualCheck, zoneForLot };
