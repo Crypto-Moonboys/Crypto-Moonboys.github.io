@@ -141,7 +141,7 @@ function git(args) {
   return run('git', args);
 }
 
-function assertDeployableCheckout() {
+function assertDeployableCheckout(verifyAdvancedMain) {
   const branch = git(['branch', '--show-current']);
   if (branch !== 'main') {
     throw new Error(`Production Worker deploys must run from branch main; current branch is ${branch || 'detached HEAD'}`);
@@ -157,7 +157,10 @@ function assertDeployableCheckout() {
   const head = git(['rev-parse', 'HEAD']).toLowerCase();
   const originMain = git(['rev-parse', 'origin/main']).toLowerCase();
   if (head !== originMain) {
-    throw new Error('HEAD must exactly match the freshly fetched origin/main. Update the local main checkout before deploying.');
+    if (!verifyAdvancedMain) {
+      throw new Error('HEAD must exactly match the freshly fetched origin/main. Update the local main checkout before deploying.');
+    }
+    verifyAdvancedMain(head, originMain);
   }
   if (!SHA_RE.test(head)) throw new Error('Could not resolve a full deployment commit SHA');
   return head;
@@ -169,7 +172,7 @@ export function deployWorker(service, options = {}) {
     throw new Error(`Usage: node scripts/deploy-worker-with-provenance.mjs <${Object.keys(SUPPORTED_WORKERS).join('|')}>`);
   }
 
-  const commitSha = assertDeployableCheckout();
+  const commitSha = assertDeployableCheckout(service === 'moonboys-api' ? options.verifyAdvancedMain : undefined);
   if (service === 'moonboys-api') {
     // The Profile projection reads this table, so fail closed until production
     // D1 confirms that its migration has been applied.

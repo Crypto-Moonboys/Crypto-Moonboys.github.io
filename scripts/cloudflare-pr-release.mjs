@@ -11,16 +11,21 @@ const migrationName = /^\d{3,}_[a-z0-9_]+\.sql$/;
 const sha = /^[a-f0-9]{40}$/;
 const numericId = /^[1-9]\d*$/;
 const workflow = '.github/workflows/cloudflare-pr-release.yml';
-// Only these verified non-runtime paths may differ during a manual recovery.
-const recoveryExclusions = [
-  workflow,
-  'scripts/cloudflare-pr-release.mjs',
-  'scripts/cloudflare-pr-release.test.mjs',
+const frontendExclusions = [
+  'games/block-topia/waterfront/',
   'scripts/block-topia-build-queue.cjs',
   'scripts/block-topia-build-queue.test.cjs',
   'css/my-moonboy.css',
   'my-moonboy.html',
   'scripts/my-moonboy-browser.test.mjs',
+];
+// These trusted, merged tools may differ from the historical release, but must
+// match again between the validated checkout and live main.
+const releaseTooling = [
+  workflow,
+  'scripts/cloudflare-pr-release.mjs',
+  'scripts/cloudflare-pr-release.test.mjs',
+  'scripts/deploy-worker-with-provenance.mjs',
 ];
 
 function run(bin, args) {
@@ -67,15 +72,29 @@ function gh(endpoint, ...args) {
   return JSON.parse(run('gh', ['api', endpoint, ...args]));
 }
 
-export function requireRecoveryTree(merge, target, cwd = process.cwd()) {
+export function requireRecoveryTree(merge, target, cwd = process.cwd(), historicalRecovery = true) {
   requireCheck(sha.test(merge) && sha.test(target), 'Recovery requires full Git commit SHAs.');
+  const exclusions = historicalRecovery ? [...frontendExclusions, ...releaseTooling] : frontendExclusions;
   try {
     execFileSync('git', ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames', merge, target,
-      '--', '.', ...recoveryExclusions.map(file => ':(top,literal,exclude)' + file)], { cwd, stdio: 'ignore' });
+      '--', '.', ...exclusions.map(file => ':(top,literal,exclude)' + file)], { cwd, stdio: 'ignore' });
   } catch (error) {
     if (error.status !== 1) throw error;
     throw new Error('Current main changes files outside the recovery allowlist. Review and release those changes separately.');
   }
+}
+
+function requireDescendant(older, newer) {
+  requireCheck(sha.test(older) && sha.test(newer), 'Compare full Git commit SHAs.');
+  if (older === newer) return;
+  const comparison = gh(`repos/{owner}/{repo}/compare/${older}...${newer}?per_page=1`);
+  requireCheck(comparison.status === 'ahead' && comparison.merge_base_commit?.sha === older,
+    'Current main must descend from the reviewed release.');
+}
+
+function verifyAdvancedMain(approved, latest) {
+  requireDescendant(approved, latest);
+  requireRecoveryTree(approved, latest, process.cwd(), false);
 }
 
 export function matchesValidationRun(run, number, head) {
@@ -138,14 +157,18 @@ async function plan() {
     requireCheck(pull.head.sha === target, 'The PR head changed. Request validation for the latest SHA.');
   } else {
     const merge = pull.merge_commit_sha;
-    requireCheck(pull.merged && sha.test(merge ?? '') && git('rev-parse', 'HEAD') === target,
-      'Release requires a merged PR and a checkout at the requested main commit.');
+    const checkout = git('rev-parse', 'HEAD');
+    requireCheck(pull.merged && sha.test(merge ?? ''), 'Release requires a merged PR.');
+    if (checkout !== target) {
+      requireCheck(merge === target && process.env.GITHUB_EVENT_NAME === 'pull_request_target',
+        'Manual release requires a checkout at the requested main commit.');
+      git('fetch', '--no-tags', '--depth=1', 'origin', target);
+      verifyAdvancedMain(target, checkout);
+    }
     if (merge !== target) {
       requireCheck(process.env.GITHUB_EVENT_NAME === 'workflow_dispatch',
         'Automatic release requires the PR merge commit to be current main.');
-      const comparison = gh(`repos/{owner}/{repo}/compare/${merge}...${target}?per_page=1`);
-      requireCheck(comparison.status === 'ahead' && comparison.merge_base_commit?.sha === merge,
-        'Recovery main must descend from the reviewed PR merge.');
+      requireDescendant(merge, target);
       git('fetch', '--no-tags', '--depth=1', 'origin', merge);
       requireRecoveryTree(merge, target);
       if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
@@ -214,7 +237,8 @@ function requireCurrentMain(expected) {
     'The checkout must be main at the approved merge commit.');
   requireCheck(git('status', '--porcelain') === '', 'Production release requires a clean checkout.');
   git('fetch', '--no-tags', 'origin', 'main:refs/remotes/origin/main');
-  requireCheck(git('rev-parse', 'origin/main') === expected, 'Main advanced. Validate and approve the current release.');
+  const latest = git('rev-parse', 'origin/main');
+  if (latest !== expected) verifyAdvancedMain(expected, latest);
 }
 
 async function release() {
@@ -235,7 +259,7 @@ async function release() {
   }
   if (summary && approved.length) appendFileSync(summary, `D1 ledger verified: ${approved.join(', ')}\n\n`);
   requireCurrentMain(commit);
-  deployWorker('moonboys-api', { keepVars: true });
+  deployWorker('moonboys-api', { keepVars: true, verifyAdvancedMain });
   const origin = 'https://api.cryptomoonboys.com';
   for (let attempt = 0; attempt < 12; attempt += 1) {
     try {
