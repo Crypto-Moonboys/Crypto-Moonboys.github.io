@@ -8,7 +8,7 @@ const test = require("node:test");
 const { pathToFileURL } = require("node:url");
 
 const runnerPath = path.join(__dirname, "block-topia-build-queue.cjs");
-const { applyDistrictEdits, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacement, productionVisualCheck, selectOllamaModel, validateDistrict, waterfrontTemplate, zoneForLot } = require(runnerPath);
+const { applyDistrictEdits, enforceProductionCandidate, isTransientGithubFailure, markdownSections, productionCandidates, productionLedger, productionPlannerContext, productionPlacement, productionVisualCheck, selectOllamaModel, supersededAttemptNumbers, validateDistrict, waterfrontTemplate, zoneForLot } = require(runnerPath);
 
 async function liveWaterfrontDistrict(root) {
   const districtSource = fs.readFileSync(path.join(__dirname, "..", "workers", "moonboys-api", "blocktopia", "waterfront-district.js"), "utf8");
@@ -52,6 +52,23 @@ test("transient GitHub failures are eligible for a scheduled retry", () => {
   assert.match(source, /if \(current\.merged\) return \{ url: current\.html_url \};/);
   assert.match(source, /await checkApproval\(issue, iterationLabel\);/);
   assert.match(source, /Integration advanced during a transient merge failure/);
+});
+
+test("production replacement PRs retire every earlier attempt for the same round", () => {
+  assert.deepEqual(supersededAttemptNumbers(1), []);
+  assert.deepEqual(supersededAttemptNumbers(2), [1]);
+  assert.deepEqual(supersededAttemptNumbers(4), [1, 2, 3]);
+  assert.throws(() => supersededAttemptNumbers(0), /positive integer/);
+  assert.throws(() => supersededAttemptNumbers(1.5), /positive integer/);
+
+  const source = fs.readFileSync(runnerPath, "utf8");
+  assert.match(source, /if \(production\) await closeSupersededProductionAttempts\(issue, round, attempt, pr\)/);
+  assert.match(source, /block-topia-superseded-by/);
+  assert.match(source, /\{ state: "closed" \}, "PATCH"/);
+  assert.match(source, /current\.head\?\.ref !== priorBranch/);
+  assert.match(source, /current\.head\?\.repo\?\.full_name !== repo/);
+  assert.match(source, /const comments = await issueComments\(current\.number\)/);
+  assert.equal((source.match(/issueComments\(/g) || []).length, 3);
 });
 
 test("planned production candidates preserve valid choices and replace invalid guesses", () => {
