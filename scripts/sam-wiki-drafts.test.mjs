@@ -151,6 +151,8 @@ test('SAM drafts require a separate intake credential, current Codex review and 
   assert.equal((await queue({ id: reviewing.id, revision: reviewing.revision, action: 'status', state: 'ready',
     pr_number: reviewing.pr_number, head_sha: reviewing.head_sha, review_id: reviewing.review_id })).status, 200);
   const ready = sqlite.prepare('SELECT * FROM sam_wiki_drafts WHERE id = ?').get(communityCase.id);
+  await telegram(`/sam_edit ${ready.id} ${ready.revision} Rewrite this.`, 100, { command: true });
+  assert.equal(sqlite.prepare('SELECT state FROM sam_wiki_drafts WHERE id = ?').get(ready.id).state, 'ready');
   await queue({ id: ready.id, revision: ready.revision, action: 'notify' });
   assert.match(deliveries.at(-1).text, /Community Wiki bundle.*Five non-canon pages/s);
   assert.deepEqual(deliveries.at(-1).reply_markup.inline_keyboard[0].map(button => button.text), ['Merge', 'Leave', 'Close']);
