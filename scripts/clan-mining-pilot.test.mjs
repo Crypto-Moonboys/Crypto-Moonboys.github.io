@@ -2376,6 +2376,7 @@ test('NPCs require specific published evidence and use independent public fallba
     'What is the dishwasher warranty in Crypto Moonboys?',
     'What is the dishwasher warranty for Harbor Nessie?',
     'When was Harbor Nessie born?',
+    'When was she born?',
     'How much does a Harbor Nessie ticket cost?',
     'What is Posh Bear’s phone number?',
     'Compare Harbor Nessie and Captain Wobbletron',

@@ -285,11 +285,13 @@ export function describeKnowledgeQuestion(question, previous = []) {
   const document = !!path && /^(?:what does|what is (?:on|in)|explain|summari[sz]e|describe|tell me about)\s*$/i.test(
     question.slice(0, offset).replace(/https:\/\/(?:www\.)?cryptomoonboys\.com$/i, '').trim(),
   ) && /^(?:\s*[?.!]?\s*|\s+(?:say|about)\s*[?.!]?\s*)$/i.test(question.slice(offset + path.length).replace(/^[?#]\S+/, ''));
-  const followUp = /^(?:why|how so|where (?:is|are) (?:he|she|it|they)|what (?:is|are) (?:he|she|it|they)|tell me more(?: about (?:him|her|it|them))?)$/.test(value);
+  const shortFollowUp = /^(?:why|how so|tell me more(?: about (?:him|her|it|them))?)$/.test(value);
+  const pronounQuestion = /^(?:(?:(?:what|who|where|when|why|how) )?(?:is|are|was|were|did|do|does|can|could|will|would) (?:he|she|it|they)\b|(?:what|who|where) (?:is|are|was|were) (?:his|her|its|their)\b)/.test(value);
+  const followUp = shortFollowUp || pronounQuestion;
   const context = followUp ? previous.at(-1) : '';
   const request = path ? question.slice(0, offset) + ' ' + question.slice(offset + path.length) : question;
   let wanted = knowledgeTerms(knowledgeNormal(request).replace(QUESTION_FILLER, ' '));
-  if (context) wanted = knowledgeTerms(context);
+  if (context) wanted = [...new Set([...knowledgeTerms(context), ...(shortFollowUp ? [] : wanted)])];
   const subjects = intent === 'compare' ? comparisonSubjects(question) : [];
   const nounPhrase = intent === 'count' ? value.match(/^how many (.+?)(?= (?:are|were|do|does|did|can|roam|appear|live|exist|in|on|at|take)\b|$)/)?.[1] : '';
   let nouns = knowledgeTerms(nounPhrase);
