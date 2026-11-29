@@ -53,6 +53,8 @@ function parseUpdate(update) {
   if (typeof msg?.text !== 'string') return null;
   const report = /^\/report(?:@WIKICOMSBOT)?(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
   if (report) return { action: 'report', value: report[1], actor: msg.from, chat: msg.chat, messageId: msg.message_id };
+  const details = /^\/bugdetails(?:@WIKICOMSBOT)?\s+([1-9]\d{0,15})\s+([12])(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+  if (details) return { action: 'bugdetails', id: details[1], round: Number(details[2]), value: details[3], actor: msg.from, chat: msg.chat };
   const command = /^(?:\/|\b)(look|decline|review|fix|resolved)(?:@WIKICOMSBOT)?\s+#?(\d+)(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
   return command ? { action: command[1].toLowerCase(), id: command[2], value: command[3], actor: msg.from, chat: msg.chat } : null;
 }
@@ -146,6 +148,18 @@ export async function handleSupportUpdate(update, env, checkMember) {
     // The Brain drains the durable receipt and owner notice on its next poll.
     return true;
   }
+  if (command.action === 'bugdetails') {
+    const answer = text(redact(text(command.value, 2000)), 560);
+    const changed = answer && (await db.prepare(`UPDATE support_cases
+      SET state='look_requested', revision=revision+1, polled_at=0, reporter_notice=0,
+        feedback=substr(feedback || ?, -1200)
+      WHERE id=? AND reporter_id=? AND intake_key LIKE ? AND state='awaiting_reporter'
+        AND reporter_followup_round=?`)
+      .bind(`\nReporter follow-up ${command.round}: ${answer}`, command.id, actor, WEBSITE_REPORT_PREFIX + '%', command.round).run()).meta.changes === 1;
+    await say(env, actor, changed ? `Case #${command.id}: Details received. Brain will check again.`
+      : 'No matching question is waiting for an answer. Use the command in your latest private case message and add your details.');
+    return true;
+  }
   if (actor !== env.SUPPORT_OWNER_TELEGRAM_ID || !command.action || !ID.test(command.id || '')) {
     if (command.callback) await telegram(env, 'answerCallbackQuery', { callback_query_id: command.callback, text: 'Owner only.' });
     return true;
@@ -155,7 +169,7 @@ export async function handleSupportUpdate(update, env, checkMember) {
   const state = row?.state;
   let next, feedback = row?.feedback || '';
   if (command.action === 'look' && state === 'submitted') next = 'look_requested';
-  if (command.action === 'decline' && ['submitted', 'look_requested', 'reviewed'].includes(state)) next = 'declined';
+  if (command.action === 'decline' && ['submitted', 'look_requested', 'awaiting_reporter', 'reviewed'].includes(state)) next = 'declined';
   if (command.action === 'review' && state === 'reviewed' && !row.intake_key.startsWith(WIKI_PREFIX) && text(command.value, 1200)) {
     next = 'look_requested';
     feedback = text(redact(text(command.value, 4096)), 1200);
@@ -240,6 +254,9 @@ async function intakeWikiLink(body, env) {
 async function deliver(env, row) {
   const db = env.DB;
   const prefix = `Case #${row.id}`;
+  const escalated = row.state === 'no_fix' && (await db.prepare(
+    'SELECT escalated FROM support_website_report_outcomes WHERE case_id = ?'
+  ).bind(row.id).first())?.escalated === 1;
   if (row.owner_notice) {
     let message = `${prefix}: ${row.state.replaceAll('_', ' ')}`;
     let keyboard;
@@ -250,6 +267,10 @@ async function deliver(env, row) {
         const mode = await doctorMode(db);
         if (mode.mode === 'manual') keyboard.push([autoModeButton(mode)]);
       }
+    }
+    if (row.state === 'no_fix') {
+      message = `${prefix}: Closed without a fix after two follow-ups.\n\n${row.report}\n\n${row.feedback.slice(0, 1100)}\n\nBrain: ${row.review.slice(0, 700)}`;
+      if (escalated) message += `\n\nThree consecutive reports from this player closed without a fix. Telegram user ID: ${row.reporter_id}. They were asked to DM you via GKniftyHEADS.`;
     }
     if (row.state === 'reviewed') {
       message += ` · review ${row.revision}\n\n${row.review}\n\n/review ${row.id} your follow-up question`;
@@ -274,6 +295,16 @@ async function deliver(env, row) {
     let receipt = 'Your report was received.';
     if (row.state === 'resolved') receipt = 'The change is live and verified.';
     else if (row.state === 'declined') receipt = websiteReport ? 'Your report was closed without a fix.' : 'Your report was closed.';
+    else if (row.state === 'awaiting_reporter') {
+      const round = row.reporter_followup_round;
+      const question = round === 1
+        ? 'Brain couldn’t confirm the issue. What steps reproduce it, and what did you expect to happen?'
+        : 'Brain still couldn’t confirm the issue. What device and browser were you using, and what exactly appeared on screen? Include any visible error.';
+      receipt = `${question}\n\nSend /bugdetails ${row.id} ${round} followed by your answer. Keep passwords, codes and wallet recovery phrases private.`;
+    } else if (row.state === 'no_fix') {
+      receipt = 'Brain couldn’t confirm a fix after two follow-ups. Your report was sent to the admin.';
+      if (escalated) receipt += ' Three reports closed without a fix. Please open the GKniftyHEADS Telegram group and DM the admin directly.';
+    }
     else if (websiteReport && row.state === 'reviewed' && !row.fix) {
       receipt = 'Your report was reviewed. A fix hasn’t been confirmed.';
     }
@@ -333,16 +364,25 @@ export async function handleSupportRequest(request, env) {
     const fix = text(body.fix, 700);
     if (paths.length > 5 || !paths.every(supportRepairPath) ||
       (fix ? !SHA.test(body.base_sha || '') || !paths.length : paths.length !== 0)) return json({ error: 'invalid_scope' }, 400);
+    if (!fix && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)) {
+      const exhausted = row.reporter_followup_round >= 2;
+      const result = await db.prepare(`UPDATE support_cases SET state=?, revision=revision+1,
+        review=?, reporter_followup_round=?, reporter_notice=1, owner_notice=?
+        WHERE id=? AND revision=? AND state='look_requested'`)
+        .bind(exhausted ? 'no_fix' : 'awaiting_reporter', redact(text(body.review, 1300)),
+          exhausted ? row.reporter_followup_round : row.reporter_followup_round + 1, Number(exhausted),
+          row.id, row.revision).run();
+      return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
+    }
     // Only the private owner's own reports can skip the individual Fix button.
     const standing = fix && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0;
     const result = await db.prepare(`UPDATE support_cases
       SET state = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'approved' ELSE 'reviewed' END,
       approved_revision = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN revision+1 ELSE approved_revision END,
       revision = revision + 1, review = ?, fix = ?, paths = ?, base_sha = ?, doctor_status = '',
-      doctor_reason = '', pr_url = '', owner_notice = 1,
-      reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END
+      doctor_reason = '', pr_url = '', owner_notice = 1
       WHERE id = ? AND revision = ? AND state = 'look_requested'`)
-      .bind(standing, standing, text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', Number(!fix && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)), row.id, row.revision).run();
+      .bind(standing, standing, text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', row.id, row.revision).run();
     return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
   }
   if (body.action === 'status' && ['approved', 'tracking'].includes(row.state) && STATUS.has(body.status)

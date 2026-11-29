@@ -20,7 +20,7 @@ function setup(t) {
   sqlite.exec(schema);
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/134_support_merge_approval.sql', import.meta.url), 'utf8'));
   for (const migration of ['137_doctor_telegram_approvals', '138_doctor_approval_audit',
-    '139_doctor_auto_release', '140_doctor_standing_auto']) {
+    '139_doctor_auto_release', '140_doctor_standing_auto', '141_website_bug_followups']) {
     sqlite.exec(readFileSync(new URL(`../workers/moonboys-api/migrations/${migration}.sql`, import.meta.url), 'utf8'));
   }
   const result = [];
@@ -252,7 +252,8 @@ test('verified website bug reports reach Brain and return private Telegram outco
   assert.equal((await move('review', { review: 'Could not reproduce.' })).status, 200);
   assert.equal((await move('notify')).status, 200);
   assert.equal(result.at(-1).chat_id, String(player));
-  assert.match(result.at(-1).text, /fix hasn’t been confirmed/);
+  assert.match(result.at(-1).text, /\/bugdetails 1 1/);
+  assert.equal(row().state, 'awaiting_reporter');
   await update(owner, '/decline 1');
   assert.equal((await move('notify')).status, 200);
   assert.equal(result.at(-1).chat_id, String(player));
@@ -286,4 +287,65 @@ test('verified website bug reports reach Brain and return private Telegram outco
   assert.equal((await move('notify')).status, 200);
   assert.equal(result.at(-1).chat_id, String(player));
   assert.match(result.at(-1).text, /Case #2: The change is live and verified/);
+});
+
+
+test('website reports get two private follow-ups before closure and escalate on the third consecutive no-fix case', async t => {
+  const { row, move, result, sqlite, update, bridge } = setup(t);
+  const addReport = sqlite.prepare(`INSERT INTO support_cases (intake_key, reporter_id, report, state, owner_notice, created_at)
+    VALUES (?, ?, 'Page: https://cryptomoonboys.com/games/dead-run/ The game is blank.', 'look_requested', 0, ?)`);
+  for (let caseId = 1; caseId <= 3; caseId += 1) {
+    addReport.run('web:200:' + caseId, String(player), Date.now());
+    assert.equal((await move('notify')).status, 200);
+    for (let round = 1; round <= 2; round += 1) {
+      assert.equal((await move('review', { review: 'Could not find a correction.' })).status, 200);
+      assert.equal(row().state, 'awaiting_reporter');
+      assert.equal((await move('notify')).status, 200);
+      assert.match(result.at(-1).text, new RegExp(`/bugdetails ${caseId} ${round}`));
+      assert.equal(result.at(-1).chat_id, String(player));
+      await update(201, `/bugdetails ${caseId} ${round} Wrong reporter.`);
+      await update(player, `/bugdetails ${caseId} ${round} Wrong chat.`, { group: true });
+      assert.equal(row().state, 'awaiting_reporter');
+      if (round === 2) {
+        await update(player, `/bugdetails ${caseId} 1 Stale answer.`);
+        assert.equal(row().state, 'awaiting_reporter');
+      }
+      const answer = round === 1 ? 'Press Start and expect a game.' : 'Chrome on Android shows a blank page.';
+      await update(player, `/bugdetails ${caseId} ${round} ${answer}`);
+      assert.equal(row().state, 'look_requested');
+      assert.match((await (await bridge()).json()).cases[0].feedback, new RegExp(answer));
+      const revision = row().revision;
+      await update(player, `/bugdetails ${caseId} ${round} ${answer}`);
+      assert.equal(row().revision, revision);
+    }
+    assert.match(row().feedback, /Press Start.+[\s\S]+Chrome on Android/);
+    assert.equal((await move('review', { review: 'Still no correction supported.' })).status, 200);
+    assert.equal(row().state, 'no_fix');
+    assert.equal(row().reporter_followup_round, 2);
+    const before = result.length;
+    await move('notify');
+    assert.equal(result.length, before + 2);
+    assert.equal(result.at(-2).chat_id, String(owner));
+    assert.equal(result.at(-1).chat_id, String(player));
+    assert.match(result.at(-2).text, /Closed without a fix/);
+    assert.match(result.at(-1).text, /sent to the admin/);
+    if (caseId === 3) {
+      assert.match(result.at(-2).text, /Three consecutive reports/);
+      assert.match(result.at(-1).text, /GKniftyHEADS Telegram group and DM the admin/);
+    } else {
+      assert.doesNotMatch(result.at(-2).text, /Three consecutive reports/);
+      assert.doesNotMatch(result.at(-1).text, /DM the admin/);
+    }
+    await move('notify');
+    assert.equal(result.length, before + 2);
+  }
+
+  // A supported fix after the first answer still follows normal owner review.
+  addReport.run('web:200:4', String(player), Date.now());
+  await move('review', { review: 'Need steps.' });
+  await update(player, '/bugdetails 4 1 Press Start on mobile.');
+  assert.equal((await move('review', { review: 'Confirmed.', fix: 'Correct the canvas.', paths: [file], base_sha: sha })).status, 200);
+  assert.equal(row().state, 'reviewed');
+  assert.equal(row().approved_revision, 0);
+  assert.equal(row().reporter_followup_round, 1);
 });
