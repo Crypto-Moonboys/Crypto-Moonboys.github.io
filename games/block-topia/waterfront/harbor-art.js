@@ -1150,6 +1150,8 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       queue(y + 28, () => tree(x, y, 0, 0.82));
     } else if (tile === "." && col === 37 && row === 29 && "p" === rows[29]?.[36]) {
       queue(y + 24, () => detail("furniture-11", x + 16, y + 24, 12));
+    } else if (tile === "." && col === 34 && row === 25 && "r" === rows[24]?.[34]) {
+      queue(y + 24, () => detail("furniture-6", x + 16, y + 24, 12));
     } else if (Object.hasOwn(waterfrontSprites, tile)) {
       const bounds = buildingBounds(tile, col, row);
       const left = bounds?.left ?? x + 3;
