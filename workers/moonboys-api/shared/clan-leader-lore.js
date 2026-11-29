@@ -615,6 +615,10 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
     if (canonReply) return { ...canonReply, local: true };
     active = [];
   }
+  // Persona and faction pages help the model keep its voice, but they are not
+  // evidence for an unrelated question. Deterministic fallback answers may
+  // only use sources selected by the question itself.
+  const relevantPaths = new Set(active.map(source => source.path));
   // Keep explicitly named documents first and reserve space for the character and faction references.
   if (gemini) {
     const background = overview ? ownSources.slice(0, 1) : ownSources;
@@ -627,10 +631,10 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
     return excerpt ? { ...source, excerpt } : null;
   }));
   if (!gemini && fetched.length && fetched.every(result => result.status === 'rejected')) {
-    throw new Error('lore_sources_unavailable');
+    return deterministicUnknown(leader);
   }
   const excerpts = fetched.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
-  const deterministic = deterministicGroundedReply(npc, excerpts);
+  const deterministic = deterministicGroundedReply(npc, excerpts.filter(source => relevantPaths.has(source.path)));
   if (!endpoint) return deterministic ?? deterministicUnknown(leader);
   if ((!excerpts.length && !gemini) || (overview && !excerpts.some(source => source.path === MOONBOYS_OVERVIEW.path))) {
     return deterministic ?? deterministicUnknown(leader);
