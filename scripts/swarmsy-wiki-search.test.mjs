@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { handleSwarmsyWikiSearch } from '../workers/moonboys-api/routes/swarmsy-wiki-search.js';
 
@@ -240,4 +241,33 @@ test('website and Telegram answer pack facts without using the AI budget', async
   assert.equal(clarification.status, 200);
   assert.equal((await clarification.json()).answer, 'Can you say what you mean?');
   assert.equal(run.mock.callCount(), 1);
+});
+
+test('published HODL Warriors and HODL X Warriors stay distinct in direct comparisons', async context => {
+  const first = '/wiki/hodl-warriors.html';
+  const second = '/wiki/hodl-x-warriors.html';
+  const pack = JSON.parse(await readFile(new URL('../js/waterfront-deterministic-knowledge.json', import.meta.url), 'utf8'));
+  const records = pack.records.filter(({ path }) => path === first || path === second);
+  const pages = new Map(await Promise.all(records.map(async ({ path }) =>
+    [path, await readFile(new URL('..' + path, import.meta.url), 'utf8')])));
+  context.mock.method(globalThis, 'fetch', async url => {
+    switch (new URL(url).pathname) {
+      case '/brain-feed/index.json': return new Response(null, { status: 404 });
+      case '/js/waterfront-deterministic-knowledge.json': return Response.json({ schema_version: 1, records });
+      case '/js/wiki-index.json': return Response.json(records.map(({ path, title }) => ({ url: path, title })));
+      case '/sitemap.xml': return new Response('<urlset></urlset>');
+      case '/js/leader-lore-sources.json': return Response.json([]);
+      default: return new Response(pages.get(new URL(url).pathname) ?? null);
+    }
+  });
+  const run = context.mock.fn(async () => ({ response: 'Unexpected AI call' }));
+  const res = await handleSwarmsyWikiSearch(request({
+    question: 'What is the difference between HODL Warriors and HODL X Warriors?',
+  }), environment({ available: false, run }), cors);
+  assert.equal(res.status, 200);
+  const result = await res.json();
+  assert.deepEqual(result.wiki_sources.map(({ url }) => url), [origin + first, origin + second]);
+  assert.match(result.answer, /HODL Warriors:/);
+  assert.match(result.answer, /HODL X Warriors:/);
+  assert.equal(run.mock.callCount(), 0);
 });

@@ -334,13 +334,21 @@ test('finds a template among 6,000 records by reading only its verified shard', 
   assert.equal((await missing.json()).canon, 'unavailable');
 });
 
-test('signed-in SPARKY answers a verified pack fact without calling its upstream chat', async context => {
+test('signed-in SPARKY answers pack facts locally and carries the question to upstream follow-ups', async context => {
   const path = '/wiki/waterfront-roamers.html';
   const title = 'Waterfront Roamers';
   const kind = 'page';
   const record = JSON.stringify({ path, title, kind, body: 'There are 26 roamers on the Waterfront.' });
   const sha256 = createHash('sha256').update(record).digest('hex');
-  const fetch = context.mock.method(globalThis, 'fetch', async url => {
+  const upstream = context.mock.fn(async options => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.message, 'Tell me more about them.\n\nPrevious question in this chat: How many roamers are on the Waterfront?');
+    assert.equal(body.searchCanon, true);
+    assert.deepEqual(body.sources, [{ title, url: origin + path, excerpt: 'There are 26 roamers on the Waterfront.' }]);
+    return Response.json({ reply: 'The roster has 26 roamers.' });
+  });
+  const fetch = context.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (new URL(url).origin === 'https://swarmsy.cryptomoonboys.com') return upstream(options);
     if (url === origin + '/js/waterfront-deterministic-knowledge.json') return Response.json({
       schema_version: 1,
       records: [{ path, title, description: '', aliases: ['Waterfront Roster'], tags: [],
@@ -362,6 +370,13 @@ test('signed-in SPARKY answers a verified pack fact without calling its upstream
   const data = await response.json();
   assert.match(data.reply, /26 roamers/);
   assert.equal(data.canon, 'found');
+  assert.equal(data.local, true);
   assert.deepEqual(data.sources, [{ title, url: origin + path }]);
-  assert.ok(fetch.mock.calls.every(call => new URL(call.arguments[0]).origin === origin));
+  assert.equal(upstream.mock.callCount(), 0);
+  const followUp = await handleSwarmsyWebChat(request(chat({
+    message: 'Tell me more about them.', local_question: message,
+  })), env(), cors);
+  assert.equal(followUp.status, 200);
+  assert.equal((await followUp.json()).reply, 'The roster has 26 roamers.');
+  assert.equal(upstream.mock.callCount(), 1);
 });

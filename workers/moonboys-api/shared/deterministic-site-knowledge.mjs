@@ -38,7 +38,8 @@ export function knowledgeTerms(value, limit = 32) {
   for (const raw of knowledgeNormal(value).split(' ')) {
     if (!raw || STOP_WORDS.has(raw)) continue;
     const word = stemToken(raw);
-    if ((word.length < 2 && !/^\d$/.test(word)) || seen.has(word)) continue;
+    // X distinguishes published identities such as HODL X Warriors.
+    if ((word.length < 2 && !/^[x\d]$/.test(word)) || seen.has(word)) continue;
     seen.add(word);
     result.push(word);
     if (result.length >= limit) break;

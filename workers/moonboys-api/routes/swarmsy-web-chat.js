@@ -1,3 +1,4 @@
+import { describeKnowledgeQuestion } from '../shared/deterministic-site-knowledge.mjs';
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 import { verifyTelegramIdentityFromBody } from '../blocktopia/auth.js';
 import { verifyTelegramAuth } from '../telegram-group-membership.js';
@@ -84,16 +85,27 @@ export async function handleSwarmsyWebChat(request, env, cors) {
     const supply = await findPublishedTemplateSupply(message, body.template_context);
     if (supply) return respond(supply);
 
-    const requestedCanon = body.public_canon === true || CANON_REQUEST.test(message);
-    const knowledge = requestedCanon || isSwarmsyKnowledgeQuestion(message)
-      ? await findPublicSwarmsyKnowledge(message, { exactSubject: !requestedCanon }).catch(() => ({ sources: [] }))
+    const previousQuestion = typeof body.local_question === 'string' && body.local_question.length <= 600
+      ? body.local_question.trim() : '';
+    const followUp = previousQuestion && describeKnowledgeQuestion(message).followUp;
+    const lookup = followUp ? previousQuestion : message;
+    const requestedCanon = body.public_canon === true || CANON_REQUEST.test(lookup) || Boolean(followUp);
+    const knowledge = requestedCanon || isSwarmsyKnowledgeQuestion(lookup)
+      ? await findPublicSwarmsyKnowledge(lookup, { exactSubject: !requestedCanon, answerDirectly: !followUp })
+        .catch(() => ({ sources: [] }))
       : { sources: [] };
     const { sources } = knowledge;
     if (knowledge.answer) {
-      return respond({ reply: knowledge.answer, sources, canon: sources.length ? 'found' : 'unavailable' });
+      return respond({ reply: knowledge.answer, sources, canon: sources.length ? 'found' : 'unavailable',
+        ...(sources.length ? { local: true } : {}),
+      });
     }
     const session = await upstreamSession(sessionKey, identity.telegramId, conversationId);
     const searchCanon = requestedCanon || sources.length > 0;
+
+    // The upstream session has not seen the last locally answered question.
+    const withContext = previousQuestion ? `${message}\n\nPrevious question in this chat: ${previousQuestion}` : message;
+    const upstreamMessage = withContext.length <= MAX_MESSAGE ? withContext : message;
 
     stage = 'upstream_fetch';
     const response = await fetch(UPSTREAM, {
@@ -101,7 +113,7 @@ export async function handleSwarmsyWebChat(request, env, cors) {
       redirect: 'manual',
       signal: AbortSignal.timeout(35_000),
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ message, session, searchCanon, sources }),
+      body: JSON.stringify({ message: upstreamMessage, session, searchCanon, sources }),
     });
     if (!response.ok) {
       await response.body?.cancel();

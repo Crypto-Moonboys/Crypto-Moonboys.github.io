@@ -272,7 +272,7 @@ export function isSwarmsyKnowledgeQuestion(question) {
   return question.length <= 600 && /^(?:please )?(?:who|what|where|when|which|how many|how much|compare|tell me about|explain|describe|summari[sz]e)\b/i.test(question);
 }
 
-export async function findPublicSwarmsyKnowledge(question, { exactSubject = false } = {}) {
+export async function findPublicSwarmsyKnowledge(question, { exactSubject = false, answerDirectly = true } = {}) {
   const [brain, records] = await Promise.all([
     getBrainCatalog(),
     isSwarmsyKnowledgeQuestion(question) ? getKnowledgePack() : [],
@@ -290,7 +290,7 @@ export async function findPublicSwarmsyKnowledge(question, { exactSubject = fals
     return pending.get(source.path);
   }
 
-  if (records.length) {
+  if (answerDirectly && records.length) {
     const query = describeKnowledgeQuestion(question);
     const detail = ['count', 'when', 'price', 'compare'].includes(query.intent);
     const active = query.followUp ? [] : selectKnowledgeSources(
