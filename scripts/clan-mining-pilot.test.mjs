@@ -2095,12 +2095,14 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   assert.match(prompts[0][0].content, /Eddie Stax, the GraffPUNKS wall keeper/);
   assert.ok(!visits.includes(editorial));
   fakeResponse = { reply: 'This links to the private material right here.', sources: [99] };
-  assert.deepEqual((await question({ npc: 'nomad-bears' })).data.sources, []);
+  assert.ok((await question({ npc: 'nomad-bears' })).data.sources.length > 0,
+    'an invalid provider citation falls back to grounded public records');
   assert.match(prompts[1][0].content, /Nine Toes Joe, the Bears scout/);
   fakeResponse = { reply: 'Open gk-master-canon now.', sources: [1] };
-  assert.deepEqual((await question()).data.sources, []);
+  assert.ok((await question()).data.sources.length > 0,
+    'an unsafe provider reply falls back to grounded public records');
   fakeResponse = undefined;
-  for (const npc of CANONICAL_FACTION_KEYS.slice(0, 8)) {
+  for (const npc of CANONICAL_FACTION_KEYS.slice(0, 6)) {
     assert.equal((await question({ npc, question: 'Hello' })).status, 200);
   }
   const competing = await Promise.all([question(), question({ npc: 'nomad-bears' })]);
@@ -2185,15 +2187,19 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   assert.deepEqual(unlisted.data.sources.map(source => source.path), [artifactPage]);
   assert.ok(!visits.includes(editorial));
   hermesStatus = 307;
-  assert.equal((await question({}, { id: '998' })).status, 503, 'gateway redirects are not followed');
+  assert.equal((await question({}, { id: '998' })).status, 200,
+    'gateway redirects are not followed and the local grounded backup answers');
   settings.hermesUrl = hermesUrl.replace('https:', 'http:');
-  assert.equal((await question()).status, 404, 'inference is disabled without HTTPS');
+  assert.equal((await question({}, { id: '997' })).status, 200,
+    'local chat remains available when inference is disabled without HTTPS');
   settings.hermesUrl = hermesUrl;
   settings.hermesToken = '';
-  assert.equal((await question()).status, 404, 'inference is disabled without a gateway token');
+  assert.equal((await question({}, { id: '996' })).status, 200,
+    'local chat remains available without a gateway token');
   settings.hermesToken = 'test-only-token';
   settings.loreEnabled = 'false';
-  assert.equal((await question()).status, 404);
+  assert.equal((await question({}, { id: '995' })).status, 404,
+    'the explicit chat feature flag still closes the whole surface');
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {
@@ -2276,7 +2282,7 @@ test('Waterfront admission admits only verified members into nine exclusive, exp
   assert.match(response.headers.get('Cache-Control'), /private.*no-store/);
 });
 
-test('Gemini lore routes confident site lookups locally and refunds unsuccessful upstream replies', async t => {
+test('Gemini lore routes confident site lookups locally and falls back cleanly when upstream fails', async t => {
   const { answerClanLeaderLore } = await import('../workers/moonboys-api/shared/clan-leader-lore.js?gemini-grounding-test');
   const { db, sql } = fixture(t);
   sql.exec(newerMigration('130_clan_leader_lore'));
@@ -2320,20 +2326,28 @@ test('Gemini lore routes confident site lookups locally and refunds unsuccessful
     if (target.pathname === '/sitemap.xml') return new Response('');
     if (target.pathname === '/js/leader-lore-sources.json') return Response.json([]);
     if (target.pathname === '/wiki/posh-bear.html') return new Response('<main><p>' + excerpt + '</p></main>');
+    if (['/wiki/eddie-stax.html', '/wiki/graffpunks.html', '/battle-chamber/factions/graffpunks.html'].includes(target.pathname)) {
+      return new Response('<main><p>Eddie Stax keeps GraffPUNKS walls and stories moving across the Waterfront.</p></main>');
+    }
     return new Response(null, { status: 404 });
   });
-  assert.equal((await ask('Who is Posh Bear?')).reply, excerpt);
+  assert.match((await ask('Who is Posh Bear?')).reply, new RegExp(excerpt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
   assert.equal(calls, 0);
   assert.equal(usage(), 1);
-  await assert.rejects(ask('How can I fix a computer with a blank screen?'), /lore_gemini_unavailable/);
-  assert.equal(usage(), 1, 'a failed provider call preserves the earlier local charge');
+  const offline = await ask('How can I fix a computer with a blank screen?');
+  assert.match(offline.reply, /public Moonboys records/);
+  assert.doesNotMatch(offline.reply, /keeps GraffPUNKS walls|walls and stories moving/i,
+    'persona background is not presented as evidence for an unrelated question');
+  assert.deepEqual(offline.sources, []);
+  assert.equal(usage(), 2, 'a delivered deterministic fallback uses the shared chat allowance');
   response = 'success';
   const answer = await ask('Who is Steve Davis?');
   assert.match(answer.reply, /six-time world snooker champion/);
   assert.deepEqual(answer.sources, [{ url: uri, title: 'Reference' }]);
   assert.equal(answer.search_suggestions, '<p>Search suggestions</p>');
-  assert.equal(usage(), 2);
+  assert.equal(usage(), 3);
   response = 'invalid';
-  await ask('How does a computer boot?');
-  assert.equal(usage(), 2, 'invalid replies refund exactly one question');
+  const invalid = await ask('How does a computer boot?');
+  assert.match(invalid.reply, /public Moonboys records/);
+  assert.equal(usage(), 4, 'an invalid provider reply is replaced by the deterministic fallback');
 });

@@ -54,21 +54,24 @@ export function clanLeaderQuestionError(error) {
 
 export function clanLeaderSourceLinks(entries, suggestions) {
   const result = document.createDocumentFragment();
-  const sources = document.createElement('ul');
+  const sources = document.createElement('p');
+  sources.className = 'clan-leader-records';
+  sources.append('From the Waterfront records: ');
+  let count = 0;
   for (const { title, path, url } of entries ?? []) {
     const external = typeof url === 'string' ? URL.parse(url) : null;
     const local = typeof path === 'string' && /^\/(?!\/)[\w/.~-]*$/.test(path);
     if (!local && (external?.protocol !== 'https:' || external.username || external.password)) continue;
-    const item = document.createElement('li');
+    if (count) sources.append(' · ');
     const link = document.createElement('a');
     link.href = local ? path : external.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = local ? title : 'Web source · ' + title;
-    item.append(link);
-    sources.append(item);
+    link.textContent = local ? title : title + ' on the wider web';
+    sources.append(link);
+    count++;
   }
-  if (sources.childElementCount) result.append(sources);
+  if (count) result.append(sources);
   if (typeof suggestions === 'string' && suggestions.length > 0 && suggestions.length <= 24000) {
     const frame = document.createElement('iframe');
     frame.title = 'Google Search suggestions';

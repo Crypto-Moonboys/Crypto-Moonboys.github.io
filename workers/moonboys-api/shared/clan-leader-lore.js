@@ -59,7 +59,10 @@ function geminiEndpoint(env) {
 }
 
 export function clanLeaderLoreEnabled(env) {
-  return env.CLAN_LEADER_LORE_PROVIDER === 'gemini' ? geminiEndpoint(env) !== null : hermesEndpoint(env) !== null;
+  // The feature flag owns the chat surface. Provider credentials only add the
+  // optional open-ended layer; local site and canon answers stay available
+  // when that provider is missing or temporarily unavailable.
+  return env.CLAN_LEADER_LORE_ENABLED === 'true';
 }
 
 async function generateLore(env, endpoint, messages, gemini, search) {
@@ -447,13 +450,75 @@ const LOCAL_REPLIES = [
   [/^(?:how many (?:chat |lore )?questions (?:do i get|can i ask)|what is (?:my |the )?(?:chat|lore) limit)$/, 'You get 10 chat questions total across all faction leaders per UTC day, plus one free slowdown.'],
   [/^(?:thanks|thank you|cheers|much appreciated)(?: mate| friend)?$/, 'Anytime. See you on the Waterfront.'],
   [/^(?:bye|goodbye|see you|see ya|later)(?: mate| friend)?$/, 'Take care out there.'],
-  [/^(?:what can you do|what can i ask|how does (?:this |npc )?chat work)$/, 'Ask me about Moonboys lore, talk about whatever’s on your mind, or ask me to imagine a new story.'],
+  [/^(?:what can you do|what can i ask|how does (?:this |npc )?chat work)$/, 'Ask me about this website, its games, characters, factions or published lore. I’ll use the public Waterfront records first. Wider chat and new non-canon stories are available when the live chat provider is online.'],
+  [/^(?:what is this (?:site|website)|what is cryptomoonboys|what can i do (?:here|on this site)|how do i use (?:this |the )?(?:site|website))$/, 'This is the Crypto Moonboys creator world: public stories, character and faction pages, games, community tools and the Battle Chamber all meet here. The Wiki is the best place to explore the story, while the Games and Community pages are where you play and join in.'],
+  [/^(?:where (?:are|can i find) (?:the )?(?:games|arcade)|how do i (?:find|open|play) (?:the )?(?:games|arcade))$/, 'Open the Games area from the main navigation. That is the quickest route to Waterfront, Moonpet and the other playable builds.'],
+  [/^(?:what|which) games (?:are there|can i play|do you have|are on (?:the )?(?:site|website))$/, 'The Games area is the full playable directory. Waterfront is the shared Block Topia district, Moonpet is the long-term companion game, and the arcade lists the other live builds without mixing their scores or progress.'],
+  [/^(?:where (?:is|can i find) (?:the )?(?:wiki|lore|stories)|how do i (?:find|search|read) (?:the )?(?:wiki|lore|stories))$/, 'Open Wiki Search to look up a name or subject, or enter the Wiki from the main navigation to browse the published stories.'],
+  [/^(?:how do i|how can i|where can i) (?:search|look up|find) (?:a |the )?(?:character|faction|page|subject)$/, 'Use Wiki Search and enter the exact character, faction, place or subject name. It searches the published public record rather than private drafts.'],
+  [/^(?:how do i|how can i|where do i) (?:log in|login|sign in|connect telegram)$/, 'Use the Telegram sign-in button on a member area. The site verifies that signed identity before opening private community actions.'],
+  [/^(?:do i need|what is) (?:a )?(?:password|email login|account password)$/, 'No site password is needed for member areas. Use the Telegram sign-in flow so the site can verify the same community identity without storing a separate password.'],
+  [/^(?:where (?:is|can i find)|how do i open) (?:my )?(?:moonboy|profile|my moonboy)$/, 'Open My Moonboy from the member area to see the identity, faction and progression attached to your verified account.'],
+  [/^(?:what is|how does|where is) (?:the )?moonpet(?: work)?$/, 'Moonpet is the long-term companion game. Care, activities, home progress and journeys are saved to your verified account; open it from Games or its Telegram Mini App entry.'],
+  [/^(?:what is|how does|where is) (?:the )?(?:battle chamber|faction war|crew operations)(?: work)?$/, 'Battle Chamber is the faction operations area. Join one faction, complete its operation, bank verified progress and follow the UTC crew standings there.'],
+  [/^(?:where (?:is|can i find)|how do i open) (?:the )?(?:community|telegram|group|gkniftyheads)$/, 'Open Community for factions and shared operations. The Telegram community link takes you to GKniftyHEADS for the live group side of the project.'],
+  [/^(?:what is|how does) (?:the )?(?:marketcap|market cap|collection ticker|ticker)(?: work)?$/, 'The collection ticker shows the site’s tracked WAX collections with current WAX and USD market values. It is a live market display, not a promise about price or future value.'],
+  [/^(?:how do i|how can i|where can i) (?:buy|view|find) (?:a |the )?(?:moonboy|nft|nfts|collection)$/, 'Use the collection and character pages to identify the correct Moonboys or Graffiti Kings collection, then follow the listed marketplace link. Check the collection name before buying; the site does not guarantee market value.'],
+  [/^(?:how do i|how can i) (?:turn on|turn off|mute|unmute) (?:the )?(?:radio|music|sound|sfx|game sounds?)$/, 'Games keep radio and sound effects under separate controls. They begin muted until you start or enable them, and you can switch either one off again inside the game.'],
+  [/^(?:what is|who is) swarmsy$/, 'SWARMSY is the creator and storyteller supporting Moonboys identities, plans, stories and connected worlds. The public Wiki Search handles published-site research; the separate member chat and PC project have different access and data.'],
 ];
 
+const DETERMINISTIC_OPENINGS = {
+  'all-city-bulls': 'Straight answer from the public record:',
+  'nomad-bears': 'The route through the public record says this:',
+  'hard-fork-rockers': 'I checked the working version, not the rumour:',
+  'rugpull-miners': 'The public record and receipts say this:',
+  'crypto-moongirls': 'The published record is clear on this:',
+  'blockchain-furies': 'Here is what the public evidence supports:',
+  graffpunks: 'The mark left in the public record says this:',
+  'crypto-stoned-boys': 'The quiet detail in the public record is this:',
+  blockstars: 'Here is the part already on the public record:',
+};
+
+function deterministicGroundedReply(npc, excerpts) {
+  const source = excerpts[0];
+  if (!source?.excerpt) return null;
+  const clean = source.excerpt
+    .replace(/^\s{0,3}(?:#{1,6}|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
+    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (clean.length < 30) return null;
+  const sentences = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [clean];
+  let evidence = '';
+  for (const [index, sentence] of sentences.entries()) {
+    const next = (evidence + ' ' + sentence.trim()).trim();
+    if (next.length > 650) break;
+    evidence = next;
+    if (evidence.length >= 180 || index >= 1) break;
+  }
+  if (!evidence) evidence = clean.slice(0, 640).replace(/\s+\S*$/u, '') + '…';
+  return {
+    ok: true,
+    reply: `${DETERMINISTIC_OPENINGS[npc]} ${evidence}`,
+    sources: [{ path: source.path, title: source.title }],
+    local: true,
+  };
+}
+
+function deterministicUnknown(leader) {
+  return {
+    ok: true,
+    reply: `I can’t pin that down from the public Moonboys records, and I won’t make it up. Try the exact name of a character, faction, game, place or website page and I’ll take another look. — ${leader.character}`,
+    sources: [],
+    local: true,
+  };
+}
+
 export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
-  const gemini = env.CLAN_LEADER_LORE_PROVIDER === 'gemini';
-  const endpoint = gemini ? geminiEndpoint(env) : hermesEndpoint(env);
-  if (!endpoint) return { error: 'leader_lore_closed', status: 404 };
+  if (!clanLeaderLoreEnabled(env)) return { error: 'leader_lore_closed', status: 404 };
+  const configuredGemini = env.CLAN_LEADER_LORE_PROVIDER === 'gemini';
+  const endpoint = configuredGemini ? geminiEndpoint(env) : hermesEndpoint(env);
+  const gemini = configuredGemini && endpoint !== null;
   const npc = typeof body?.npc === 'string' ? body.npc : '';
   const question = typeof body?.question === 'string' ? body.question.trim() : '';
   if (!Object.hasOwn(LEADERS, npc) || !question || question.length > 600) {
@@ -529,27 +594,31 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const earlierQuestions = overview ? [] : previous;
   const combined = [question, ...earlierQuestions].join(' ');
   const ownSources = [characterSource(leader), ...factionSources(npc, leader)];
-  let active;
+  let active = [];
   let brain;
   try {
     brain = await getBrainCatalog();
-    if (canonReply && !brain) return canonReply;
+    if (canonReply) return { ...canonReply, local: true };
     const catalog = overview ? [] : brain ? searchableBrainSources(brain) : await getCatalog();
     active = overview ? [MOONBOYS_OVERVIEW] : bestSources(catalog, question, previous);
-    const subject = gemini && normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
+    const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
     if (subject && terms(subject).length) {
       const matches = catalog.filter(source => localTitle(source) === localSubject(subject));
       if (matches.length === 1 && bestSources(catalog, question, []).includes(matches[0])) {
         const source = matches[0];
         const sourceText = await readBrainLore(source, brain).catch(() => '');
-        const local = localLookup(source, sourceText);
+        const local = deterministicGroundedReply(npc, [{ ...source, excerpt: localLookup(source, sourceText)?.reply }]);
         if (local) return local;
       }
     }
-  } catch (error) {
-    if (!gemini) throw error;
+  } catch {
+    if (canonReply) return { ...canonReply, local: true };
     active = [];
   }
+  // Persona and faction pages help the model keep its voice, but they are not
+  // evidence for an unrelated question. Deterministic fallback answers may
+  // only use sources selected by the question itself.
+  const relevantPaths = new Set(active.map(source => source.path));
   // Keep explicitly named documents first and reserve space for the character and faction references.
   if (gemini) {
     const background = overview ? ownSources.slice(0, 1) : ownSources;
@@ -562,10 +631,14 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
     return excerpt ? { ...source, excerpt } : null;
   }));
   if (!gemini && fetched.length && fetched.every(result => result.status === 'rejected')) {
-    throw new Error('lore_sources_unavailable');
+    return deterministicUnknown(leader);
   }
   const excerpts = fetched.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
-  if ((!excerpts.length && !gemini) || (overview && !excerpts.some(source => source.path === MOONBOYS_OVERVIEW.path))) return { ok: true, reply: UNKNOWN, sources: [] };
+  const deterministic = deterministicGroundedReply(npc, excerpts.filter(source => relevantPaths.has(source.path)));
+  if (!endpoint) return deterministic ?? deterministicUnknown(leader);
+  if ((!excerpts.length && !gemini) || (overview && !excerpts.some(source => source.path === MOONBOYS_OVERVIEW.path))) {
+    return deterministic ?? deterministicUnknown(leader);
+  }
   const modeInstruction = gemini
     ? 'For questions beyond the local references, use Google Search when it is available and useful, especially for current facts, troubleshooting and high-stakes topics. Never put personal identifiers or secrets in search queries. For public Moonboys brand facts, look for the official site first and distinguish independent coverage from official lore. For general questions, answer the actual question as a helpful chatbot. For medical, legal and other high-stakes topics, give safe general information and recommend qualified help when appropriate. For established fictional canon use only the numbered public excerpts. Check whether each question asks about established Moonboys canon before choosing the mode. Missing evidence never turns a canon question into fiction. Choose the mode by the visitor’s intent. Use chat for small talk, advice, opinions, real-world brand and product facts, and general questions. Engage directly and answer helpfully in character without claiming that you searched the wider web. Use canon for factual Moonboys lore and cite public source IDs. If the sources do not establish the answer, say what is uncertain. Use fiction whenever the visitor asks you to invent, develop, roleplay or continue a story, scenario, character or alternate history. Infer intent from the wording and recent turns, without requiring a special phrase. For fiction, develop the premise with specific details, motives or consequences in up to 450 words. Use source IDs only for the canon that informed the scene. For chat and canon, keep the answer proportionate to the question. Return the chosen mode in the JSON mode field.'
     : 'Answer in up to 120 words. If the evidence is insufficient, return an empty sources list.';
@@ -589,7 +662,11 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   let generated;
   let accepted = false;
   try {
-    generated = await generateLore(env, endpoint, messages, gemini, search);
+    try {
+      generated = await generateLore(env, endpoint, messages, gemini, search);
+    } catch {
+      return deterministic ?? deterministicUnknown(leader);
+    }
     const content = gemini ? generated?.text : generated;
     let output = null;
     if (typeof content === 'string') {
@@ -602,7 +679,7 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
     if (!reply || !['chat', 'canon', 'fiction'].includes(mode) || reply.length > (gemini ? 4000 : 1500) ||
         ((mode === 'canon' || overview) && (mode !== 'canon' || !ids.length)) || ids.some(id => !Number.isInteger(id) || id < 1 || id > excerpts.length) ||
         EDITORIAL_REFERENCE.test(reply) || UNPUBLISHED_OUTCOME.test(reply) || /https?:\/\//i.test(reply)) {
-      return null;
+      return deterministic ?? deterministicUnknown(leader);
     }
     const visibleReply = mode === 'fiction' ? 'Non-canon fiction\n\n' + reply : reply;
     const answer = { ok: true, reply: visibleReply, sources: ids.slice(0, 4).map(id => {

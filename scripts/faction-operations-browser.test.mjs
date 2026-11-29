@@ -2611,6 +2611,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await bubble.getByRole('button', { name: 'More info' }).click();
     const full = page.getByRole('dialog', { name: 'Nine Toes Joe · Reply' });
     await full.getByText(longReply, { exact: true }).waitFor();
+    await full.getByText(/From the Waterfront records:/).waitFor();
     assert.equal(await full.getByRole('link', { name: 'Crypto Moonboys' }).getAttribute('href'), '/wiki/crypto-moonboys.html');
     await full.getByRole('button', { name: 'Close full reply' }).click();
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
