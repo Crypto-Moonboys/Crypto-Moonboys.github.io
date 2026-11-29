@@ -625,20 +625,24 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   try {
     brain = await getBrainCatalog();
     if (canonReply) return { ...canonReply, local: true };
-    const knowledgeRecords = await getKnowledgePack();
-    const baseCatalog = brain ? searchableBrainSources(brain) : await getCatalog();
-    const catalog = overview ? [] : brain
-      ? enrichKnowledgeCatalog(baseCatalog, knowledgeRecords)
-      : mergeKnowledgeCatalog(baseCatalog, knowledgeRecords);
-    active = overview ? [MOONBOYS_OVERVIEW] : bestSources(catalog, question, previous);
-    const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
-    if (subject && terms(subject).length) {
-      const matches = catalog.filter(source => localTitle(source) === localSubject(subject));
-      if (matches.length === 1 && bestSources(catalog, question, []).includes(matches[0])) {
-        const source = matches[0];
-        const sourceText = await readBrainLore(source, brain).catch(() => '');
-        const local = deterministicGroundedReply(npc, [{ ...source, text: sourceText }], question, earlierQuestions);
-        if (local) return local;
+    if (overview) {
+      active = [MOONBOYS_OVERVIEW];
+    } else {
+      const knowledgeRecords = await getKnowledgePack();
+      const baseCatalog = brain ? searchableBrainSources(brain) : await getCatalog();
+      const catalog = brain
+        ? enrichKnowledgeCatalog(baseCatalog, knowledgeRecords)
+        : mergeKnowledgeCatalog(baseCatalog, knowledgeRecords);
+      active = bestSources(catalog, question, previous);
+      const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
+      if (subject && terms(subject).length) {
+        const matches = catalog.filter(source => localTitle(source) === localSubject(subject));
+        if (matches.length === 1 && bestSources(catalog, question, []).includes(matches[0])) {
+          const source = matches[0];
+          const sourceText = await readBrainLore(source, brain).catch(() => '');
+          const local = deterministicGroundedReply(npc, [{ ...source, text: sourceText }], question, earlierQuestions);
+          if (local) return local;
+        }
       }
     }
   } catch {

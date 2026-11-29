@@ -2276,6 +2276,31 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
     'the explicit chat feature flag still closes the whole surface');
 });
 
+test('Moonboys overview remains available when the public catalogs are unavailable', async t => {
+  const { answerClanLeaderLore } = await import('../workers/moonboys-api/shared/clan-leader-lore.js?overview-catalog-outage-test');
+  const { db, sql } = fixture(t);
+  sql.exec(newerMigration('130_clan_leader_lore'));
+  const visits = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    const target = new URL(url);
+    visits.push(target.pathname);
+    if (target.pathname === '/brain-feed/index.json') return new Response(null, { status: 404 });
+    if (target.pathname === '/wiki/crypto-moonboys.html') {
+      return new Response(readFileSync(new URL('../wiki/crypto-moonboys.html', import.meta.url), 'utf8'));
+    }
+    if (['/js/wiki-index.json', '/sitemap.xml', '/js/leader-lore-sources.json'].includes(target.pathname)) {
+      return new Response(null, { status: 503 });
+    }
+    return new Response(null, { status: 404 });
+  });
+  const result = await answerClanLeaderLore({ DB: db, CLAN_LEADER_LORE_ENABLED: 'true' }, '101', {
+    npc: 'graffpunks', question: 'What is the Moonboys brand?', recent_turns: [],
+  }, new Date('2026-11-24T00:00:00Z'));
+  assert.match(result.reply, /Crypto Moonboys brand/);
+  assert.deepEqual(result.sources.map(source => source.path), ['/wiki/crypto-moonboys.html']);
+  assert.ok(!visits.includes('/js/wiki-index.json'), 'overview retrieval does not depend on the catalog index');
+});
+
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {
   const db = await localD1(t);
   await db.prepare(newerMigration('131_waterfront_seats')).run();
