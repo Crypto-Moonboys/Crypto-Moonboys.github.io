@@ -388,16 +388,38 @@
 
   let bugRequestId;
   let bugReportController;
+  let bugPagePrefillApplied = false;
 
   function resetBugReport() {
     bugReportController?.abort();
     bugReportController = null;
     bugRequestId = undefined;
+    bugPagePrefillApplied = false;
     byId('mm-bug-form')?.reset();
     if (byId('mm-bug-report')) byId('mm-bug-report').open = false;
     if (byId('mm-bug-status')) byId('mm-bug-status').textContent = '';
     const submit = byId('mm-bug-form')?.querySelector('button[type="submit"]');
     if (submit) submit.disabled = false;
+  }
+
+  function requestedBugPage() {
+    const value = new URLSearchParams(window.location.search).get('bug_page') || '';
+    return /^\\/wiki\\/[a-z0-9]+(?:-[a-z0-9]+)*\\.html$/.test(value) ? value : '';
+  }
+
+  function openRequestedBugReport() {
+    if (bugPagePrefillApplied || privatePanel.hidden) return;
+    const page = requestedBugPage();
+    if (!page) return;
+    const field = byId('mm-bug-page');
+    const details = byId('mm-bug-report');
+    if (!field || !details) return;
+    field.value = page;
+    details.open = true;
+    bugPagePrefillApplied = true;
+    if (window.location.hash === '#mm-bug-report') {
+      details.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
 
   async function submitBugReport(event) {
@@ -597,6 +619,7 @@
     gatePanel.hidden = true;
     privatePanel.hidden = false;
     render();
+    openRequestedBugReport();
     if (wasHidden) {
       const section = byId(window.location.hash.slice(1));
       if (section?.parentElement === privatePanel && section.matches('section')) {
