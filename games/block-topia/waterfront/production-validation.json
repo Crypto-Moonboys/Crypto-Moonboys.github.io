@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 12,
-  "attempt": 1,
-  "testedBase": "8dc31fcd24fd2411956f2ed8be6ee3ffcb929cea",
-  "generatedAt": "2026-11-28T23:53:04.790Z",
+  "round": 13,
+  "attempt": 3,
+  "testedBase": "d779817bb00221490def0ea2eb8d54cbdfcad1a0",
+  "generatedAt": "2026-11-29T00:23:31.925Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "70dc5a",
-    "desktopChecksum": "fbdbfffc",
-    "mobileChecksum": "fbdbfffc",
+    "baselineChecksum": "fbdbfffc",
+    "desktopChecksum": "c1dc3800",
+    "mobileChecksum": "c1dc3800",
     "viewports": {
       "desktop": [
         1440,
@@ -23,21 +23,21 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 791870
+        "bytes": 791822
       },
       {
         "name": "candidate-mobile.png",
-        "bytes": 76310
+        "bytes": 76299
       }
     ],
     "proposal": {
-      "x": 27,
-      "y": 25,
+      "x": 35,
+      "y": 29,
       "zone": "south-point",
-      "asset": "furniture-8",
-      "class": "furniture",
+      "asset": "tree-3",
+      "class": "tree",
       "purpose": "Open shoreline lookout and promenade without blocking the water edge.",
-      "playerBenefit": "Adds a tall furniture piece to enhance visual interest and usability of the promenade while maintaining open water views and adhering to spacing and variety rules."
+      "playerBenefit": "Players gain a visually balanced, accessible shoreline feature with a tree and furniture elements that enhance the promenade experience without obstructing the water view."
     }
   },
   "ledgerBefore": {
@@ -369,6 +369,14 @@
         "class": "furniture",
         "source": "automated",
         "zone": "southwest-park"
+      },
+      {
+        "x": 27,
+        "y": 25,
+        "asset": "furniture-8",
+        "class": "furniture",
+        "source": "automated",
+        "zone": "south-point"
       }
     ],
     "zones": {
@@ -402,12 +410,14 @@
         "complete": false
       },
       "south-point": {
-        "count": 1,
+        "count": 2,
         "classes": {
-          "flowers": 1
+          "flowers": 1,
+          "furniture": 1
         },
         "assets": {
-          "flowers-2": 1
+          "flowers-2": 1,
+          "furniture-8": 1
         },
         "complete": false
       },
@@ -434,7 +444,7 @@
       }
     },
     "recentClasses": [
-      "flowers",
+      "furniture",
       "furniture"
     ],
     "complete": false
