@@ -333,3 +333,50 @@ test('finds a template among 6,000 records by reading only its verified shard', 
   })), env(), cors);
   assert.equal((await missing.json()).canon, 'unavailable');
 });
+
+test('signed-in SPARKY answers pack facts locally and carries the question to upstream follow-ups', async context => {
+  const path = '/wiki/waterfront-roamers.html';
+  const title = 'Waterfront Roamers';
+  const kind = 'page';
+  const record = JSON.stringify({ path, title, kind, body: 'There are 26 roamers on the Waterfront.' });
+  const sha256 = createHash('sha256').update(record).digest('hex');
+  const upstream = context.mock.fn(async options => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.message, 'Tell me more about them.\n\nPrevious question in this chat: How many roamers are on the Waterfront?');
+    assert.equal(body.searchCanon, true);
+    assert.deepEqual(body.sources, [{ title, url: origin + path, excerpt: 'There are 26 roamers on the Waterfront.' }]);
+    return Response.json({ reply: 'The roster has 26 roamers.' });
+  });
+  const fetch = context.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (new URL(url).origin === 'https://swarmsy.cryptomoonboys.com') return upstream(options);
+    if (url === origin + '/js/waterfront-deterministic-knowledge.json') return Response.json({
+      schema_version: 1,
+      records: [{ path, title, description: '', aliases: ['Waterfront Roster'], tags: [],
+        category: 'Lore', authority: 2, sections: [] }],
+    });
+    if (url === origin + '/brain-feed/index.json') return Response.json({
+      schema_version: 1, revision: '1'.repeat(40),
+      records: [{ path, title, description: '', kind, sha256, bytes: Buffer.byteLength(record) }],
+    });
+    if (url === origin + '/brain-feed/records/' + sha256 + '.json') return new Response(record);
+    throw new Error('Unexpected upstream fetch');
+  });
+  const message = 'How many roamers are on the Waterfront?';
+  const unsigned = await handleSwarmsyWebChat(request(chat({ message, telegram_auth: {} })), env(), cors);
+  assert.equal(unsigned.status, 401);
+  assert.equal(fetch.mock.callCount(), 0);
+  const response = await handleSwarmsyWebChat(request(chat({ message })), env(), cors);
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.match(data.reply, /26 roamers/);
+  assert.equal(data.canon, 'found');
+  assert.equal(data.local, true);
+  assert.deepEqual(data.sources, [{ title, url: origin + path }]);
+  assert.equal(upstream.mock.callCount(), 0);
+  const followUp = await handleSwarmsyWebChat(request(chat({
+    message: 'Tell me more about them.', local_question: message,
+  })), env(), cors);
+  assert.equal(followUp.status, 200);
+  assert.equal((await followUp.json()).reply, 'The roster has 26 roamers.');
+  assert.equal(upstream.mock.callCount(), 1);
+});

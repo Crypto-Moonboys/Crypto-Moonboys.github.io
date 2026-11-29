@@ -268,13 +268,48 @@ function searchableBrainSources(brain) {
   return [...brain.values()].filter(({ path }) => !path.startsWith(NFT_TEMPLATE_INDEX));
 }
 
-export async function findPublicSwarmsySources(question, { exactSubject = false } = {}) {
-  const brain = await getBrainCatalog();
+export function isSwarmsyKnowledgeQuestion(question) {
+  return question.length <= 600 && /^(?:please )?(?:who|what|where|when|which|how many|how much|compare|tell me about|explain|describe|summari[sz]e)\b/i.test(question);
+}
+
+export async function findPublicSwarmsyKnowledge(question, { exactSubject = false, answerDirectly = true } = {}) {
+  const [brain, records] = await Promise.all([
+    getBrainCatalog(),
+    isSwarmsyKnowledgeQuestion(question) ? getKnowledgePack() : [],
+  ]);
   const currentCanon = canon[0];
-  const catalog = brain ? searchableBrainSources(brain) : (await getCatalog()).filter(({ path }) =>
+  const base = brain ? searchableBrainSources(brain) : (await getCatalog()).filter(({ path }) =>
     /^\/wiki\/[a-z0-9-]+\.html$/.test(path) || path === currentCanon.path);
-  const subject = normal(question).replace(/^(?:(?:what|who|where|when|which) (?:is|are|was|were)|tell me about|explain) (?:the )?/, '');
-  const candidates = exactSubject ? catalog.filter(source => localTitle(source) === localSubject(subject)) : catalog;
+  const subject = normal(question).replace(/^(?:please )?(?:(?:what|who|where|when|which) (?:is|are|was|were)|tell me about|explain|describe|summari[sz]e) (?:the )?/, '');
+  const catalog = enrichKnowledgeCatalog(base, records);
+  const pending = new Map();
+  function readSource(source) {
+    if (!pending.has(source.path)) {
+      pending.set(source.path, readBrainLore(source, brain?.has(source.path) ? brain : null));
+    }
+    return pending.get(source.path);
+  }
+
+  if (answerDirectly && records.length) {
+    const query = describeKnowledgeQuestion(question);
+    const detail = ['count', 'when', 'price', 'compare'].includes(query.intent);
+    const active = query.followUp ? [] : selectKnowledgeSources(
+      mergeKnowledgeCatalog(base, records), question, query, [],
+    ).filter(source => publicDocument(source.path) && (detail || query.path || matchesKnowledgeSubject(source, subject)));
+    const groups = await Promise.allSettled(active.map(async source =>
+      extractKnowledgeEvidence(source, await readSource(source), question, [], { query })));
+    const direct = composeKnowledgeReply('', groups.flatMap(result =>
+      result.status === 'fulfilled' ? [result.value] : []), query.intent, { inlineSource: false });
+    if (direct) {
+      return { answer: direct.reply, sources: direct.sources.map(({ title, path }) => ({ title, url: SITE + path })) };
+    }
+    if (!query.followUp && detail && mentionsKnowledgeSubject(records, question)) {
+      return { answer: 'I couldn’t verify that detail in the published records. Can you name the exact page or subject?', sources: [] };
+    }
+  }
+  const candidates = exactSubject
+    ? catalog.filter(source => localTitle(source) === localSubject(subject) || matchesKnowledgeSubject(source, subject))
+    : catalog;
   const ranked = bestSources(candidates, question, []);
   const overview = !exactSubject && isMoonboysOverviewQuestion(question)
     ? candidates.find(({ path }) => path === MOONBOYS_OVERVIEW.path) : null;
@@ -283,14 +318,14 @@ export async function findPublicSwarmsySources(question, { exactSubject = false 
     ? [preferred, ...ranked.filter(source => source !== preferred)].slice(0, 3)
     : ranked.slice(0, 3);
   const results = await Promise.allSettled(selected.map(async source => {
-    const excerpt = loreExcerpt(source, await readBrainLore(source, brain), question).slice(0, 1800);
+    const excerpt = loreExcerpt(source, await readSource(source), question).slice(0, 1800);
     if (!excerpt) return null;
     return { title: source.title.slice(0, 160), url: SITE + source.path, excerpt };
   }));
   if (brain && results.length && results.every(result => result.status === 'rejected')) {
     throw new Error('brain_records_unavailable');
   }
-  return results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+  return { sources: results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []) };
 }
 
 async function readPublic(path, maxBytes, { rejectNoindex = false, fresh = false, missingOk = false, immutable = false } = {}) {
@@ -536,6 +571,17 @@ function deterministicUnknown(leader) {
   };
 }
 
+function selectKnowledgeSources(catalog, question, query, previous) {
+  if (query.path) return catalog.filter(source => source.path === query.path);
+  if (query.intent === 'compare') {
+    return query.subjects.flatMap(subject => catalog.filter(source => matchesKnowledgeSubject(source, subject)).slice(0, 2));
+  }
+  if (query.game) {
+    return catalog.filter(source => source.path.startsWith('/games/') && matchesKnowledgeSubject(source, query.game)).slice(0, 2);
+  }
+  return bestSources(catalog, question, query.followUp ? previous : []);
+}
+
 export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
   if (!clanLeaderLoreEnabled(env)) return { error: 'leader_lore_closed', status: 404 };
   const configuredGemini = env.CLAN_LEADER_LORE_PROVIDER === 'gemini';
@@ -635,18 +681,7 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const catalog = overview ? [] : mergeKnowledgeCatalog(
     brain ? searchableBrainSources(brain) : await getCatalog({ allowPartial: true }), records,
   );
-  let active;
-  if (overview) {
-    active = [MOONBOYS_OVERVIEW];
-  } else if (query.path) {
-    active = catalog.filter(source => source.path === query.path);
-  } else if (query.intent === 'compare') {
-    active = query.subjects.flatMap(subject => catalog.filter(source => matchesKnowledgeSubject(source, subject)).slice(0, 2));
-  } else if (query.game) {
-    active = catalog.filter(source => source.path.startsWith('/games/') && matchesKnowledgeSubject(source, query.game)).slice(0, 2);
-  } else {
-    active = bestSources(catalog, question, query.followUp ? earlierQuestions : []);
-  }
+  const active = overview ? [MOONBOYS_OVERVIEW] : selectKnowledgeSources(catalog, question, query, earlierQuestions);
   const siteQuestion = overview || !!query.path ||
     /\b(?:crypto moonboys?|cryptomoonboys|moonboys|waterfront|block topia|ninth berth|gkniftyheads|graffpunks|swarmsy|moonpet)\b/.test(normalized) ||
     mentionsKnowledgeSubject(catalog, query.followUp ? [question, ...earlierQuestions.slice(-1)].join(' ') : question);

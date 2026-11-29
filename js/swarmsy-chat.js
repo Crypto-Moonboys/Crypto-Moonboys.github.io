@@ -25,6 +25,7 @@
   let owner = null;
   let conversationId = null;
   let templateContext = null;
+  let localQuestion = null;
   let active = null;
   let authProbe = 0;
 
@@ -33,6 +34,7 @@
     active = null;
     conversationId = owner ? crypto.randomUUID() : null;
     templateContext = null;
+    localQuestion = null;
     log.replaceChildren();
     input.value = '';
     canon.checked = false;
@@ -195,6 +197,7 @@
         body: JSON.stringify({
           message, conversation_id: id, public_canon: publicCanon, telegram_auth: auth,
           template_context: templateContext,
+          ...(localQuestion ? { local_question: localQuestion } : {}),
         }),
       });
       const result = await response.json();
@@ -207,6 +210,7 @@
       if (!response.ok || typeof result?.reply !== 'string') throw new Error(result?.error);
       appendTurn('assistant', result.reply, Array.isArray(result.sources) ? result.sources : []);
       templateContext = result.template_context ?? null;
+      localQuestion = result.local === true ? message : null;
       input.value = '';
       starters.hidden = true;
       status.textContent = result.canon === 'unavailable' ? 'No verified public canon sources found for this question.' : '';

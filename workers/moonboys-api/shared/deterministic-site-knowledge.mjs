@@ -38,7 +38,8 @@ export function knowledgeTerms(value, limit = 32) {
   for (const raw of knowledgeNormal(value).split(' ')) {
     if (!raw || STOP_WORDS.has(raw)) continue;
     const word = stemToken(raw);
-    if ((word.length < 2 && !/^\d$/.test(word)) || seen.has(word)) continue;
+    // X distinguishes published identities such as HODL X Warriors.
+    if ((word.length < 2 && !/^[x\d]$/.test(word)) || seen.has(word)) continue;
     seen.add(word);
     result.push(word);
     if (result.length >= limit) break;
@@ -463,13 +464,13 @@ function selectEvidence(groups, intent) {
   return selected;
 }
 
-export function composeKnowledgeReply(opening, groups, intent) {
+export function composeKnowledgeReply(opening, groups, intent, { inlineSource = true } = {}) {
   const selected = selectEvidence(groups, intent);
   if (!selected.length || (intent === 'compare' && new Set(selected.map(item => item.source.path)).size < 2)) return null;
   let evidence;
   if (intent === 'compare') {
     evidence = selected.map(item => `${item.source.title}: ${item.sentence}`).join(' ');
-  } else if (selected.length === 1) {
+  } else if (inlineSource && selected.length === 1) {
     evidence = `${selected[0].source.title} records this: ${selected[0].sentence}`;
   } else {
     evidence = selected.map(item => item.sentence).join(' ');

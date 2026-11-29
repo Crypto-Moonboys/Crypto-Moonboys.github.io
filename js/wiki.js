@@ -35,6 +35,8 @@ let WIKI_INDEX_LOAD_STATE = 'idle';
 let wikiIndexRequest;
 let arcadeSearchEntries = [];
 let arcadeSearchRequest;
+let searchAliasRequest;
+const searchAliases = new Map();
 
 const SEARCH_DESTINATIONS = [
   { url: '/wiki/crypto-moonboys.html', names: ['Crypto Moonboys', 'Moonboys', 'Moonboy', 'Crypto Moonboys lore'] },
@@ -191,6 +193,27 @@ async function loadArcadeSearchEntries() {
     arcadeSearchEntries = [...games.values()];
   } catch (error) {
     console.warn('[wiki.js] Arcade search entries unavailable:', error);
+  }
+}
+
+async function loadSearchAliases() {
+  try {
+    const response = await fetch(getDerivedJsonUrl('waterfront-deterministic-knowledge.json'));
+    if (!response.ok) return;
+    const pack = await response.json();
+    if (pack?.schema_version !== 1 || !Array.isArray(pack.records) || pack.records.length > 2000) return;
+    for (const record of pack.records) {
+      if (typeof record?.path !== 'string' || !Array.isArray(record.aliases)) continue;
+      for (const alias of record.aliases.slice(0, 40)) {
+        if (typeof alias !== 'string' || alias.length > 160) continue;
+        const key = normalizeEntityKey(alias);
+        if (!key) continue;
+        if (!searchAliases.has(key)) searchAliases.set(key, new Set());
+        searchAliases.get(key).add(record.path);
+      }
+    }
+  } catch (error) {
+    console.warn('[wiki.js] Search aliases unavailable:', error);
   }
 }
 
@@ -505,7 +528,11 @@ function selectSearchMatches(query, options) {
     ...arcadeSearchEntries.map(({ url, title }) => ({ url, names: [title] })),
   ].filter(({ url }) => entriesByUrl.has(url));
   const key = normalizeEntityKey(q);
-  const preferred = destinations.find(({ names }) => names.some(name => normalizeEntityKey(name) === key));
+  // Only promote aliases that resolve uniquely within the published search index.
+  const aliasMatches = [...(searchAliases.get(key) ?? [])].filter(url => entriesByUrl.has(url));
+  const preferredDestination = destinations.find(({ names }) => names.some(name => normalizeEntityKey(name) === key));
+  const preferredAlias = !preferredDestination && aliasMatches.length === 1 ? { url: aliasMatches[0] } : undefined;
+  const preferred = preferredDestination ?? preferredAlias;
 
   const meaningfulQuery = meaningfulQueryTokens.join(' ');
   const allScored = Array.from(entriesByUrl.values(), item => {
@@ -529,7 +556,7 @@ function selectSearchMatches(query, options) {
     }
   }
 
-  if (!scored.length && allowPartialFallback) {
+  if (!scored.length && allowPartialFallback && !preferredAlias) {
     usedPartialFallback = true;
     scored = allScored.filter(r => r.queryScore > 0);
     if (meaningfulQueryTokenCount >= 3) {
@@ -801,6 +828,7 @@ function bindSearchControls() {
   function requestSearchData(query) {
     if (!query.trim()) return;
     startSearchIndex();
+    if (searchInput) searchAliasRequest ??= loadSearchAliases().then(refreshResults);
     if (!arcadeSearchRequest) {
       arcadeSearchRequest = loadArcadeSearchEntries().then(refreshResults);
     }
