@@ -260,6 +260,21 @@ test('verified website bug reports reach Brain and return private Telegram outco
   assert.match(result.at(-1).text, /closed without a fix/);
 
   sqlite.prepare('UPDATE support_cases SET created_at = ? WHERE id = 1').run(now - 61);
+  sqlite.prepare('UPDATE telegram_users SET username=? WHERE telegram_id=?').run('TestPlayer', String(player));
+  sqlite.prepare('INSERT INTO support_bug_report_blocks(reporter_id, blocked_case_id) VALUES (?, 1)').run(String(player));
+  const newReport = { ...draft, request_id: crypto.randomUUID() };
+  const blocked = await web(newReport);
+  assert.equal(blocked.status, 403);
+  assert.deepEqual(await blocked.json(), { error: 'bug_reporting_blocked' });
+  await update(player, '/report New report via Telegram', { messageId: 125 });
+  assert.match(result.at(-1).text, /Bug reporting is paused/);
+  await update(player, '/unblock telegram @TestPlayer');
+  await update(owner, '/unblock telegram @TestPlayer', { group: true });
+  assert.equal((await web(newReport)).status, 403);
+  await update(owner, '/unblock telegram @TESTPLAYER');
+  assert.match(result.at(-1).text, /Bug reporting restored/);
+  assert.equal(sqlite.prepare('SELECT blocked_case_id FROM support_bug_report_blocks').get().blocked_case_id, null);
+
   assert.equal((await web({ ...draft, request_id: crypto.randomUUID() })).status, 202);
   assert.equal((await move('notify')).status, 200);
   assert.equal((await move('review', { review: 'Confirmed.', fix: 'Fix the canvas.', paths: [file], base_sha: sha })).status, 200);
@@ -331,6 +346,8 @@ test('website reports get two private follow-ups before closure and escalate on 
     assert.match(result.at(-1).text, /sent to the admin/);
     if (caseId === 3) {
       assert.match(result.at(-2).text, /Three consecutive reports/);
+      assert.equal(sqlite.prepare('SELECT blocked_case_id FROM support_bug_report_blocks WHERE reporter_id=?')
+        .get(String(player)).blocked_case_id, caseId);
       assert.match(result.at(-1).text, /GKniftyHEADS Telegram group and DM the admin/);
     } else {
       assert.doesNotMatch(result.at(-2).text, /Three consecutive reports/);

@@ -437,6 +437,7 @@
         status.textContent = 'Case #' + result.case_id + ' submitted. Check Telegram for updates.';
       } else {
         status.textContent = result.error === 'invalid_page' ? 'Enter a cryptomoonboys.com page link or path.'
+          : result.error === 'bug_reporting_blocked' ? 'Bug reporting is paused. Open GKniftyHEADS in Telegram and DM the admin to request an unblock.'
           : response.status === 429 ? 'Wait a minute before sending another report.'
           : response.status === 401 || response.status === 403 ? 'Reconnect your Telegram account and try again.'
           : 'Could not submit your report. Try again.';

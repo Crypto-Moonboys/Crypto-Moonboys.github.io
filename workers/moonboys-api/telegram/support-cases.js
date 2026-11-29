@@ -51,6 +51,8 @@ function parseUpdate(update) {
   }
   const msg = update.message;
   if (typeof msg?.text !== 'string') return null;
+  const unblock = /^\/unblock(?:@WIKICOMSBOT)?\s+telegram(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+  if (unblock) return { action: 'unblock_reporter', value: unblock[1], actor: msg.from, chat: msg.chat };
   const report = /^\/report(?:@WIKICOMSBOT)?(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
   if (report) return { action: 'report', value: report[1], actor: msg.from, chat: msg.chat, messageId: msg.message_id };
   const details = /^\/bugdetails(?:@WIKICOMSBOT)?\s+([1-9]\d{0,15})\s+([12])(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
@@ -63,10 +65,31 @@ async function intakeReport(db, intakeKey, actor, report, investigate) {
   const now = Math.floor(Date.now() / 1000);
   await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state, owner_notice)
     SELECT ?, ?, ?, ?, CASE WHEN ? OR (${AUTO_MODE}='auto' AND ?) THEN 'look_requested' ELSE 'submitted' END, ?
-    WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
+    WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)
+      AND NOT EXISTS (SELECT 1 FROM support_bug_report_blocks WHERE reporter_id=? AND blocked_case_id IS NOT NULL)`)
     .bind(intakeKey, actor, report, now, investigate.web ? 1 : 0, investigate.owner ? 1 : 0,
-      investigate.web ? 0 : 1, actor, now - 60).run();
+      investigate.web ? 0 : 1, actor, now - 60, actor).run();
   return db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
+}
+
+const BUG_REPORT_PAUSED = 'Bug reporting is paused. Open the GKniftyHEADS Telegram group and DM the admin to request an unblock.';
+const reportBlocked = (db, actor) => db.prepare(
+  'SELECT 1 FROM support_bug_report_blocks WHERE reporter_id=? AND blocked_case_id IS NOT NULL'
+).bind(actor).first();
+
+async function unblockReporter(db, target) {
+  let actor = target;
+  if (/^@[a-z0-9_]{1,32}$/i.test(target)) {
+    const matches = await db.prepare('SELECT telegram_id FROM telegram_users WHERE lower(username)=? LIMIT 2')
+      .bind(target.slice(1).toLowerCase()).all();
+    if (matches.results.length !== 1) return 'Username could not be matched to one player. Use /unblock telegram followed by the Telegram user ID from the alert.';
+    actor = String(matches.results[0].telegram_id);
+  }
+  if (!ID.test(actor)) return 'Use /unblock telegram @username or /unblock telegram followed by their Telegram user ID.';
+  const result = await db.prepare(`UPDATE support_bug_report_blocks SET blocked_case_id=NULL,
+    resumed_after_outcome=COALESCE((SELECT MAX(id) FROM support_website_report_outcomes WHERE reporter_id=?), 0)
+    WHERE reporter_id=? AND blocked_case_id IS NOT NULL`).bind(actor, actor).run();
+  return result.meta.changes === 1 ? 'Bug reporting restored for ' + target + '.' : 'Bug reporting is already available for ' + target + '.';
 }
 
 export async function handleWebsiteBugReport(request, env, cors, verifyIdentity) {
@@ -110,7 +133,9 @@ export async function handleWebsiteBugReport(request, env, cors, verifyIdentity)
   if (!ID.test(actor)) return reply({ error: 'invalid_telegram_identity' }, 403);
   const row = await intakeReport(env.DB, `${WEBSITE_REPORT_PREFIX}${actor}:${body.request_id.toLowerCase()}`, actor,
     redact(`Page: https://cryptomoonboys.com${path}\nBug: ${details}`), { web: true });
-  return row ? reply({ case_id: row.id }, 202) : reply({ error: 'report_rate_limited' }, 429);
+  if (row) return reply({ case_id: row.id }, 202);
+  if (await reportBlocked(env.DB, actor)) return reply({ error: 'bug_reporting_blocked' }, 403);
+  return reply({ error: 'report_rate_limited' }, 429);
 }
 
 export async function resolveVerifiedWebsiteBug(env, repo, pullNumber, headSha) {
@@ -130,6 +155,14 @@ export async function handleSupportUpdate(update, env, checkMember) {
   const actor = String(command.actor?.id || '');
   if (command.chat?.type !== 'private' || String(command.chat.id) !== actor || !ID.test(actor) || command.actor?.is_bot) return false;
   const db = env.DB;
+  if (command.action === 'unblock_reporter') {
+    if (actor === env.SUPPORT_OWNER_TELEGRAM_ID) {
+      await say(env, actor, await unblockReporter(db, text(command.value, 100)));
+    } else {
+      await say(env, actor, 'Only the admin can unblock bug reporting.');
+    }
+    return true;
+  }
   if (command.action === 'report') {
     const report = text(redact(text(command.value, 4096)), 1800);
     if (!report) {
@@ -144,7 +177,8 @@ export async function handleSupportUpdate(update, env, checkMember) {
     if (!Number.isSafeInteger(command.messageId) || command.messageId < 1) return true;
     const intakeKey = `${actor}:${command.messageId}`;
     const row = await intakeReport(db, intakeKey, actor, report, { owner: actor === env.SUPPORT_OWNER_TELEGRAM_ID });
-    if (!row) await say(env, actor, 'Wait a minute before sending another report.');
+    if (!row) await say(env, actor, await reportBlocked(db, actor) ? BUG_REPORT_PAUSED
+      : 'Wait a minute before sending another report.');
     // The Brain drains the durable receipt and owner notice on its next poll.
     return true;
   }
@@ -270,7 +304,7 @@ async function deliver(env, row) {
     }
     if (row.state === 'no_fix') {
       message = `${prefix}: Closed without a fix after two follow-ups.\n\n${row.report}\n\n${row.feedback.slice(0, 1100)}\n\nBrain: ${row.review.slice(0, 700)}`;
-      if (escalated) message += `\n\nThree consecutive reports from this player closed without a fix. Telegram user ID: ${row.reporter_id}. They were asked to DM you via GKniftyHEADS.`;
+      if (escalated) message += `\n\nThree consecutive reports from this player closed without a fix. Bug reporting is paused. They were asked to DM you via GKniftyHEADS. If you approve, send /unblock telegram @username or /unblock telegram ${row.reporter_id}.`;
     }
     if (row.state === 'reviewed') {
       message += ` · review ${row.revision}\n\n${row.review}\n\n/review ${row.id} your follow-up question`;
@@ -303,7 +337,7 @@ async function deliver(env, row) {
       receipt = `${question}\n\nSend /bugdetails ${row.id} ${round} followed by your answer. Keep passwords, codes and wallet recovery phrases private.`;
     } else if (row.state === 'no_fix') {
       receipt = 'Brain couldn’t confirm a fix after two follow-ups. Your report was sent to the admin.';
-      if (escalated) receipt += ' Three reports closed without a fix. Please open the GKniftyHEADS Telegram group and DM the admin directly.';
+      if (escalated) receipt += ' Three reports closed without a fix. ' + BUG_REPORT_PAUSED;
     }
     else if (websiteReport && row.state === 'reviewed' && !row.fix) {
       receipt = 'Your report was reviewed. A fix hasn’t been confirmed.';
