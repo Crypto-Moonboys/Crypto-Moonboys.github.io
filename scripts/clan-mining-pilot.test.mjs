@@ -2331,13 +2331,12 @@ test('NPCs require specific published evidence and use independent public fallba
   let brainStatus = 200;
   let recordsFail = false;
   let providerCalls = 0;
+  let providerReply = { mode: 'canon', reply: 'Harbor Nessie was born in 3012.', sources: [1] };
   t.mock.method(globalThis, 'fetch', async url => {
     const target = new URL(url);
     if (target.hostname === 'gateway.ai.cloudflare.com') {
       providerCalls++;
-      return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({
-        mode: 'canon', reply: 'Harbor Nessie was born in 3012.', sources: [1],
-      }) }] } }] });
+      return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(providerReply) }] } }] });
     }
     if (target.pathname === '/brain-feed/index.json') {
       if (brainStatus !== 200) return new Response(null, { status: brainStatus });
@@ -2367,8 +2366,12 @@ test('NPCs require specific published evidence and use independent public fallba
   const named = await ask('What does https://cryptomoonboys.com' + nessie + ' say?');
   assert.match(named.reply, /long-necked animal/);
   assert.deepEqual(named.sources.map(source => source.path), [nessie]);
+  const summary = await ask('Write a summary of Harbor Nessie.');
+  assert.deepEqual(summary.sources.map(source => source.path), [nessie], 'a factual summary stays on the factual path');
   const both = await ask('Compare Harbor Nessie and the Harbor Kaiju');
   assert.deepEqual(both.sources.map(source => source.path), [nessie, kaiju]);
+  assert.match(both.reply, /long-necked animal/);
+  assert.match(both.reply, /north bank|upright|landfall/);
   for (const question of [
     'What is the dishwasher warranty in Crypto Moonboys?',
     'What is the dishwasher warranty for Harbor Nessie?',
@@ -2389,6 +2392,8 @@ test('NPCs require specific published evidence and use independent public fallba
   const source = pack.records.find(record => record.path === nessie);
   assert.equal(extractKnowledgeEvidence(source, 'A harbor watch began in 3008. Nessie was born many generations ago.',
     'When was Nessie born?').length, 0, 'a nearby unrelated date is not the answer');
+  assert.equal(extractKnowledgeEvidence(source, 'Nessie was born many generations ago, but the harbor watch began in 3008.',
+    'When was Nessie born?').length, 0, 'a date in a separate clause is not the answer');
   assert.match(extractKnowledgeEvidence(source, 'According to the published register, Nessie was born in 3008.',
     'When was Nessie born?')[0]?.sentence, /\b3008\b/);
   assert.equal(extractKnowledgeEvidence(source, 'Nessie sightings lasted 26 minutes along the Waterfront.',
@@ -2396,6 +2401,10 @@ test('NPCs require specific published evidence and use independent public fallba
 
   await ask('Tell me something interesting.');
   assert.equal(providerCalls, 1, 'off-site conversation still uses the provider when configured');
+  providerReply = { mode: 'fiction', reply: 'Nessie found a lantern floating near the landing.', sources: [] };
+  const fiction = await ask('Write a short story about Harbor Nessie.');
+  assert.match(fiction.reply, /^Non-canon fiction\n\n/);
+  assert.equal(providerCalls, 2);
   brainStatus = 503;
   assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh]);
   assert.deepEqual((await ask('What is the Moonboys universe?')).sources.map(source => source.path), [overview]);
@@ -2406,7 +2415,7 @@ test('NPCs require specific published evidence and use independent public fallba
   recordsFail = true;
   assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh],
     'a failed Brain record falls back to its published page');
-  assert.equal(providerCalls, 1);
+  assert.equal(providerCalls, 2);
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {

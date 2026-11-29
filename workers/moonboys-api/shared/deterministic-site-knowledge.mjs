@@ -266,7 +266,7 @@ export function mentionsKnowledgeSubject(catalog, question) {
   }));
 }
 
-const QUESTION_FILLER = /\b(?:many|much|exactly|actually|currently|latest|now|there|take place|look like|different|differ)\b/g;
+const QUESTION_FILLER = /\b(?:many|much|exactly|actually|currently|latest|now|there|take place|look like|different|differ|write a summary of|give me a summary of|summari[sz]e)\b/g;
 const DATE_VALUE = /\b(?:\d{4}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)|\d{1,2}:\d{2}|midnight|noon)\b/i;
 const PRICE_VALUE = /(?:[$£€]\s*\d|\b\d+(?:[.,]\d+)?\s*(?:WAX|USD|GBP|EUR|dollars?|pounds?|credits?|coins?)\b|\b(?:free of charge|no (?:fee|charge)|free (?:entry|admission|to play))\b)/i;
 
