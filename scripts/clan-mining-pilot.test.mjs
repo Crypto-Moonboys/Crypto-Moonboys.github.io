@@ -2403,9 +2403,16 @@ test('NPCs require specific published evidence and use independent public fallba
   await ask('Tell me something interesting.');
   assert.equal(providerCalls, 1, 'off-site conversation still uses the provider when configured');
   providerReply = { mode: 'fiction', reply: 'Nessie found a lantern floating near the landing.', sources: [] };
-  const fiction = await ask('Write a short story about Harbor Nessie.');
-  assert.match(fiction.reply, /^Non-canon fiction\n\n/);
-  assert.equal(providerCalls, 2);
+  const storyRequests = [
+    'Write a short story about Harbor Nessie.',
+    'Tell me a story about the Waterfront.',
+    'Can you please write a story about the Waterfront?',
+  ];
+  for (const question of storyRequests) {
+    const fiction = await ask(question);
+    assert.match(fiction.reply, /^Non-canon fiction\n\n/, question);
+  }
+  assert.equal(providerCalls, 1 + storyRequests.length);
   brainStatus = 503;
   assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh]);
   assert.deepEqual((await ask('What is the Moonboys universe?')).sources.map(source => source.path), [overview]);
@@ -2416,7 +2423,7 @@ test('NPCs require specific published evidence and use independent public fallba
   recordsFail = true;
   assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh],
     'a failed Brain record falls back to its published page');
-  assert.equal(providerCalls, 2);
+  assert.equal(providerCalls, 1 + storyRequests.length);
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {

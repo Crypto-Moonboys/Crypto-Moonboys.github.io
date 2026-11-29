@@ -625,9 +625,9 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const overview = isMoonboysOverviewQuestion(question);
   const earlierQuestions = overview ? [] : previous;
   const query = describeKnowledgeQuestion(question, earlierQuestions);
-  const prompt = normalized.replace(/^(?:please|can you|could you) /, '');
+  const prompt = normalized.replace(/^(?:please )?(?:(?:can|could|would) you )?(?:please )?/, '');
   const creative = /^(?:invent|imagine|role ?play|make up|continue (?:the|this|our) story)\b/.test(prompt) ||
-    /^(?:write|create) (?:me )?(?:a|an|some) (?:(?:new|short|original|fictional) ){0,3}(?:story|scene|character|dialogue|monologue|poem|adventure|alternate (?:history|ending))\b/.test(prompt);
+    /^(?:(?:write|create) (?:me )?|tell me )(?:a|an|some) (?:(?:new|short|original|fictional) ){0,3}(?:story|scene|character|dialogue|monologue|poem|adventure|alternate (?:history|ending))\b/.test(prompt);
   const [brain, records] = await Promise.all([
     getBrainCatalog().catch(() => null),
     overview ? [] : getKnowledgePack(),
