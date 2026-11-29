@@ -9,6 +9,8 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/137_doctor_telegram_approvals.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/138_doctor_approval_audit.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/139_doctor_auto_release.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/140_doctor_standing_auto.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/133_support_cases.sql', import.meta.url), 'utf8'));
   const original = globalThis.fetch, messages = [];
   globalThis.fetch = async (url, data) => {
     assert.match(String(url), /^https:\/\/api\.telegram\.org\/botfake\//);
@@ -108,7 +110,7 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   const autoJob = { ...job, job_key: '7'.repeat(64), repo: 'crypto-moonboys/crypto-moonboys.github.io', allow_auto: true };
   await call({ ...autoJob, action: 'ready' });
   await call({ action: 'flush' });
-  const auto = messages.filter(m => m.reply_markup).at(-1).reply_markup.inline_keyboard.flat().find(button => button.text === 'Auto');
+  const auto = messages.filter(m => m.reply_markup).at(-1).reply_markup.inline_keyboard.flat().find(button => button.text === 'Approve + rollback');
   assert.ok(auto);
   await click(auto.callback_data, 200);
   assert.equal(await state('read', autoJob), 'ready');
@@ -120,7 +122,7 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   sqlite.prepare("UPDATE doctor_merge_approvals SET head_sha=?,state='ready',revision=revision+1,notice=1 WHERE job_key=?")
     .run(legacyAutoHead.head_sha, autoJob.job_key);
   await call({ action: 'flush' });
-  assert.ok(messages.filter(m => m.reply_markup).at(-1).reply_markup.inline_keyboard.flat().every(button => button.text !== 'Auto'));
+  assert.ok(messages.filter(m => m.reply_markup).at(-1).reply_markup.inline_keyboard.flat().every(button => button.text !== 'Approve + rollback'));
   sqlite.prepare("UPDATE doctor_merge_approvals SET state='approved',decision_actor=?,revision=revision+1 WHERE job_key=?")
     .run('100', autoJob.job_key);
   assert.equal((await (await call({ ...legacyAutoHead, action: 'read' })).json()).decision_mode, undefined);
@@ -129,6 +131,49 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   await call({ ...changedAutoHead, action: 'ready' });
   await click(auto.callback_data);
   assert.equal(await state('read', changedAutoHead), 'ready');
+
+  const command = (text, messageId, actor = 100) => worker.fetch(new Request('https://api.cryptomoonboys.com/telegram/webhook', {
+    method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TELEGRAM_WEBHOOK_SECRET },
+    body: JSON.stringify({ message: { text, message_id: messageId, from: { id: actor },
+      chat: { id: actor, type: 'private' } } })
+  }), env, {});
+  const readMode = async () => (await (await call({ action: 'mode' })).json()).mode;
+  const standing = { ...autoJob, job_key: '8'.repeat(64), allow_standing: true, support_case: '1', support_revision: '7' };
+  assert.equal(await state('ready', standing), 'ready');
+  assert.equal(await readMode(), 'manual');
+  await command('/doctor', 20);
+  const enable = messages.at(-1).reply_markup.inline_keyboard[0][0];
+  await click(enable.callback_data, 200);
+  assert.equal(await readMode(), 'manual');
+  await click(enable.callback_data);
+  assert.equal(await readMode(), 'auto');
+  assert.equal(await state('ready', standing), 'ready');
+  sqlite.prepare(`INSERT INTO support_cases (intake_key, reporter_id, report, state, approved_revision, pr_url, created_at)
+    VALUES ('case-1', '100', 'A scoped frontend repair', 'tracking', 7, ?, ?)`)
+    .run('https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/123', Date.now());
+  assert.equal(await state('ready', { ...standing, support_revision: '8' }), 'ready');
+  assert.equal(await state('ready', standing), 'approved');
+  const automatic = audit().at(-1);
+  assert.equal(automatic.decision_mode, 'auto');
+  assert.equal(automatic.standing_mode_revision, 1);
+  assert.equal(automatic.actor_telegram_id, '100');
+  assert.equal(automatic.head_sha, standing.head_sha);
+  assert.equal(automatic.base_sha, standing.base_sha);
+  const excluded = { ...standing, job_key: 'a'.repeat(64), allow_standing: false };
+  assert.equal(await state('ready', excluded), 'ready');
+  await command('/doctorstop', 21);
+  assert.equal(await readMode(), 'paused');
+  assert.equal(await state('read', standing), 'invalidated');
+  assert.equal(await state('ready', standing), 'invalidated');
+  await click(enable.callback_data);
+  await command('/doctorwakeup', 22, 200);
+  assert.equal(await readMode(), 'paused');
+  await command('/doctorwakeup', 23);
+  await command('/doctorstop', 21);
+  assert.equal(await readMode(), 'auto');
+  assert.equal(await state('read', standing), 'invalidated');
+  assert.equal(await state('ready', standing), 'approved');
+  assert.equal(audit().at(-1).standing_mode_revision, 3);
 
   const event = { action: 'event', repo: job.repo, pr_number: 123, head_sha: job.head_sha, event_key: '9'.repeat(64), event: 'validation_passed' };
   await call(event); await call(event); await call({ action: 'flush' }); await call({ action: 'flush' });

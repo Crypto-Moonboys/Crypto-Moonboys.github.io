@@ -1,5 +1,7 @@
 import { matchSecret, say, telegram } from './support-cases.js';
 
+import { AUTO_MODE, AUTO_REVISION, WEBSITE_REPO, autoModeButton, doctorMode, setDoctorMode } from './doctor-auto-mode.js';
+
 const ROUTE = '/internal/doctor-approvals';
 const SHA = /^[a-f0-9]{40}$/;
 const KEY = /^[a-f0-9]{64}$/;
@@ -43,12 +45,14 @@ const exact = (body, row) => identity(body, row) && row.head_sha === body.head_s
 const autoOffered = row => row.auto_offer_revision === row.revision;
 const autoApproved = row => (row.state === 'approved' && row.auto_decision_revision === row.revision)
   || (row.state === 'merged' && row.auto_decision_revision === row.revision - 1);
-const state = row => ({ state: row.state, head_sha: row.head_sha, base_sha: row.base_sha, revision: row.revision,
+const state = (row, mode) => ({ state: row.state === 'approved' && row.repo === WEBSITE_REPO
+    && (mode?.mode === 'paused' || (row.standing_mode_revision != null
+      && (mode?.mode !== 'auto' || row.standing_mode_revision !== mode.revision))) ? 'invalidated' : row.state, head_sha: row.head_sha, base_sha: row.base_sha, revision: row.revision,
   ...(autoApproved(row) ? { decision_mode: 'auto' } : {}) });
 
 async function notify(env, row) {
   if (!row.notice) return;
-  const labels = { ready: 'Ready for merge approval', approved: 'Merge approved; final checks pending',
+  const labels = { ready: 'Ready for merge approval', approved: row.standing_mode_revision != null ? 'Auto approved; final checks pending' : 'Merge approved; final checks pending',
     rejected: 'Rejected; automatic merge blocked', fix_requested: 'Further repair requested',
     invalidated: 'Approval invalidated; fresh checks required', merged: 'Merge confirmed' };
   const message = 'DOCTOR · ' + labels[row.state] + '\n' + row.repo + ' #' + row.pr_number
@@ -59,7 +63,7 @@ async function notify(env, row) {
     [{ text: 'Approve merge', callback_data: 'doctor:approve:' + row.id + ':' + row.revision }],
     [{ text: 'Request further fix', callback_data: 'doctor:fix:' + row.id + ':' + row.revision },
      { text: 'Reject', callback_data: 'doctor:reject:' + row.id + ':' + row.revision }],
-    ...(autoOffered(row) ? [[{ text: 'Auto', callback_data: 'doctor:auto:' + row.id + ':' + row.revision }]] : [])
+    ...(autoOffered(row) ? [[{ text: 'Approve + rollback', callback_data: 'doctor:auto:' + row.id + ':' + row.revision }]] : [])
   ] : undefined;
   await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, keyboard);
   await env.DB.prepare('UPDATE doctor_merge_approvals SET notice = 0 WHERE id = ? AND revision = ?')
@@ -92,6 +96,7 @@ export async function handleDoctorApprovalRequest(request, env) {
     await flush(env);
     return json({ ok: true });
   }
+  if (body.action === 'mode') return json(await doctorMode(env.DB));
   if (!REPOS.has(body.repo)) return json({ error: 'invalid_repo' }, 400);
   const now = Date.now();
   if (body.action === 'event') {
@@ -112,19 +117,22 @@ export async function handleDoctorApprovalRequest(request, env) {
   const db = env.DB;
   let row = await get(db, body.job_key);
   if (row && !identity(body, row)) return json({ error: 'identity_changed' }, 409);
-  if (body.action === 'read') return json(exact(body, row) ? state(row) : { state: 'missing' });
+  const mode = body.repo === WEBSITE_REPO ? await doctorMode(db) : undefined;
+  if (body.action === 'read') return json(exact(body, row) ? state(row, mode) : { state: 'missing' });
   if (body.action === 'ready') {
-    const allowAuto = body.allow_auto === true && body.repo === 'crypto-moonboys/crypto-moonboys.github.io';
+    const allowAuto = body.allow_auto === true && body.repo === WEBSITE_REPO;
+    if (mode?.mode === 'paused') return json(exact(body, row) ? state(row, mode) : { state: 'missing' });
     if (!row) {
       await db.prepare("INSERT OR IGNORE INTO doctor_merge_approvals(job_key,repo,pr_number,head_sha,base_sha,state,updated_at,auto_offer_revision) VALUES(?,?,?,?,?,'ready',?,?)")
         .bind(body.job_key, body.repo, body.pr_number, body.head_sha, body.base_sha, now, allowAuto ? 1 : null).run();
-    } else if (!exact(body, row) || row.state === 'invalidated') {
+    } else if (!exact(body, row) || row.state === 'invalidated' ||
+        (row.state === 'approved' && state(row, mode).state === 'invalidated')) {
       // Never revive a rejected or already merged job. Only a new commit can satisfy a further-fix request.
       if (row.state === 'rejected' || row.state === 'merged') return json({ error: 'terminal_decision' }, 409);
       if (row.state === 'fix_requested' && row.head_sha === body.head_sha) {
         return json({ error: 'new_repair_head_required' }, 409);
       }
-      await db.prepare("UPDATE doctor_merge_approvals SET head_sha=?,base_sha=?,state='ready',auto_offer_revision=?,revision=revision+1,notice=1,updated_at=? WHERE id=? AND revision=?")
+      await db.prepare("UPDATE doctor_merge_approvals SET head_sha=?,base_sha=?,state='ready',auto_offer_revision=?,standing_mode_revision=NULL,revision=revision+1,notice=1,updated_at=? WHERE id=? AND revision=?")
         .bind(body.head_sha, body.base_sha, allowAuto ? row.revision + 1 : null, now, row.id, row.revision).run();
     } else if (row.state === 'ready' && autoOffered(row) !== allowAuto) {
       await db.prepare("UPDATE doctor_merge_approvals SET auto_offer_revision=?,revision=revision+1,notice=1,updated_at=? WHERE id=? AND revision=? AND state='ready'")
@@ -132,7 +140,21 @@ export async function handleDoctorApprovalRequest(request, env) {
     }
     row = await get(db, body.job_key);
     if (!exact(body, row)) return json({ error: 'stale_job' }, 409);
-    return json(state(row));
+    if (allowAuto && body.allow_standing === true && row.state === 'ready'
+        && ID.test(body.support_case || '') && ID.test(body.support_revision || '')) {
+      // Bind the approval to the exact candidate and the owner control record
+      // atomically. A stop that commits first wins this race.
+      await db.prepare(`UPDATE doctor_merge_approvals SET state='approved',auto_decision_revision=revision+1,
+        standing_mode_revision=${AUTO_REVISION},decision_actor=(SELECT actor_telegram_id FROM doctor_auto_control
+          ORDER BY revision DESC LIMIT 1),revision=revision+1,notice=1,updated_at=?
+        WHERE id=? AND revision=? AND state='ready' AND auto_offer_revision=revision AND ${AUTO_MODE}='auto'
+          AND EXISTS (SELECT 1 FROM support_cases WHERE id=? AND approved_revision=? AND state='tracking'
+            AND lower(pr_url)=?)`)
+        .bind(now, row.id, row.revision, body.support_case, body.support_revision, url(body.repo, body.pr_number)).run();
+      row = await get(db, body.job_key);
+    }
+    if (!exact(body, row)) return json({ error: 'stale_job' }, 409);
+    return json(state(row, body.repo === WEBSITE_REPO ? await doctorMode(db) : undefined));
   }
   if (!exact(body, row)) return json({ state: 'missing' });
   if (body.action === 'invalidate' && ['ready','approved'].includes(row.state)) {
@@ -153,25 +175,51 @@ export async function handleDoctorApprovalRequest(request, env) {
   } else if (!['invalidate','merged'].includes(body.action)) return json({ error: 'invalid_action' }, 400);
   row = await get(db, body.job_key);
   if (!exact(body, row)) return json({ state: 'missing' });
-  return json(body.action === 'merged' ? { ...state(row), merge_sha: row.merge_sha } : state(row));
+  return json(body.action === 'merged' ? { ...state(row, mode), merge_sha: row.merge_sha } : state(row, mode));
 }
 
+const isPrivateOwner = (entry, chat, env) => String(entry?.id || '') === env.SUPPORT_OWNER_TELEGRAM_ID
+  && !entry?.is_bot && chat?.type === 'private' && String(chat.id) === String(entry.id);
+
 export async function handleDoctorApprovalUpdate(update, env) {
+  const msg = update.message;
+  const command = typeof msg?.text === 'string' && /^\/(doctor|doctorstop|doctorwakeup)(?:@WIKICOMSBOT)?$/i.exec(msg.text.trim());
+  if (command) {
+    if (!enabled(env) || !isPrivateOwner(msg.from, msg.chat, env)) return true;
+    const action = command[1].toLowerCase();
+    if (action !== 'doctor' && Number.isSafeInteger(msg.message_id) && msg.message_id > 0) {
+      await setDoctorMode(env.DB, action === 'doctorstop' ? 'paused' : 'auto',
+        String(msg.from.id), { messageId: msg.message_id });
+    }
+    const current = await doctorMode(env.DB);
+    const labels = { manual: 'Manual approval is active.', paused: 'Doctor Website is paused. Send /doctorwakeup to resume.',
+      auto: 'Doctor Auto is on for eligible website repairs. Send /doctorstop to pause.' };
+    await say(env, msg.chat.id, labels[current.mode], current.mode === 'manual' ? [[autoModeButton(current)]] : undefined);
+    return true;
+  }
   const cb = update.callback_query;
   if (typeof cb?.data !== 'string' || !cb.data.startsWith('doctor:')) return false;
   if (!enabled(env)) return true;
   const match = /^doctor:(approve|auto|fix|reject):([1-9]\d{0,15}):([1-9]\d{0,15})$/.exec(cb.data);
   const actor = String(cb.from?.id || '');
-  const privateOwner = actor === env.SUPPORT_OWNER_TELEGRAM_ID && !cb.from?.is_bot
-    && cb.message?.chat?.type === 'private' && String(cb.message.chat.id) === actor;
+  const privateOwner = isPrivateOwner(cb.from, cb.message?.chat, env);
+  const standing = /^doctor:standing:(0|[1-9]\d{0,15})$/.exec(cb.data);
+  if (standing) {
+    const mode = privateOwner ? await doctorMode(env.DB) : null;
+    const accepted = mode?.mode === 'manual' && await setDoctorMode(env.DB, 'auto', actor, { revision: Number(standing[1]) });
+    await telegram(env, 'answerCallbackQuery', { callback_query_id: cb.id,
+      text: accepted ? 'Doctor Auto is on. Send /doctorstop to pause.' : 'Owner only, or this control is no longer current.' });
+    return true;
+  }
   let accepted = false;
   if (match && privateOwner) {
     const [, action, id, revision] = match;
     const row = await byId(env.DB, id);
     if (row?.state === 'ready' && String(row.revision) === revision && (action !== 'auto' || autoOffered(row))) {
       const next = { approve: 'approved', auto: 'approved', fix: 'fix_requested', reject: 'rejected' }[action];
-      const result = await env.DB.prepare("UPDATE doctor_merge_approvals SET state=?,auto_decision_revision=?,decision_actor=?,revision=revision+1,notice=1,updated_at=? WHERE id=? AND revision=? AND state='ready' RETURNING id")
-        .bind(next, action === 'auto' ? row.revision + 1 : null, actor, Date.now(), row.id, row.revision).first();
+      const result = await env.DB.prepare(`UPDATE doctor_merge_approvals SET state=?,auto_decision_revision=?,decision_actor=?,revision=revision+1,notice=1,updated_at=? WHERE id=? AND revision=? AND state='ready'
+        AND (repo<>? OR COALESCE(${AUTO_MODE}, 'manual')<>'paused') RETURNING id`)
+        .bind(next, action === 'auto' ? row.revision + 1 : null, actor, Date.now(), row.id, row.revision, WEBSITE_REPO).first();
       accepted = result?.id === row.id;
     }
   }

@@ -1,3 +1,5 @@
+import { AUTO_MODE, autoModeButton, doctorMode } from './doctor-auto-mode.js';
+
 const ROUTE = '/internal/doctor-support';
 const ID = /^[1-9]\d{0,15}$/;
 const SHA = /^[a-f0-9]{40}$/;
@@ -74,9 +76,9 @@ export async function handleSupportUpdate(update, env, checkMember) {
     if (!Number.isSafeInteger(command.messageId) || command.messageId < 1) return true;
     const intakeKey = `${actor}:${command.messageId}`;
     const now = Math.floor(Date.now() / 1000);
-    await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at)
-      SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
-      .bind(intakeKey, actor, report, now, actor, now - 60).run();
+    await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state)
+      SELECT ?, ?, ?, ?, CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'look_requested' ELSE 'submitted' END WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
+      .bind(intakeKey, actor, report, now, actor === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0, actor, now - 60).run();
     const row = await db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
     if (!row) await say(env, actor, 'Wait a minute before sending another report.');
     // The Brain drains the durable receipt and owner notice on its next poll.
@@ -182,6 +184,10 @@ async function deliver(env, row) {
     if (row.state === 'submitted') {
       message += `\n\n${row.report}`;
       keyboard = [[button('Look into it', 'look', row), button('Decline', 'decline', row)]];
+      if (env.DOCTOR_APPROVALS_ENABLED === 'true' && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID) {
+        const mode = await doctorMode(db);
+        if (mode.mode === 'manual') keyboard.push([autoModeButton(mode)]);
+      }
     }
     if (row.state === 'reviewed') {
       message += ` · review ${row.revision}\n\n${row.review}\n\n/review ${row.id} your follow-up question`;
@@ -221,6 +227,9 @@ export async function handleSupportRequest(request, env) {
   if (scanner && request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const db = env.DB;
   if (request.method === 'GET') {
+    await db.prepare(`UPDATE support_cases SET state='look_requested', revision=revision+1, polled_at=0
+      WHERE reporter_id=? AND state='submitted' AND ${AUTO_MODE}='auto'`)
+      .bind(env.SUPPORT_OWNER_TELEGRAM_ID).run();
     const [work, notices] = await Promise.all([
       db.prepare(`SELECT id, state, revision, approved_revision,
         CASE WHEN state = 'look_requested' THEN report ELSE '' END AS report,
@@ -257,10 +266,15 @@ export async function handleSupportRequest(request, env) {
     const fix = text(body.fix, 700);
     if (paths.length > 5 || !paths.every(supportRepairPath) ||
       (fix ? !SHA.test(body.base_sha || '') || !paths.length : paths.length !== 0)) return json({ error: 'invalid_scope' }, 400);
-    const result = await db.prepare(`UPDATE support_cases SET state = 'reviewed', revision = revision + 1, review = ?,
-      fix = ?, paths = ?, base_sha = ?, doctor_status = '', doctor_reason = '', pr_url = '', owner_notice = 1
+    // Only the private owner's own reports can skip the individual Fix button.
+    const standing = fix && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0;
+    const result = await db.prepare(`UPDATE support_cases
+      SET state = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'approved' ELSE 'reviewed' END,
+      approved_revision = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN revision+1 ELSE approved_revision END,
+      revision = revision + 1, review = ?, fix = ?, paths = ?, base_sha = ?, doctor_status = '',
+      doctor_reason = '', pr_url = '', owner_notice = 1
       WHERE id = ? AND revision = ? AND state = 'look_requested'`)
-      .bind(text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', row.id, row.revision).run();
+      .bind(standing, standing, text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', row.id, row.revision).run();
     return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
   }
   if (body.action === 'status' && ['approved', 'tracking'].includes(row.state) && STATUS.has(body.status)
