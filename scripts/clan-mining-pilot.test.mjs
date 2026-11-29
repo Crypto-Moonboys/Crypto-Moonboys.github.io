@@ -33,6 +33,14 @@ import { maintainClanCampaigns } from '../workers/moonboys-api/shared/clan-campa
 import { crewWeek } from '../workers/moonboys-api/shared/clan-crew-standings.js';
 import { clanLeaderStart, clanLeadersForSlot, LEADER_POINTS_PER_ROUND, publicLeaderRoutes, runClanLeaderRounds } from '../workers/moonboys-api/shared/clan-leader-presence.js';
 import { makeLoreCatalog, publishedLoreText } from '../workers/moonboys-api/shared/clan-leader-lore.js';
+import {
+  composeKnowledgeReply,
+  detectKnowledgeIntent,
+  extractKnowledgeEvidence,
+  rankKnowledgeSources,
+  validateKnowledgePack,
+} from '../workers/moonboys-api/shared/deterministic-site-knowledge.mjs';
+import { buildWaterfrontKnowledgePack, serializedWaterfrontKnowledgePack } from './generate-waterfront-deterministic-knowledge.mjs';
 
 const newerMigration = number => readFileSync(new URL(`../workers/moonboys-api/migrations/${number}.sql`, import.meta.url), 'utf8');
 const rosterMigration = readFileSync(new URL('../workers/moonboys-api/migrations/125_clan_crew_rosters.sql', import.meta.url), 'utf8');
@@ -1995,6 +2003,42 @@ test('rival leader pauses debit once, protect recovery time, and skip only bot r
   assert.equal((await interact('hard-fork-rockers', 'hour', 'xp', 10)).status, 503);
   assert.equal(sql.prepare("SELECT xp FROM blocktopia_progression WHERE telegram_id = '101'").get().xp, 1900);
   assert.equal((await get('hard-fork-rockers')).presence.paused_until, null);
+});
+
+test('generated deterministic knowledge covers the public site and ranks section evidence without AI', () => {
+  const pack = buildWaterfrontKnowledgePack(new URL('..', import.meta.url));
+  const records = validateKnowledgePack(pack);
+  assert.equal(pack.record_count, records.length);
+  assert.ok(pack.record_count >= 570, `expected broad public-site coverage, received ${pack.record_count}`);
+  assert.ok(pack.wiki_record_count >= 540, `expected broad Wiki coverage, received ${pack.wiki_record_count}`);
+  assert.equal(serializedWaterfrontKnowledgePack(new URL('..', import.meta.url)),
+    readFileSync(new URL('../js/waterfront-deterministic-knowledge.json', import.meta.url), 'utf8'),
+    'the committed generated knowledge pack must match current public sources');
+  assert.ok(!records.some(record => /(?:gk-master-canon|issue-1458-proposals|reconciliation-decisions|\/account\/|\/admin\/)/i.test(record.path)));
+  assert.ok(!records.some(record => record.path === '/sparky.html'), 'noindex redirects stay outside deterministic evidence');
+  assert.throws(() => validateKnowledgePack({ ...pack, records: [{ ...records[0], path: '/account/private.html' }] }),
+    /deterministic_knowledge_invalid/, 'runtime validation also rejects private or unsafe paths');
+
+  const rankedTypo = rankKnowledgeSources(records, 'Tell me about the Nomad Bares', [], 3);
+  assert.equal(rankedTypo[0].path, '/wiki/the-nomad-bears.html');
+  const rankedHelp = rankKnowledgeSources(records, 'How do I join a faction?', [], 6);
+  assert.ok(rankedHelp.some(record => /(?:community|faction)/.test(record.path)));
+  assert.equal(detectKnowledgeIntent('Where can I find my Moonboy?'), 'where');
+  assert.equal(detectKnowledgeIntent('Compare the All City Bulls and Nomad Bears'), 'compare');
+
+  const bulls = records.find(record => record.path === '/wiki/the-allcity-bulls.html');
+  const bears = records.find(record => record.path === '/wiki/the-nomad-bears.html');
+  const question = 'Compare the All City Bulls and Nomad Bears';
+  const groups = [
+    extractKnowledgeEvidence(bulls, 'The All City Bulls are the market faction of confidence, aggressive expansion and public momentum.', question),
+    extractKnowledgeEvidence(bears, 'The Nomad Bears are wanderers, artists and couriers who preserve damaged places and independent routes.', question),
+  ];
+  const comparison = composeKnowledgeReply('The published record separates them:', groups, 'compare');
+  assert.deepEqual(comparison.sources.map(source => source.path), [bulls.path, bears.path]);
+  assert.match(comparison.reply, /AllCity Bulls:.+Nomad Bears:/);
+  assert.equal(composeKnowledgeReply('No guess:', [extractKnowledgeEvidence(bulls,
+    'The All City Bulls are a market faction.', 'How do I repair a dishwasher?')], 'how'), null,
+  'unrelated text cannot become deterministic evidence');
 });
 
 test('leader lore uses public wiki and current canon evidence, verifies citations and budgets AI calls', async t => {

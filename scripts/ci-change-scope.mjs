@@ -18,6 +18,7 @@ const SCOPES = {
     'scripts/resolve-canon-prose-approval*.mjs',
     'scripts/wiki-lore-preservation-check*.mjs',
     'scripts/generate-related-wiki-paths.mjs',
+    'scripts/generate-waterfront-deterministic-knowledge.mjs',
     'scripts/relationship-hints-related-wiki-paths.test.mjs',
     '**/*.html',
     'about/**',

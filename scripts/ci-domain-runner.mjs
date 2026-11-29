@@ -12,6 +12,7 @@ const GROUPS = {
     ['node', 'scripts/nft-related-section-dedupe.test.mjs'],
     ['node', '--test', 'scripts/generate-wiki-content-state.test.mjs'],
     ['node', 'scripts/generate-wiki-content-state.mjs', '--check'],
+    ['node', 'scripts/generate-waterfront-deterministic-knowledge.mjs', '--check'],
     ['node', 'scripts/audit-manual-content-preservation.test.mjs'],
     ['node', 'scripts/audit-manual-content-preservation.mjs'],
     ['python3', 'scripts/sam-wiki-publisher.test.py'],
