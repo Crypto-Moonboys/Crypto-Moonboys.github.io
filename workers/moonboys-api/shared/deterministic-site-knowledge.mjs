@@ -218,7 +218,7 @@ export function detectKnowledgeIntent(question) {
   if (/^(?:where|which page|how do i find|where can i find)\b/.test(value)) return 'where';
   if (/^(?:list|name|which|what are)\b/.test(value)) return 'list';
   if (/^(?:how|can i|could i|what do i do|steps?\b)\b/.test(value)) return 'how';
-  if (/^(?:when|what year|what date)\b/.test(value)) return 'when';
+  if (/^(?:when|what (?:year|date|time))\b/.test(value)) return 'when';
   if (/^(?:who|whose)\b/.test(value)) return 'who';
   return 'what';
 }
@@ -267,14 +267,25 @@ export function mentionsKnowledgeSubject(catalog, question) {
 }
 
 const QUESTION_FILLER = /\b(?:many|much|exactly|actually|currently|latest|now|there|take place|look like|different|differ|write a summary of|give me a summary of|summari[sz]e)\b/g;
-const DATE_VALUE = /\b(?:\d{4}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)|\d{1,2}:\d{2}|midnight|noon)\b/i;
-const PRICE_VALUE = /(?:[$£€]\s*\d|\b\d+(?:[.,]\d+)?\s*(?:WAX|USD|GBP|EUR|dollars?|pounds?|credits?|coins?)\b|\b(?:free of charge|no (?:fee|charge)|free (?:entry|admission|to play))\b)/i;
+const EVENT_DATE = /\b(?:in|on|by|since|before|after|as of|scheduled for) (?:the year )?(?:\d{4}-\d{2}-\d{2}\b|\d{4}\b(?![./:-]\d)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\b)|\b(?:at|by|after|before) (?:\d{1,2}:\d{2}|midnight|noon)\b/i;
+const STATED_PRICE = /\b(?:costs?|priced at|charge[sd]?|(?:price|fee|fare) (?:is|was|of))\s+(?:[$£€]\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:WAX|USD|GBP|EUR|dollars?|pounds?|credits?|coins?)\b)|\b(?:is|are|was|were) (?:free(?: of charge| to play)?|without (?:a )?charge)\b/i;
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const COMPLETE_COUNT = /\b(all|(?:a )?total of|there (?:are|were)|has|have|had|contains?|lists?|features?|comprises?|counts?|is home to|consists? of) (?:exactly )?(\d{1,9}(?:,\d{3})*|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?=[a-z])/gi;
+const FACT_CLAUSE_BREAK = /;|,\s*(?:and|but|while|whereas)\s+|\s+(?:but|whereas)\s+/i;
 
-function listedQuantity(sentence, nouns) {
-  const words = knowledgeNormal(sentence).split(' ');
-  return words.some((word, index) =>
-    /^(?:0|[1-9]\d*|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/.test(word) &&
-    nouns.every((noun, offset) => stemToken(words[index + offset + 1] ?? '') === noun));
+function completeCounts(clause, nouns, acceptsRosterContext) {
+  return [...clause.matchAll(COMPLETE_COUNT)].flatMap(match => {
+    const [, marker, number] = match;
+    const words = knowledgeNormal(clause.slice(match.index + match[0].length)).split(' ');
+    if (!nouns.every((noun, index) => stemToken(words[index] ?? '') === noun)) return [];
+    // A bare total may use its owning roster for the setting. A qualified
+    // subgroup, such as "all three roamers aboard", needs its own scope.
+    const qualifier = words[nouns.length] ?? '';
+    if (/^(?:aboard|assigned|of|that|who|with)$/.test(qualifier)) return [];
+    if (acceptsRosterContext && (marker.toLowerCase() !== 'all' || /^(?:at|from|in|on)$/.test(qualifier))) return [];
+    const count = /^\d/.test(number) ? Number(number.replace(/,/g, '')) : COUNT_WORDS.indexOf(number.toLowerCase());
+    return Number.isSafeInteger(count) && count >= 0 ? [count] : [];
+  });
 }
 
 export function describeKnowledgeQuestion(question, previous = []) {
@@ -291,6 +302,10 @@ export function describeKnowledgeQuestion(question, previous = []) {
   const context = followUp ? previous.at(-1) : '';
   const request = path ? question.slice(0, offset) + ' ' + question.slice(offset + path.length) : question;
   let wanted = knowledgeTerms(knowledgeNormal(request).replace(QUESTION_FILLER, ' '));
+  if (intent === 'when' && /^what (?:year|date|time)\b/.test(value)) {
+    wanted = wanted.filter(word => !['year', 'date', 'time'].includes(word));
+  }
+  if (intent === 'price') wanted = wanted.filter(word => !['cost', 'price', 'fee', 'fare'].includes(word));
   if (context) wanted = [...new Set([...knowledgeTerms(context), ...(shortFollowUp ? [] : wanted)])];
   const subjects = intent === 'compare' ? comparisonSubjects(question) : [];
   const nounPhrase = intent === 'count' ? value.match(/^how many (.+?)(?= (?:are|were|do|does|did|can|roam|appear|live|exist|in|on|at|take)\b|$)/)?.[1] : '';
@@ -311,7 +326,7 @@ function sentenceCandidates(text) {
   const lines = String(text ?? '').split(/\n+/).map(line => line.replace(/^\s{0,3}(?:#{1,6}|[-*+] |\d+\. )/u, '')
     .replace(/\[([^\]]+)]\([^)]+\)/g, '$1').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim())
     .filter(line => line.length >= 25 && !EDITORIAL_REFERENCE.test(line) && !UNPUBLISHED_OUTCOME.test(line));
-  return lines.flatMap((line, lineIndex) => (line.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [line])
+  return lines.flatMap((line, lineIndex) => line.split(/(?<=[.!?])\s+/u)
     .map(sentence => ({ sentence: sentence.trim(), lineIndex })).filter(({ sentence }) =>
       sentence.length >= 18 && sentence.length <= 620 && !/^(?:read|see also|related pages?|in this article|start with)\b/i.test(sentence)));
 }
@@ -343,7 +358,8 @@ export function extractKnowledgeEvidence(source, text, question, previous = [], 
   const summary = document || allowOverviewFallback;
   const fields = sourceFields(source);
   const titleTokens = fields.titleTokens;
-  const countScope = intent === 'count' ? new Set([...titleTokens, ...fields.aliasTokens, ...knowledgeTerms(source.description)]) : null;
+  const rosterScope = intent === 'count' && nouns.every(noun => titleTokens.includes(noun))
+    ? new Set([...titleTokens, ...fields.aliasTokens, ...knowledgeTerms(source.description)]) : null;
   const titlePhrase = knowledgeNormal(source.title).replace(/^the /, '').replace(/ crypto moonboys(?: wiki)?$/, '');
   const candidates = sentenceCandidates(text).flatMap(({ sentence, lineIndex }) => {
     const plain = knowledgeNormal(sentence);
@@ -352,20 +368,29 @@ export function extractKnowledgeEvidence(source, text, question, previous = [], 
     if (source.sections?.some(section => knowledgeNormal(section.title) === plain) || sentence.includes(' · ')) return [];
     const named = requiresName && names.some(name => (' ' + tokens.join(' ') + ' ').includes(' ' + name + ' '));
     if (requiresName && !named) return [];
-    if (intent === 'count' && (!nouns.length || !listedQuantity(sentence, nouns))) return [];
-    if (intent === 'when' && !sentence.split(/;|,\s*(?:and|but|while)\s+/i).some(clause => {
-      const clauseTerms = new Set(knowledgeTerms(clause, 100));
-      const owner = !requiresName || names.some(name => (' ' + [...clauseTerms].join(' ') + ' ').includes(' ' + name + ' '));
-      return owner && DATE_VALUE.test(clause) && wanted.length > 0 && wanted.every(word => clauseTerms.has(word));
-    })) return [];
-    if (intent === 'price' && !PRICE_VALUE.test(sentence)) return [];
+    const counts = [];
+    if (intent === 'count' || intent === 'when' || intent === 'price') {
+      let verified = false;
+      for (const clause of sentence.split(FACT_CLAUSE_BREAK)) {
+        const clauseWords = knowledgeTerms(clause, 100);
+        const clauseTerms = new Set(clauseWords);
+        const owner = !requiresName || names.some(name => (' ' + clauseWords.join(' ') + ' ').includes(' ' + name + ' '));
+        const scoped = wanted.every(word => clauseTerms.has(word));
+        if (!owner) continue;
+        if (intent === 'count' && nouns.length &&
+            (scoped || (rosterScope && wanted.every(word => clauseTerms.has(word) || rosterScope.has(word))))) {
+          counts.push(...completeCounts(clause, nouns, !scoped));
+        }
+        if (intent === 'when' && scoped && wanted.length && EVENT_DATE.test(clause)) verified = true;
+        if (intent === 'price' && scoped && wanted.length && STATED_PRICE.test(clause)) verified = true;
+      }
+      if (intent === 'count' ? !counts.length : !verified) return [];
+    }
     if (role && !/\b(?:works? as|serves? as|job is|duties include|responsible for|earns? (?:a living|money) by)\b/i.test(sentence)) return [];
     if (contact && !/(?:\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|(?:\+?\d[\d ()-]{7,}\d)|\b(?:no|does not have a) (?:phone number|telephone|email address)\b)/i.test(sentence)) return [];
     if ((intent === 'how' || intent === 'where') && !INTENT_CUES[intent].test(sentence)) return [];
     if (/^(?:why|how so)\b/i.test(question) && !/\b(?:because|since|so that|in order to)\b/i.test(sentence)) return [];
-    // A count may inherit its setting from the page title. Other answers must
-    // cover the current turn in the passage itself, including the requested detail.
-    const coverage = wanted.filter(word => exact.has(word) || countScope?.has(word)).length;
+    const coverage = wanted.filter(word => exact.has(word) || rosterScope?.has(word)).length;
     if (!summary && ((!wanted.length && !named && intent !== 'count') || coverage !== wanted.length)) return [];
     if (summary && !/[.!?]$/.test(sentence)) return [];
     if (followUp && !wanted.length && !summary) return [];
@@ -382,10 +407,17 @@ export function extractKnowledgeEvidence(source, text, question, previous = [], 
       score += Math.min(12, tokens.length) + Math.max(0, 6 - lineIndex * 0.3);
     }
     if (side >= 0 && subjects.some((subject, index) => index !== side && plain.includes(knowledgeNormal(subject)))) score -= 12;
-    return [{ sentence, score, lineIndex, source, side }];
+    return [{ sentence, score, lineIndex, source, side, counts }];
   });
 
   candidates.sort((left, right) => right.score - left.score || left.lineIndex - right.lineIndex);
+  // Keep a conflicting count visible to the composer even if the same
+  // repeated figure would otherwise occupy every top-ranked slot.
+  if (intent === 'count' && candidates.length) {
+    const best = candidates[0];
+    const alternative = candidates.find(candidate => candidate.counts.some(count => !best.counts.includes(count)));
+    return alternative ? [best, alternative] : [best];
+  }
   return candidates.slice(0, 4);
 }
 
@@ -400,7 +432,10 @@ function selectEvidence(groups, intent) {
     const second = ranked.find(candidate => candidate.side === 1 && candidate.source.path !== first?.source.path);
     return first && second ? [first, second] : [];
   }
-  if (intent === 'count' || intent === 'when' || intent === 'price') return ranked.slice(0, 1);
+  if (intent === 'count') {
+    return new Set(ranked.flatMap(candidate => candidate.counts)).size === 1 ? ranked.slice(0, 1) : [];
+  }
+  if (intent === 'when' || intent === 'price') return ranked.slice(0, 1);
   const selected = [];
   const seen = [];
   const perSource = new Map();
@@ -410,7 +445,7 @@ function selectEvidence(groups, intent) {
     if (seen.some(previous => previous.includes(key) || key.includes(previous))) continue;
     const used = perSource.get(candidate.source.path) ?? 0;
     if (used >= 2) continue;
-    if (['who', 'what', 'how', 'where', 'when'].includes(intent) && preferredPath && candidate.source.path !== preferredPath) continue;
+    if (['who', 'what', 'how', 'where'].includes(intent) && preferredPath && candidate.source.path !== preferredPath) continue;
     selected.push(candidate);
     seen.push(key);
     perSource.set(candidate.source.path, used + 1);

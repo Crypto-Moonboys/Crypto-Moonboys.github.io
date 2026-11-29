@@ -230,7 +230,7 @@ async function getBrainCatalog() {
     }
     const current = canon.find(source => source.path === path);
     const about = [current?.about, description].filter(Boolean).join(' ');
-    entries.set(path, { path, title, sha256, bytes, kind, authority: current?.authority ?? (path.startsWith('/wiki/') ? 2 : 0),
+    entries.set(path, { path, title, description, sha256, bytes, kind, authority: current?.authority ?? (path.startsWith('/wiki/') ? 2 : 0),
       subject: normal(title + ' ' + titleFromPath(path)), keywords: new Set(normal(about).split(' ')) });
   }
   return entries;

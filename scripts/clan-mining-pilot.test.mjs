@@ -2329,6 +2329,7 @@ test('NPCs require specific published evidence and use independent public fallba
     return { path, title, description, kind, sha256, bytes: Buffer.byteLength(raw) };
   });
   let brainStatus = 200;
+  let packStatus = 503;
   let recordsFail = false;
   let providerCalls = 0;
   let providerReply = { mode: 'canon', reply: 'Harbor Nessie was born in 3012.', sources: [1] };
@@ -2345,7 +2346,9 @@ test('NPCs require specific published evidence and use independent public fallba
     if (bodies.has(target.pathname)) {
       return recordsFail ? new Response(null, { status: 503 }) : new Response(bodies.get(target.pathname));
     }
-    if (target.pathname === '/js/waterfront-deterministic-knowledge.json') return Response.json(pack);
+    if (target.pathname === '/js/waterfront-deterministic-knowledge.json') {
+      return packStatus === 200 ? Response.json(pack) : new Response(null, { status: packStatus });
+    }
     if (files.has(target.pathname)) return new Response(files.get(target.pathname));
     return new Response(null, { status: 503 });
   });
@@ -2363,6 +2366,7 @@ test('NPCs require specific published evidence and use independent public fallba
     assert.match(result.reply, /\b26 roamers\b/, question);
     assert.deepEqual(result.sources.map(source => source.path), [roster]);
   }
+  packStatus = 200;
   const named = await ask('What does https://cryptomoonboys.com' + nessie + ' say?');
   assert.match(named.reply, /long-necked animal/);
   assert.deepEqual(named.sources.map(source => source.path), [nessie]);
@@ -2424,6 +2428,43 @@ test('NPCs require specific published evidence and use independent public fallba
   assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh],
     'a failed Brain record falls back to its published page');
   assert.equal(providerCalls, 1 + storyRequests.length);
+});
+
+test('NPC numerical evidence distinguishes a stated total, date or price from nearby numbers', () => {
+  const roster = { path: '/wiki/waterfront-roamers.html', title: 'Waterfront Roamers', description: 'A roster for the Waterfront.' };
+  const count = 'How many roamers are on the Waterfront?';
+  for (const sentence of [
+    'Three roamers were injured in the emergency on the Waterfront.',
+    'All three roamers aboard helped the captain with the ropes.',
+    'All three roamers assigned to the emergency crew came to the Waterfront.',
+    'There are 25 to 30 roamers on the Waterfront.',
+  ]) assert.deepEqual(extractKnowledgeEvidence(roster, sentence, count), [], sentence);
+  const total = 'There are 26 roamers on the Waterfront.';
+  const otherTotal = 'There are 18 roamers on the Waterfront.';
+  const sameTotal = 'After the hearing, all 26 roamers took part in the trial shift.';
+  const simpleCount = extractKnowledgeEvidence(roster, total, count);
+  assert.match(composeKnowledgeReply('Here’s the tally.', [simpleCount], 'count')?.reply, /26 roamers/);
+  assert.match(composeKnowledgeReply('Here’s the tally.', [simpleCount, extractKnowledgeEvidence(roster, sameTotal, count)],
+    'count')?.reply, /26 roamers/);
+  const notice = { path: '/wiki/waterfront-notice.html', title: 'Waterfront Notice' };
+  assert.equal(composeKnowledgeReply('Here’s the tally.', [simpleCount, extractKnowledgeEvidence(notice, otherTotal, count)],
+    'count'), null, 'conflicting figures from separate pages require abstention');
+  for (const text of [
+    Array(5).fill(total).concat(otherTotal).join(' '),
+    'The Waterfront has 26 roamers and the Waterfront has 18 roamers.',
+  ]) {
+    assert.equal(composeKnowledgeReply('Here’s the tally.', [extractKnowledgeEvidence(roster, text, count)], 'count'),
+      null, 'repetition or placement within a sentence cannot hide a conflicting total');
+  }
+  const year = 'What year was the Waterfront founded?';
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded after the workers left warehouse 3008.', year), []);
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded at 3008 Pier Road after the flood.', year), []);
+  assert.match(extractKnowledgeEvidence(notice, 'The Waterfront was founded in 3008.', year)[0]?.sentence, /in 3008/);
+  const price = 'How much does a Waterfront ticket cost?';
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront ticket cost is unconfirmed, but boat hire costs £100.', price), []);
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront ticket costs 12 minutes to print.', price), []);
+  assert.match(extractKnowledgeEvidence(notice, 'A Waterfront ticket costs £8.50. The boat runs daily.', price)[0]?.sentence, /£8\.50\.$/);
+  assert.match(extractKnowledgeEvidence(notice, 'The Waterfront ticket is free of charge.', price)[0]?.sentence, /free of charge/);
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {
