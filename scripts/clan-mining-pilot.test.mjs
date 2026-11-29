@@ -2067,6 +2067,14 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   const sitemap = `<loc>${site}/games/chain-maze/</loc><loc>${site}${editorial}</loc>`;
   const publishedMd = '/games/block-topia/waterfront/CITY-BRIEF.md';
   const artifactPage = '/guides/only-listed-in-the-artifact.html';
+  const knowledgePath = '/js/waterfront-deterministic-knowledge.json';
+  const knowledgePack = {
+    schema_version: 1,
+    records: [{
+      path: wikiPath, title: 'Bitcoin Kid Army', description: 'Alfie Blaze and the command chain.',
+      category: 'characters', authority: 4, aliases: [], tags: ['Alfie', 'command'], sections: [],
+    }],
+  };
   const publicPaths = [publishedMd, artifactPage, editorial, '/account/private.html', '/drafts/../private.md'];
   const catalog = makeLoreCatalog(index, sitemap, publicPaths);
   assert.ok(catalog.some(source => source.path === publishedMd));
@@ -2083,6 +2091,7 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   const prompts = [];
   let fakeResponse;
   let hermesStatus = 200;
+  let knowledgeUnavailable = true;
   settings.loreEnabled = 'true';
   settings.hermesUrl = hermesUrl;
   settings.hermesToken = 'test-only-token';
@@ -2123,6 +2132,10 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
     if (path === '/js/wiki-index.json') return Response.json(index);
     if (path === '/sitemap.xml') return new Response(sitemap);
     if (path === '/js/leader-lore-sources.json') return Response.json(publicPaths);
+    if (path === knowledgePath) {
+      if (knowledgeUnavailable) return new Response(null, { status: 503 });
+      return Response.json(knowledgePack);
+    }
     if (path === artifactPage) return new Response('<body><p>Read the public waterfront visitor guide here.</p></body>');
     if ([canonPath, wikiPath, overviewPath, publishedMd, graffpunksPath].includes(path)) {
       return new Response(readFileSync(new URL('..' + path, import.meta.url), 'utf8'));
@@ -2139,11 +2152,16 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   assert.equal(reply.status, 200);
   assert.match(reply.data.reply, /Alfie Blaze/);
   assert.deepEqual(new Set(reply.data.sources.map(item => item.path)), new Set([wikiPath, canonPath]));
+  assert.equal(visits.filter(path => path === knowledgePath).length, 1,
+    'a knowledge-pack transport failure falls back to the healthy legacy catalog');
+  knowledgeUnavailable = false;
   assert.match(prompts[0][0].content, /Eddie Stax, the GraffPUNKS wall keeper/);
   assert.ok(!visits.includes(editorial));
   fakeResponse = { reply: 'This links to the private material right here.', sources: [99] };
   assert.ok((await question({ npc: 'nomad-bears' })).data.sources.length > 0,
     'an invalid provider citation falls back to grounded public records');
+  assert.equal(visits.filter(path => path === knowledgePath).length, 2,
+    'the optional pack is retried and then enriches the legacy catalog');
   assert.match(prompts[1][0].content, /Nine Toes Joe, the Bears scout/);
   fakeResponse = { reply: 'Open gk-master-canon now.', sources: [1] };
   assert.ok((await question()).data.sources.length > 0,

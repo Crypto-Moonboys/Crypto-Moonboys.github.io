@@ -183,6 +183,17 @@ function catalogFromKnowledgePack(records) {
   }));
 }
 
+function mergeKnowledgeCatalog(catalog, records) {
+  const merged = enrichKnowledgeCatalog(catalog, records);
+  const paths = new Set(merged.map(source => source.path));
+  for (const source of catalogFromKnowledgePack(records)) {
+    if (paths.has(source.path)) continue;
+    paths.add(source.path);
+    merged.push(source);
+  }
+  return merged;
+}
+
 function bestSources(catalog, question, previous) {
   const selected = rankKnowledgeSources(catalog, question, previous, 6);
   const scope = terms(question).concat(terms(previous.join(' ')));
@@ -323,7 +334,14 @@ async function getCatalog() {
 
 async function getKnowledgePack() {
   if (cachedKnowledgePack?.expires > Date.now()) return cachedKnowledgePack.records;
-  const raw = await readPublic(DETERMINISTIC_KNOWLEDGE_PATH, 2_000_000, { missingOk: true });
+  let raw;
+  try {
+    raw = await readPublic(DETERMINISTIC_KNOWLEDGE_PATH, 2_000_000, { missingOk: true });
+  } catch {
+    // The generated pack enriches retrieval but never owns availability.
+    // A timeout or upstream error must not discard a healthy Brain/legacy catalog.
+    return [];
+  }
   if (raw === null) {
     cachedKnowledgePack = { records: [], expires: Date.now() + 60_000 };
     return cachedKnowledgePack.records;
@@ -608,9 +626,10 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
     brain = await getBrainCatalog();
     if (canonReply) return { ...canonReply, local: true };
     const knowledgeRecords = await getKnowledgePack();
-    const baseCatalog = brain ? searchableBrainSources(brain)
-      : knowledgeRecords.length ? catalogFromKnowledgePack(knowledgeRecords) : await getCatalog();
-    const catalog = overview ? [] : enrichKnowledgeCatalog(baseCatalog, knowledgeRecords);
+    const baseCatalog = brain ? searchableBrainSources(brain) : await getCatalog();
+    const catalog = overview ? [] : brain
+      ? enrichKnowledgeCatalog(baseCatalog, knowledgeRecords)
+      : mergeKnowledgeCatalog(baseCatalog, knowledgeRecords);
     active = overview ? [MOONBOYS_OVERVIEW] : bestSources(catalog, question, previous);
     const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
     if (subject && terms(subject).length) {
