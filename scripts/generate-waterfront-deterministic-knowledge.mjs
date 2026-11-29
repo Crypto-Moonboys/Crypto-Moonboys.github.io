@@ -105,7 +105,14 @@ export function buildWaterfrontKnowledgePack(root = DEFAULT_ROOT) {
     const file = routeFile(root, route);
     if (!file) continue;
     let html;
-    try { html = readFileSync(file, 'utf8'); } catch { continue; }
+    try {
+      html = readFileSync(file, 'utf8');
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        throw new Error(`Cannot generate deterministic knowledge: public route ${route} is missing ${file}`);
+      }
+      throw error;
+    }
     if (!publishedLoreText(route, html).trim()) continue;
     const indexed = indexByPath.get(route);
     const title = String(indexed?.title || pageTitle(html, route)).slice(0, 180);
