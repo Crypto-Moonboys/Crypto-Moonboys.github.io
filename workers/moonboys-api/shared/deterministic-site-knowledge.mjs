@@ -238,9 +238,10 @@ const INTENT_CUES = {
   what: /\b(?:is|are|means?|describes?|refers? to)\b/i,
 };
 
-export function extractKnowledgeEvidence(source, text, question, previous = []) {
+export function extractKnowledgeEvidence(source, text, question, previous = [], options = {}) {
   const intent = detectKnowledgeIntent(question);
   const wanted = knowledgeTerms([question, ...previous.slice(-2)].join(' '), 36);
+  const allowOverviewFallback = options.overview === true && wanted.length === 0;
   const fields = sourceFields(source);
   const titleTokens = fields.titleTokens;
   const titlePhrase = knowledgeNormal(source.title).replace(/^the /, '').replace(/ crypto moonboys(?: wiki)?$/, '');
@@ -261,7 +262,7 @@ export function extractKnowledgeEvidence(source, text, question, previous = []) 
     if (intent === 'who' || intent === 'what') score += Math.max(0, 8 - lineIndex * 0.35);
     if (source.sections?.some(section => knowledgeNormal(section.title) === knowledgeNormal(sentence))) score -= 10;
     return { sentence, score, matched, lineIndex, source, intent };
-  }).filter(item => item.matched >= (wanted.length >= 5 ? 2 : 1) && item.score >= 8);
+  }).filter(item => (allowOverviewFallback || item.matched >= (wanted.length >= 5 ? 2 : 1)) && item.score >= 8);
 
   candidates.sort((left, right) => right.score - left.score || left.lineIndex - right.lineIndex);
   return candidates.slice(0, 4);

@@ -2293,11 +2293,17 @@ test('Moonboys overview remains available when the public catalogs are unavailab
     }
     return new Response(null, { status: 404 });
   });
-  const result = await answerClanLeaderLore({ DB: db, CLAN_LEADER_LORE_ENABLED: 'true' }, '101', {
-    npc: 'graffpunks', question: 'What is the Moonboys brand?', recent_turns: [],
-  }, new Date('2026-11-24T00:00:00Z'));
-  assert.match(result.reply, /Crypto Moonboys brand/);
-  assert.deepEqual(result.sources.map(source => source.path), ['/wiki/crypto-moonboys.html']);
+  for (const question of [
+    'What is the Moonboys brand?',
+    'What is the Moonboys universe?',
+    'Explain the Crypto Moonboys lore',
+  ]) {
+    const result = await answerClanLeaderLore({ DB: db, CLAN_LEADER_LORE_ENABLED: 'true' }, '101', {
+      npc: 'graffpunks', question, recent_turns: [],
+    }, new Date('2026-11-24T00:00:00Z'));
+    assert.doesNotMatch(result.reply, /can.t pin that down/);
+    assert.deepEqual(result.sources.map(source => source.path), ['/wiki/crypto-moonboys.html']);
+  }
   assert.ok(!visits.includes('/js/wiki-index.json'), 'overview retrieval does not depend on the catalog index');
 });
 

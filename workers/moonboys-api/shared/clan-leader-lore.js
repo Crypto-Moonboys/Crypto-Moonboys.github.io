@@ -662,7 +662,8 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const fetched = await Promise.allSettled(active.map(async source => {
     const text = await readBrainLore(source, brain);
     const excerpt = loreExcerpt(source, text, combined);
-    return excerpt ? { ...source, excerpt, evidence: extractKnowledgeEvidence(source, text, question, earlierQuestions) } : null;
+    return excerpt ? { ...source, excerpt, evidence: extractKnowledgeEvidence(source, text, question, earlierQuestions,
+      { overview: overview && source.path === MOONBOYS_OVERVIEW.path }) } : null;
   }));
   if (!gemini && fetched.length && fetched.every(result => result.status === 'rejected')) {
     return deterministicUnknown(leader);
