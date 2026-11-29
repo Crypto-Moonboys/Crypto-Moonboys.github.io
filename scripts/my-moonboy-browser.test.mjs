@@ -1557,3 +1557,17 @@ test('My Moonboy shows bug reporting only for a verified account and submits the
     await browser.close();
   }
 });
+
+test('Community Wiki links open the existing verified bug form with the page prefilled', async () => {
+  const f = await setup({ width: 390, height: 850 }, true);
+  try {
+    await f.page.goto(SITE + '/my-moonboy.html?bug_page=%2Fwiki%2Falice-timeline.html#mm-bug-report',
+      { waitUntil: 'domcontentloaded' });
+    await f.page.waitForFunction(() => document.getElementById('mm-bug-report')?.open === true);
+    assert.equal(await f.page.locator('#mm-bug-page').inputValue(), '/wiki/alice-timeline.html');
+    assert.equal(await f.page.locator('#mm-bug-report').isVisible(), true);
+    assert.equal(f.errors.length, 0, f.errors.join('\\n'));
+  } finally {
+    await f.browser.close();
+  }
+});

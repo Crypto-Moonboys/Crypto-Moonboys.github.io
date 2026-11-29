@@ -32,9 +32,8 @@ function headingId(value) {
 
 export function communityWikiReportHref(pageSlug) {
   if (!SAFE_SLUG.test(pageSlug || '')) throw new CommunityWikiStageError('Invalid Community Wiki report slug.');
-  const pageUrl = `https://cryptomoonboys.com/wiki/${pageSlug}.html`;
-  const draft = `/report Page: ${pageUrl}\n\nWhat went wrong: `;
-  return `https://t.me/WIKICOMSBOT?text=${encodeURIComponent(draft)}`;
+  const pagePath = `/wiki/${pageSlug}.html`;
+  return `/my-moonboy.html?bug_page=${encodeURIComponent(pagePath)}#mm-bug-report`;
 }
 
 function renderInline(value, assetUrls) {
@@ -236,7 +235,7 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
       nav,
       `<section class="community-wiki-body" data-community-wiki-owner="${escapeHtml(bundle.member.github_login)}">${renderCommunityMarkdown(page.content_md, assetUrls)}</section>`,
       nav,
-      `<aside class="community-wiki-report"><strong>Problem with this page?</strong> <a href="${escapeHtml(communityWikiReportHref(page.slug))}" target="_blank" rel="noopener noreferrer">Report it privately to @WIKICOMSBOT</a>. Telegram opens with this page already identified; add what went wrong, then send.</aside>`,
+      `<aside class="community-wiki-report"><strong>Problem with this page?</strong> <a href="${escapeHtml(communityWikiReportHref(page.slug))}">Open the verified bug form</a>. My Moonboy identifies this page and sends the report through the existing Brain case system.</aside>`,
     ].join('\n');
     const target = path.join(rootDir, 'wiki', `${page.slug}.html`);
     const existing = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
