@@ -30,6 +30,13 @@ function headingId(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'section';
 }
 
+export function communityWikiReportHref(pageSlug) {
+  if (!SAFE_SLUG.test(pageSlug || '')) throw new CommunityWikiStageError('Invalid Community Wiki report slug.');
+  const pageUrl = `https://cryptomoonboys.com/wiki/${pageSlug}.html`;
+  const draft = `/report Page: ${pageUrl}\n\nWhat went wrong: `;
+  return `https://t.me/WIKICOMSBOT?text=${encodeURIComponent(draft)}`;
+}
+
 function renderInline(value, assetUrls) {
   const source = String(value || '');
   const token = /!\[([^\]\r\n]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\[([^\]\r\n]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|`([^`\r\n]+)`|\*\*([^*\r\n]+)\*\*|\*([^*\r\n]+)\*/g;
@@ -229,6 +236,7 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
       nav,
       `<section class="community-wiki-body" data-community-wiki-owner="${escapeHtml(bundle.member.github_login)}">${renderCommunityMarkdown(page.content_md, assetUrls)}</section>`,
       nav,
+      `<aside class="community-wiki-report"><strong>Problem with this page?</strong> <a href="${escapeHtml(communityWikiReportHref(page.slug))}" target="_blank" rel="noopener noreferrer">Report it privately to @WIKICOMSBOT</a>. Telegram opens with this page already identified; add what went wrong, then send.</aside>`,
     ].join('\n');
     const target = path.join(rootDir, 'wiki', `${page.slug}.html`);
     const existing = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
