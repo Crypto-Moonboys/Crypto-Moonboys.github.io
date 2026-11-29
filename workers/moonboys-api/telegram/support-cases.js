@@ -1,4 +1,4 @@
-import { AUTO_MODE, autoModeButton, doctorMode } from './doctor-auto-mode.js';
+import { AUTO_MODE, WEBSITE_REPO, autoModeButton, doctorMode } from './doctor-auto-mode.js';
 
 const ROUTE = '/internal/doctor-support';
 const ID = /^[1-9]\d{0,15}$/;
@@ -204,7 +204,18 @@ async function deliver(env, row) {
       keyboard = [[button('Approve merge', 'merge', row)]];
     }
     if (row.state === 'merged') message += `\nAfter the change is live and verified, send /resolved ${row.id}.`;
-    await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, keyboard);
+    let quiet = false;
+    if (row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID && env.DOCTOR_APPROVALS_ENABLED === 'true') {
+      if (['look_requested', 'approved'].includes(row.state)
+          || (row.state === 'tracking' && ['queued', 'running', 'pr_opened_waiting_review'].includes(row.doctor_status))) {
+        quiet = (await doctorMode(db)).mode === 'auto';
+      } else if (row.state === 'merged' && PR.test(row.pr_url || '')) {
+        const pr = Number(row.pr_url.split('/').at(-1));
+        quiet = !!await db.prepare(`SELECT 1 FROM doctor_merge_approvals WHERE repo=? AND pr_number=?
+          AND state='merged' AND standing_mode_revision IS NOT NULL`).bind(WEBSITE_REPO, pr).first();
+      }
+    }
+    if (!quiet) await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, keyboard);
     await db.prepare('UPDATE support_cases SET owner_notice = 0 WHERE id = ? AND revision = ?').bind(row.id, row.revision).run();
   }
   if (row.reporter_notice) {
