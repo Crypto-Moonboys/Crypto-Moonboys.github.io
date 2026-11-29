@@ -16,13 +16,12 @@ test('renders safe Markdown and escapes raw controls', () => {
   assert.throws(() => renderCommunityMarkdown('# Bad\n\n<script>alert(1)</script>'), /raw HTML/);
 });
 
-test('builds a page-aware private Telegram report draft', () => {
+test('routes page-aware reports into the single verified My Moonboy form', () => {
   const href = communityWikiReportHref('alice-timeline');
-  assert.equal(href.split('?text=')[0], 'https://t.me/WIKICOMSBOT');
-  assert.equal(
-    decodeURIComponent(href.split('?text=')[1]),
-    '/report Page: https://cryptomoonboys.com/wiki/alice-timeline.html\n\nWhat went wrong: ',
-  );
+  const url = new URL(href, 'https://cryptomoonboys.com');
+  assert.equal(url.pathname, '/my-moonboy.html');
+  assert.equal(url.searchParams.get('bug_page'), '/wiki/alice-timeline.html');
+  assert.equal(url.hash, '#mm-bug-report');
   assert.throws(() => communityWikiReportHref('../admin'), /report slug/);
 });
 
@@ -61,13 +60,12 @@ test('verifies commit-pinned sources and stages exactly five non-canon pages', a
   assert.match(gallery, /data-community-wiki-owner="Alice-Builder"/);
   for (const page of pages) {
     const html = readFileSync(join(root, `wiki/${page.slug}.html`), 'utf8');
-    const reportHref = /href="(https:\/\/t\.me\/WIKICOMSBOT\?text=[^"]+)"/.exec(html)?.[1];
-    assert.ok(reportHref, `${page.slug} has a private Telegram report link`);
-    assert.equal(
-      decodeURIComponent(reportHref.split('?text=')[1]),
-      `/report Page: https://cryptomoonboys.com/wiki/${page.slug}.html\n\nWhat went wrong: `,
-    );
-    assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+    const reportHref = /href="(\/my-moonboy\.html\?bug_page=[^"]+#mm-bug-report)"/.exec(html)?.[1];
+    assert.ok(reportHref, `${page.slug} routes into the verified My Moonboy bug form`);
+    const reportUrl = new URL(reportHref.replaceAll('&amp;', '&'), 'https://cryptomoonboys.com');
+    assert.equal(reportUrl.searchParams.get('bug_page'), `/wiki/${page.slug}.html`);
+    assert.match(html, /existing Brain case system/);
+    assert.doesNotMatch(html, /t\.me\/WIKICOMSBOT|Telegram opens/);
   }
   const registry = JSON.parse(readFileSync(join(root, 'community-wikis/registry.json'), 'utf8'));
   assert.deepEqual(registry.members[0].pages, ['alice', 'alice-timeline', 'alice-world', 'alice-gallery', 'alice-sources']);
