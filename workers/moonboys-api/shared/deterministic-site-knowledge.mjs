@@ -6,7 +6,7 @@ const STOP_WORDS = new Set(`
   a an and are as at be been being but by can could did do does for from had has have he her here him
   i if in into is it its me my of on or our she than that the their them then there they this to was
   were what when where which who why how will with would you your about explain please tell show say says
-  find list name compare difference versus vs
+  find list name compare difference versus vs crypto moonboy moonboys wiki universe lore
 `.trim().split(/\s+/));
 
 const TOKEN_ALIASES = new Map([
@@ -167,6 +167,7 @@ export function rankKnowledgeSources(catalog, question, previous = [], limit = 6
     const fields = sourceFields(source);
     let score = namedPath === source.path ? 1200 : 0;
     let matches = 0;
+    let contextMatches = 0;
     for (const word of wanted) {
       const title = bestTokenSimilarity(word, fields.titleTokens);
       const alias = bestTokenSimilarity(word, fields.aliasTokens);
@@ -176,23 +177,31 @@ export function rankKnowledgeSources(catalog, question, previous = [], limit = 6
       if (contribution >= 2.8) matches++;
       score += contribution;
     }
-    score += Math.min(16, context.reduce((sum, word) => sum + Math.max(
-      bestTokenSimilarity(word, fields.titleTokens) * 5,
-      bestTokenSimilarity(word, fields.aliasTokens) * 4,
-      bestTokenSimilarity(word, fields.aboutTokens) * 2,
-    ), 0));
+    score += Math.min(16, context.reduce((sum, word) => {
+      const contribution = Math.max(
+        bestTokenSimilarity(word, fields.titleTokens) * 5,
+        bestTokenSimilarity(word, fields.aliasTokens) * 4,
+        bestTokenSimilarity(word, fields.aboutTokens) * 2,
+      );
+      if (contribution >= 2) contextMatches++;
+      return sum + contribution;
+    }, 0));
     const titleCore = knowledgeNormal(source.title).replace(/^the /, '').replace(/ crypto moonboys(?: wiki)?$/, '');
-    if (knowledgeTerms(titleCore, 24).join(' ') === normalizedSubject) score += 80;
+    if (normalizedSubject && knowledgeTerms(titleCore, 24).join(' ') === normalizedSubject) score += 80;
     else if (titleCore.length >= 6 && compactQuestion.includes(titleCore.replace(/\s+/g, ''))) score += 64;
     else if (fields.titleText && (` ${fields.titleText} `).includes(` ${normalizedQuestion} `)) score += 24;
-    if (fields.aliasText.some(alias => knowledgeTerms(alias.replace(/^the /, ''), 24).join(' ') === normalizedSubject)) score += 72;
+    if (normalizedSubject && fields.aliasText.some(alias => knowledgeTerms(alias.replace(/^the /, ''), 24).join(' ') === normalizedSubject)) score += 72;
     else if (fields.aliasText.some(alias => alias.length >= 6 && compactQuestion.includes(alias.replace(/^the /, '').replace(/\s+/g, '')))) score += 58;
     else if (fields.aliasText.some(alias => alias && (` ${alias} `).includes(` ${normalizedQuestion} `))) score += 28;
     if ((intent === 'how' || intent === 'where') && !String(source.path).startsWith('/wiki/')) score += 8;
     if (intent === 'how' && /(?:^|\/)how-to(?:-|\.|\/)/.test(String(source.path))) score += 10;
     score += Math.min(5, Number(source.authority) || 0);
     const minimumMatches = wanted.length >= 4 ? 2 : 1;
-    if (namedPath === source.path || (matches >= minimumMatches && score >= 8)) ranked.push({ source, score, matches });
+    const groundedByQuestion = wanted.length > 0 && matches >= minimumMatches && score >= 8;
+    const groundedByContext = wanted.length === 0 && contextMatches > 0 && score >= 6;
+    if (namedPath === source.path || groundedByQuestion || groundedByContext) {
+      ranked.push({ source, score, matches: matches + contextMatches });
+    }
   }
 
   ranked.sort((left, right) => right.score - left.score || right.matches - left.matches ||

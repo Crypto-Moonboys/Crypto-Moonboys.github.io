@@ -2026,6 +2026,11 @@ test('generated deterministic knowledge covers the public site and ranks section
   assert.equal(rankedTypo[0].path, '/wiki/the-nomad-bears.html');
   const rankedHelp = rankKnowledgeSources(records, 'How do I join a faction?', [], 6);
   assert.ok(rankedHelp.some(record => /(?:community|faction)/.test(record.path)));
+  assert.deepEqual(rankKnowledgeSources(records, 'What is the dishwasher warranty in Crypto Moonboys?', [], 6), [],
+    'the umbrella project name cannot ground an otherwise unsupported question');
+  const rankedFollowUp = rankKnowledgeSources(records, 'Why?', ['Tell me about Lumina'], 6);
+  assert.ok(rankedFollowUp.some(record => /(?:waterfront|ninth-berth|harbor)/.test(record.path)),
+    'a context-only follow-up keeps the previously named subject grounded');
   assert.equal(detectKnowledgeIntent('Where can I find my Moonboy?'), 'where');
   assert.equal(detectKnowledgeIntent('Compare the All City Bulls and Nomad Bears'), 'compare');
 
@@ -2042,6 +2047,10 @@ test('generated deterministic knowledge covers the public site and ranks section
   assert.equal(composeKnowledgeReply('No guess:', [extractKnowledgeEvidence(bulls,
     'The All City Bulls are a market faction.', 'How do I repair a dishwasher?')], 'how'), null,
   'unrelated text cannot become deterministic evidence');
+  assert.deepEqual(extractKnowledgeEvidence(bulls,
+    'Crypto Moonboys is a world of factions and waterfront stories.',
+    'What is the dishwasher warranty in Crypto Moonboys?'), [],
+  'umbrella terms cannot make unrelated evidence appear relevant');
 });
 
 test('leader lore uses public wiki and current canon evidence, verifies citations and budgets AI calls', async t => {
