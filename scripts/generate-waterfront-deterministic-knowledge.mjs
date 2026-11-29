@@ -134,7 +134,9 @@ export function buildWaterfrontKnowledgePack(root = DEFAULT_ROOT) {
 }
 
 export function serializedWaterfrontKnowledgePack(root = DEFAULT_ROOT) {
-  return JSON.stringify(buildWaterfrontKnowledgePack(root), null, 2) + '\n';
+  // Keep the generated asset compact: Workers read it as data and the
+  // unminified form roughly doubles both Pages storage and transfer size.
+  return JSON.stringify(buildWaterfrontKnowledgePack(root)) + '\n';
 }
 
 function main() {

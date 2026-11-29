@@ -127,6 +127,14 @@ export function validateKnowledgePack(value) {
   return value.records;
 }
 
+export function parseKnowledgePack(raw) {
+  try {
+    return validateKnowledgePack(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
 export function enrichKnowledgeCatalog(catalog, records = []) {
   const metadata = new Map(records.map(record => [record.path, record]));
   return catalog.map(source => {

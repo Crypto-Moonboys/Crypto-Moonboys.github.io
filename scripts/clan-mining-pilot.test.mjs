@@ -37,6 +37,7 @@ import {
   composeKnowledgeReply,
   detectKnowledgeIntent,
   extractKnowledgeEvidence,
+  parseKnowledgePack,
   rankKnowledgeSources,
   validateKnowledgePack,
 } from '../workers/moonboys-api/shared/deterministic-site-knowledge.mjs';
@@ -2018,6 +2019,8 @@ test('generated deterministic knowledge covers the public site and ranks section
   assert.ok(!records.some(record => record.path === '/sparky.html'), 'noindex redirects stay outside deterministic evidence');
   assert.throws(() => validateKnowledgePack({ ...pack, records: [{ ...records[0], path: '/account/private.html' }] }),
     /deterministic_knowledge_invalid/, 'runtime validation also rejects private or unsafe paths');
+  assert.deepEqual(parseKnowledgePack('{corrupted'), [],
+    'a malformed generated asset fails back to the healthy Brain or legacy public catalog');
 
   const rankedTypo = rankKnowledgeSources(records, 'Tell me about the Nomad Bares', [], 3);
   assert.equal(rankedTypo[0].path, '/wiki/the-nomad-bears.html');

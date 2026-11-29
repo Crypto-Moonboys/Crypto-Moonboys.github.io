@@ -10,8 +10,8 @@ import {
   detectKnowledgeIntent,
   enrichKnowledgeCatalog,
   extractKnowledgeEvidence,
+  parseKnowledgePack,
   rankKnowledgeSources,
-  validateKnowledgePack,
 } from './deterministic-site-knowledge.mjs';
 
 const SITE = 'https://cryptomoonboys.com';
@@ -328,7 +328,7 @@ async function getKnowledgePack() {
     cachedKnowledgePack = { records: [], expires: Date.now() + 60_000 };
     return cachedKnowledgePack.records;
   }
-  const records = validateKnowledgePack(JSON.parse(raw));
+  const records = parseKnowledgePack(raw);
   cachedKnowledgePack = { records, expires: Date.now() + 600_000 };
   return records;
 }
