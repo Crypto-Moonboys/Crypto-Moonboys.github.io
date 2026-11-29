@@ -1,14 +1,13 @@
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 import { verifyTelegramIdentityFromBody } from '../blocktopia/auth.js';
 import { verifyTelegramAuth } from '../telegram-group-membership.js';
-import { findPublishedTemplateSupply, findPublicSwarmsySources } from '../shared/clan-leader-lore.js';
+import { findPublishedTemplateSupply, findPublicSwarmsyKnowledge, isSwarmsyKnowledgeQuestion } from '../shared/clan-leader-lore.js';
 
 const UPSTREAM = 'https://swarmsy.cryptomoonboys.com/api/sparky-web/chat';
 const MAX_MESSAGE = 2000;
 const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SECRET = /^[A-Za-z0-9_-]{43,128}$/;
 const CANON_REQUEST = /\b(?:canon(?:ical)?|lore|wiki|backstory|nfts?|collection|template|mint|ninth berth|bitcoin kid army|hodl(?: x)? warriors|all city bulls|nomad bears|gk\s*nifty\s*heads)\b/i;
-const FACT_LOOKUP = /^(?:who|what|where|when|which|how many|tell me about|explain)\b/i;
 const encoder = new TextEncoder();
 
 async function upstreamSession(secret, telegramId, conversationId) {
@@ -86,11 +85,14 @@ export async function handleSwarmsyWebChat(request, env, cors) {
     if (supply) return respond(supply);
 
     const requestedCanon = body.public_canon === true || CANON_REQUEST.test(message);
-    const [session, sources] = await Promise.all([
-      upstreamSession(sessionKey, identity.telegramId, conversationId),
-      (requestedCanon || FACT_LOOKUP.test(message))
-        ? findPublicSwarmsySources(message, { exactSubject: !requestedCanon }).catch(() => []) : [],
-    ]);
+    const knowledge = requestedCanon || isSwarmsyKnowledgeQuestion(message)
+      ? await findPublicSwarmsyKnowledge(message, { exactSubject: !requestedCanon }).catch(() => ({ sources: [] }))
+      : { sources: [] };
+    const { sources } = knowledge;
+    if (knowledge.answer) {
+      return respond({ reply: knowledge.answer, sources, canon: sources.length ? 'found' : 'unavailable' });
+    }
+    const session = await upstreamSession(sessionKey, identity.telegramId, conversationId);
     const searchCanon = requestedCanon || sources.length > 0;
 
     stage = 'upstream_fetch';

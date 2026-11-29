@@ -333,3 +333,35 @@ test('finds a template among 6,000 records by reading only its verified shard', 
   })), env(), cors);
   assert.equal((await missing.json()).canon, 'unavailable');
 });
+
+test('signed-in SPARKY answers a verified pack fact without calling its upstream chat', async context => {
+  const path = '/wiki/waterfront-roamers.html';
+  const title = 'Waterfront Roamers';
+  const kind = 'page';
+  const record = JSON.stringify({ path, title, kind, body: 'There are 26 roamers on the Waterfront.' });
+  const sha256 = createHash('sha256').update(record).digest('hex');
+  const fetch = context.mock.method(globalThis, 'fetch', async url => {
+    if (url === origin + '/js/waterfront-deterministic-knowledge.json') return Response.json({
+      schema_version: 1,
+      records: [{ path, title, description: '', aliases: ['Waterfront Roster'], tags: [],
+        category: 'Lore', authority: 2, sections: [] }],
+    });
+    if (url === origin + '/brain-feed/index.json') return Response.json({
+      schema_version: 1, revision: '1'.repeat(40),
+      records: [{ path, title, description: '', kind, sha256, bytes: Buffer.byteLength(record) }],
+    });
+    if (url === origin + '/brain-feed/records/' + sha256 + '.json') return new Response(record);
+    throw new Error('Unexpected upstream fetch');
+  });
+  const message = 'How many roamers are on the Waterfront?';
+  const unsigned = await handleSwarmsyWebChat(request(chat({ message, telegram_auth: {} })), env(), cors);
+  assert.equal(unsigned.status, 401);
+  assert.equal(fetch.mock.callCount(), 0);
+  const response = await handleSwarmsyWebChat(request(chat({ message })), env(), cors);
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.match(data.reply, /26 roamers/);
+  assert.equal(data.canon, 'found');
+  assert.deepEqual(data.sources, [{ title, url: origin + path }]);
+  assert.ok(fetch.mock.calls.every(call => new URL(call.arguments[0]).origin === origin));
+});

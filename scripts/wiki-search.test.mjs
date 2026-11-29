@@ -1709,3 +1709,28 @@ console.log('wiki-search.test: PASS');
   ]);
   assert.equal(sandbox.window.MOONBOYS_WIKI_SEARCH.getIndexLoadState(), 'loaded');
 }
+
+{
+  const sandbox = makeSandbox();
+  const nessie = { url: '/wiki/harbor-nessie.html', title: 'Harbor Nessie' };
+  const kaiju = { url: '/wiki/harbor-kaiju.html', title: 'Harbor Kaiju' };
+  sandbox.fetch = async url => ({
+    ok: true,
+    json: async () => url.endsWith('/waterfront-deterministic-knowledge.json')
+      ? { schema_version: 1, records: [
+        { path: nessie.url, aliases: ['Nessie Lumina Waterfront', 'Harbor Monster', 'Crypto Moonboys'] },
+        { path: kaiju.url, aliases: ['Harbor Monster'] },
+        { path: '/wiki/unlisted.html', aliases: ['Unlisted creature'] },
+      ] }
+      : [nessie, kaiju, { url: '/wiki/crypto-moonboys.html', title: 'Crypto Moonboys' }],
+  });
+  await sandbox.loadWikiIndex();
+  assert.equal(sandbox.selectSearchMatches('Nessie Lumina Waterfront', { allowPartialFallback: false }).scored.length, 0);
+  await sandbox.loadSearchAliases();
+  const exact = sandbox.selectSearchMatches('Nessie Lumina Waterfront');
+  assert.equal(exact.scored[0]?.item.url, nessie.url);
+  assert.equal(exact.usedPartialFallback, false);
+  assert.equal(sandbox.selectSearchMatches('Harbor Monster', { allowPartialFallback: false }).scored.length, 0);
+  assert.equal(sandbox.selectSearchMatches('Unlisted creature', { allowPartialFallback: false }).scored.length, 0);
+  assert.equal(sandbox.selectSearchMatches('Crypto Moonboys').scored[0]?.item.url, '/wiki/crypto-moonboys.html');
+}

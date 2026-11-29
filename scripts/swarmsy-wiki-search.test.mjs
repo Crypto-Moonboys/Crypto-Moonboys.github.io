@@ -15,7 +15,7 @@ function request(body, method = 'POST') {
     'CF-Connecting-IP': '192.0.2.1' }, body: body ? JSON.stringify(body) : undefined });
 }
 
-function wikiFeed(context, failure, document = source) {
+function wikiFeed(context, failure, document = source, pack = []) {
   const record = JSON.stringify(document);
   const sha256 = createHash('sha256').update(record).digest('hex');
   context.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -33,6 +33,9 @@ function wikiFeed(context, failure, document = source) {
         path: document.path, title: document.title, kind: document.kind, description: document.body, sha256, bytes: Buffer.byteLength(record),
       }],
       });
+    }
+    if (url === origin + '/js/waterfront-deterministic-knowledge.json') {
+      return pack.length ? Response.json({ schema_version: 1, records: pack }) : new Response(null, { status: 503 });
     }
     assert.equal(url, origin + '/brain-feed/records/' + sha256 + '.json');
     if (failure === 'record') return new Response(null, { status: 502 });
@@ -204,4 +207,37 @@ test('validates public requests and preserves Wiki discovery if the AI budget or
   assert.equal(failure.status, 503);
   assert.deepEqual(await failure.json(), { error: 'search_unavailable',
     wiki_sources: [{ title: source.title, url: origin + source.path }] });
+});
+
+test('website and Telegram answer pack facts without using the AI budget', async context => {
+  const roster = {
+    title: 'Waterfront Roamers', path: '/wiki/waterfront-roamers.html', kind: 'page',
+    body: 'There are 26 roamers on the Waterfront. Three roamers were injured during the storm.',
+  };
+  wikiFeed(context, null, roster, [{ ...roster, description: '', aliases: ['Waterfront Roster'], tags: [],
+    category: 'Lore', authority: 2, sections: [] }]);
+  const run = context.mock.fn(async () => ({ response: 'Can you say what you mean?' }));
+  for (const surface of [undefined, 'sparky_telegram']) {
+    const res = await handleSwarmsyWikiSearch(request({
+      question: 'How many roamers are on the Waterfront?', surface,
+    }), environment({ available: false, run }), cors);
+    assert.equal(res.status, 200);
+    const answer = await res.json();
+    assert.equal(answer.answer, 'There are 26 roamers on the Waterfront.');
+    assert.doesNotMatch(answer.answer, /injured/);
+    assert.deepEqual(answer.wiki_sources, [{ title: roster.title, url: origin + roster.path }]);
+
+    const unsupported = await handleSwarmsyWikiSearch(request({
+      question: 'How much does a Waterfront Roster ticket cost?', surface,
+    }), environment({ available: false, run }), cors);
+    assert.equal(unsupported.status, 200);
+    const unknown = await unsupported.json();
+    assert.match(unknown.answer, /couldn’t verify/);
+    assert.deepEqual(unknown.wiki_sources, []);
+  }
+  assert.equal(run.mock.callCount(), 0);
+  const clarification = await handleSwarmsyWikiSearch(request({ question: 'What is this?' }), environment({ run }), cors);
+  assert.equal(clarification.status, 200);
+  assert.equal((await clarification.json()).answer, 'Can you say what you mean?');
+  assert.equal(run.mock.callCount(), 1);
 });

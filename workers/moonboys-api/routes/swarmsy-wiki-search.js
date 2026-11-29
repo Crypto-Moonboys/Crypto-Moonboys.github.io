@@ -1,4 +1,4 @@
-import { findPublicSwarmsySources, reserveQuestion } from '../shared/clan-leader-lore.js';
+import { findPublicSwarmsyKnowledge, reserveQuestion } from '../shared/clan-leader-lore.js';
 import { EDITORIAL_REFERENCE, UNPUBLISHED_OUTCOME } from '../shared/published-lore-text.mjs';
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 
@@ -43,11 +43,13 @@ export async function handleSwarmsyWikiSearch(request, env, cors) {
   }
 
   const greeting = sparkyTelegram ? SPARKY_GREETING.test(question) : GREETING.test(question);
-  const wiki = greeting ? [] : await findPublicSwarmsySources(question).catch(() => null);
-  if (wiki === null) {
+  const knowledge = greeting ? { sources: [] } : await findPublicSwarmsyKnowledge(question).catch(() => null);
+  if (knowledge === null) {
     return respond({ error: 'search_unavailable', wiki_sources: [] }, 503);
   }
+  const wiki = knowledge.sources;
   const wiki_sources = wiki.map(({ title, url }) => ({ title, url }));
+  if (knowledge.answer) return respond({ answer: knowledge.answer, wiki_sources });
   const unavailable = () => respond({ error: 'search_unavailable', wiki_sources }, 503);
   if (!env.SWARMSY_SEARCH_AI?.run || !env.DB) return unavailable();
   try {
