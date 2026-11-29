@@ -622,3 +622,20 @@ body.page-my-moonboy #content {
 @media (prefers-reduced-motion: reduce) {
   .mm-page *, .mm-page *::before, .mm-page *::after { transition: none; }
 }
+
+
+.mm-bug-report { margin-block: 1rem; }
+.mm-bug-report summary { cursor: pointer; }
+.mm-bug-report form { display: grid; gap: .6rem; max-width: 36rem; margin-block-start: .75rem; }
+.mm-bug-report form p { margin: 0; }
+.mm-bug-report :is(input, textarea) {
+  width: 100%;
+  padding: .65rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.mm-bug-report textarea { resize: vertical; }
+.mm-bug-report button { justify-self: start; }

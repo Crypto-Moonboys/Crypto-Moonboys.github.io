@@ -1,4 +1,4 @@
-import { matchSecret, say, telegram } from './support-cases.js';
+import { matchSecret, resolveVerifiedWebsiteBug, say, telegram } from './support-cases.js';
 
 import { AUTO_MODE, AUTO_REVISION, WEBSITE_REPO, autoModeButton, doctorMode, setDoctorMode } from './doctor-auto-mode.js';
 
@@ -138,6 +138,9 @@ export async function handleDoctorApprovalRequest(request, env) {
       + (body.head_sha ? '\nCommit: ' + body.head_sha.slice(0, 12) : '') + completion;
     await env.DB.prepare('INSERT OR IGNORE INTO doctor_progress_notices(event_key,message,created_at) VALUES(?,?,?)')
       .bind(body.event_key, message, now).run();
+    if (body.event === 'live_review_passed' && body.repo === WEBSITE_REPO && body.pr_number && body.head_sha) {
+      await resolveVerifiedWebsiteBug(env, body.repo, body.pr_number, body.head_sha);
+    }
     return json({ ok: true });
   }
   if (!KEY.test(body.job_key || '') || !Number.isSafeInteger(body.pr_number) || body.pr_number < 1

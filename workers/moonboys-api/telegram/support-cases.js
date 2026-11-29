@@ -7,6 +7,8 @@ const PR = /^https:\/\/github\.com\/Crypto-Moonboys\/Crypto-Moonboys\.github\.io
 const SECRET = /^[A-Za-z0-9_-]{32,256}$/;
 const WIKI_PATH = /^\/wiki\/[A-Za-z0-9][A-Za-z0-9_-]{0,119}\.html$/;
 const WIKI_PREFIX = 'wiki-link:';
+const WEBSITE_REPORT_PREFIX = 'web:';
+const REQUEST_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const ART = new Set(['moonboy-builder.html', 'js/avatar-builder-core.mjs', 'js/avatar-builder-test.js', 'css/avatar-builder-test.css']);
 const POLL_STATES = "'look_requested','approved','tracking'";
 const STATUS = new Set(['queued', 'running', 'pr_opened_waiting_review', 'blocked_needs_human_permission', 'failed_with_reason', 'merged', 'merge_ready', 'merge_blocked']);
@@ -49,10 +51,101 @@ function parseUpdate(update) {
   }
   const msg = update.message;
   if (typeof msg?.text !== 'string') return null;
+  const unblock = /^\/unblock(?:@WIKICOMSBOT)?\s+telegram(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+  if (unblock) return { action: 'unblock_reporter', value: unblock[1], actor: msg.from, chat: msg.chat };
   const report = /^\/report(?:@WIKICOMSBOT)?(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
   if (report) return { action: 'report', value: report[1], actor: msg.from, chat: msg.chat, messageId: msg.message_id };
+  const details = /^\/bugdetails(?:@WIKICOMSBOT)?\s+([1-9]\d{0,15})\s+([12])(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+  if (details) return { action: 'bugdetails', id: details[1], round: Number(details[2]), value: details[3], actor: msg.from, chat: msg.chat };
   const command = /^(?:\/|\b)(look|decline|review|fix|resolved)(?:@WIKICOMSBOT)?\s+#?(\d+)(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
   return command ? { action: command[1].toLowerCase(), id: command[2], value: command[3], actor: msg.from, chat: msg.chat } : null;
+}
+
+async function intakeReport(db, intakeKey, actor, report, investigate) {
+  const now = Math.floor(Date.now() / 1000);
+  await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state, owner_notice)
+    SELECT ?, ?, ?, ?, CASE WHEN ? OR (${AUTO_MODE}='auto' AND ?) THEN 'look_requested' ELSE 'submitted' END, ?
+    WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)
+      AND NOT EXISTS (SELECT 1 FROM support_bug_report_blocks WHERE reporter_id=? AND blocked_case_id IS NOT NULL)`)
+    .bind(intakeKey, actor, report, now, investigate.web ? 1 : 0, investigate.owner ? 1 : 0,
+      investigate.web ? 0 : 1, actor, now - 60, actor).run();
+  return db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
+}
+
+const BUG_REPORT_PAUSED = 'Bug reporting is paused. Open the GKniftyHEADS Telegram group and DM the admin to request an unblock.';
+const reportBlocked = (db, actor) => db.prepare(
+  'SELECT 1 FROM support_bug_report_blocks WHERE reporter_id=? AND blocked_case_id IS NOT NULL'
+).bind(actor).first();
+
+async function unblockReporter(db, target) {
+  let actor = target;
+  if (/^@[a-z0-9_]{1,32}$/i.test(target)) {
+    const matches = await db.prepare('SELECT telegram_id FROM telegram_users WHERE lower(username)=? LIMIT 2')
+      .bind(target.slice(1).toLowerCase()).all();
+    if (matches.results.length !== 1) return 'Username could not be matched to one player. Use /unblock telegram followed by the Telegram user ID from the alert.';
+    actor = String(matches.results[0].telegram_id);
+  }
+  if (!ID.test(actor)) return 'Use /unblock telegram @username or /unblock telegram followed by their Telegram user ID.';
+  const result = await db.prepare(`UPDATE support_bug_report_blocks SET blocked_case_id=NULL,
+    resumed_after_outcome=COALESCE((SELECT MAX(id) FROM support_website_report_outcomes WHERE reporter_id=?), 0)
+    WHERE reporter_id=? AND blocked_case_id IS NOT NULL`).bind(actor, actor).run();
+  return result.meta.changes === 1 ? 'Bug reporting restored for ' + target + '.' : 'Bug reporting is already available for ' + target + '.';
+}
+
+export async function handleWebsiteBugReport(request, env, cors, verifyIdentity) {
+  const headers = { ...cors, 'Cache-Control': 'no-store' };
+  const reply = (body, status) => Response.json(body, { status, headers });
+  if (!cors['Access-Control-Allow-Origin']) return reply({ error: 'origin_not_allowed' }, 403);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
+    ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'
+  } });
+  if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+  if (!config(env)) return reply({ error: 'support_unavailable' }, 503);
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) {
+    return reply({ error: 'invalid_body' }, 415);
+  }
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 6000) return reply({ error: 'body_too_large' }, 413);
+    body = JSON.parse(raw);
+  } catch {
+    return reply({ error: 'invalid_body' }, 400);
+  }
+  const identity = await verifyIdentity(body?.telegram_auth);
+  if (!identity || identity.error) return reply({ error: identity?.error || 'website_session_required' }, identity?.status || 401);
+  const page = typeof body.page === 'string' ? body.page.trim() : '';
+  const details = typeof body.details === 'string' ? body.details.trim() : '';
+  if ((typeof body.request_id !== 'string' || !REQUEST_ID.test(body.request_id)) || page.length > 400 || !details || details.length > 1300) {
+    return reply({ error: 'invalid_report' }, 400);
+  }
+  let path;
+  try {
+    if (!(page.startsWith('/') && !page.startsWith('//')) && !page.startsWith('https://')) throw new Error();
+    const url = new URL(page, 'https://cryptomoonboys.com');
+    if (!['https://cryptomoonboys.com', 'https://www.cryptomoonboys.com'].includes(url.origin)
+        || url.username || url.password || page.includes('\\')) throw new Error();
+    path = url.pathname;
+  } catch {
+    return reply({ error: 'invalid_page' }, 400);
+  }
+  const actor = identity.telegramId;
+  if (!ID.test(actor)) return reply({ error: 'invalid_telegram_identity' }, 403);
+  const row = await intakeReport(env.DB, `${WEBSITE_REPORT_PREFIX}${actor}:${body.request_id.toLowerCase()}`, actor,
+    redact(`Page: https://cryptomoonboys.com${path}\nBug: ${details}`), { web: true });
+  if (row) return reply({ case_id: row.id }, 202);
+  if (await reportBlocked(env.DB, actor)) return reply({ error: 'bug_reporting_blocked' }, 403);
+  return reply({ error: 'report_rate_limited' }, 429);
+}
+
+export async function resolveVerifiedWebsiteBug(env, repo, pullNumber, headSha) {
+  await env.DB.prepare(`UPDATE support_cases
+    SET state='resolved', doctor_status='merged', doctor_reason='', revision=revision+1, reporter_notice=1
+    WHERE intake_key LIKE ? AND reporter_id<>? AND approved_revision>0 AND state IN ('tracking', 'merged')
+      AND lower(pr_url)=? AND EXISTS (SELECT 1 FROM doctor_merge_approvals
+        WHERE repo=? AND pr_number=? AND head_sha=? AND state='merged')`)
+    .bind(WEBSITE_REPORT_PREFIX + '%', env.SUPPORT_OWNER_TELEGRAM_ID,
+      'https://github.com/' + repo + '/pull/' + pullNumber, repo, pullNumber, headSha).run();
 }
 
 export async function handleSupportUpdate(update, env, checkMember) {
@@ -62,6 +155,14 @@ export async function handleSupportUpdate(update, env, checkMember) {
   const actor = String(command.actor?.id || '');
   if (command.chat?.type !== 'private' || String(command.chat.id) !== actor || !ID.test(actor) || command.actor?.is_bot) return false;
   const db = env.DB;
+  if (command.action === 'unblock_reporter') {
+    if (actor === env.SUPPORT_OWNER_TELEGRAM_ID) {
+      await say(env, actor, await unblockReporter(db, text(command.value, 100)));
+    } else {
+      await say(env, actor, 'Only the admin can unblock bug reporting.');
+    }
+    return true;
+  }
   if (command.action === 'report') {
     const report = text(redact(text(command.value, 4096)), 1800);
     if (!report) {
@@ -75,13 +176,22 @@ export async function handleSupportUpdate(update, env, checkMember) {
     }
     if (!Number.isSafeInteger(command.messageId) || command.messageId < 1) return true;
     const intakeKey = `${actor}:${command.messageId}`;
-    const now = Math.floor(Date.now() / 1000);
-    await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state)
-      SELECT ?, ?, ?, ?, CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'look_requested' ELSE 'submitted' END WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
-      .bind(intakeKey, actor, report, now, actor === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0, actor, now - 60).run();
-    const row = await db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
-    if (!row) await say(env, actor, 'Wait a minute before sending another report.');
+    const row = await intakeReport(db, intakeKey, actor, report, { owner: actor === env.SUPPORT_OWNER_TELEGRAM_ID });
+    if (!row) await say(env, actor, await reportBlocked(db, actor) ? BUG_REPORT_PAUSED
+      : 'Wait a minute before sending another report.');
     // The Brain drains the durable receipt and owner notice on its next poll.
+    return true;
+  }
+  if (command.action === 'bugdetails') {
+    const answer = text(redact(text(command.value, 2000)), 560);
+    const changed = answer && (await db.prepare(`UPDATE support_cases
+      SET state='look_requested', revision=revision+1, polled_at=0, reporter_notice=0,
+        feedback=substr(feedback || ?, -1200)
+      WHERE id=? AND reporter_id=? AND intake_key LIKE ? AND state='awaiting_reporter'
+        AND reporter_followup_round=?`)
+      .bind(`\nReporter follow-up ${command.round}: ${answer}`, command.id, actor, WEBSITE_REPORT_PREFIX + '%', command.round).run()).meta.changes === 1;
+    await say(env, actor, changed ? `Case #${command.id}: Details received. Brain will check again.`
+      : 'No matching question is waiting for an answer. Use the command in your latest private case message and add your details.');
     return true;
   }
   if (actor !== env.SUPPORT_OWNER_TELEGRAM_ID || !command.action || !ID.test(command.id || '')) {
@@ -93,7 +203,7 @@ export async function handleSupportUpdate(update, env, checkMember) {
   const state = row?.state;
   let next, feedback = row?.feedback || '';
   if (command.action === 'look' && state === 'submitted') next = 'look_requested';
-  if (command.action === 'decline' && ['submitted', 'look_requested', 'reviewed'].includes(state)) next = 'declined';
+  if (command.action === 'decline' && ['submitted', 'look_requested', 'awaiting_reporter', 'reviewed'].includes(state)) next = 'declined';
   if (command.action === 'review' && state === 'reviewed' && !row.intake_key.startsWith(WIKI_PREFIX) && text(command.value, 1200)) {
     next = 'look_requested';
     feedback = text(redact(text(command.value, 4096)), 1200);
@@ -178,6 +288,9 @@ async function intakeWikiLink(body, env) {
 async function deliver(env, row) {
   const db = env.DB;
   const prefix = `Case #${row.id}`;
+  const escalated = row.state === 'no_fix' && (await db.prepare(
+    'SELECT escalated FROM support_website_report_outcomes WHERE case_id = ?'
+  ).bind(row.id).first())?.escalated === 1;
   if (row.owner_notice) {
     let message = `${prefix}: ${row.state.replaceAll('_', ' ')}`;
     let keyboard;
@@ -188,6 +301,10 @@ async function deliver(env, row) {
         const mode = await doctorMode(db);
         if (mode.mode === 'manual') keyboard.push([autoModeButton(mode)]);
       }
+    }
+    if (row.state === 'no_fix') {
+      message = `${prefix}: Closed without a fix after two follow-ups.\n\n${row.report}\n\n${row.feedback.slice(0, 1100)}\n\nBrain: ${row.review.slice(0, 700)}`;
+      if (escalated) message += `\n\nThree consecutive reports from this player closed without a fix. Bug reporting is paused. They were asked to DM you via GKniftyHEADS. If you approve, send /unblock telegram @username or /unblock telegram ${row.reporter_id}.`;
     }
     if (row.state === 'reviewed') {
       message += ` · review ${row.revision}\n\n${row.review}\n\n/review ${row.id} your follow-up question`;
@@ -219,8 +336,23 @@ async function deliver(env, row) {
     await db.prepare('UPDATE support_cases SET owner_notice = 0 WHERE id = ? AND revision = ?').bind(row.id, row.revision).run();
   }
   if (row.reporter_notice) {
-    const receipt = row.state === 'resolved' ? 'The change is live and verified.'
-      : row.state === 'declined' ? 'Your report was closed.' : 'Your report was received.';
+    const websiteReport = row.intake_key.startsWith(WEBSITE_REPORT_PREFIX);
+    let receipt = 'Your report was received.';
+    if (row.state === 'resolved') receipt = 'The change is live and verified.';
+    else if (row.state === 'declined') receipt = websiteReport ? 'Your report was closed without a fix.' : 'Your report was closed.';
+    else if (row.state === 'awaiting_reporter') {
+      const round = row.reporter_followup_round;
+      const question = round === 1
+        ? 'Brain couldn’t confirm the issue. What steps reproduce it, and what did you expect to happen?'
+        : 'Brain still couldn’t confirm the issue. What device and browser were you using, and what exactly appeared on screen? Include any visible error.';
+      receipt = `${question}\n\nSend /bugdetails ${row.id} ${round} followed by your answer. Keep passwords, codes and wallet recovery phrases private.`;
+    } else if (row.state === 'no_fix') {
+      receipt = 'Brain couldn’t confirm a fix after two follow-ups. Your report was sent to the admin.';
+      if (escalated) receipt += ' Three reports closed without a fix. ' + BUG_REPORT_PAUSED;
+    }
+    else if (websiteReport && row.state === 'reviewed' && !row.fix) {
+      receipt = 'Your report was reviewed. A fix hasn’t been confirmed.';
+    }
     await say(env, row.reporter_id, `${prefix}: ${receipt}`);
     await db.prepare('UPDATE support_cases SET reporter_notice = 0 WHERE id = ? AND revision = ?').bind(row.id, row.revision).run();
   }
@@ -277,6 +409,16 @@ export async function handleSupportRequest(request, env) {
     const fix = text(body.fix, 700);
     if (paths.length > 5 || !paths.every(supportRepairPath) ||
       (fix ? !SHA.test(body.base_sha || '') || !paths.length : paths.length !== 0)) return json({ error: 'invalid_scope' }, 400);
+    if (!fix && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)) {
+      const exhausted = row.reporter_followup_round >= 2;
+      const result = await db.prepare(`UPDATE support_cases SET state=?, revision=revision+1,
+        review=?, reporter_followup_round=?, reporter_notice=1, owner_notice=?
+        WHERE id=? AND revision=? AND state='look_requested'`)
+        .bind(exhausted ? 'no_fix' : 'awaiting_reporter', redact(text(body.review, 1300)),
+          exhausted ? row.reporter_followup_round : row.reporter_followup_round + 1, Number(exhausted),
+          row.id, row.revision).run();
+      return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
+    }
     // Only the private owner's own reports can skip the individual Fix button.
     const standing = fix && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0;
     const result = await db.prepare(`UPDATE support_cases
@@ -301,8 +443,10 @@ export async function handleSupportRequest(request, env) {
       : ['blocked_needs_human_permission', 'failed_with_reason'].includes(body.status) ? 'reviewed' : 'tracking';
     // A blocked job needs a fresh investigation before any further approval.
     const result = await db.prepare(`UPDATE support_cases SET state = ?, revision = revision + 1, doctor_status = ?, doctor_reason = ?, pr_url = ?, merge_head_sha = ?,
-      owner_notice = 1, fix = CASE WHEN ? = 'reviewed' THEN '' ELSE fix END
-      WHERE id = ? AND revision = ? AND state = ?`).bind(next, body.status, reason, body.pr_url || '', mergeHead, next, row.id, row.revision, row.state).run();
+      owner_notice = 1, reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END,
+      fix = CASE WHEN ? = 'reviewed' THEN '' ELSE fix END
+      WHERE id = ? AND revision = ? AND state = ?`).bind(next, body.status, reason, body.pr_url || '', mergeHead,
+      Number(next === 'reviewed' && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)), next, row.id, row.revision, row.state).run();
     return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
   }
   return json({ error: 'invalid_transition' }, 409);

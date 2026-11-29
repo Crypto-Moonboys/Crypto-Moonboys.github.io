@@ -1527,3 +1527,33 @@ test('My Moonboy shows dated signal evidence and clears history synchronously wh
     assert.doesNotMatch(await f.page.locator('#mm-battle-missed').innerText(), /Alpha/u);
   } finally { await f.browser.close(); }
 });
+
+test('My Moonboy shows bug reporting only for a verified account and submits their page and details', async () => {
+  const { browser, context, page, errors } = await setup({ width: 390, height: 850 }, false);
+  let submitted;
+  await context.route(API + '/support/bug-report', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fallback();
+    submitted = route.request().postDataJSON();
+    return route.fulfill({ status: 202, headers: { 'access-control-allow-origin': SITE },
+      json: { case_id: 7 } });
+  });
+  try {
+    await page.goto(SITE + '/my-moonboy.html', { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('#mm-bug-report').isHidden(), true);
+    await page.evaluate(() => {
+      window.__mmTest.linked = true;
+      window.dispatchEvent(new Event('moonboys:identity-change'));
+    });
+    await page.locator('#mm-bug-report summary').click();
+    await page.getByLabel('Page link').fill('/games/getting-up/');
+    await page.getByLabel('What went wrong?').fill('The game screen stays blank.');
+    await page.getByRole('button', { name: 'Send report' }).click();
+    await page.getByText('Case #7 submitted. Check Telegram for updates.').waitFor();
+    assert.equal(submitted.telegram_auth.id, '111');
+    assert.equal(submitted.page, '/games/getting-up/');
+    assert.equal(submitted.details, 'The game screen stays blank.');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

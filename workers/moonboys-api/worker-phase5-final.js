@@ -9,10 +9,11 @@ import { handleDeadRunRequest, cleanupExpiredSessions } from './routes/dead-run.
 import { syncCloutPilotForVerifiedOwner } from './championship/clout-pilot.js';
 import { verifyTelegramMiniAppInitData } from './pets/mini-app-auth.js';
 import { DEAD_RUN_MAX_SESSION_SECONDS } from './routes/dead-run-core.js';
-import { checkTelegramGroupMember, handleTelegramGroupMembership } from './telegram-group-membership.js';
+import { checkTelegramGroupMember, handleTelegramGroupMembership, verifyTelegramAuth } from './telegram-group-membership.js';
 import { handleTelegramConnectivity } from './telegram-connectivity.js';
 import { handleSamWikiRequest, handleSamWikiUpdate } from './telegram/sam-wiki-drafts.js';
-import { handleSupportRequest, handleSupportUpdate } from './telegram/support-cases.js';
+import { verifyTelegramIdentityFromBody } from './blocktopia/auth.js';
+import { handleSupportRequest, handleSupportUpdate, handleWebsiteBugReport } from './telegram/support-cases.js';
 import { handleDoctorApprovalRequest, handleDoctorApprovalUpdate } from './telegram/doctor-approvals.js';
 import { isTagRunCommand, isSharedLegacyProfile, handleTagRunCommand, recordTagRunMessage, deliverTagRunRankAnnouncements, draftTagRunWeeklyRewards, postTagRunGroupBulletin } from './tag-run/handler.js';
 import { saveYesterdayParticipation } from './tag-run/v2-service.js';
@@ -384,6 +385,14 @@ export default {
         return await handleSupportRequest(request, env);
       } catch {
         return jsonError(request, 'support_unavailable', 503);
+      }
+    }
+    if (path === '/support/bug-report') {
+      try {
+        return await handleWebsiteBugReport(request, env, corsHeadersFor(request, env),
+          auth => verifyTelegramIdentityFromBody({ telegram_auth: auth }, env, verifyTelegramAuth));
+      } catch {
+        return jsonError(request, 'support_unavailable', 503, env);
       }
     }
     if (path === '/swarmsy/wiki-search') return handleSwarmsyWikiSearch(request, env, corsHeadersFor(request, env));
