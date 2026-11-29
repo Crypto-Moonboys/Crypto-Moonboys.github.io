@@ -50,10 +50,21 @@ const exact = (body, row) => identity(body, row) && row.head_sha === body.head_s
 const autoOffered = row => row.auto_offer_revision === row.revision;
 const autoApproved = row => (row.state === 'approved' && row.auto_decision_revision === row.revision)
   || (row.state === 'merged' && row.auto_decision_revision === row.revision - 1);
-const state = (row, mode) => ({ state: row.state === 'approved' && row.repo === WEBSITE_REPO
-    && (mode?.mode === 'paused' || (row.standing_mode_revision != null
-      && (mode?.mode !== 'auto' || row.standing_mode_revision !== mode.revision))) ? 'invalidated' : row.state, head_sha: row.head_sha, base_sha: row.base_sha, revision: row.revision,
-  ...(autoApproved(row) ? { decision_mode: 'auto' } : {}) });
+async function state(env, row, mode) {
+  let decision = row.state;
+  if (row.state === 'approved' && row.repo === WEBSITE_REPO) {
+    if (mode?.mode === 'paused') decision = 'invalidated';
+    if (row.standing_mode_revision != null) {
+      const ownerCase = mode?.mode === 'auto' && row.standing_mode_revision === mode.revision
+        && await env.DB.prepare(`SELECT 1 FROM support_cases WHERE reporter_id=? AND state='tracking'
+          AND approved_revision IS NOT NULL AND lower(pr_url)=? LIMIT 1`)
+          .bind(env.SUPPORT_OWNER_TELEGRAM_ID, url(row.repo, row.pr_number)).first();
+      if (!ownerCase) decision = 'invalidated';
+    }
+  }
+  return { state: decision, head_sha: row.head_sha, base_sha: row.base_sha, revision: row.revision,
+    ...(decision === row.state && autoApproved(row) ? { decision_mode: 'auto' } : {}) };
+}
 
 async function notify(env, row) {
   if (!row.notice) return;
@@ -151,15 +162,15 @@ export async function handleDoctorApprovalRequest(request, env) {
   let row = await get(db, body.job_key);
   if (row && !identity(body, row)) return json({ error: 'identity_changed' }, 409);
   const mode = body.repo === WEBSITE_REPO ? await doctorMode(db) : undefined;
-  if (body.action === 'read') return json(exact(body, row) ? state(row, mode) : { state: 'missing' });
+  if (body.action === 'read') return json(exact(body, row) ? await state(env, row, mode) : { state: 'missing' });
   if (body.action === 'ready') {
     const allowAuto = body.allow_auto === true && body.repo === WEBSITE_REPO;
-    if (mode?.mode === 'paused') return json(exact(body, row) ? state(row, mode) : { state: 'missing' });
+    if (mode?.mode === 'paused') return json(exact(body, row) ? await state(env, row, mode) : { state: 'missing' });
     if (!row) {
       await db.prepare("INSERT OR IGNORE INTO doctor_merge_approvals(job_key,repo,pr_number,head_sha,base_sha,state,updated_at,auto_offer_revision) VALUES(?,?,?,?,?,'ready',?,?)")
         .bind(body.job_key, body.repo, body.pr_number, body.head_sha, body.base_sha, now, allowAuto ? 1 : null).run();
     } else if (!exact(body, row) || row.state === 'invalidated' ||
-        (row.state === 'approved' && state(row, mode).state === 'invalidated')) {
+        (row.state === 'approved' && (await state(env, row, mode)).state === 'invalidated')) {
       // Never revive a rejected or already merged job. Only a new commit can satisfy a further-fix request.
       if (row.state === 'rejected' || row.state === 'merged') return json({ error: 'terminal_decision' }, 409);
       if (row.state === 'fix_requested' && row.head_sha === body.head_sha) {
@@ -182,12 +193,12 @@ export async function handleDoctorApprovalRequest(request, env) {
           ORDER BY revision DESC LIMIT 1),revision=revision+1,notice=1,updated_at=?
         WHERE id=? AND revision=? AND state='ready' AND auto_offer_revision=revision AND ${AUTO_MODE}='auto'
           AND EXISTS (SELECT 1 FROM support_cases WHERE id=? AND approved_revision=? AND state='tracking'
-            AND lower(pr_url)=?)`)
-        .bind(now, row.id, row.revision, body.support_case, body.support_revision, url(body.repo, body.pr_number)).run();
+            AND reporter_id=? AND lower(pr_url)=?)`)
+        .bind(now, row.id, row.revision, body.support_case, body.support_revision, env.SUPPORT_OWNER_TELEGRAM_ID, url(body.repo, body.pr_number)).run();
       row = await get(db, body.job_key);
     }
     if (!exact(body, row)) return json({ error: 'stale_job' }, 409);
-    return json(state(row, body.repo === WEBSITE_REPO ? await doctorMode(db) : undefined));
+    return json(await state(env, row, body.repo === WEBSITE_REPO ? await doctorMode(db) : undefined));
   }
   if (!exact(body, row)) return json({ state: 'missing' });
   if (body.action === 'invalidate' && ['ready','approved'].includes(row.state)) {
@@ -208,7 +219,7 @@ export async function handleDoctorApprovalRequest(request, env) {
   } else if (!['invalidate','merged'].includes(body.action)) return json({ error: 'invalid_action' }, 400);
   row = await get(db, body.job_key);
   if (!exact(body, row)) return json({ state: 'missing' });
-  return json(body.action === 'merged' ? { ...state(row, mode), merge_sha: row.merge_sha } : state(row, mode));
+  return json(body.action === 'merged' ? { ...await state(env, row, mode), merge_sha: row.merge_sha } : await state(env, row, mode));
 }
 
 const isPrivateOwner = (entry, chat, env) => String(entry?.id || '') === env.SUPPORT_OWNER_TELEGRAM_ID

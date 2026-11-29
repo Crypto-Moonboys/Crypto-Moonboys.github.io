@@ -169,6 +169,19 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   assert.equal(automatic.actor_telegram_id, '100');
   assert.equal(automatic.head_sha, standing.head_sha);
   assert.equal(automatic.base_sha, standing.base_sha);
+  const community = { ...standing, job_key: 'b'.repeat(64), pr_number: 124, support_case: '2' };
+  sqlite.prepare(`INSERT INTO support_cases (intake_key, reporter_id, report, state, approved_revision, pr_url, created_at)
+    VALUES ('website-report:case-2', '200', 'Rename a game character', 'tracking', 7, ?, ?)`)
+    .run('https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/124', Date.now());
+  assert.equal(await state('ready', community), 'ready');
+  assert.equal(await state('read', community), 'ready');
+
+  // An automatic approval recorded before the owner check must also be unusable.
+  sqlite.prepare(`UPDATE doctor_merge_approvals SET state='approved',
+    standing_mode_revision=1, auto_decision_revision=revision WHERE job_key=?`).run(community.job_key);
+  assert.equal(await state('read', community), 'invalidated');
+  assert.equal(await state('ready', community), 'ready');
+
   const excluded = { ...standing, job_key: 'a'.repeat(64), allow_standing: false };
   assert.equal(await state('ready', excluded), 'ready');
   await command('/doctorstop', 21);
