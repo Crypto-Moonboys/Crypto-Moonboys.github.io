@@ -1,28 +1,31 @@
 # Telegram support cases
 
-Community members can open a direct message with `@WIKICOMSBOT` and send `/report` followed by the game or art builder page, the steps, and what went wrong. Use one report per issue. The bot checks current membership in the same configured Telegram group used by the site. Reports should contain no credentials, wallet recovery phrases, or private account details.
+[My Moonboy](https://cryptomoonboys.com/my-moonboy.html) is the website's single bug-report form. Sign in with Telegram and open **Submit a bug** under **Mission overview**. Include the page, steps to reproduce, expected result and what happened. Community Wiki report links open the same form and prefill the source Wiki page after sign-in. This handoff adds no new repair scope. Open `@WIKICOMSBOT` and tap **Start** so it can send private updates. Keep credentials and wallet recovery phrases out of reports.
 
-| Owner action | Result |
+Community members can also send `/report` with the page and details in a private chat with `@WIKICOMSBOT`. The bot checks group membership for that route. The website form uses a verified Telegram session and submits to `POST /support/bug-report`. Both routes use the support case queue.
+
+## From report to live fix
+
+| Step | What happens |
 | --- | --- |
-| **Look into it** or `LOOK #12` | The Brain reads the report and relevant source for a private diagnosis. |
-| `/review 12 What about touchscreen?` | The Brain revises its findings and any proposed fix. An earlier approval button expires. |
-| **Approve fix** or `FIX #12 3` | Queues the exact fix and file list shown in review revision `3`. |
-| **Approve merge** | Authorizes merging the Codex-reviewed commit and running the normal website release workflow. GitHub rules and required checks still apply. |
-| **Decline** or `DECLINE #12` | Closes a case before repair approval and sends the player a short closure notice. |
-| `/resolved 12` | After GitHub reports a merge and the owner checks the live change, tells the player it is fixed. |
+| Investigate | Brain picks up website reports automatically. Telegram `/report` cases can be sent to Brain with **Look into it**. |
+| Ask for more detail | If Brain cannot propose a supported website fix, the bot can ask for reproduction steps and then for device, browser or visible error details. The reporter replies using the case's `/bugdetails` command. If both rounds leave no supported fix, the case closes and the admin is notified. |
+| Approve the fix | For a player report, only the owner can tap **Approve fix** or send `FIX #case revision`. This queues the proposed fix and file scope. The owner can also request another review with `/review <case> <question>` or decline the case. |
+| Review and merge | Doctor validates the repair in isolation and opens a PR. The configured Codex, Brain and GitHub checks still apply. Player reports require an explicit owner decision for the exact PR head and base. **Approve merge** approves that commit. **Approve + rollback**, when offered, also authorizes a checked revert if live review finds a regression. A revised commit needs fresh checks and approval. |
+| Verify and notify | A GitHub merge or green deployment job alone does not mark a player report fixed. The Worker can close a matching community website report on Doctor's exact-commit live review pass. The owner can also use `/resolved <case>` after confirming the merged change is live and working. |
 
-The owner receives private findings and Doctor status updates, including the PR link and any reason Doctor needs help. A website PR goes through the existing review, merge and release rules. The Brain routes account access, security, rewards, scoring and custody problems to the owner. The first release can propose fixes to existing, small game UI and Moonboy PFP Builder files. A change to `main` before Doctor starts requires a fresh review.
+Standing Doctor Auto applies to eligible reports from the configured owner account. In the private bot chat, send `/doctor` and tap **Enable Doctor Auto**. Use `/doctorstop` to pause and `/doctorwakeup` to resume. Standing Auto can skip individual fix and merge approval for eligible owner reports while keeping validation and review gates. Player reports still need both decisions. The Worker rejects stale standing approvals for player reports.
 
-## Activate after GK approves the release
+Three consecutive website reports closed without a confirmed fix pause that reporter's submissions through the website and `/report`. The bot alerts the admin and directs the user to DM the admin through GKniftyHEADS. The owner can restore reporting in private with `/unblock telegram @username` or the Telegram user ID from the alert.
 
-1. In a clean, updated website checkout, verify the current `wikicoms` migration state. Apply the reviewed `133_support_cases.sql` migration using the [Worker migration and release procedure](../workers/moonboys-api/README.md). Keep the existing Telegram webhook, group and secrets.
-2. Configure the `moonboys-api` Worker with `SUPPORT_OWNER_TELEGRAM_ID` set to GK's numeric Telegram user ID and `SUPPORT_BRAIN_TOKEN` set to the shared random token stored on the Brain host. Use a Worker secret for the shared token. GK must have opened a direct chat with the bot so it can send notices.
-3. Install the Brain host services. Set `SUPPORT_CASES_ENABLED=true` on the Worker when the host is ready and deploy through the existing provenance wrapper. The internal route uses `X-Doctor-Support-Token`. Without the feature flag and complete settings it returns 503.
-4. Watch the Brain service journal while a community member submits a normal test report. Approve **Look into it**, request a follow-up, then decline the test. For an actual small UI issue, use **Approve fix**, verify the PR and its review, and check production before `/resolved`.
+Brain treats report text as evidence. The repair allowlist covers scoped changes to existing game UI and art-builder files. Account access, security, rewards, scoring and custody issues go to the owner. Reporting a Wiki page does not authorize editorial or canon changes.
 
-To pause intake, clear `SUPPORT_CASES_ENABLED` and stop the Brain support timer. Leave the D1 case records in place. If a website Doctor job has already been approved, inspect its queue and PR separately. The primary Doctor supervisor and the Brain recovery timer are independent of this support flow.
+## Release and operational checks
 
-For Telegram merge approval on an existing installation, apply migration `134_support_merge_approval.sql`, deploy the matching Worker, and then update the Brain support bridge. An approval becomes stale if the reviewed commit changes. If GitHub blocks a merge, inspect the linked PR checks and rules.
+- Apply the checked-in `wikicoms` migrations in order using the [Worker release procedure](../workers/moonboys-api/README.md). Migration `133` introduced support cases, `134` added case merge approval, `137–139` added shared Doctor approvals and release tracking, `140` added standing Auto, and `141` added website follow-ups and reporting pauses.
+- Keep `SUPPORT_CASES_ENABLED`, the numeric `SUPPORT_OWNER_TELEGRAM_ID`, the Worker secret `SUPPORT_BRAIN_TOKEN`, and the shared Doctor approval configuration aligned with the VPS. The owner needs an existing private chat with the bot. The Brain service polls the support case queue through its authenticated internal route.
+- [#2388](https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/2388) added the form and follow-ups. [#2389](https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/2389) restricted standing merge approval to owner reports and required a Worker deploy with no new migration. [#2390](https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/2390) routed Community Wiki links through the existing form.
+- Check the deployed Worker version, applied D1 migrations and Pages status separately. To verify behavior end to end, submit a signed-in player report and confirm the private receipt, owner approval prompts and delivered outcome. Refer to the [Brain VPS runbook](https://github.com/HODLKONG64/the-brain/blob/main/support-ops/README.md#shared-doctor-approval-and-vps-rollout) and [Doctor release notes](https://github.com/HODLKONG64/THEY-CALL-ME-THE-DADDY/blob/main/README.md#website-support-and-ci-tracking) for service operations.
 
 ## SAM Wiki drafts
 
