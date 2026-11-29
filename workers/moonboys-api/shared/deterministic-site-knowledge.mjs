@@ -6,7 +6,8 @@ const STOP_WORDS = new Set(`
   a an and are as at be been being but by can could did do does for from had has have he her here him
   i if in into is it its me my of on or our she than that the their them then there they this to was
   were what when where which who why how will with would you your about explain please tell show say says
-  find list name compare difference versus vs crypto moonboy moonboys wiki universe lore
+  find list name compare difference versus vs crypto moonboy moonboys cryptomoonboy cryptomoonboys
+  wiki universe lore http https www com html md json csv
 `.trim().split(/\s+/));
 
 const TOKEN_ALIASES = new Map([

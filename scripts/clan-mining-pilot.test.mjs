@@ -2031,6 +2031,12 @@ test('generated deterministic knowledge covers the public site and ranks section
   const rankedFollowUp = rankKnowledgeSources(records, 'Why?', ['Tell me about Lumina'], 6);
   assert.ok(rankedFollowUp.some(record => /(?:waterfront|ninth-berth|harbor)/.test(record.path)),
     'a context-only follow-up keeps the previously named subject grounded');
+  const nessie = records.find(record => record.path === '/wiki/harbor-nessie.html');
+  const nessieUrlQuestion = 'What does https://cryptomoonboys.com/wiki/harbor-nessie.html say?';
+  assert.equal(rankKnowledgeSources(records, nessieUrlQuestion, [], 1)[0]?.path, nessie.path);
+  assert.ok(extractKnowledgeEvidence(nessie,
+    readFileSync(new URL('..' + nessie.path, import.meta.url), 'utf8'), nessieUrlQuestion).length,
+  'URL scaffolding does not raise the evidence threshold for an explicitly named document');
   assert.equal(detectKnowledgeIntent('Where can I find my Moonboy?'), 'where');
   assert.equal(detectKnowledgeIntent('Compare the All City Bulls and Nomad Bears'), 'compare');
 
