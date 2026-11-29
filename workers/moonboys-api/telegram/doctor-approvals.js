@@ -65,7 +65,9 @@ async function notify(env, row) {
      { text: 'Reject', callback_data: 'doctor:reject:' + row.id + ':' + row.revision }],
     ...(autoOffered(row) ? [[{ text: 'Approve + rollback', callback_data: 'doctor:auto:' + row.id + ':' + row.revision }]] : [])
   ] : undefined;
-  await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, keyboard);
+  if (row.standing_mode_revision == null || !['approved', 'merged'].includes(row.state)) {
+    await say(env, env.SUPPORT_OWNER_TELEGRAM_ID, message, keyboard);
+  }
   await env.DB.prepare('UPDATE doctor_merge_approvals SET notice = 0 WHERE id = ? AND revision = ?')
     .bind(row.id, row.revision).run();
 }
@@ -103,9 +105,22 @@ export async function handleDoctorApprovalRequest(request, env) {
     if (!KEY.test(body.event_key || '') || !Object.hasOwn(EVENTS, body.event)
         || !Number.isSafeInteger(body.pr_number) || body.pr_number < 0
         || (body.head_sha !== '' && !SHA.test(body.head_sha || ''))) return json({ error: 'invalid_event' }, 400);
+    let completion = '';
+    if (body.repo === WEBSITE_REPO && body.pr_number
+        && ['merged', 'deployment_deployed', 'live_review_passed'].includes(body.event)) {
+      const support = await env.DB.prepare(`SELECT c.id FROM support_cases c
+        JOIN doctor_merge_approvals a ON a.repo=? AND a.pr_number=? AND a.head_sha=?
+          AND a.standing_mode_revision IS NOT NULL AND a.state='merged'
+        WHERE lower(c.pr_url)=? AND c.reporter_id=? AND c.state IN ('tracking', 'merged')`)
+        .bind(body.repo, body.pr_number, body.head_sha, url(body.repo, body.pr_number), env.SUPPORT_OWNER_TELEGRAM_ID).first();
+      if (support) {
+        if (body.event !== 'live_review_passed') return json({ ok: true });
+        completion = `\nCase #${support.id} · Send /resolved ${support.id} to close it.`;
+      }
+    }
     const message = 'DOCTOR · ' + EVENTS[body.event] + '\n' + body.repo
       + (body.pr_number ? '\n' + url(body.repo, body.pr_number) : '')
-      + (body.head_sha ? '\nCommit: ' + body.head_sha.slice(0, 12) : '');
+      + (body.head_sha ? '\nCommit: ' + body.head_sha.slice(0, 12) : '') + completion;
     await env.DB.prepare('INSERT OR IGNORE INTO doctor_progress_notices(event_key,message,created_at) VALUES(?,?,?)')
       .bind(body.event_key, message, now).run();
     return json({ ok: true });

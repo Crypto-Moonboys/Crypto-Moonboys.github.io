@@ -202,6 +202,17 @@ test('standing Auto only advances the owner’s scoped reports', async t => {
   assert.equal((await move('review', { review: 'One scoped fix.', fix: 'Add a main landmark.', paths: [file], base_sha: sha })).status, 200);
   assert.equal(row().state, 'approved');
   assert.equal(row().approved_revision, row().revision);
+  const beforeTracking = result.length;
+  assert.equal((await move('notify')).status, 200);
+  for (const status of ['queued', 'running']) {
+    assert.equal((await move('status', { status })).status, 200);
+    assert.equal((await move('notify')).status, 200);
+  }
+  assert.equal(result.length, beforeTracking);
+  assert.equal((await move('status', { status: 'blocked_needs_human_permission', reason: 'Needs your input.' })).status, 200);
+  assert.equal((await move('notify')).status, 200);
+  assert.match(result.at(-1).text, /Needs your input/);
+
   await update(player, '/report Page clips the text', { messageId: 124 });
   assert.equal(row().state, 'submitted');
   await update(owner, `/look ${row().id}`);
