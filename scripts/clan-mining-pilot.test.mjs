@@ -2326,6 +2326,9 @@ test('Gemini lore routes confident site lookups locally and falls back cleanly w
     if (target.pathname === '/sitemap.xml') return new Response('');
     if (target.pathname === '/js/leader-lore-sources.json') return Response.json([]);
     if (target.pathname === '/wiki/posh-bear.html') return new Response('<main><p>' + excerpt + '</p></main>');
+    if (['/wiki/eddie-stax.html', '/wiki/graffpunks.html', '/battle-chamber/factions/graffpunks.html'].includes(target.pathname)) {
+      return new Response('<main><p>Eddie Stax keeps GraffPUNKS walls and stories moving across the Waterfront.</p></main>');
+    }
     return new Response(null, { status: 404 });
   });
   assert.match((await ask('Who is Posh Bear?')).reply, new RegExp(excerpt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
@@ -2333,6 +2336,9 @@ test('Gemini lore routes confident site lookups locally and falls back cleanly w
   assert.equal(usage(), 1);
   const offline = await ask('How can I fix a computer with a blank screen?');
   assert.match(offline.reply, /public Moonboys records/);
+  assert.doesNotMatch(offline.reply, /keeps GraffPUNKS walls|walls and stories moving/i,
+    'persona background is not presented as evidence for an unrelated question');
+  assert.deepEqual(offline.sources, []);
   assert.equal(usage(), 2, 'a delivered deterministic fallback uses the shared chat allowance');
   response = 'success';
   const answer = await ask('Who is Steve Davis?');
