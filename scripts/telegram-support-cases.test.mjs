@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from '../workers/moonboys-api/deployment-entry.js';
+import { authDigest } from '../workers/moonboys-api/telegram-website-auth.js';
 import { supportRepairPath } from '../workers/moonboys-api/telegram/support-cases.js';
 
 const schema = readFileSync(new URL('../workers/moonboys-api/migrations/133_support_cases.sql', import.meta.url), 'utf8');
@@ -56,7 +57,7 @@ function setup(t) {
   }), env, {});
   const row = () => sqlite.prepare('SELECT * FROM support_cases ORDER BY id DESC LIMIT 1').get();
   const move = (action, extra = {}, revision = row().revision) => bridge({ id: row().id, revision, action, ...extra });
-  return { env, row, update, bridge, move, result };
+  return { env, row, update, bridge, move, result, sqlite };
 }
 
 test('webhook authentication, membership and duplicate delivery protect intake', async t => {
@@ -207,4 +208,82 @@ test('standing Auto only advances the owner’s scoped reports', async t => {
   await update(owner, `/look ${row().id}`);
   assert.equal((await move('review', { review: 'One scoped fix.', fix: 'Fix the title clipping.', paths: [file], base_sha: sha })).status, 200);
   assert.equal(row().state, 'reviewed');
+});
+
+
+test('verified website bug reports reach Brain and return private Telegram outcomes', async t => {
+  const { env, row, update, bridge, move, result, sqlite } = setup(t);
+  sqlite.exec(`
+    CREATE TABLE telegram_users (telegram_id TEXT PRIMARY KEY, username TEXT, first_name TEXT, last_name TEXT);
+    CREATE TABLE telegram_anticheat_state (telegram_id TEXT PRIMARY KEY, is_blocked INTEGER);
+    CREATE TABLE telegram_website_sessions (session_hash TEXT PRIMARY KEY, telegram_id TEXT,
+      revoked_at INTEGER, expires_at INTEGER, last_seen_at INTEGER);
+    CREATE TABLE telegram_website_credentials (token_hash TEXT PRIMARY KEY, session_hash TEXT, expires_at INTEGER);
+  `);
+  const hash = 's1_' + 'a'.repeat(43);
+  const now = Math.floor(Date.now() / 1000);
+  sqlite.prepare('INSERT INTO telegram_users(telegram_id) VALUES (?)').run(String(player));
+  sqlite.prepare('INSERT INTO telegram_website_sessions VALUES (?, ?, NULL, ?, ?)').run('test', String(player), now + 60, now);
+  sqlite.prepare('INSERT INTO telegram_website_credentials VALUES (?, ?, ?)').run(await authDigest(hash), 'test', now + 60);
+  const web = (body, siteOrigin = 'https://cryptomoonboys.com') => worker.fetch(new Request(`${origin}/support/bug-report`, {
+    method: 'POST', headers: { Origin: siteOrigin, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }), env, {});
+  const draft = { page: '/games/dead-run/?private=123#screen', details: 'The canvas is blank.',
+    request_id: crypto.randomUUID(), telegram_auth: { id: String(player), hash } };
+  assert.equal((await web(draft, 'https://unrelated.example')).status, 403);
+  assert.equal((await web({ ...draft, telegram_auth: null })).status, 401);
+  assert.equal((await web({ ...draft, telegram_auth: { ...draft.telegram_auth, id: String(owner) } })).status, 403);
+  assert.equal((await web({ ...draft, page: '//unrelated.example/path' })).status, 400);
+  assert.equal(row(), undefined);
+  const accepted = await web({ ...draft, telegram_id: String(owner) });
+  assert.equal(accepted.status, 202);
+  assert.equal(accepted.headers.get('Access-Control-Allow-Origin'), 'https://cryptomoonboys.com');
+  assert.deepEqual(await accepted.json(), { case_id: 1 });
+  assert.deepEqual(await (await web(draft)).json(), { case_id: 1 });
+  assert.equal((await web({ ...draft, request_id: crypto.randomUUID() })).status, 429);
+  assert.equal(row().reporter_id, String(player));
+  assert.equal(row().report, 'Page: https://cryptomoonboys.com/games/dead-run/\nBug: The canvas is blank.');
+  const inbox = await (await bridge()).json();
+  assert.equal(inbox.cases[0].state, 'look_requested');
+  assert.equal(inbox.cases[0].report, row().report);
+  assert.equal((await move('notify')).status, 200);
+  assert.equal(result.at(-1).chat_id, String(player));
+  assert.match(result.at(-1).text, /report was received/);
+  assert.equal((await move('review', { review: 'Could not reproduce.' })).status, 200);
+  assert.equal((await move('notify')).status, 200);
+  assert.equal(result.at(-1).chat_id, String(player));
+  assert.match(result.at(-1).text, /fix hasn’t been confirmed/);
+  await update(owner, '/decline 1');
+  assert.equal((await move('notify')).status, 200);
+  assert.equal(result.at(-1).chat_id, String(player));
+  assert.match(result.at(-1).text, /closed without a fix/);
+
+  sqlite.prepare('UPDATE support_cases SET created_at = ? WHERE id = 1').run(now - 61);
+  assert.equal((await web({ ...draft, request_id: crypto.randomUUID() })).status, 202);
+  assert.equal((await move('notify')).status, 200);
+  assert.equal((await move('review', { review: 'Confirmed.', fix: 'Fix the canvas.', paths: [file], base_sha: sha })).status, 200);
+  assert.equal(row().state, 'reviewed');
+  assert.equal(row().approved_revision, 0);
+  await update(owner, '/fix 2 ' + row().revision);
+  assert.equal((await move('status', { status: 'merged', pr_url: sitePr })).status, 200);
+  env.DOCTOR_APPROVALS_ENABLED = 'true';
+  env.DOCTOR_APPROVAL_TOKEN = 'D'.repeat(64);
+  const repo = 'crypto-moonboys/crypto-moonboys.github.io';
+  sqlite.prepare(`INSERT INTO doctor_merge_approvals (job_key, repo, pr_number, head_sha, base_sha, state, updated_at)
+    VALUES (?, ?, 999, ?, ?, 'merged', ?)`).run('a'.repeat(64), repo, sha, 'b'.repeat(40), now);
+  const liveReview = (head_sha, event, event_key) => worker.fetch(new Request(`${origin}/internal/doctor-approvals`, {
+    method: 'POST', headers: { 'X-Doctor-Approval-Token': env.DOCTOR_APPROVAL_TOKEN },
+    body: JSON.stringify({ action: 'event', repo, pr_number: 999, head_sha, event, event_key }),
+  }), env, {});
+  assert.equal((await liveReview(sha, 'deployment_deployed', 'c'.repeat(64))).status, 200);
+  assert.equal((await liveReview('f'.repeat(40), 'live_review_passed', 'd'.repeat(64))).status, 200);
+  assert.equal(row().state, 'merged');
+  assert.equal((await liveReview(sha, 'live_review_passed', 'e'.repeat(64))).status, 200);
+  assert.equal(row().state, 'resolved');
+  const resolvedRevision = row().revision;
+  assert.equal((await liveReview(sha, 'live_review_passed', 'e'.repeat(64))).status, 200);
+  assert.equal(row().revision, resolvedRevision);
+  assert.equal((await move('notify')).status, 200);
+  assert.equal(result.at(-1).chat_id, String(player));
+  assert.match(result.at(-1).text, /Case #2: The change is live and verified/);
 });

@@ -386,7 +386,74 @@
     byId('mm-load-more').disabled = false;
   }
 
+  let bugRequestId;
+  let bugReportController;
+
+  function resetBugReport() {
+    bugReportController?.abort();
+    bugReportController = null;
+    bugRequestId = undefined;
+    byId('mm-bug-form')?.reset();
+    if (byId('mm-bug-report')) byId('mm-bug-report').open = false;
+    if (byId('mm-bug-status')) byId('mm-bug-status').textContent = '';
+    const submit = byId('mm-bug-form')?.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = false;
+  }
+
+  async function submitBugReport(event) {
+    event.preventDefault();
+    const owner = identityKey();
+    if (!owner || privatePanel.hidden || bugReportController) return;
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    const status = byId('mm-bug-status');
+    const page = byId('mm-bug-page').value.trim();
+    const details = byId('mm-bug-details').value.trim();
+    const controller = new AbortController();
+    bugReportController = controller;
+    const isCurrent = () => bugReportController === controller && identityKey() === owner;
+    submit.disabled = true;
+    status.textContent = 'Sending report…';
+    const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const base = getApiBase();
+      const auth = await getFreshAuth();
+      if (!isCurrent()) return;
+      if (!base || !auth || String(auth.id) !== owner) {
+        status.textContent = 'Reconnect your Telegram account and try again.';
+        return;
+      }
+      bugRequestId ||= crypto.randomUUID();
+      const response = await fetch(base + '/support/bug-report', {
+        method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({ telegram_auth: auth, page, details, request_id: bugRequestId }),
+      });
+      const result = await response.json();
+      if (!isCurrent()) return;
+      if (response.ok && Number.isInteger(result.case_id)) {
+        form.reset();
+        bugRequestId = undefined;
+        status.textContent = 'Case #' + result.case_id + ' submitted. Check Telegram for updates.';
+      } else {
+        status.textContent = result.error === 'invalid_page' ? 'Enter a cryptomoonboys.com page link or path.'
+          : response.status === 429 ? 'Wait a minute before sending another report.'
+          : response.status === 401 || response.status === 403 ? 'Reconnect your Telegram account and try again.'
+          : 'Could not submit your report. Try again.';
+      }
+    } catch (_) {
+      if (isCurrent()) status.textContent = 'Could not confirm submission. Try again.';
+    } finally {
+      window.clearTimeout(timer);
+      if (bugReportController === controller) {
+        bugReportController = null;
+        submit.disabled = false;
+      }
+    }
+  }
+
   function clearPrivate(title, description) {
+    resetBugReport();
     state.epoch++;
     cancelPagination();
     state.controllers.forEach(controller => controller.abort());
@@ -1143,6 +1210,9 @@
   }
 
   async function initialise() {
+    const bugForm = byId('mm-bug-form');
+    bugForm?.addEventListener('submit', submitBugReport);
+    bugForm?.addEventListener('input', () => { bugRequestId = undefined; });
     root.querySelectorAll('[data-mm-tab]').forEach(button => {
       button.addEventListener('click', () => selectTab(button.dataset.mmTab, true));
       button.addEventListener('keydown', event => {

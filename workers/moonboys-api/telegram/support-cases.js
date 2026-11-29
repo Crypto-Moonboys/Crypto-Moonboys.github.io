@@ -7,6 +7,8 @@ const PR = /^https:\/\/github\.com\/Crypto-Moonboys\/Crypto-Moonboys\.github\.io
 const SECRET = /^[A-Za-z0-9_-]{32,256}$/;
 const WIKI_PATH = /^\/wiki\/[A-Za-z0-9][A-Za-z0-9_-]{0,119}\.html$/;
 const WIKI_PREFIX = 'wiki-link:';
+const WEBSITE_REPORT_PREFIX = 'web:';
+const REQUEST_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const ART = new Set(['moonboy-builder.html', 'js/avatar-builder-core.mjs', 'js/avatar-builder-test.js', 'css/avatar-builder-test.css']);
 const POLL_STATES = "'look_requested','approved','tracking'";
 const STATUS = new Set(['queued', 'running', 'pr_opened_waiting_review', 'blocked_needs_human_permission', 'failed_with_reason', 'merged', 'merge_ready', 'merge_blocked']);
@@ -55,6 +57,70 @@ function parseUpdate(update) {
   return command ? { action: command[1].toLowerCase(), id: command[2], value: command[3], actor: msg.from, chat: msg.chat } : null;
 }
 
+async function intakeReport(db, intakeKey, actor, report, investigate) {
+  const now = Math.floor(Date.now() / 1000);
+  await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state, owner_notice)
+    SELECT ?, ?, ?, ?, CASE WHEN ? OR (${AUTO_MODE}='auto' AND ?) THEN 'look_requested' ELSE 'submitted' END, ?
+    WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
+    .bind(intakeKey, actor, report, now, investigate.web ? 1 : 0, investigate.owner ? 1 : 0,
+      investigate.web ? 0 : 1, actor, now - 60).run();
+  return db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
+}
+
+export async function handleWebsiteBugReport(request, env, cors, verifyIdentity) {
+  const headers = { ...cors, 'Cache-Control': 'no-store' };
+  const reply = (body, status) => Response.json(body, { status, headers });
+  if (!cors['Access-Control-Allow-Origin']) return reply({ error: 'origin_not_allowed' }, 403);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
+    ...headers, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'
+  } });
+  if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+  if (!config(env)) return reply({ error: 'support_unavailable' }, 503);
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) {
+    return reply({ error: 'invalid_body' }, 415);
+  }
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 6000) return reply({ error: 'body_too_large' }, 413);
+    body = JSON.parse(raw);
+  } catch {
+    return reply({ error: 'invalid_body' }, 400);
+  }
+  const identity = await verifyIdentity(body?.telegram_auth);
+  if (!identity || identity.error) return reply({ error: identity?.error || 'website_session_required' }, identity?.status || 401);
+  const page = typeof body.page === 'string' ? body.page.trim() : '';
+  const details = typeof body.details === 'string' ? body.details.trim() : '';
+  if ((typeof body.request_id !== 'string' || !REQUEST_ID.test(body.request_id)) || page.length > 400 || !details || details.length > 1300) {
+    return reply({ error: 'invalid_report' }, 400);
+  }
+  let path;
+  try {
+    if (!(page.startsWith('/') && !page.startsWith('//')) && !page.startsWith('https://')) throw new Error();
+    const url = new URL(page, 'https://cryptomoonboys.com');
+    if (!['https://cryptomoonboys.com', 'https://www.cryptomoonboys.com'].includes(url.origin)
+        || url.username || url.password || page.includes('\\')) throw new Error();
+    path = url.pathname;
+  } catch {
+    return reply({ error: 'invalid_page' }, 400);
+  }
+  const actor = identity.telegramId;
+  if (!ID.test(actor)) return reply({ error: 'invalid_telegram_identity' }, 403);
+  const row = await intakeReport(env.DB, `${WEBSITE_REPORT_PREFIX}${actor}:${body.request_id.toLowerCase()}`, actor,
+    redact(`Page: https://cryptomoonboys.com${path}\nBug: ${details}`), { web: true });
+  return row ? reply({ case_id: row.id }, 202) : reply({ error: 'report_rate_limited' }, 429);
+}
+
+export async function resolveVerifiedWebsiteBug(env, repo, pullNumber, headSha) {
+  await env.DB.prepare(`UPDATE support_cases
+    SET state='resolved', doctor_status='merged', doctor_reason='', revision=revision+1, reporter_notice=1
+    WHERE intake_key LIKE ? AND reporter_id<>? AND approved_revision>0 AND state IN ('tracking', 'merged')
+      AND lower(pr_url)=? AND EXISTS (SELECT 1 FROM doctor_merge_approvals
+        WHERE repo=? AND pr_number=? AND head_sha=? AND state='merged')`)
+    .bind(WEBSITE_REPORT_PREFIX + '%', env.SUPPORT_OWNER_TELEGRAM_ID,
+      'https://github.com/' + repo + '/pull/' + pullNumber, repo, pullNumber, headSha).run();
+}
+
 export async function handleSupportUpdate(update, env, checkMember) {
   if (!config(env)) return false;
   const command = parseUpdate(update);
@@ -75,11 +141,7 @@ export async function handleSupportUpdate(update, env, checkMember) {
     }
     if (!Number.isSafeInteger(command.messageId) || command.messageId < 1) return true;
     const intakeKey = `${actor}:${command.messageId}`;
-    const now = Math.floor(Date.now() / 1000);
-    await db.prepare(`INSERT OR IGNORE INTO support_cases (intake_key, reporter_id, report, created_at, state)
-      SELECT ?, ?, ?, ?, CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'look_requested' ELSE 'submitted' END WHERE NOT EXISTS (SELECT 1 FROM support_cases WHERE reporter_id = ? AND created_at > ?)`)
-      .bind(intakeKey, actor, report, now, actor === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0, actor, now - 60).run();
-    const row = await db.prepare('SELECT id FROM support_cases WHERE intake_key = ?').bind(intakeKey).first();
+    const row = await intakeReport(db, intakeKey, actor, report, { owner: actor === env.SUPPORT_OWNER_TELEGRAM_ID });
     if (!row) await say(env, actor, 'Wait a minute before sending another report.');
     // The Brain drains the durable receipt and owner notice on its next poll.
     return true;
@@ -208,8 +270,13 @@ async function deliver(env, row) {
     await db.prepare('UPDATE support_cases SET owner_notice = 0 WHERE id = ? AND revision = ?').bind(row.id, row.revision).run();
   }
   if (row.reporter_notice) {
-    const receipt = row.state === 'resolved' ? 'The change is live and verified.'
-      : row.state === 'declined' ? 'Your report was closed.' : 'Your report was received.';
+    const websiteReport = row.intake_key.startsWith(WEBSITE_REPORT_PREFIX);
+    let receipt = 'Your report was received.';
+    if (row.state === 'resolved') receipt = 'The change is live and verified.';
+    else if (row.state === 'declined') receipt = websiteReport ? 'Your report was closed without a fix.' : 'Your report was closed.';
+    else if (websiteReport && row.state === 'reviewed' && !row.fix) {
+      receipt = 'Your report was reviewed. A fix hasn’t been confirmed.';
+    }
     await say(env, row.reporter_id, `${prefix}: ${receipt}`);
     await db.prepare('UPDATE support_cases SET reporter_notice = 0 WHERE id = ? AND revision = ?').bind(row.id, row.revision).run();
   }
@@ -272,9 +339,10 @@ export async function handleSupportRequest(request, env) {
       SET state = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'approved' ELSE 'reviewed' END,
       approved_revision = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN revision+1 ELSE approved_revision END,
       revision = revision + 1, review = ?, fix = ?, paths = ?, base_sha = ?, doctor_status = '',
-      doctor_reason = '', pr_url = '', owner_notice = 1
+      doctor_reason = '', pr_url = '', owner_notice = 1,
+      reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END
       WHERE id = ? AND revision = ? AND state = 'look_requested'`)
-      .bind(standing, standing, text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', row.id, row.revision).run();
+      .bind(standing, standing, text(body.review, 1300), fix, JSON.stringify(paths), fix ? body.base_sha : '', Number(!fix && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)), row.id, row.revision).run();
     return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
   }
   if (body.action === 'status' && ['approved', 'tracking'].includes(row.state) && STATUS.has(body.status)
@@ -290,8 +358,10 @@ export async function handleSupportRequest(request, env) {
       : ['blocked_needs_human_permission', 'failed_with_reason'].includes(body.status) ? 'reviewed' : 'tracking';
     // A blocked job needs a fresh investigation before any further approval.
     const result = await db.prepare(`UPDATE support_cases SET state = ?, revision = revision + 1, doctor_status = ?, doctor_reason = ?, pr_url = ?, merge_head_sha = ?,
-      owner_notice = 1, fix = CASE WHEN ? = 'reviewed' THEN '' ELSE fix END
-      WHERE id = ? AND revision = ? AND state = ?`).bind(next, body.status, reason, body.pr_url || '', mergeHead, next, row.id, row.revision, row.state).run();
+      owner_notice = 1, reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END,
+      fix = CASE WHEN ? = 'reviewed' THEN '' ELSE fix END
+      WHERE id = ? AND revision = ? AND state = ?`).bind(next, body.status, reason, body.pr_url || '', mergeHead,
+      Number(next === 'reviewed' && row.intake_key.startsWith(WEBSITE_REPORT_PREFIX)), next, row.id, row.revision, row.state).run();
     return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
   }
   return json({ error: 'invalid_transition' }, 409);

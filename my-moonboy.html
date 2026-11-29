@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://cryptomoonboys.com/my-moonboy.html">
   <title>My Moonboy — Personal Mission Control | Crypto Moonboys</title>
   <link rel="stylesheet" href="/css/wiki.css">
-  <link rel="stylesheet" href="/css/my-moonboy.css?v=anchor-jumps-v1">
+  <link rel="stylesheet" href="/css/my-moonboy.css?v=bug-report-v1">
   <link rel="icon" type="image/png" href="/favicon.png">
 </head>
 <body class="page-my-moonboy page-standard-shell">
@@ -80,6 +80,19 @@
             <div><strong id="mm-unavailable-count">—</strong><span>Unavailable sources</span></div>
           </div>
           <p class="mm-muted" id="mm-faction">Faction: checking owner evidence</p>
+          <details class="mm-bug-report" id="mm-bug-report">
+            <summary>Submit a bug</summary>
+            <form id="mm-bug-form">
+              <p class="mm-muted">Brain will look into your report. Open <a href="https://t.me/WIKICOMSBOT" target="_blank" rel="noopener noreferrer">@WIKICOMSBOT</a> and tap Start if you haven’t already, so it can send you updates.</p>
+              <label for="mm-bug-page">Page link</label>
+              <input id="mm-bug-page" name="page" maxlength="400" placeholder="/games/getting-up/" required>
+              <label for="mm-bug-details">What went wrong?</label>
+              <textarea id="mm-bug-details" name="details" rows="4" maxlength="1300" placeholder="Tell us what you did and what you expected to happen." required></textarea>
+              <p class="mm-muted">Keep passwords, tokens and wallet recovery phrases private.</p>
+              <button class="mm-button mm-button-primary" type="submit">Send report</button>
+              <p id="mm-bug-status" role="status" aria-live="polite"></p>
+            </form>
+          </details>
           <details data-clan-profile-awards>
             <summary>Clan awards</summary>
             <p role="status"></p>
@@ -242,7 +255,7 @@
 <script data-cfasync="false" src="/js/components/live-activity-summary.js"></script>
 <script data-cfasync="false" src="/js/components/telegram-sync-cta.js"></script>
 <script data-cfasync="false" src="/js/my-moonboy-mission-guide.js?v=battle-history-v1"></script>
-<script data-cfasync="false" src="/js/my-moonboy.js?v=battle-history-v1"></script>
+<script data-cfasync="false" src="/js/my-moonboy.js?v=bug-report-v1"></script>
 <script data-cfasync="false" type="module" src="/js/clan-period-display.js"></script>
 </body>
 </html>
