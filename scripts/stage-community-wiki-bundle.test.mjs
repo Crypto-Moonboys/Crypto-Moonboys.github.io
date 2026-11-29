@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { renderCommunityMarkdown, stageCommunityWikiBundle } from './stage-community-wiki-bundle.mjs';
+import { communityWikiReportHref, renderCommunityMarkdown, stageCommunityWikiBundle } from './stage-community-wiki-bundle.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 
@@ -14,6 +14,16 @@ test('renders safe Markdown and escapes raw controls', () => {
   assert.match(html, /<h2 id="story">Story<\/h2>/);
   assert.match(html, /<strong>Moonboy<\/strong>/);
   assert.throws(() => renderCommunityMarkdown('# Bad\n\n<script>alert(1)</script>'), /raw HTML/);
+});
+
+test('builds a page-aware private Telegram report draft', () => {
+  const href = communityWikiReportHref('alice-timeline');
+  assert.equal(href.split('?text=')[0], 'https://t.me/WIKICOMSBOT');
+  assert.equal(
+    decodeURIComponent(href.split('?text=')[1]),
+    '/report Page: https://cryptomoonboys.com/wiki/alice-timeline.html\n\nWhat went wrong: ',
+  );
+  assert.throws(() => communityWikiReportHref('../admin'), /report slug/);
 });
 
 test('verifies commit-pinned sources and stages exactly five non-canon pages', async t => {
@@ -49,6 +59,16 @@ test('verifies commit-pinned sources and stages exactly five non-canon pages', a
   assert.match(gallery, /Community-authored page/);
   assert.match(gallery, /\/images\/community-wikis\/alice\/art.webp/);
   assert.match(gallery, /data-community-wiki-owner="Alice-Builder"/);
+  for (const page of pages) {
+    const html = readFileSync(join(root, `wiki/${page.slug}.html`), 'utf8');
+    const reportHref = /href="(https:\/\/t\.me\/WIKICOMSBOT\?text=[^"]+)"/.exec(html)?.[1];
+    assert.ok(reportHref, `${page.slug} has a private Telegram report link`);
+    assert.equal(
+      decodeURIComponent(reportHref.split('?text=')[1]),
+      `/report Page: https://cryptomoonboys.com/wiki/${page.slug}.html\n\nWhat went wrong: `,
+    );
+    assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  }
   const registry = JSON.parse(readFileSync(join(root, 'community-wikis/registry.json'), 'utf8'));
   assert.deepEqual(registry.members[0].pages, ['alice', 'alice-timeline', 'alice-world', 'alice-gallery', 'alice-sources']);
   assert.equal(registry.members[0].canonical_status, 'community_authored_non_canon');
