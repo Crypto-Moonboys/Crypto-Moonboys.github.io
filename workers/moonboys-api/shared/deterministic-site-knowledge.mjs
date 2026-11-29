@@ -267,11 +267,20 @@ export function mentionsKnowledgeSubject(catalog, question) {
 }
 
 const QUESTION_FILLER = /\b(?:many|much|exactly|actually|currently|latest|now|there|take place|look like|different|differ|write a summary of|give me a summary of|summari[sz]e)\b/g;
-const EVENT_DATE = /\b(?:in|on|by|since|before|after|as of|scheduled for) (?:the year )?(?:\d{4}-\d{2}-\d{2}\b|\d{4}\b(?![./:-]\d)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\b)|\b(?:at|by|after|before) (?:\d{1,2}:\d{2}|midnight|noon)\b/i;
+const MONTH_NAME = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DAY_MONTH = `(?:${MONTH_NAME} \\d{1,2}|\\d{1,2} ${MONTH_NAME})\\b`;
+const ISO_DATE = '\\d{4}-\\d{2}-\\d{2}\\b';
+const STATED_YEAR = '\\d{4}\\b(?![./:-]\\d)';
+const DATE_INTRO = '\\b(?:in|on|by|since|before|after|as of|scheduled for) ';
+const TIME_EVIDENCE = {
+  year: new RegExp(`${DATE_INTRO}(?:${ISO_DATE}|${DAY_MONTH},? ${STATED_YEAR}|(?:the year )?${STATED_YEAR})`, 'i'),
+  date: new RegExp(`${DATE_INTRO}(?:${ISO_DATE}|${DAY_MONTH})`, 'i'),
+  time: /\b(?:at|by|after|before) (?:\d{1,2}:\d{2}|\d{1,2} ?[ap]\.?m|midnight|noon)\b/i,
+};
 const STATED_PRICE = /\b(?:costs?|priced at|charge[sd]?|(?:price|fee|fare) (?:is|was|of))\s+(?:[$£€]\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:WAX|USD|GBP|EUR|dollars?|pounds?|credits?|coins?)\b)|\b(?:is|are|was|were) (?:free(?: of charge| to play)?|without (?:a )?charge)\b/i;
 const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const COMPLETE_COUNT = /\b(all|(?:a )?total of|there (?:are|were)|has|have|had|contains?|lists?|features?|comprises?|counts?|is home to|consists? of) (?:exactly )?(\d{1,9}(?:,\d{3})*|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?=[a-z])/gi;
-const FACT_CLAUSE_BREAK = /;|,\s*(?:and|but|while|whereas)\s+|\s+(?:but|whereas)\s+/i;
+const FACT_CLAUSE_BREAK = /;|,\s*and\s+|,?\s+(?:but|while|whereas|although|even though)\s+/i;
 
 function completeCounts(clause, nouns, acceptsRosterContext) {
   return [...clause.matchAll(COMPLETE_COUNT)].flatMap(match => {
@@ -302,9 +311,8 @@ export function describeKnowledgeQuestion(question, previous = []) {
   const context = followUp ? previous.at(-1) : '';
   const request = path ? question.slice(0, offset) + ' ' + question.slice(offset + path.length) : question;
   let wanted = knowledgeTerms(knowledgeNormal(request).replace(QUESTION_FILLER, ' '));
-  if (intent === 'when' && /^what (?:year|date|time)\b/.test(value)) {
-    wanted = wanted.filter(word => !['year', 'date', 'time'].includes(word));
-  }
+  const timeDetail = intent === 'when' ? value.match(/^what (year|date|time)\b/)?.[1] : undefined;
+  if (timeDetail) wanted = wanted.filter(word => word !== timeDetail);
   if (intent === 'price') wanted = wanted.filter(word => !['cost', 'price', 'fee', 'fare'].includes(word));
   if (context) wanted = [...new Set([...knowledgeTerms(context), ...(shortFollowUp ? [] : wanted)])];
   const subjects = intent === 'compare' ? comparisonSubjects(question) : [];
@@ -319,7 +327,7 @@ export function describeKnowledgeQuestion(question, previous = []) {
   const role = /^what do(?:es)? .+ do(?: (?:for work|for a living|here|on the waterfront))?$/.test(value);
   const contact = /\b(?:phone number|telephone|email address)\b/.test(value);
   const game = value.match(/^where (?:can|do|could) (?:i|we) play (?:the )?(.+)$/)?.[1];
-  return { intent, path, document, followUp, wanted, nouns, subjects, role, contact, game, request };
+  return { intent, path, document, followUp, wanted, nouns, subjects, role, contact, game, request, timeDetail };
 }
 
 function sentenceCandidates(text) {
@@ -343,7 +351,8 @@ const INTENT_CUES = {
 
 export function extractKnowledgeEvidence(source, text, question, previous = [], options = {}) {
   const query = options.query ?? describeKnowledgeQuestion(question, previous);
-  const { intent, path, document, followUp, nouns, subjects, role, contact } = query;
+  const { intent, path, document, followUp, nouns, subjects, role, contact, timeDetail } = query;
+  const timeEvidence = intent === 'when' ? (timeDetail ? [TIME_EVIDENCE[timeDetail]] : Object.values(TIME_EVIDENCE)) : [];
   const side = subjects.findIndex(subject => matchesKnowledgeSubject(source, subject));
   if ((intent === 'compare' && side < 0) || (path && path !== source.path)) return [];
   const names = sourceNames(source).map(name => knowledgeTerms(name).join(' ')).filter(Boolean);
@@ -381,7 +390,7 @@ export function extractKnowledgeEvidence(source, text, question, previous = [], 
             (scoped || (rosterScope && wanted.every(word => clauseTerms.has(word) || rosterScope.has(word))))) {
           counts.push(...completeCounts(clause, nouns, !scoped));
         }
-        if (intent === 'when' && scoped && wanted.length && EVENT_DATE.test(clause)) verified = true;
+        if (intent === 'when' && scoped && wanted.length && timeEvidence.some(pattern => pattern.test(clause))) verified = true;
         if (intent === 'price' && scoped && wanted.length && STATED_PRICE.test(clause)) verified = true;
       }
       if (intent === 'count' ? !counts.length : !verified) return [];

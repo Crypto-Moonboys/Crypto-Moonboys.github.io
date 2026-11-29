@@ -2459,9 +2459,18 @@ test('NPC numerical evidence distinguishes a stated total, date or price from ne
   const year = 'What year was the Waterfront founded?';
   assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded after the workers left warehouse 3008.', year), []);
   assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded at 3008 Pier Road after the flood.', year), []);
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded at noon.', year), []);
   assert.match(extractKnowledgeEvidence(notice, 'The Waterfront was founded in 3008.', year)[0]?.sentence, /in 3008/);
+  assert.match(extractKnowledgeEvidence(notice, 'The Waterfront was founded on November 29, 3008.', year)[0]?.sentence, /3008/);
+  const time = 'What time was the Waterfront founded?';
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded in 3008.', time), []);
+  assert.match(extractKnowledgeEvidence(notice, 'The Waterfront was founded at 10:00 UTC.', time)[0]?.sentence, /10:00 UTC/);
+  const date = 'What date was the Waterfront founded?';
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront was founded in 3008.', date), []);
+  assert.match(extractKnowledgeEvidence(notice, 'The Waterfront was founded on 3008-11-29.', date)[0]?.sentence, /3008-11-29/);
   const price = 'How much does a Waterfront ticket cost?';
   assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront ticket cost is unconfirmed, but boat hire costs £100.', price), []);
+  assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront ticket cost is unconfirmed while boat hire costs £100.', price), []);
   assert.deepEqual(extractKnowledgeEvidence(notice, 'The Waterfront ticket costs 12 minutes to print.', price), []);
   assert.match(extractKnowledgeEvidence(notice, 'A Waterfront ticket costs £8.50. The boat runs daily.', price)[0]?.sentence, /£8\.50\.$/);
   assert.match(extractKnowledgeEvidence(notice, 'The Waterfront ticket is free of charge.', price)[0]?.sentence, /free of charge/);
