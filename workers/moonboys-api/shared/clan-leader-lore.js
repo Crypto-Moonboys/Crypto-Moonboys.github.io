@@ -4,6 +4,15 @@ export { publishedLoreText } from './published-lore-text.mjs';
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
 import { matchClanLeaderSlowdownQuestion, publicLeaderRoutes } from './clan-leader-presence.js';
 import { localClanCanonReply } from './clan-leader-canon-library.js';
+import {
+  DETERMINISTIC_KNOWLEDGE_PATH,
+  composeKnowledgeReply,
+  detectKnowledgeIntent,
+  enrichKnowledgeCatalog,
+  extractKnowledgeEvidence,
+  parseKnowledgePack,
+  rankKnowledgeSources,
+} from './deterministic-site-knowledge.mjs';
 
 const SITE = 'https://cryptomoonboys.com';
 const MOONBOYS_OVERVIEW = { path: '/wiki/crypto-moonboys.html', title: 'Crypto Moonboys Wiki Overview' };
@@ -39,6 +48,7 @@ const canon = [
 ];
 const common = new Set('a an and are as at be but by can could did do does for from had has have he her here him how i in is it its me my of on or our she tell than that the their them then there they this to was were what when where which who why will with would you your about explain moonboy moonboys crypto wiki universe lore'.split(' '));
 let cachedCatalog;
+let cachedKnowledgePack;
 
 function hermesEndpoint(env) {
   if (env.CLAN_LEADER_LORE_ENABLED !== 'true' || !env.CLAN_LEADER_HERMES_TOKEN?.trim()) return null;
@@ -158,22 +168,35 @@ export function makeLoreCatalog(index, sitemap, publishedPaths = []) {
   }));
 }
 
+function catalogFromKnowledgePack(records) {
+  const entries = new Map(canon.map(source => [source.path, source]));
+  for (const record of records) entries.set(record.path, record);
+  return [...entries.values()].map(record => ({
+    ...record,
+    subject: normal(record.title + ' ' + titleFromPath(record.path)),
+    keywords: new Set(normal([
+      record.description,
+      ...(record.aliases ?? []),
+      ...(record.tags ?? []),
+      ...(record.sections ?? []).map(section => section.title),
+    ].join(' ')).split(' ')),
+  }));
+}
+
+function mergeKnowledgeCatalog(catalog, records) {
+  const merged = enrichKnowledgeCatalog(catalog, records);
+  const paths = new Set(merged.map(source => source.path));
+  for (const source of catalogFromKnowledgePack(records)) {
+    if (paths.has(source.path)) continue;
+    paths.add(source.path);
+    merged.push(source);
+  }
+  return merged;
+}
+
 function bestSources(catalog, question, previous) {
-  const namedPath = question.match(/(?:^|\s)(?:https:\/\/cryptomoonboys\.com)?(\/[\w./~-]+(?:\.html|\.md|\.json|\.csv|\/))(?=$|[?#\s),.!])/i)?.[1];
-  const wanted = terms(question);
-  const earlier = terms(previous.join(' ')).filter(word => !wanted.includes(word));
-  const named = normal(question);
-  const ranked = catalog.map(source => {
-    const words = new Set(source.subject.split(' '));
-    const matches = word => words.has(word) ? 9 : source.keywords.has(word) ? 3 : 0;
-    const hits = wanted.reduce((score, word) => score + matches(word), 0);
-    const context = earlier.reduce((score, word) => score + Math.min(matches(word), 4), 0);
-    const phrase = source.subject !== '' && (' ' + source.subject + ' ').includes(' ' + named + ' ') ? 12 : 0;
-    return { source, score: hits + Math.min(context, 18) + phrase + (namedPath === source.path ? 1000 : 0) };
-  }).filter(({ score }) => score >= 3);
-  ranked.sort((a, b) => b.score - a.score || b.source.authority - a.source.authority || a.source.path.localeCompare(b.source.path));
-  const selected = ranked.slice(0, 6).map(({ source }) => source);
-  const scope = wanted.concat(earlier);
+  const selected = rankKnowledgeSources(catalog, question, previous, 6);
+  const scope = terms(question).concat(terms(previous.join(' ')));
   // The current public cast instruction outranks conflicting older sources.
   if (scope.some(word => ['army', 'hodl', 'faction', 'factions', 'command', 'fork', 'sarah', 'niftyheads', 'gkniftyheads', 'alfie', 'null', 'bulls', 'bears'].includes(word))) {
     const authority = catalog.find(source => source.path === canon[0].path);
@@ -309,6 +332,25 @@ async function getCatalog() {
   return entries;
 }
 
+async function getKnowledgePack() {
+  if (cachedKnowledgePack?.expires > Date.now()) return cachedKnowledgePack.records;
+  let raw;
+  try {
+    raw = await readPublic(DETERMINISTIC_KNOWLEDGE_PATH, 2_000_000, { missingOk: true });
+  } catch {
+    // The generated pack enriches retrieval but never owns availability.
+    // A timeout or upstream error must not discard a healthy Brain/legacy catalog.
+    return [];
+  }
+  if (raw === null) {
+    cachedKnowledgePack = { records: [], expires: Date.now() + 60_000 };
+    return cachedKnowledgePack.records;
+  }
+  const records = parseKnowledgePack(raw);
+  cachedKnowledgePack = { records, expires: Date.now() + 600_000 };
+  return records;
+}
+
 // Keep each template's ID and counts together. Pretty-printed JSON lines
 // cannot be ranked individually because short fields lose their row context.
 function nftJsonExcerpt(text, question) {
@@ -387,14 +429,6 @@ function localTitle(source) {
   return localSubject(source.title.replace(/\s*[—|]\s*Crypto Moonboys(?: Wiki)?.*$/i, ''));
 }
 
-function localLookup(source, text) {
-  const titleTokens = new Set(terms(localTitle(source)));
-  const excerpt = text.split('\n').map(line => line.replace(/\s+/g, ' ').trim()).find(line =>
-    line.length >= 85 && line.length <= 850 && !EDITORIAL_REFERENCE.test(line) &&
-    !UNPUBLISHED_OUTCOME.test(line) && terms(line).some(word => titleTokens.has(word)));
-  return excerpt ? { ok: true, reply: excerpt, sources: [{ path: source.path, title: source.title }] } : null;
-}
-
 async function releaseQuestion(db, owner, day) {
   // D1 executes batches transactionally. The counter has a positive-only CHECK.
   await db.batch([
@@ -437,6 +471,7 @@ function characterSource(leader) {
 const identityQuestion = /^(?:(?:who|what) are you|introduce yourself|tell me about yourself|what (?:is|s) your name)$/;
 const factionQuestion = /^(?:tell me about your (?:clan|faction)|what (?:is|s) your (?:clan|faction)|what (?:clan|faction) (?:are you in|do you represent))$/;
 const agendaQuestion = /^(?:what are you working on|what are your plans|what do you want for (?:the )?waterfront|what do you do (?:here|on the waterfront))$/;
+const factionRosterQuestion = /^(?:(?:list|name|what are|which are|who are) (?:the )?)?(?:(?:nine|9|all|live|playable|current) ){1,3}factions?$/;
 
 const LOCAL_REPLIES = [
   [/^(?:where are we|where am i|what (?:place|map) is this|what is the waterfront)$/, 'You’re on Lumina’s Waterfront in Block Topia. The streets connect the docks, parks and faction hangouts.'],
@@ -459,7 +494,7 @@ const LOCAL_REPLIES = [
   [/^(?:how do i|how can i|where do i) (?:log in|login|sign in|connect telegram)$/, 'Use the Telegram sign-in button on a member area. The site verifies that signed identity before opening private community actions.'],
   [/^(?:do i need|what is) (?:a )?(?:password|email login|account password)$/, 'No site password is needed for member areas. Use the Telegram sign-in flow so the site can verify the same community identity without storing a separate password.'],
   [/^(?:where (?:is|can i find)|how do i open) (?:my )?(?:moonboy|profile|my moonboy)$/, 'Open My Moonboy from the member area to see the identity, faction and progression attached to your verified account.'],
-  [/^(?:what is|how does|where is) (?:the )?moonpet(?: work)?$/, 'Moonpet is the long-term companion game. Care, activities, home progress and journeys are saved to your verified account; open it from Games or its Telegram Mini App entry.'],
+  [/^(?:what is|how does|where is|where can i find|how do i open) (?:the )?moonpet(?: work)?$/, 'Moonpet is the long-term companion game. Care, activities, home progress and journeys are saved to your verified account; open it from Games or its Telegram Mini App entry.'],
   [/^(?:what is|how does|where is) (?:the )?(?:battle chamber|faction war|crew operations)(?: work)?$/, 'Battle Chamber is the faction operations area. Join one faction, complete its operation, bank verified progress and follow the UTC crew standings there.'],
   [/^(?:where (?:is|can i find)|how do i open) (?:the )?(?:community|telegram|group|gkniftyheads)$/, 'Open Community for factions and shared operations. The Telegram community link takes you to GKniftyHEADS for the live group side of the project.'],
   [/^(?:what is|how does) (?:the )?(?:marketcap|market cap|collection ticker|ticker)(?: work)?$/, 'The collection ticker shows the site’s tracked WAX collections with current WAX and USD market values. It is a live market display, not a promise about price or future value.'],
@@ -480,29 +515,11 @@ const DETERMINISTIC_OPENINGS = {
   blockstars: 'Here is the part already on the public record:',
 };
 
-function deterministicGroundedReply(npc, excerpts) {
-  const source = excerpts[0];
-  if (!source?.excerpt) return null;
-  const clean = source.excerpt
-    .replace(/^\s{0,3}(?:#{1,6}|[-*+]|\d+\.)\s+/gm, '')
-    .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
-    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-  if (clean.length < 30) return null;
-  const sentences = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [clean];
-  let evidence = '';
-  for (const [index, sentence] of sentences.entries()) {
-    const next = (evidence + ' ' + sentence.trim()).trim();
-    if (next.length > 650) break;
-    evidence = next;
-    if (evidence.length >= 180 || index >= 1) break;
-  }
-  if (!evidence) evidence = clean.slice(0, 640).replace(/\s+\S*$/u, '') + '…';
-  return {
-    ok: true,
-    reply: `${DETERMINISTIC_OPENINGS[npc]} ${evidence}`,
-    sources: [{ path: source.path, title: source.title }],
-    local: true,
-  };
+function deterministicGroundedReply(npc, sources, question, previous = []) {
+  const intent = detectKnowledgeIntent(question);
+  const evidence = sources.map(source => source.evidence ??
+    extractKnowledgeEvidence(source, source.text ?? source.excerpt ?? '', question, previous));
+  return composeKnowledgeReply(DETERMINISTIC_OPENINGS[npc], evidence, intent);
 }
 
 function deterministicUnknown(leader) {
@@ -577,6 +594,15 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   if (agendaQuestion.test(normalized)) {
     return { ok: true, reply: leader.intro + ' ' + leader.agenda, sources: [characterSource(leader)] };
   }
+  if (factionRosterQuestion.test(normalized)) {
+    const names = Object.values(LEADERS).map(leader => leader.name);
+    return {
+      ok: true,
+      reply: `The nine live playable factions are ${names.slice(0, -1).join(', ')}, and ${names.at(-1)}. That is the current game roster; the wider Forty in the lore is a different political and cultural register.`,
+      sources: [{ path: '/community.html', title: 'Crypto Moonboys Community and Factions' }],
+      local: true,
+    };
+  }
   const local = LOCAL_REPLIES.find(([pattern]) => pattern.test(normalized))?.[1];
   if (local) return { ok: true, reply: local, sources: [] };
   const canonReply = localClanCanonReply(normalized);
@@ -599,16 +625,24 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   try {
     brain = await getBrainCatalog();
     if (canonReply) return { ...canonReply, local: true };
-    const catalog = overview ? [] : brain ? searchableBrainSources(brain) : await getCatalog();
-    active = overview ? [MOONBOYS_OVERVIEW] : bestSources(catalog, question, previous);
-    const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
-    if (subject && terms(subject).length) {
-      const matches = catalog.filter(source => localTitle(source) === localSubject(subject));
-      if (matches.length === 1 && bestSources(catalog, question, []).includes(matches[0])) {
-        const source = matches[0];
-        const sourceText = await readBrainLore(source, brain).catch(() => '');
-        const local = deterministicGroundedReply(npc, [{ ...source, excerpt: localLookup(source, sourceText)?.reply }]);
-        if (local) return local;
+    if (overview) {
+      active = [MOONBOYS_OVERVIEW];
+    } else {
+      const knowledgeRecords = await getKnowledgePack();
+      const baseCatalog = brain ? searchableBrainSources(brain) : await getCatalog();
+      const catalog = brain
+        ? enrichKnowledgeCatalog(baseCatalog, knowledgeRecords)
+        : mergeKnowledgeCatalog(baseCatalog, knowledgeRecords);
+      active = bestSources(catalog, question, previous);
+      const subject = normal(question).match(/^(?:(?:what|who) (?:is|are)|tell me about|show me) (.+)$/)?.[1];
+      if (subject && terms(subject).length) {
+        const matches = catalog.filter(source => localTitle(source) === localSubject(subject));
+        if (matches.length === 1 && bestSources(catalog, question, []).includes(matches[0])) {
+          const source = matches[0];
+          const sourceText = await readBrainLore(source, brain).catch(() => '');
+          const local = deterministicGroundedReply(npc, [{ ...source, text: sourceText }], question, earlierQuestions);
+          if (local) return local;
+        }
       }
     }
   } catch {
@@ -628,13 +662,15 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const fetched = await Promise.allSettled(active.map(async source => {
     const text = await readBrainLore(source, brain);
     const excerpt = loreExcerpt(source, text, combined);
-    return excerpt ? { ...source, excerpt } : null;
+    return excerpt ? { ...source, excerpt, evidence: extractKnowledgeEvidence(source, text, question, earlierQuestions,
+      { overview: overview && source.path === MOONBOYS_OVERVIEW.path }) } : null;
   }));
   if (!gemini && fetched.length && fetched.every(result => result.status === 'rejected')) {
     return deterministicUnknown(leader);
   }
   const excerpts = fetched.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
-  const deterministic = deterministicGroundedReply(npc, excerpts.filter(source => relevantPaths.has(source.path)));
+  const deterministic = deterministicGroundedReply(npc,
+    excerpts.filter(source => relevantPaths.has(source.path)), question, earlierQuestions);
   if (!endpoint) return deterministic ?? deterministicUnknown(leader);
   if ((!excerpts.length && !gemini) || (overview && !excerpts.some(source => source.path === MOONBOYS_OVERVIEW.path))) {
     return deterministic ?? deterministicUnknown(leader);

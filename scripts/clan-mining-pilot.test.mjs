@@ -33,6 +33,15 @@ import { maintainClanCampaigns } from '../workers/moonboys-api/shared/clan-campa
 import { crewWeek } from '../workers/moonboys-api/shared/clan-crew-standings.js';
 import { clanLeaderStart, clanLeadersForSlot, LEADER_POINTS_PER_ROUND, publicLeaderRoutes, runClanLeaderRounds } from '../workers/moonboys-api/shared/clan-leader-presence.js';
 import { makeLoreCatalog, publishedLoreText } from '../workers/moonboys-api/shared/clan-leader-lore.js';
+import {
+  composeKnowledgeReply,
+  detectKnowledgeIntent,
+  extractKnowledgeEvidence,
+  parseKnowledgePack,
+  rankKnowledgeSources,
+  validateKnowledgePack,
+} from '../workers/moonboys-api/shared/deterministic-site-knowledge.mjs';
+import { buildWaterfrontKnowledgePack, serializedWaterfrontKnowledgePack } from './generate-waterfront-deterministic-knowledge.mjs';
 
 const newerMigration = number => readFileSync(new URL(`../workers/moonboys-api/migrations/${number}.sql`, import.meta.url), 'utf8');
 const rosterMigration = readFileSync(new URL('../workers/moonboys-api/migrations/125_clan_crew_rosters.sql', import.meta.url), 'utf8');
@@ -1997,6 +2006,59 @@ test('rival leader pauses debit once, protect recovery time, and skip only bot r
   assert.equal((await get('hard-fork-rockers')).presence.paused_until, null);
 });
 
+test('generated deterministic knowledge covers the public site and ranks section evidence without AI', () => {
+  const pack = buildWaterfrontKnowledgePack(new URL('..', import.meta.url));
+  const records = validateKnowledgePack(pack);
+  assert.equal(pack.record_count, records.length);
+  assert.ok(pack.record_count >= 570, `expected broad public-site coverage, received ${pack.record_count}`);
+  assert.ok(pack.wiki_record_count >= 540, `expected broad Wiki coverage, received ${pack.wiki_record_count}`);
+  assert.equal(serializedWaterfrontKnowledgePack(new URL('..', import.meta.url)),
+    readFileSync(new URL('../js/waterfront-deterministic-knowledge.json', import.meta.url), 'utf8'),
+    'the committed generated knowledge pack must match current public sources');
+  assert.ok(!records.some(record => /(?:gk-master-canon|issue-1458-proposals|reconciliation-decisions|\/account\/|\/admin\/)/i.test(record.path)));
+  assert.ok(!records.some(record => record.path === '/sparky.html'), 'noindex redirects stay outside deterministic evidence');
+  assert.throws(() => validateKnowledgePack({ ...pack, records: [{ ...records[0], path: '/account/private.html' }] }),
+    /deterministic_knowledge_invalid/, 'runtime validation also rejects private or unsafe paths');
+  assert.deepEqual(parseKnowledgePack('{corrupted'), [],
+    'a malformed generated asset fails back to the healthy Brain or legacy public catalog');
+
+  const rankedTypo = rankKnowledgeSources(records, 'Tell me about the Nomad Bares', [], 3);
+  assert.equal(rankedTypo[0].path, '/wiki/the-nomad-bears.html');
+  const rankedHelp = rankKnowledgeSources(records, 'How do I join a faction?', [], 6);
+  assert.ok(rankedHelp.some(record => /(?:community|faction)/.test(record.path)));
+  assert.deepEqual(rankKnowledgeSources(records, 'What is the dishwasher warranty in Crypto Moonboys?', [], 6), [],
+    'the umbrella project name cannot ground an otherwise unsupported question');
+  const rankedFollowUp = rankKnowledgeSources(records, 'Why?', ['Tell me about Lumina'], 6);
+  assert.ok(rankedFollowUp.some(record => /(?:waterfront|ninth-berth|harbor)/.test(record.path)),
+    'a context-only follow-up keeps the previously named subject grounded');
+  const nessie = records.find(record => record.path === '/wiki/harbor-nessie.html');
+  const nessieUrlQuestion = 'What does https://cryptomoonboys.com/wiki/harbor-nessie.html say?';
+  assert.equal(rankKnowledgeSources(records, nessieUrlQuestion, [], 1)[0]?.path, nessie.path);
+  assert.ok(extractKnowledgeEvidence(nessie,
+    readFileSync(new URL('..' + nessie.path, import.meta.url), 'utf8'), nessieUrlQuestion).length,
+  'URL scaffolding does not raise the evidence threshold for an explicitly named document');
+  assert.equal(detectKnowledgeIntent('Where can I find my Moonboy?'), 'where');
+  assert.equal(detectKnowledgeIntent('Compare the All City Bulls and Nomad Bears'), 'compare');
+
+  const bulls = records.find(record => record.path === '/wiki/the-allcity-bulls.html');
+  const bears = records.find(record => record.path === '/wiki/the-nomad-bears.html');
+  const question = 'Compare the All City Bulls and Nomad Bears';
+  const groups = [
+    extractKnowledgeEvidence(bulls, 'The All City Bulls are the market faction of confidence, aggressive expansion and public momentum.', question),
+    extractKnowledgeEvidence(bears, 'The Nomad Bears are wanderers, artists and couriers who preserve damaged places and independent routes.', question),
+  ];
+  const comparison = composeKnowledgeReply('The published record separates them:', groups, 'compare');
+  assert.deepEqual(comparison.sources.map(source => source.path), [bulls.path, bears.path]);
+  assert.match(comparison.reply, /AllCity Bulls:.+Nomad Bears:/);
+  assert.equal(composeKnowledgeReply('No guess:', [extractKnowledgeEvidence(bulls,
+    'The All City Bulls are a market faction.', 'How do I repair a dishwasher?')], 'how'), null,
+  'unrelated text cannot become deterministic evidence');
+  assert.deepEqual(extractKnowledgeEvidence(bulls,
+    'Crypto Moonboys is a world of factions and waterfront stories.',
+    'What is the dishwasher warranty in Crypto Moonboys?'), [],
+  'umbrella terms cannot make unrelated evidence appear relevant');
+});
+
 test('leader lore uses public wiki and current canon evidence, verifies citations and budgets AI calls', async t => {
   const { sql, settings, request } = fixture(t);
   sql.exec(`${newerMigration('130_clan_leader_lore')}
@@ -2020,6 +2082,14 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   const sitemap = `<loc>${site}/games/chain-maze/</loc><loc>${site}${editorial}</loc>`;
   const publishedMd = '/games/block-topia/waterfront/CITY-BRIEF.md';
   const artifactPage = '/guides/only-listed-in-the-artifact.html';
+  const knowledgePath = '/js/waterfront-deterministic-knowledge.json';
+  const knowledgePack = {
+    schema_version: 1,
+    records: [{
+      path: wikiPath, title: 'Bitcoin Kid Army', description: 'Alfie Blaze and the command chain.',
+      category: 'characters', authority: 4, aliases: [], tags: ['Alfie', 'command'], sections: [],
+    }],
+  };
   const publicPaths = [publishedMd, artifactPage, editorial, '/account/private.html', '/drafts/../private.md'];
   const catalog = makeLoreCatalog(index, sitemap, publicPaths);
   assert.ok(catalog.some(source => source.path === publishedMd));
@@ -2036,6 +2106,7 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   const prompts = [];
   let fakeResponse;
   let hermesStatus = 200;
+  let knowledgeUnavailable = true;
   settings.loreEnabled = 'true';
   settings.hermesUrl = hermesUrl;
   settings.hermesToken = 'test-only-token';
@@ -2076,6 +2147,10 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
     if (path === '/js/wiki-index.json') return Response.json(index);
     if (path === '/sitemap.xml') return new Response(sitemap);
     if (path === '/js/leader-lore-sources.json') return Response.json(publicPaths);
+    if (path === knowledgePath) {
+      if (knowledgeUnavailable) return new Response(null, { status: 503 });
+      return Response.json(knowledgePack);
+    }
     if (path === artifactPage) return new Response('<body><p>Read the public waterfront visitor guide here.</p></body>');
     if ([canonPath, wikiPath, overviewPath, publishedMd, graffpunksPath].includes(path)) {
       return new Response(readFileSync(new URL('..' + path, import.meta.url), 'utf8'));
@@ -2092,11 +2167,16 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   assert.equal(reply.status, 200);
   assert.match(reply.data.reply, /Alfie Blaze/);
   assert.deepEqual(new Set(reply.data.sources.map(item => item.path)), new Set([wikiPath, canonPath]));
+  assert.equal(visits.filter(path => path === knowledgePath).length, 1,
+    'a knowledge-pack transport failure falls back to the healthy legacy catalog');
+  knowledgeUnavailable = false;
   assert.match(prompts[0][0].content, /Eddie Stax, the GraffPUNKS wall keeper/);
   assert.ok(!visits.includes(editorial));
   fakeResponse = { reply: 'This links to the private material right here.', sources: [99] };
   assert.ok((await question({ npc: 'nomad-bears' })).data.sources.length > 0,
     'an invalid provider citation falls back to grounded public records');
+  assert.equal(visits.filter(path => path === knowledgePath).length, 2,
+    'the optional pack is retried and then enriches the legacy catalog');
   assert.match(prompts[1][0].content, /Nine Toes Joe, the Bears scout/);
   fakeResponse = { reply: 'Open gk-master-canon now.', sources: [1] };
   assert.ok((await question()).data.sources.length > 0,
@@ -2200,6 +2280,37 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   settings.loreEnabled = 'false';
   assert.equal((await question({}, { id: '995' })).status, 404,
     'the explicit chat feature flag still closes the whole surface');
+});
+
+test('Moonboys overview remains available when the public catalogs are unavailable', async t => {
+  const { answerClanLeaderLore } = await import('../workers/moonboys-api/shared/clan-leader-lore.js?overview-catalog-outage-test');
+  const { db, sql } = fixture(t);
+  sql.exec(newerMigration('130_clan_leader_lore'));
+  const visits = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    const target = new URL(url);
+    visits.push(target.pathname);
+    if (target.pathname === '/brain-feed/index.json') return new Response(null, { status: 404 });
+    if (target.pathname === '/wiki/crypto-moonboys.html') {
+      return new Response(readFileSync(new URL('../wiki/crypto-moonboys.html', import.meta.url), 'utf8'));
+    }
+    if (['/js/wiki-index.json', '/sitemap.xml', '/js/leader-lore-sources.json'].includes(target.pathname)) {
+      return new Response(null, { status: 503 });
+    }
+    return new Response(null, { status: 404 });
+  });
+  for (const question of [
+    'What is the Moonboys brand?',
+    'What is the Moonboys universe?',
+    'Explain the Crypto Moonboys lore',
+  ]) {
+    const result = await answerClanLeaderLore({ DB: db, CLAN_LEADER_LORE_ENABLED: 'true' }, '101', {
+      npc: 'graffpunks', question, recent_turns: [],
+    }, new Date('2026-11-24T00:00:00Z'));
+    assert.doesNotMatch(result.reply, /can.t pin that down/);
+    assert.deepEqual(result.sources.map(source => source.path), ['/wiki/crypto-moonboys.html']);
+  }
+  assert.ok(!visits.includes('/js/wiki-index.json'), 'overview retrieval does not depend on the catalog index');
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {
