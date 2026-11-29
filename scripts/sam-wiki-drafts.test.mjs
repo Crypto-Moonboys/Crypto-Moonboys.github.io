@@ -15,6 +15,27 @@ const migration = readFileSync(new URL('../workers/moonboys-api/migrations/135_s
 const head = '1'.repeat(40);
 const payload = { slug: 'nomad-bears', title: 'Nomad Bears', description: 'A proposed lore expansion.',
   publish_mode: 'middle_content_only', article_html: '<section><p>New lore</p></section>' };
+const communityKinds = ['profile', 'timeline', 'world', 'gallery', 'sources'];
+const communityPayload = {
+  type: 'community_wiki_bundle_v1', bundle_id: `alice-moonboy@${'a'.repeat(12)}`,
+  source: { repository: 'HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE',
+    commit_sha: 'a'.repeat(40), member_dir: 'community-wikis/alice-moonboy' },
+  member: { github_login: 'Alice-Builder', slug: 'alice-moonboy' },
+  review: { status: 'pending_brain_review', queue: 'existing_private_sam_wiki_queue',
+    publisher: 'the-brain', repair_owner: 'doctor' },
+  pages: communityKinds.map(kind => {
+    const slug = kind === 'profile' ? 'alice-moonboy' : `alice-moonboy-${kind}`;
+    return { type: 'wiki_payload_v1', title: `Alice ${kind}`, slug, description: `Alice ${kind}.`,
+      category: 'community', content_md: `# Alice ${kind}\n`, blocks: [{ type: 'paragraph', data: { text: kind } }],
+      media_refs: [], links: communityKinds.map(linkKind => ({ label: linkKind,
+        url: `/wiki/${linkKind === 'profile' ? 'alice-moonboy' : `alice-moonboy-${linkKind}`}.html` })),
+      seo_meta: { description: `Alice ${kind}.`, tags: ['community'] }, publish_mode: 'full_width_only',
+      community_authored: true, canonical_status: 'community_authored_non_canon',
+      owner_github_login: 'Alice-Builder', page_kind: kind,
+      source_path: `community-wikis/alice-moonboy/${kind}.md`, source_sha256: 'c'.repeat(64) };
+  }),
+  asset_manifest: [],
+};
 
 test('SAM drafts require a separate intake credential, current Codex review and the owner’s private approval', async t => {
   const sqlite = new DatabaseSync(':memory:');
@@ -119,6 +140,22 @@ test('SAM drafts require a separate intake credential, current Codex review and 
   assert.equal(deliveries.at(-1).chat_id, '100');
   assert.equal(deliveries.at(-1).reply_markup, undefined);
   assert.deepEqual(await (await status()).json(), { ok: true, delivered: true });
+
+  const communityDraft = { base_sha: '6'.repeat(40), payload: communityPayload };
+  assert.equal((await queue(communityDraft, true)).status, 200);
+  assert.equal((await queue(communityDraft, true)).status, 200);
+  const communityCase = (await (await queue()).json()).cases[0];
+  assert.equal((await queue({ id: communityCase.id, revision: communityCase.revision, action: 'status',
+    state: 'reviewing', pr_number: 1001, head_sha: '7'.repeat(40), review_id: 1002 })).status, 200);
+  const reviewing = sqlite.prepare('SELECT * FROM sam_wiki_drafts WHERE id = ?').get(communityCase.id);
+  assert.equal((await queue({ id: reviewing.id, revision: reviewing.revision, action: 'status', state: 'ready',
+    pr_number: reviewing.pr_number, head_sha: reviewing.head_sha, review_id: reviewing.review_id })).status, 200);
+  const ready = sqlite.prepare('SELECT * FROM sam_wiki_drafts WHERE id = ?').get(communityCase.id);
+  await telegram(`/sam_edit ${ready.id} ${ready.revision} Rewrite this.`, 100, { command: true });
+  assert.equal(sqlite.prepare('SELECT state FROM sam_wiki_drafts WHERE id = ?').get(ready.id).state, 'ready');
+  await queue({ id: ready.id, revision: ready.revision, action: 'notify' });
+  assert.match(deliveries.at(-1).text, /Community Wiki bundle.*Five non-canon pages/s);
+  assert.deepEqual(deliveries.at(-1).reply_markup.inline_keyboard[0].map(button => button.text), ['Merge', 'Leave', 'Close']);
 });
 
 
@@ -141,3 +178,4 @@ test('SAM stages canon prose inside the existing ownership block and advances it
   const normalizeRevision = value => value.replace(/data-canon-revision="\d+"/g, 'data-canon-revision="*"');
   assert.equal(normalizeRevision(after.replace(`\n${draft.article_html}\n`, '')), normalizeRevision(before));
 });
+

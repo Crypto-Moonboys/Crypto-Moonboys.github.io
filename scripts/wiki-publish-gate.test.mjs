@@ -303,6 +303,7 @@ for (const file of wikiFiles) {
   if (!isApprovedCollectionDerivedSlug(slug) &&
       !isRedirectAliasFile(file) &&
       result.status !== gate.STATUS.APPROVED_CANON_PAGE &&
+      result.status !== gate.STATUS.APPROVED_COMMUNITY_PAGE &&
       result.status !== gate.STATUS.APPROVED_ALIAS_REDIRECT) {
     if (wikiIndexUrls.has(url)) {
       leakedUrls.push(`${url} [${result.status}]`);
@@ -458,3 +459,4 @@ if (Object.keys(entityGraph).length > 0) {
 // ── Done ──────────────────────────────────────────────────────────────────────
 
 console.log('\n✅ wiki-publish-gate.test.mjs — all checks passed');
+
