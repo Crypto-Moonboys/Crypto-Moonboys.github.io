@@ -140,14 +140,17 @@ export async function handleDoctorApprovalRequest(request, env) {
     }
     row = await get(db, body.job_key);
     if (!exact(body, row)) return json({ error: 'stale_job' }, 409);
-    if (allowAuto && body.allow_standing === true && row.state === 'ready') {
+    if (allowAuto && body.allow_standing === true && row.state === 'ready'
+        && ID.test(body.support_case || '') && ID.test(body.support_revision || '')) {
       // Bind the approval to the exact candidate and the owner control record
       // atomically. A stop that commits first wins this race.
       await db.prepare(`UPDATE doctor_merge_approvals SET state='approved',auto_decision_revision=revision+1,
         standing_mode_revision=${AUTO_REVISION},decision_actor=(SELECT actor_telegram_id FROM doctor_auto_control
           ORDER BY revision DESC LIMIT 1),revision=revision+1,notice=1,updated_at=?
-        WHERE id=? AND revision=? AND state='ready' AND auto_offer_revision=revision AND ${AUTO_MODE}='auto'`)
-        .bind(now, row.id, row.revision).run();
+        WHERE id=? AND revision=? AND state='ready' AND auto_offer_revision=revision AND ${AUTO_MODE}='auto'
+          AND EXISTS (SELECT 1 FROM support_cases WHERE id=? AND approved_revision=? AND state='tracking'
+            AND lower(pr_url)=?)`)
+        .bind(now, row.id, row.revision, body.support_case, body.support_revision, url(body.repo, body.pr_number)).run();
       row = await get(db, body.job_key);
     }
     if (!exact(body, row)) return json({ error: 'stale_job' }, 409);

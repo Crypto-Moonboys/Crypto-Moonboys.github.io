@@ -10,6 +10,7 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/138_doctor_approval_audit.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/139_doctor_auto_release.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/140_doctor_standing_auto.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/133_support_cases.sql', import.meta.url), 'utf8'));
   const original = globalThis.fetch, messages = [];
   globalThis.fetch = async (url, data) => {
     assert.match(String(url), /^https:\/\/api\.telegram\.org\/botfake\//);
@@ -137,7 +138,7 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
       chat: { id: actor, type: 'private' } } })
   }), env, {});
   const readMode = async () => (await (await call({ action: 'mode' })).json()).mode;
-  const standing = { ...autoJob, job_key: '8'.repeat(64), allow_standing: true };
+  const standing = { ...autoJob, job_key: '8'.repeat(64), allow_standing: true, support_case: '1', support_revision: '7' };
   assert.equal(await state('ready', standing), 'ready');
   assert.equal(await readMode(), 'manual');
   await command('/doctor', 20);
@@ -146,6 +147,11 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   assert.equal(await readMode(), 'manual');
   await click(enable.callback_data);
   assert.equal(await readMode(), 'auto');
+  assert.equal(await state('ready', standing), 'ready');
+  sqlite.prepare(`INSERT INTO support_cases (intake_key, reporter_id, report, state, approved_revision, pr_url, created_at)
+    VALUES ('case-1', '100', 'A scoped frontend repair', 'tracking', 7, ?, ?)`)
+    .run('https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/123', Date.now());
+  assert.equal(await state('ready', { ...standing, support_revision: '8' }), 'ready');
   assert.equal(await state('ready', standing), 'approved');
   const automatic = audit().at(-1);
   assert.equal(automatic.decision_mode, 'auto');
