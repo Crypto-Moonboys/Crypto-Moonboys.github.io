@@ -18,6 +18,10 @@ function setup(t) {
   sqlite.exec(schema);
   sqlite.exec(schema);
   sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/134_support_merge_approval.sql', import.meta.url), 'utf8'));
+  for (const migration of ['137_doctor_telegram_approvals', '138_doctor_approval_audit',
+    '139_doctor_auto_release', '140_doctor_standing_auto']) {
+    sqlite.exec(readFileSync(new URL(`../workers/moonboys-api/migrations/${migration}.sql`, import.meta.url), 'utf8'));
+  }
   const result = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, data) => {
@@ -179,4 +183,28 @@ test('job scope excludes protected files, prefixes and hidden paths', () => {
   for (const path of [file, 'games/block-topia/waterfront/faction-conversations.mjs', 'css/avatar-builder-test.css']) {
     assert.equal(supportRepairPath(path), true, path);
   }
+});
+
+
+test('standing Auto only advances the owner’s scoped reports', async t => {
+  const { env, update, row, bridge, move, result } = setup(t);
+  env.DOCTOR_APPROVALS_ENABLED = 'true';
+  env.DOCTOR_APPROVAL_TOKEN = 'D'.repeat(64);
+  await update(owner, '/report Block Topia is missing a main landmark');
+  assert.equal(row().state, 'submitted');
+  assert.equal((await move('notify')).status, 200);
+  const auto = result.find(message => message.reply_markup)?.reply_markup.inline_keyboard.flat()
+    .find(button => button.text === 'Enable Doctor Auto');
+  assert.ok(auto);
+  await update(owner, auto.callback_data, { callback: true });
+  const snapshot = await (await bridge()).json();
+  assert.equal(snapshot.cases[0].state, 'look_requested');
+  assert.equal((await move('review', { review: 'One scoped fix.', fix: 'Add a main landmark.', paths: [file], base_sha: sha })).status, 200);
+  assert.equal(row().state, 'approved');
+  assert.equal(row().approved_revision, row().revision);
+  await update(player, '/report Page clips the text', { messageId: 124 });
+  assert.equal(row().state, 'submitted');
+  await update(owner, `/look ${row().id}`);
+  assert.equal((await move('review', { review: 'One scoped fix.', fix: 'Fix the title clipping.', paths: [file], base_sha: sha })).status, 200);
+  assert.equal(row().state, 'reviewed');
 });
