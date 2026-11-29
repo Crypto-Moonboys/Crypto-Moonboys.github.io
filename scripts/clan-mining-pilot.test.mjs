@@ -2059,7 +2059,7 @@ test('generated deterministic knowledge covers the public site and ranks section
   'umbrella terms cannot make unrelated evidence appear relevant');
 });
 
-test('leader lore uses public wiki and current canon evidence, verifies citations and budgets AI calls', async t => {
+test('leader lore answers from public sources before using the provider and budgets open chat', async t => {
   const { sql, settings, request } = fixture(t);
   sql.exec(`${newerMigration('130_clan_leader_lore')}
     CREATE TABLE telegram_users (telegram_id TEXT PRIMARY KEY);
@@ -2076,6 +2076,7 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   const overviewPath = '/wiki/crypto-moonboys.html';
   const providerOverview = 'Who are your Crypto Moonboys?';
   const detailedCommand = 'Who commands the Bitcoin Kid Army and how does the chain of command work?';
+  const openChat = 'What are some fun conversation starters?';
   const editorial = '/brand-canon/story-bibles/gk-master-canon.md';
   const index = [{ title: 'Bitcoin Kid Army', url: wikiPath, tags: ['Alfie', 'command'] },
     { title: 'Editorial Only', url: editorial }, { title: 'Offsite', url: '//elsewhere.invalid/pub.html' }];
@@ -2123,21 +2124,9 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
       prompts.push(input.messages);
       const prompt = JSON.parse(input.messages[1].content);
       assert.deepEqual(Object.keys(prompt).sort(), ['earlierQuestions', 'publicReferences', 'question']);
-      const { question, publicReferences: sources } = prompt;
-      let answer;
-      if (question === providerOverview) {
-        assert.match(sources[0].excerpt, /characters in a shared fantasy world/i);
-        answer = { reply: 'The Crypto Moonboys are characters in a shared fantasy world.', sources: [1] };
-      } else if (question.includes(publishedMd) || question.includes(artifactPage)) {
-        assert.match(sources[0].excerpt, /waterfront/i);
-        answer = { reply: 'This source describes the waterfront.', sources: [1] };
-      } else {
-        assert.ok(sources.some(source => /Alfie/i.test(source.excerpt)));
-        answer = fakeResponse ?? {
-          reply: 'Alfie Blaze leads the Bitcoin Kid Army and takes his orders from GKniftyHEADS.',
-          sources: sources.map(source => source.id),
-        };
-      }
+      assert.equal(prompt.question, openChat);
+      assert.deepEqual(prompt.publicReferences, [], 'open chat cannot borrow public citation IDs');
+      const answer = fakeResponse ?? { mode: 'chat', reply: 'Ask someone what they enjoyed this week.', sources: [] };
       return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
     }
     assert.ok(url.startsWith(site + '/'));
@@ -2151,36 +2140,40 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
       if (knowledgeUnavailable) return new Response(null, { status: 503 });
       return Response.json(knowledgePack);
     }
-    if (path === artifactPage) return new Response('<body><p>Read the public waterfront visitor guide here.</p></body>');
+    if (path === artifactPage) return new Response('<body><p>The public Waterfront visitor guide describes the docks and marked paths.</p></body>');
     if ([canonPath, wikiPath, overviewPath, publishedMd, graffpunksPath].includes(path)) {
       return new Response(readFileSync(new URL('..' + path, import.meta.url), 'utf8'));
     }
     return new Response(null, { status: 404 });
   });
   const question = (overrides = {}, options = {}) => request({
-    id: '999', loreAction: { npc: 'graffpunks', question: detailedCommand, ...overrides }, ...options,
+    id: '999', loreAction: { npc: 'graffpunks', question: openChat, ...overrides }, ...options,
   });
   assert.equal((await question({}, { signed: false })).status, 401);
   assert.equal((await question({ npc: 'not-a-faction' })).status, 400);
   assert.equal(visits.length, 0, 'auth and valid roster required before fetching');
-  const reply = await question();
+  const reply = await question({ question: detailedCommand }, { id: '400' });
   assert.equal(reply.status, 200);
-  assert.match(reply.data.reply, /Alfie Blaze/);
-  assert.deepEqual(new Set(reply.data.sources.map(item => item.path)), new Set([wikiPath, canonPath]));
+  assert.match(reply.data.reply, /Alfie Blaze.*GKniftyHEADS/);
+  assert.deepEqual(reply.data.sources.map(item => item.path), [wikiPath]);
+  const explicit = await question({ question: 'Explain ' + site + wikiPath }, { id: '400' });
+  assert.deepEqual(explicit.data.sources.map(item => item.path), [wikiPath]);
   assert.equal(visits.filter(path => path === knowledgePath).length, 1,
     'a knowledge-pack transport failure falls back to the healthy legacy catalog');
   knowledgeUnavailable = false;
+  await question();
   assert.match(prompts[0][0].content, /Eddie Stax, the GraffPUNKS wall keeper/);
   assert.ok(!visits.includes(editorial));
-  fakeResponse = { reply: 'This links to the private material right here.', sources: [99] };
-  assert.ok((await question({ npc: 'nomad-bears' })).data.sources.length > 0,
-    'an invalid provider citation falls back to grounded public records');
+  fakeResponse = { mode: 'canon', reply: 'Harbor Nessie was born in 3012.', sources: [1] };
+  const unsupported = await question({ npc: 'nomad-bears' });
+  assert.deepEqual(unsupported.data.sources, []);
+  assert.match(unsupported.data.reply, /can.t pin that down/, 'a provider cannot declare its answer to be canon');
   assert.equal(visits.filter(path => path === knowledgePath).length, 2,
     'the optional pack is retried and then enriches the legacy catalog');
   assert.match(prompts[1][0].content, /Nine Toes Joe, the Bears scout/);
-  fakeResponse = { reply: 'Open gk-master-canon now.', sources: [1] };
-  assert.ok((await question()).data.sources.length > 0,
-    'an unsafe provider reply falls back to grounded public records');
+  fakeResponse = { mode: 'chat', reply: 'Open gk-master-canon now.', sources: [] };
+  assert.match((await question()).data.reply, /can.t pin that down/,
+    'an editorial reference is rejected even with an empty citations array');
   fakeResponse = undefined;
   for (const npc of CANONICAL_FACTION_KEYS.slice(0, 6)) {
     assert.equal((await question({ npc, question: 'Hello' })).status, 200);
@@ -2231,8 +2224,7 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   assert.equal(prompts.length, callsBeforeIntroduction, 'local introductions skip the provider');
   assert.equal(visits.length, visitsBeforeIntroduction, 'local introductions skip source fetches');
   assert.equal(usage.get('2026-11-21', '999').questions, questionsBeforeIntroduction + 2, 'local introductions spend the shared chat quota');
-  // The exact overview matches locally while the preceding variant exercises the provider.
-  assert.match(freshChat.data.reply, /Year 3008/);
+  assert.match(freshChat.data.reply, /characters in (?:a|its) shared fantasy world/);
   const callsBeforeCanon = prompts.length;
   for (const [prompt, path, evidence] of [
     ['Who commands the Bitcoin Kid Army?', wikiPath, /Alfie Blaze.*GKniftyHEADS/],
@@ -2247,8 +2239,8 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
   }
   assert.equal(prompts.length, callsBeforeCanon, 'local canon answers skip the provider');
   assert.deepEqual(
-    visits.slice(visitsBeforeIntroduction), Array(4).fill('/brain-feed/index.json'),
-    'local canon fallback checks only whether a current public snapshot is available',
+    visits.slice(visitsBeforeIntroduction), [],
+    'authored canon runs without fetching any catalog',
   );
   assert.equal(usage.get('2026-11-21', '999').questions, questionsBeforeIntroduction + 6, 'local canon answers spend the shared chat quota');
   const identities = new Set();
@@ -2256,6 +2248,7 @@ test('leader lore uses public wiki and current canon evidence, verifies citation
     const response = await question({ npc, question: 'What does ' + site + publishedMd + ' say?' }, { id: String(400 + index) });
     assert.equal(response.status, 200);
     assert.deepEqual(response.data.sources.map(source => source.path), [publishedMd]);
+    await question({ npc }, { id: String(400 + index) });
     const system = prompts.at(-1)[0].content;
     const { character, callSign } = LEADERS[npc];
     assert.ok(system.startsWith(`You are ${character}, the ${callSign}`));
@@ -2311,6 +2304,109 @@ test('Moonboys overview remains available when the public catalogs are unavailab
     assert.deepEqual(result.sources.map(source => source.path), ['/wiki/crypto-moonboys.html']);
   }
   assert.ok(!visits.includes('/js/wiki-index.json'), 'overview retrieval does not depend on the catalog index');
+});
+
+test('NPCs require specific published evidence and use independent public fallbacks', async t => {
+  const { answerClanLeaderLore } = await import('../workers/moonboys-api/shared/clan-leader-lore.js?evidence-audit');
+  const { db, sql } = fixture(t);
+  sql.exec(newerMigration('130_clan_leader_lore'));
+  const roster = '/wiki/waterfront-roamers.html';
+  const nessie = '/wiki/harbor-nessie.html';
+  const kaiju = '/wiki/harbor-kaiju.html';
+  const posh = '/wiki/posh-bear.html';
+  const danny = '/wiki/danny-rankz.html';
+  const overview = '/wiki/crypto-moonboys.html';
+  const pack = buildWaterfrontKnowledgePack(new URL('..', import.meta.url));
+  const articles = [roster, nessie, kaiju, posh, danny, overview];
+  const files = new Map(articles.map(path => [path, readFileSync(new URL('..' + path, import.meta.url), 'utf8')]));
+  const bodies = new Map();
+  const records = articles.map(path => {
+    const { title, description } = pack.records.find(record => record.path === path);
+    const kind = 'page';
+    const raw = JSON.stringify({ path, title, kind, body: publishedLoreText(path, files.get(path)) });
+    const sha256 = createHash('sha256').update(raw).digest('hex');
+    bodies.set('/brain-feed/records/' + sha256 + '.json', raw);
+    return { path, title, description, kind, sha256, bytes: Buffer.byteLength(raw) };
+  });
+  let brainStatus = 200;
+  let recordsFail = false;
+  let providerCalls = 0;
+  t.mock.method(globalThis, 'fetch', async url => {
+    const target = new URL(url);
+    if (target.hostname === 'gateway.ai.cloudflare.com') {
+      providerCalls++;
+      return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({
+        mode: 'canon', reply: 'Harbor Nessie was born in 3012.', sources: [1],
+      }) }] } }] });
+    }
+    if (target.pathname === '/brain-feed/index.json') {
+      if (brainStatus !== 200) return new Response(null, { status: brainStatus });
+      return Response.json({ schema_version: 1, revision: '1'.repeat(40), records });
+    }
+    if (bodies.has(target.pathname)) {
+      return recordsFail ? new Response(null, { status: 503 }) : new Response(bodies.get(target.pathname));
+    }
+    if (target.pathname === '/js/waterfront-deterministic-knowledge.json') return Response.json(pack);
+    if (files.has(target.pathname)) return new Response(files.get(target.pathname));
+    return new Response(null, { status: 503 });
+  });
+  const env = {
+    DB: db, CLAN_LEADER_LORE_ENABLED: 'true', CLAN_LEADER_LORE_PROVIDER: 'gemini',
+    CLAN_LEADER_GEMINI_KEY: 'fixture', CLAN_LEADER_GATEWAY_TOKEN: 'fixture',
+    CLAN_LEADER_GEMINI_GATEWAY: 'https://gateway.ai.cloudflare.com/v1/' + '1'.repeat(32) + '/test',
+  };
+  let user = 200;
+  const ask = (question, recent_turns = []) => answerClanLeaderLore(env, String(user++), {
+    npc: 'graffpunks', question, recent_turns,
+  }, new Date('2026-11-24T00:00:00Z'));
+  for (const question of ['How many roamers are in the Waterfront?', 'How many NPCs roam Lumina’s Waterfront?']) {
+    const result = await ask(question);
+    assert.match(result.reply, /\b26 roamers\b/, question);
+    assert.deepEqual(result.sources.map(source => source.path), [roster]);
+  }
+  const named = await ask('What does https://cryptomoonboys.com' + nessie + ' say?');
+  assert.match(named.reply, /long-necked animal/);
+  assert.deepEqual(named.sources.map(source => source.path), [nessie]);
+  const both = await ask('Compare Harbor Nessie and the Harbor Kaiju');
+  assert.deepEqual(both.sources.map(source => source.path), [nessie, kaiju]);
+  for (const question of [
+    'What is the dishwasher warranty in Crypto Moonboys?',
+    'What is the dishwasher warranty for Harbor Nessie?',
+    'When was Harbor Nessie born?',
+    'How much does a Harbor Nessie ticket cost?',
+    'What is Posh Bear’s phone number?',
+    'Compare Harbor Nessie and Captain Wobbletron',
+    'Compare Posh Bear and a dishwasher',
+    'Who is Harbor Nessie’s dentist?',
+    'What is the dishwasher warranty on https://cryptomoonboys.com' + nessie + '?',
+  ]) {
+    const result = await ask(question, ['Tell me about Harbor Nessie']);
+    assert.match(result.reply, /can.t pin that down/, question);
+    assert.deepEqual(result.sources, [], question);
+  }
+  assert.equal(providerCalls, 0, 'supported and unsupported site questions stay on the factual path');
+
+  const source = pack.records.find(record => record.path === nessie);
+  assert.equal(extractKnowledgeEvidence(source, 'A harbor watch began in 3008. Nessie was born many generations ago.',
+    'When was Nessie born?').length, 0, 'a nearby unrelated date is not the answer');
+  assert.match(extractKnowledgeEvidence(source, 'According to the published register, Nessie was born in 3008.',
+    'When was Nessie born?')[0]?.sentence, /\b3008\b/);
+  assert.equal(extractKnowledgeEvidence(source, 'Nessie sightings lasted 26 minutes along the Waterfront.',
+    'How many roamers are on the Waterfront?').length, 0, 'a nearby count has to modify the requested noun');
+
+  await ask('Tell me something interesting.');
+  assert.equal(providerCalls, 1, 'off-site conversation still uses the provider when configured');
+  brainStatus = 503;
+  assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh]);
+  assert.deepEqual((await ask('What is the Moonboys universe?')).sources.map(source => source.path), [overview]);
+  brainStatus = 404;
+  assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh],
+    'the pack can support an answer when Brain is absent and all legacy indexes return 503');
+  brainStatus = 200;
+  recordsFail = true;
+  assert.deepEqual((await ask('Who is Posh Bear?')).sources.map(source => source.path), [posh],
+    'a failed Brain record falls back to its published page');
+  assert.equal(providerCalls, 1);
 });
 
 test('Waterfront admission admits only verified members into nine exclusive, expiring faction seats', { timeout: 30_000 }, async t => {

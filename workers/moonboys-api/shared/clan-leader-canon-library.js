@@ -26,7 +26,11 @@ const entries = [
     title: 'Crypto Moonboys',
   },
   {
-    names: ['bitcoin kid army', 'who leads the bitcoin kid army', 'who commands the bitcoin kid army', 'who runs the bitcoin kid army', 'is the bitcoin kid army a faction'],
+    names: [
+      'bitcoin kid army', 'who leads the bitcoin kid army', 'who commands the bitcoin kid army',
+      'who runs the bitcoin kid army', 'is the bitcoin kid army a faction',
+      'who commands the bitcoin kid army and how does the chain of command work',
+    ],
     reply: 'Alfie Blaze leads the Bitcoin Kid Army and takes orders only from GKniftyHEADS. It is a military force for the crypto market, protecting the Bulls and Bears undercover. It holds no GK street-faction seat.',
     source: 'bitcoin-kid-army',
     title: 'Bitcoin Kid Army',
