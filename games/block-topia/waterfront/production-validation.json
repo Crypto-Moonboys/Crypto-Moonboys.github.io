@@ -1,15 +1,15 @@
 {
   "issue": 1930,
-  "round": 13,
-  "attempt": 6,
-  "testedBase": "d779817bb00221490def0ea2eb8d54cbdfcad1a0",
-  "generatedAt": "2026-11-29T00:48:07.321Z",
+  "round": 14,
+  "attempt": 1,
+  "testedBase": "95a87e54d27d0f1f5fd0a31c1701e0f5d547c6fa",
+  "generatedAt": "2026-11-29T00:57:39.898Z",
   "planVersion": 1,
   "visual": {
     "status": "passed",
-    "baselineChecksum": "fbdbfffc",
-    "desktopChecksum": "c9e96549",
-    "mobileChecksum": "c9e96549",
+    "baselineChecksum": "c9e96549",
+    "desktopChecksum": "ed86daf8",
+    "mobileChecksum": "ed86daf8",
     "viewports": {
       "desktop": [
         1440,
@@ -23,7 +23,7 @@
     "screenshots": [
       {
         "name": "candidate-desktop.png",
-        "bytes": 792375
+        "bytes": 792402
       },
       {
         "name": "candidate-mobile.png",
@@ -31,13 +31,13 @@
       }
     ],
     "proposal": {
-      "x": 30,
-      "y": 25,
+      "x": 37,
+      "y": 29,
       "zone": "south-point",
-      "asset": "tree-0",
-      "class": "tree",
+      "asset": "furniture-11",
+      "class": "furniture",
       "purpose": "Open shoreline lookout and promenade without blocking the water edge.",
-      "playerBenefit": "Adds a tree to the shoreline, enhancing natural aesthetics and ecological balance while fulfilling the zone’s remaining target."
+      "playerBenefit": "Adds two furniture pieces to the South Point zone, completing the remaining furniture target and enhancing public space with functional, low-profile elements."
     }
   },
   "ledgerBefore": {
@@ -377,6 +377,14 @@
         "class": "furniture",
         "source": "automated",
         "zone": "south-point"
+      },
+      {
+        "x": 30,
+        "y": 25,
+        "asset": "tree-0",
+        "class": "tree",
+        "source": "automated",
+        "zone": "south-point"
       }
     ],
     "zones": {
@@ -410,14 +418,16 @@
         "complete": false
       },
       "south-point": {
-        "count": 2,
+        "count": 3,
         "classes": {
           "flowers": 1,
-          "furniture": 1
+          "furniture": 1,
+          "tree": 1
         },
         "assets": {
           "flowers-2": 1,
-          "furniture-8": 1
+          "furniture-8": 1,
+          "tree-0": 1
         },
         "complete": false
       },
@@ -445,7 +455,7 @@
     },
     "recentClasses": [
       "furniture",
-      "furniture"
+      "tree"
     ],
     "complete": false
   }
