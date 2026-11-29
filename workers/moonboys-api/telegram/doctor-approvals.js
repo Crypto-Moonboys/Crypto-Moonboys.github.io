@@ -34,6 +34,11 @@ const EVENTS = Object.freeze({
   live_review_needs_review: 'Live release needs attention',
   live_review_rollback_queued: 'Codex flagged the live release; revert queued'
 });
+const ROUTINE_PROGRESS = new Set([
+  'running', 'baseline_validation', 'local_ai_proposal', 'api_patch', 'api_approved',
+  'codex_only_candidate', 'validation_passed', 'pr_head_published',
+  'codex_review_requested', 'pr_opened_waiting_review', 'post_merge_passed'
+]);
 const enabled = env => env.DOCTOR_APPROVALS_ENABLED === 'true' && env.DB && env.TELEGRAM_BOT_TOKEN
   && ID.test(env.SUPPORT_OWNER_TELEGRAM_ID || '') && SECRET.test(env.DOCTOR_APPROVAL_TOKEN || '');
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -105,6 +110,16 @@ export async function handleDoctorApprovalRequest(request, env) {
     if (!KEY.test(body.event_key || '') || !Object.hasOwn(EVENTS, body.event)
         || !Number.isSafeInteger(body.pr_number) || body.pr_number < 0
         || (body.head_sha !== '' && !SHA.test(body.head_sha || ''))) return json({ error: 'invalid_event' }, 400);
+    if (body.repo === WEBSITE_REPO && body.pr_number && ROUTINE_PROGRESS.has(body.event)) {
+      const standing = await env.DB.prepare(`SELECT 1 FROM support_cases
+        WHERE lower(pr_url)=? AND reporter_id=? AND approved_revision IS NOT NULL
+          AND state IN ('tracking', 'merged') AND (${AUTO_MODE}='auto' OR EXISTS (
+            SELECT 1 FROM doctor_merge_approvals WHERE repo=? AND pr_number=? AND head_sha=?
+              AND standing_mode_revision IS NOT NULL AND state IN ('approved', 'merged')
+          ))`).bind(url(body.repo, body.pr_number), env.SUPPORT_OWNER_TELEGRAM_ID,
+        body.repo, body.pr_number, body.head_sha).first();
+      if (standing) return json({ ok: true });
+    }
     let completion = '';
     if (body.repo === WEBSITE_REPO && body.pr_number
         && ['merged', 'deployment_deployed', 'live_review_passed'].includes(body.event)) {

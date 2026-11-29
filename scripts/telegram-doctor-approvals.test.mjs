@@ -151,6 +151,16 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
   sqlite.prepare(`INSERT INTO support_cases (intake_key, reporter_id, report, state, approved_revision, pr_url, created_at)
     VALUES ('case-1', '100', 'A scoped frontend repair', 'tracking', 7, ?, ?)`)
     .run('https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/pull/123', Date.now());
+  const routine = { action: 'event', repo: standing.repo, pr_number: standing.pr_number, head_sha: standing.head_sha };
+  for (const [index, event] of ['validation_passed', 'codex_review_requested', 'pr_opened_waiting_review'].entries()) {
+    assert.equal((await call({ ...routine, event, event_key: ['b', 'c', 'd'][index].repeat(64) })).status, 200);
+  }
+  assert.equal(sqlite.prepare('SELECT count(*) AS count FROM doctor_progress_notices').get().count, 0);
+  await call({ ...routine, pr_number: 999, event: 'validation_passed', event_key: 'e'.repeat(64) });
+  await call({ ...routine, event: 'blocked_needs_human_permission', event_key: 'f'.repeat(64) });
+  await call({ action: 'flush' });
+  assert.ok(messages.some(message => message.text?.includes('owner intervention required')));
+  assert.ok(messages.some(message => message.text?.includes('/pull/999')));
   assert.equal(await state('ready', { ...standing, support_revision: '8' }), 'ready');
   assert.equal(await state('ready', standing), 'approved');
   const automatic = audit().at(-1);
@@ -192,5 +202,5 @@ test('Doctor Telegram approval is private, exact-head, revision-bound and fail c
 
   const event = { action: 'event', repo: job.repo, pr_number: 123, head_sha: job.head_sha, event_key: '9'.repeat(64), event: 'validation_passed' };
   await call(event); await call(event); await call({ action: 'flush' }); await call({ action: 'flush' });
-  assert.equal(messages.filter(m => m.text?.includes('Isolated tests passed')).length, 1);
+  assert.equal(messages.filter(m => m.text?.includes('Isolated tests passed') && m.text.includes(job.repo)).length, 1);
 });
