@@ -524,6 +524,9 @@ export async function prepareGkniftyheadsThumbnails(rows, root = ROOT, options =
       row.thumbnail_status = 'cached';
       return;
     }
+    // Cached-only refreshes must not create raster files, even by copying an
+    // existing image: scheduled feed PRs publish metadata, not new artwork.
+    if (passOptions.fetchMissing === false) return;
     const reusableEntry = Object.entries(manifest).find(([templateId, entry]) => {
       if (Number(templateId) === row.template_id) return false;
       const entrySources = entry?.image_sources || [entry?.source_url];
@@ -548,7 +551,6 @@ export async function prepareGkniftyheadsThumbnails(rows, root = ROOT, options =
       writeThumbManifest(root, manifest);
       return;
     }
-    if (passOptions.fetchMissing === false) return;
     if (playwrightUnavailable) return;
 
     try {
