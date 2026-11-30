@@ -17,7 +17,9 @@ const landingMain = landing.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 const experienceMain = experience.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 
 assert.ok(landingMain && experienceMain, 'Both routes need accessible main content');
-assert.match(landingMain, /<h1\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
+assert.match(landingMain, /<h1\b[^>]*>STOP SWIPING\. GET UP\. START CREATING\.<\/h1>/);
+assert.equal((landingMain.match(/<h1\b/g) || []).length, 1, 'Keep one main homepage heading');
+assert.match(landingMain, /<h2\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
 assert.match(landingMain, /<a\b[^>]*class="wax-entry-button"[^>]*href="\/join-us-on-the-wax-blockchain\.html"/);
 assert.equal((landingMain.match(/class="wax-entry-button"/g) || []).length, 1, 'Keep one primary WAX entry CTA');
 assert.match(landingMain, /aria-label="Project and artist guides"/);
