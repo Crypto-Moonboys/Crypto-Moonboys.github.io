@@ -16,9 +16,11 @@ a{color:#91efe3}
 .viewport{position:relative;background:#101f34}
 .map-scroll{height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .viewport:fullscreen .map-scroll{height:100%}
+.waterfront-hud,.waterfront-toolbar,.waterfront-alerts{display:contents}
 .map-controls{position:absolute;z-index:1;top:.65rem;right:.65rem;display:flex;gap:.35rem}
 .map-controls button{background:#13131cef}
 .map-controls button[hidden]{display:none}
+.map-audio{position:absolute;z-index:1;top:.65rem;left:.65rem;max-width:53%}
 #leader-presence-notices{position:absolute;z-index:3;top:3.75rem;right:.65rem;width:min(21rem,calc(100% - 1.3rem));display:grid;gap:.35rem;pointer-events:none}
 #leader-presence-notices p{margin:0;padding:.55rem .75rem;background:#13131cfa;color:#eaf5f2;border:1px solid #658782;border-radius:.25rem;font-size:.875rem}
 #map{cursor:pointer}
@@ -29,7 +31,6 @@ a{color:#91efe3}
 #kaiju-warning{position:absolute;top:.6rem;left:.65rem;z-index:2;width:clamp(7rem,20vw,12rem);aspect-ratio:1;pointer-events:none;background:url("assets/atlases/kaiju-attack-warning.webp") 100% 0 / 400% 200% no-repeat}
 #kaiju-warning[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){#kaiju-warning:not([hidden]){animation:kaiju-warning-pulse 1s step-end infinite}}
-@media (max-width:440px){#kaiju-warning{top:3.75rem}}
 @keyframes kaiju-warning-pulse{
   0%,100%{background-position:0 0}
   12.5%{background-position:33.3333% 0}
@@ -42,6 +43,19 @@ a{color:#91efe3}
 }
 #location{position:absolute;inset:auto auto .55rem .65rem;margin:0;padding:.35rem .65rem;background:#101a20ed;color:#e4f5e7;border:1px solid #668680;pointer-events:none;font-size:.85rem}
 .tools{position:absolute;z-index:2;top:3.75rem;right:.65rem;width:min(25rem,calc(100% - 1.3rem));max-height:calc(100% - 4.4rem);overflow:auto;overscroll-behavior:contain;padding:1rem;background:#13131cf5;border:1px solid #658782;border-radius:.25rem}
+@media (max-width:40rem){
+  .waterfront-hud{position:absolute;inset:.65rem;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.35rem;pointer-events:none}
+  .waterfront-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.35rem}
+  .map-controls,.map-audio{position:static;max-width:100%}
+  .map-controls{flex-wrap:wrap;margin-left:auto}
+  .map-controls button,.map-audio button,.tools{pointer-events:auto}
+  .waterfront-alerts{display:flex;align-items:flex-start;gap:.35rem;max-height:35dvh;overflow:hidden}
+  #kaiju-warning,#leader-presence-notices{position:static}
+  #kaiju-warning{flex:none;width:min(7rem,35dvh)}
+  #leader-presence-notices{margin-left:auto;min-width:0}
+  #leader-presence-notices p{overflow-wrap:anywhere}
+  .tools{position:static;justify-self:end;align-self:start;width:min(25rem,100%);min-height:0;max-height:100%}
+}
 .tools .movement{margin-block:.8rem}
 .movement p,#status{margin:0;font-size:.85rem;color:#c1d4cc}
 button,select{font:inherit;min-height:44px;padding:.45rem .65rem;background:#1b2d33;color:inherit;border:1px solid #658782;border-radius:.25rem}
@@ -74,16 +88,21 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <div id="map" role="img" aria-describedby="movement-help" aria-label="Waterfront harbor and island trails through tree groves and wildflower meadows"></div>
 </div>
 <canvas id="map-view" aria-hidden="true"></canvas>
-<div id="kaiju-warning" role="status" aria-label="Kaiju attack" hidden></div>
+<p id="location"></p>
+<div class="waterfront-hud">
+<div class="waterfront-toolbar">
+<div class="map-audio" data-arcade-audio-controls></div>
 <div class="map-controls" role="group" aria-label="Map view">
 <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
 <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
 <button id="map-info" type="button" aria-controls="map-tools" aria-expanded="false">Info</button>
 <button id="map-fullscreen" type="button" hidden>Fullscreen</button>
 </div>
-<div data-arcade-audio-controls style="position:absolute;z-index:1;top:.65rem;left:.65rem;max-width:53%"></div>
+</div>
+<div class="waterfront-alerts">
+<div id="kaiju-warning" role="status" aria-label="Kaiju attack" hidden></div>
 <div id="leader-presence-notices" role="status" aria-live="polite" aria-atomic="false"></div>
-<p id="location"></p>
+</div>
 <div id="map-tools" class="tools" role="region" aria-label="Map information" hidden>
 <a href="../">← Block Topia</a>
 <section class="movement" aria-label="Explore the harbor">
@@ -131,6 +150,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <p id="status" role="status"></p>
 </fieldset>
 </details>
+</div>
 </div>
 </div>
 </main>

@@ -114,5 +114,33 @@
   {
     "speaker": 0,
     "text": "Saved edits to either tile hide it. The path stays reachable."
+  },
+  {
+    "speaker": 0,
+    "text": "Radio and map buttons overlap at 320 pixels. Let the toolbar wrap."
+  },
+  {
+    "speaker": 0,
+    "text": "Or add more dock directions. A landmark guide PR already covers those."
+  },
+  {
+    "speaker": 1,
+    "text": "Several leader notices can push Info off a short screen. Cap the row."
+  },
+  {
+    "speaker": 1,
+    "text": "Keep touch input through empty space and the live region active."
+  },
+  {
+    "speaker": 0,
+    "text": "Keep the desktop layout. Stack narrow controls above alerts and Info."
+  },
+  {
+    "speaker": 0,
+    "text": "Chromium passed touch, fullscreen, pan, zoom and Info on seven sizes."
+  },
+  {
+    "speaker": 0,
+    "text": "Nine notices and a kaiju warning left Info usable. Saved tiles held."
   }
 ]
