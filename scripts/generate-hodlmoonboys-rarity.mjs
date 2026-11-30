@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createFeedStatus, findFeed } from './site-feed-utils.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -136,6 +137,7 @@ async function fetchJson(url, retries = 5) {
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
       const response = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
         headers: {
           accept: 'application/json',
           'user-agent': 'CryptoMoonboysStaticGenerator/1.0',
@@ -281,10 +283,14 @@ async function fetchTemplates() {
   const rows = [];
   for (let page = 1; page < 100; page += 1) {
     const payload = await fetchJson(`${ATOMIC_BASE}/templates?collection_name=${COLLECTION}&limit=1000&page=${page}`);
-    const pageRows = asArray(payload?.data);
+    if (payload?.success === false || !Array.isArray(payload?.data)) {
+      throw new Error('Invalid AtomicAssets templates response; preserving the previous snapshot.');
+    }
+    const pageRows = payload.data;
     rows.push(...pageRows);
     if (pageRows.length < 1000) break;
   }
+  if (!rows.length) throw new Error('Empty AtomicAssets template snapshot; preserving the previous snapshot.');
   return rows.map(normalizeTemplate).sort((a, b) => a.template_id - b.template_id);
 }
 
@@ -398,7 +404,11 @@ async function fetchLiveSupply(template) {
   const sourceUrl = `${ATOMIC_BASE}/assets/_count?collection_name=${COLLECTION}&template_id=${template.template_id}`;
   try {
     const payload = await fetchJson(sourceUrl);
-    const count = num(payload?.data ?? payload?.count ?? payload?.data?.count, template.issued_supply);
+    const rawCount = typeof payload?.data === 'object' ? payload?.data?.count : (payload?.data ?? payload?.count);
+    const count = Number(rawCount);
+    if (payload?.success === false || rawCount == null || rawCount === '' || !Number.isSafeInteger(count) || count < 0 || count > template.issued_supply) {
+      throw new Error('Invalid or inconsistent AtomicAssets live asset count');
+    }
     return {
       template_id: template.template_id,
       issued_supply: template.issued_supply,
@@ -1220,7 +1230,11 @@ async function main() {
   let templates;
   let supplies;
   try {
-    collection = (await fetchJson(`${ATOMIC_BASE}/collections/${COLLECTION}`)).data || {};
+    const payload = await fetchJson(`${ATOMIC_BASE}/collections/${COLLECTION}`);
+    collection = payload?.data;
+    if (payload?.success === false || !collection || collection.collection_name !== COLLECTION) {
+      throw new Error('Invalid AtomicAssets collection response');
+    }
     templates = await fetchTemplates();
     supplies = await mapLimit(templates, 3, fetchLiveSupply);
   } catch (error) {
@@ -1230,7 +1244,7 @@ async function main() {
         writeText(path.join(ROOT, relativePath), snapshot.committedOutputs[relativePath]);
       }
       console.warn(`${COLLECTION}: network refresh failed, rebuilt page from committed snapshot (${errorMessage(error)})`);
-      return;
+      return { refreshed: false, syncStatus: snapshot.syncStatus, error: errorMessage(error) };
     } catch (snapshotError) {
       throw new Error(`${COLLECTION}: live refresh failed (${errorMessage(error)}) and committed snapshot rebuild failed (${errorMessage(snapshotError)})`);
     }
@@ -1251,7 +1265,7 @@ async function main() {
     collection: COLLECTION,
     feed_id: FEED_ID,
     generated_at: generatedAt,
-    status: data.allRows.length && stats.live_supply_counts_ok ? 'ok' : 'degraded',
+    status: data.allRows.length && stats.live_supply_counts_ok === data.allRows.length ? 'ok' : 'degraded',
     live_data_status: stats.live_supply_counts_ok ? 'atomicassets live asset count' : 'issued-supply fallback',
     notes: [
       'AtomicAssets is the source of truth.',
@@ -1297,6 +1311,20 @@ async function main() {
   writeCsv(path.join(DATA_DIR, 'trait-exposure.csv'), traitExposure.schemas, ['schema_name', 'templates', 'live_supply']);
   writeText(PAGE_PATH, renderPage(collection, data, stats, syncStatus));
   console.log(`${COLLECTION}: ${stats.total_templates} templates, ${stats.ranked_templates} ranked, ${stats.utility_open_mint_templates} utility/open mint, ${stats.unissued_templates} unissued`);
+  return { refreshed: true, syncStatus };
+}
+
+export async function updateHodlmoonboysRarityFeed() {
+  const feed = findFeed(FEED_ID);
+  const result = await main();
+  return createFeedStatus(feed, {
+    status: result.refreshed ? result.syncStatus.status : 'error',
+    source_updated_at: result.syncStatus.generated_at,
+    last_error: result.error || null,
+    notes: result.refreshed ? result.syncStatus.notes : [
+      'Live refresh failed; preserved the committed snapshot without advancing its timestamp.',
+    ],
+  });
 }
 
 export { buildRanking, fetchTemplates, main };

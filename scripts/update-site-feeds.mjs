@@ -9,7 +9,7 @@ import {
   writeAllFeedStatus,
 } from './site-feed-utils.mjs';
 
-async function runFeed(feed) {
+export async function runFeed(feed) {
   if (!feed.enabled) {
     return createFeedStatus(feed, {
       status: 'disabled',
@@ -22,18 +22,22 @@ async function runFeed(feed) {
       last_error: `feed sync not implemented for ${feed.feed_id}`,
     });
   }
-  const modulePath = pathToFileURL(path.join(ROOT, feed.updater)).href;
-  const module = await import(modulePath);
-  const functionName = `update${feed.feed_id.split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('')}Feed`;
-  const updater = module[functionName] || module.default || Object.values(module).find((value) => typeof value === 'function');
-  if (typeof updater !== 'function') {
-    return createFeedStatus(feed, {
-      status: 'error',
-      last_error: `feed sync not implemented for ${feed.feed_id}`,
-    });
-  }
   try {
-    return await updater();
+    const modulePath = pathToFileURL(path.join(ROOT, feed.updater)).href;
+    const module = await import(modulePath);
+    const functionName = `update${feed.feed_id.split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('')}Feed`;
+    const updater = module[functionName] || module.default;
+    if (typeof updater !== 'function') {
+      return createFeedStatus(feed, {
+        status: 'error',
+        last_error: `feed sync not implemented for ${feed.feed_id}`,
+      });
+    }
+    const status = await updater();
+    if (!status || status.feed_id !== feed.feed_id || typeof status.status !== 'string') {
+      throw new Error(`Invalid feed status returned by ${feed.updater}`);
+    }
+    return status;
   } catch (error) {
     return createFeedStatus(feed, {
       status: 'error',
