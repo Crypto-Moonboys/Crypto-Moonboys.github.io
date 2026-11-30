@@ -47,6 +47,21 @@
     :root { --wax-gold:#f3bd25; --wax-ink:#050607; }
     .wax-landing { background:var(--wax-ink); color:#fff; }
     .wax-landing * { box-sizing:border-box; }
+    .home-creative-mission {
+      padding:clamp(40px,7vw,88px) 20px;
+      background:radial-gradient(ellipse at 50% 0%,#14242a 0%,#080d10 48%,var(--wax-ink) 85%);
+      border-bottom:1px solid #f3bd2533;
+    }
+    .home-creative-mission-inner { max-width:960px; margin:0 auto; }
+    .home-creative-mission h1 { margin:0 0 32px; color:var(--wax-gold); font-size:clamp(2rem,5.5vw,4.5rem); font-weight:900; line-height:1.1; text-wrap:balance; overflow-wrap:break-word; }
+    .home-creative-mission p,.home-creative-mission li { color:#d2dce0; font-size:clamp(1rem,1.7vw,1.2rem); line-height:1.75; }
+    .home-creative-mission p { margin:0 0 24px; }
+    .home-creative-mission strong { color:#fff; font-weight:800; }
+    .home-creative-mission ul { margin:0 0 28px; padding-left:1.5em; }
+    .home-creative-mission li { padding-left:.25em; margin-bottom:20px; }
+    .home-creative-mission li::marker { color:var(--wax-gold); }
+    .home-creative-mission .home-creative-mission-close { margin:32px 0 0; font-size:clamp(1.25rem,2.7vw,1.8rem); line-height:1.45; }
+    .home-creative-mission-close strong { color:var(--wax-gold); }
     .wax-entry {
       display:grid; place-items:center; min-height:clamp(540px,75svh,850px);
       padding:clamp(56px,9vw,110px) 20px;
@@ -55,8 +70,8 @@
     }
     .wax-entry-inner { width:min(840px,100%); margin:0 auto; }
     .wax-entry-kicker { margin:0 0 24px; color:var(--wax-gold); font-size:clamp(.85rem,1.8vw,1rem); font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
-    .wax-entry h1 { margin:0 0 22px; color:#fff; font-size:clamp(2.6rem,7vw,5.8rem); font-weight:900; line-height:1.05; text-transform:uppercase; text-wrap:balance; overflow-wrap:break-word; }
-    .wax-entry h1 span { color:var(--wax-gold); }
+    .wax-entry h2 { margin:0 0 22px; color:#fff; font-size:clamp(2.6rem,7vw,5.8rem); font-weight:900; line-height:1.05; text-transform:uppercase; text-wrap:balance; overflow-wrap:break-word; }
+    .wax-entry h2 span { color:var(--wax-gold); }
     .wax-entry-description { max-width:680px; margin:0 auto 36px; color:#d2dce0; font-size:clamp(1.1rem,2vw,1.35rem); line-height:1.65; }
     .wax-entry-button {
       display:inline-flex; align-items:center; justify-content:center; min-height:58px;
@@ -82,10 +97,30 @@
 </head>
 <body class="page-home page-standard-shell wax-landing">
 <main id="content" role="main">
+  <section class="home-creative-mission" aria-labelledby="home-creative-mission-title">
+    <div class="home-creative-mission-inner">
+      <h1 id="home-creative-mission-title">STOP SWIPING. GET UP. START CREATING.</h1>
+      <p>For over forty years, <strong>Graffiti Kings</strong> has lived by one rule: take raw street energy and turn it into something unstoppable.</p>
+      <p>Back in 1983, the system called us vandals. We took spray cans, concrete walls, and zero permission, and turned them into global campaigns, Olympic stages, and a self-made empire. Along the way, we ran hundreds of youth diversionary projects—putting cans, music, and art into the hands of kids who were written off by everyone else.</p>
+      <p>And we learned a hard truth: <strong>two hours in a workshop isn't enough.</strong></p>
+      <p>You can light a fire in a kid during a two-hour session, watch them stand taller, and see them realize they have talent. Then the clock hits zero, the doors lock, and they walk straight back out into the exact same streets, the exact same pressure, and the exact same noise.</p>
+      <p>Today, the trap is 24/7. A generation is sitting down, trapped inside algorithms designed to keep them swiping, liking, and consuming other people’s lives while feeling powerless over their own.</p>
+      <p><strong>Crypto Moonboys and the GK Grid were built to smash that trap wide open.</strong></p>
+      <p>Look past the 40 factions, the multi-chain tech, and the Year 3008 lore—and see the engine underneath: <strong>a 24/7 digital youth club and global creative launchpad that never closes its doors.</strong></p>
+      <p>Here is the deal:</p>
+      <ul>
+        <li><strong>100% Free IP — No Gatekeepers:</strong> We are handing over four decades of Graffiti Kings and Crypto Moonboys art, characters, lore, and street pedigree for free. No lawyers, no licensing fees, no waiting for a gallery, a record label, or a council grant to tell you you're good enough.</li>
+        <li><strong>Your Brand, Backed by a Global Crew:</strong> Take our IP and make it yours. Launch your own clothing line, drop your own tracks, design vinyl toys, build arcade games, or paint your local walls. You own what you build, tied directly into a worldwide community that has your back.</li>
+        <li><strong>Vandal to Pro — At Scale:</strong> Whether it’s 2:00 PM on a Tuesday or 3:00 AM when the real world gets too heavy, the GK Grid is open. Stop being a spectator in someone else's feed. Pick up a can, open a canvas, write a beat, and turn your energy into your own business.</li>
+      </ul>
+      <p>We didn't build this for crypto speculators sitting on charts. We built it for the outcasts, the misfits, the bedroom producers, and the street artists who just need an open door and a crew to run with.</p>
+      <p class="home-creative-mission-close"><strong>Put the phone down. Claim your faction. Build your world.</strong></p>
+    </div>
+  </section>
   <section class="wax-entry" aria-labelledby="wax-entry-title">
     <div class="wax-entry-inner">
       <p class="wax-entry-kicker">Crypto Moonboys × Graffiti Kings</p>
-      <h1 id="wax-entry-title">THE WORLD IS <span>YOUR CANVAS.</span></h1>
+      <h2 id="wax-entry-title">THE WORLD IS <span>YOUR CANVAS.</span></h2>
       <p class="wax-entry-description">Street culture meets the WAX blockchain. Build a GK Moonboy or Flygirl, bring your own IP and create connected worlds with Graffiti Kings and SWARMSY Ai.</p>
       <a class="wax-entry-button" href="/join-us-on-the-wax-blockchain.html">JOIN US ON THE WAX BLOCKCHAIN</a>
     </div>
