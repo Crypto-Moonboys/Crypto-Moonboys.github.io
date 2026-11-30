@@ -1819,7 +1819,7 @@
     ]
   },
   "/wiki/block-topia.html": {
-    "outbound_count": 82,
+    "outbound_count": 79,
     "inbound_count": 97,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
@@ -1834,12 +1834,14 @@
       "/wiki/hodl-wars.html",
       "/wiki/hodl-x-warriors.html",
       "/wiki/kael-voss.html",
-      "/wiki/null-the-prophet.html",
+      "/wiki/legacy-over-hype-the-inevitable-rise-of-the-block-the-kings.html",
       "/wiki/queen-sarah-p-fly.html",
       "/wiki/sylas-the-unbroken.html",
+      "/wiki/the-artists-awakening-the-call-from.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
+      "/wiki/the-infiltration-of-block-topia-part.html",
       "/wiki/the-ninth-berth.html",
-      "/wiki/the-princess.html",
       "/wiki/veyra-nyx.html"
     ],
     "suggested_outbound": [
@@ -1860,18 +1862,15 @@
       "/wiki/gkniftyheads-bitcoin-kid-x-sarah-pfly-infinite-776004.html",
       "/wiki/gkniftyheads-sarah-p2fly-784350.html",
       "/wiki/gkniftyheads-sarah-pfly-784349.html",
-      "/wiki/graffiti-kings.html",
       "/wiki/graffiti-queens-in-decentraland.html",
       "/wiki/hard-fork-games.html",
       "/wiki/hard-fork-rockers-mech.html",
       "/wiki/hex-tagger-prime.html",
-      "/wiki/legacy-over-hype-the-inevitable-rise-of-the-block-the-kings.html",
       "/wiki/lfgk-token-is-a-100-circulating-non.html",
       "/wiki/moongirls-mech.html",
       "/wiki/sacred-chain.html",
       "/wiki/street-kingdoms.html",
       "/wiki/the-28th-century-began-with-godlike.html",
-      "/wiki/the-artists-awakening-the-call-from.html",
       "/wiki/the-aztec-raiders-the-digital-conquerors.html",
       "/wiki/the-bally-boys-digital-entrepreneurs.html",
       "/wiki/the-bitcoin-kid-army.html",
@@ -1885,7 +1884,6 @@
       "/wiki/the-crypto-stoned-boys-digital-philosophers.html",
       "/wiki/the-ducky-boys-the-digital-fixers.html",
       "/wiki/the-finance-guild-the-digital-ledger.html",
-      "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
       "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
       "/wiki/the-graffpunks-digital-renegades.html",
       "/wiki/the-great-reset-and-the-global-grid.html",
@@ -1893,7 +1891,6 @@
       "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
       "/wiki/the-hard-fork-rockers.html",
       "/wiki/the-high-hats-the-digital-aristocrats.html",
-      "/wiki/the-infiltration-of-block-topia-part.html",
       "/wiki/the-nice-and-easy-bois-the-digital.html",
       "/wiki/the-rugpull-miners-digital-parasites.html",
       "/wiki/the-salvagers-the-digital-logisticians.html",
@@ -4219,7 +4216,7 @@
     ]
   },
   "/wiki/elder-codex-7.html": {
-    "outbound_count": 72,
+    "outbound_count": 70,
     "inbound_count": 6,
     "existing_outbound": [
       "/wiki/block-topia.html",
@@ -4229,10 +4226,10 @@
       "/wiki/first-witness-libraries-architecture-archive-houses.html",
       "/wiki/first-witness-master-chronology.html",
       "/wiki/graffpunks-24-7-radio.html",
-      "/wiki/hodl-warriors.html",
       "/wiki/iris-7.html",
       "/wiki/null-the-prophet.html",
-      "/wiki/the-princess.html",
+      "/wiki/the-master-codex-the-triple-tier.html",
+      "/wiki/the-whisper-codex-tales-of-the-darkside.html",
       "/wiki/whisper-codex.html"
     ],
     "suggested_outbound": [
@@ -4262,8 +4259,8 @@
       "/wiki/gkniftyheads-blockchain-furie-infinite-776057.html",
       "/wiki/gkniftyheads-free-minds-gk-beats-genesis-776049.html",
       "/wiki/gkniftyheads-scribe-serpent-783260.html",
-      "/wiki/graffiti-kings.html",
       "/wiki/graffpunks.html",
+      "/wiki/hodl-warriors.html",
       "/wiki/hodl-x-warriors.html",
       "/wiki/jodie-zoom-2000.html",
       "/wiki/mega-white-paper-the-gk-brain.html",
@@ -4287,14 +4284,12 @@
       "/wiki/the-graffpunks-digital-renegades.html",
       "/wiki/the-great-reset-and-the-global-grid.html",
       "/wiki/the-high-hats-the-digital-aristocrats.html",
-      "/wiki/the-master-codex-the-triple-tier.html",
       "/wiki/the-nice-and-easy-bois-the-digital.html",
       "/wiki/the-rugpull-miners-digital-parasites.html",
       "/wiki/the-sacred-chain-ontology-non-euclidean.html",
       "/wiki/the-salvagers-the-digital-logisticians.html",
       "/wiki/the-squeaky-pinks-the-digital-enforcers.html",
       "/wiki/the-tuskon-ogs-the-digital-loyalists.html",
-      "/wiki/the-whisper-codex-tales-of-the-darkside.html",
       "/wiki/xrp-ledger.html"
     ],
     "inbound_from": [
@@ -5340,7 +5335,7 @@
   },
   "/wiki/first-witness-block-topia-reading.html": {
     "outbound_count": 100,
-    "inbound_count": 19,
+    "inbound_count": 22,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-life-readings.html",
@@ -5460,8 +5455,11 @@
       "/wiki/sacred-chain.html",
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-nomad-bears.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
@@ -7074,9 +7072,9 @@
       "/wiki/first-witness-justice-mercy-restitution.html",
       "/wiki/first-witness-life-readings.html",
       "/wiki/first-witness-master-chronology.html",
+      "/wiki/first-witness-source-register.html",
       "/wiki/first-witness-street-kingdoms-reading.html",
       "/wiki/gkniftyheads.html",
-      "/wiki/hard-fork-games.html",
       "/wiki/hodl-warriors.html",
       "/wiki/hodl-x-warriors.html",
       "/wiki/queen-sarah-p-fly.html",
@@ -7115,7 +7113,6 @@
       "/wiki/first-witness-parables.html",
       "/wiki/first-witness-sacred-fork.html",
       "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
-      "/wiki/first-witness-source-register.html",
       "/wiki/first-witness-symbols-marks-sacred-design.html",
       "/wiki/first-witness-world-chain-error.html",
       "/wiki/genesis-kernel.html",
@@ -7141,6 +7138,7 @@
       "/wiki/graffiti-themed-substack-publication.html",
       "/wiki/graffpunks-reading-library.html",
       "/wiki/great-consensus.html",
+      "/wiki/hard-fork-games.html",
       "/wiki/hodl-warriors-the-calling.html",
       "/wiki/hodl-wars-mech.html",
       "/wiki/hodl-wars.html",
@@ -8411,7 +8409,6 @@
       "/wiki/first-witness-hodl-doctrine.html",
       "/wiki/first-witness-master-chronology.html",
       "/wiki/first-witness-source-register.html",
-      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks.html",
       "/wiki/hard-fork-games.html",
       "/wiki/hodl-wars.html",
@@ -8441,13 +8438,14 @@
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-squeaky-pinks.html",
+      "/wiki/triple-fork-event.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ]
   },
   "/wiki/first-witness-faction-ritual-variations.html": {
     "outbound_count": 89,
-    "inbound_count": 7,
+    "inbound_count": 10,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/block-topia.html",
@@ -8544,8 +8542,11 @@
     "inbound_from": [
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-nomad-bears.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
@@ -8749,7 +8750,7 @@
   },
   "/wiki/first-witness-forty-paths.html": {
     "outbound_count": 116,
-    "inbound_count": 41,
+    "inbound_count": 43,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/bitcoin-kid-army.html",
@@ -8893,7 +8894,6 @@
       "/wiki/first-witness-war-defence-peacekeeping.html",
       "/wiki/gk-factions-to-collect-and-hodl.html",
       "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
-      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks.html",
       "/wiki/hard-fork-games.html",
       "/wiki/hodl-wars.html",
@@ -8905,11 +8905,14 @@
       "/wiki/the-bally-boys.html",
       "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-moonlords.html",
       "/wiki/the-nomad-bears.html",
       "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
+      "/wiki/triple-fork-event.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ]
@@ -9647,7 +9650,7 @@
   },
   "/wiki/first-witness-justice-mercy-restitution.html": {
     "outbound_count": 85,
-    "inbound_count": 23,
+    "inbound_count": 24,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -9760,6 +9763,7 @@
       "/wiki/sacred-chain.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-squeaky-pinks.html",
+      "/wiki/triple-fork-event.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ]
   },
@@ -10156,7 +10160,7 @@
   },
   "/wiki/first-witness-life-readings.html": {
     "outbound_count": 94,
-    "inbound_count": 90,
+    "inbound_count": 94,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-book-1-the-first-witness.html",
@@ -10341,16 +10345,20 @@
       "/wiki/sacred-chain.html",
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-nomad-bears.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
+      "/wiki/triple-fork-event.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ]
   },
   "/wiki/first-witness-long-transmission.html": {
     "outbound_count": 91,
-    "inbound_count": 10,
+    "inbound_count": 13,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-life-readings.html",
@@ -10452,8 +10460,11 @@
       "/wiki/first-witness-world-chain-error.html",
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-nomad-bears.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
       "/wiki/whale-lords.html",
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
@@ -10557,8 +10568,8 @@
     ]
   },
   "/wiki/first-witness-master-chronology.html": {
-    "outbound_count": 97,
-    "inbound_count": 156,
+    "outbound_count": 98,
+    "inbound_count": 155,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/bitcoin-kids.html",
@@ -10572,8 +10583,8 @@
       "/wiki/first-witness-glossary.html",
       "/wiki/first-witness-justice-mercy-restitution.html",
       "/wiki/first-witness-life-readings.html",
+      "/wiki/first-witness-source-register.html",
       "/wiki/gkniftyheads.html",
-      "/wiki/hard-fork-games.html",
       "/wiki/hodl-warriors.html",
       "/wiki/hodl-x-warriors.html",
       "/wiki/queen-sarah-p-fly.html",
@@ -10610,9 +10621,9 @@
       "/wiki/first-witness-parables.html",
       "/wiki/first-witness-sacred-fork.html",
       "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
-      "/wiki/first-witness-source-register.html",
       "/wiki/first-witness-symbols-marks-sacred-design.html",
       "/wiki/first-witness-world-chain-error.html",
+      "/wiki/genesis-kernel.html",
       "/wiki/gk-factions-to-collect-and-hodl.html",
       "/wiki/gkniftyheads-bitcoin-barbarian-784284.html",
       "/wiki/gkniftyheads-bitcoin-kid-infinite-776002.html",
@@ -10632,6 +10643,7 @@
       "/wiki/graffiti-kings.html",
       "/wiki/graffiti-nexus.html",
       "/wiki/graffiti-queens-in-decentraland.html",
+      "/wiki/hard-fork-games.html",
       "/wiki/hodl-warriors-the-calling.html",
       "/wiki/hodl-wars-mech.html",
       "/wiki/hodl-wars.html",
@@ -10696,7 +10708,6 @@
       "/wiki/genesis-spray.html",
       "/wiki/gk-factions-to-collect-and-hodl.html",
       "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
-      "/wiki/gkniftyheads.html",
       "/wiki/graffiti-art-will-forever-remain-a-beacon-of-creativity-resilience-and-the-indomitable-human.html",
       "/wiki/graffiti-kings.html",
       "/wiki/graffiti-nexus.html",
@@ -11220,7 +11231,7 @@
   },
   "/wiki/first-witness-null-erasure.html": {
     "outbound_count": 91,
-    "inbound_count": 6,
+    "inbound_count": 7,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-block-topia-reading.html",
@@ -11319,6 +11330,7 @@
     "inbound_from": [
       "/wiki/first-witness-block-topia-reading.html",
       "/wiki/first-witness-child-of-fire.html",
+      "/wiki/genesis-kernel.html",
       "/wiki/house-of-rackinsats.html",
       "/wiki/null-the-prophet.html",
       "/wiki/sacred-chain.html",
@@ -12651,7 +12663,7 @@
   },
   "/wiki/first-witness-source-register.html": {
     "outbound_count": 91,
-    "inbound_count": 30,
+    "inbound_count": 33,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/bitcoin-kids.html",
@@ -12754,6 +12766,7 @@
       "/wiki/first-witness-censorship-offence-public-marks.html",
       "/wiki/first-witness-chain-archaeology-forensics.html",
       "/wiki/first-witness-children-first-lessons.html",
+      "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-counterfeit-relics-fraud.html",
       "/wiki/first-witness-daily-practices-rituals.html",
       "/wiki/first-witness-death-grief-remembrance.html",
@@ -12762,6 +12775,7 @@
       "/wiki/first-witness-family-children-elders.html",
       "/wiki/first-witness-glossary.html",
       "/wiki/first-witness-justice-mercy-restitution.html",
+      "/wiki/first-witness-master-chronology.html",
       "/wiki/first-witness-mediation-witness-circles.html",
       "/wiki/first-witness-money-debt-honest-scales.html",
       "/wiki/first-witness-oaths-promises-vows.html",
@@ -12777,7 +12791,8 @@
       "/wiki/first-witness-songs-chants-responses.html",
       "/wiki/first-witness-truth-commissions-after-conflict.html",
       "/wiki/first-witness-work-craft-service.html",
-      "/wiki/the-first-witness.html"
+      "/wiki/the-first-witness.html",
+      "/wiki/triple-fork-event.html"
     ]
   },
   "/wiki/first-witness-street-kingdoms-reading.html": {
@@ -13990,12 +14005,19 @@
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-master-chronology.html",
+      "/wiki/first-witness-null-erasure.html",
+      "/wiki/genesis-spray-drop.html",
+      "/wiki/genesis-spray.html",
+      "/wiki/gkniftyheads-nft-collection.html",
       "/wiki/gkniftyheads.html",
       "/wiki/graffiti-nexus.html",
       "/wiki/hard-fork-games.html",
       "/wiki/sacred-chain.html",
       "/wiki/street-kingdoms.html",
+      "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "/wiki/the-first-witness.html",
+      "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
+      "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "/wiki/triple-fork-event.html"
     ],
     "suggested_outbound": [
@@ -14014,15 +14036,12 @@
       "/wiki/first-witness-chain-archaeology-forensics.html",
       "/wiki/first-witness-child-of-fire.html",
       "/wiki/first-witness-digital-inheritance-after-death.html",
-      "/wiki/first-witness-null-erasure.html",
       "/wiki/first-witness-sacred-fork.html",
       "/wiki/first-witness-songs-chants-responses.html",
       "/wiki/first-witness-triple-fork-chainfire.html",
       "/wiki/first-witness-world-chain-error.html",
       "/wiki/forkborn-collective.html",
       "/wiki/gang-signs-card-game.html",
-      "/wiki/genesis-spray-drop.html",
-      "/wiki/genesis-spray.html",
       "/wiki/gkniftyheads-bitcoin-barbarian-784284.html",
       "/wiki/gkniftyheads-bitcoin-kid-infinite-776002.html",
       "/wiki/gkniftyheads-bitcoin-kid-infinite-776003.html",
@@ -14046,7 +14065,6 @@
       "/wiki/gkniftyheads-mr-cheo-spit-head-776103.html",
       "/wiki/gkniftyheads-mr-cheo-spit-head-776117.html",
       "/wiki/gkniftyheads-mr-cheo-tab-head-776120.html",
-      "/wiki/gkniftyheads-nft-collection.html",
       "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
       "/wiki/hard-fork-rockers-mech.html",
       "/wiki/head-tags.html",
@@ -14068,11 +14086,8 @@
       "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
       "/wiki/the-code-alchemists-the-technical.html",
       "/wiki/the-code-alchemists.html",
-      "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "/wiki/the-finance-guild-the-digital-ledger.html",
       "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
-      "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
-      "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "/wiki/the-hard-fork-rise-of-the-hodl-warriors.html",
       "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
       "/wiki/the-hard-fork-rockers.html",
@@ -14108,7 +14123,7 @@
   },
   "/wiki/genesis-spray-drop.html": {
     "outbound_count": 32,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/block-topia.html",
@@ -14146,12 +14161,13 @@
       "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html"
     ],
     "inbound_from": [
+      "/wiki/genesis-kernel.html",
       "/wiki/genesis-spray.html"
     ]
   },
   "/wiki/genesis-spray.html": {
     "outbound_count": 61,
-    "inbound_count": 2,
+    "inbound_count": 3,
     "existing_outbound": [
       "/wiki/block-topia.html",
       "/wiki/burn-to-earn.html",
@@ -14219,6 +14235,7 @@
     ],
     "inbound_from": [
       "/wiki/games4punks-telegram.html",
+      "/wiki/genesis-kernel.html",
       "/wiki/genesis-spray-drop.html"
     ]
   },
@@ -20051,7 +20068,7 @@
   },
   "/wiki/gkniftyheads-nft-collection.html": {
     "outbound_count": 163,
-    "inbound_count": 154,
+    "inbound_count": 155,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/gkniftyheads-alessandro-anonymity-advocate-amato-783445.html",
@@ -20223,6 +20240,7 @@
       "/wiki/atomichub-graffpunks-collection.html",
       "/wiki/burn-to-earn.html",
       "/wiki/crypto-moonboys.html",
+      "/wiki/genesis-kernel.html",
       "/wiki/genesis-spray.html",
       "/wiki/gkniftyheads-alessandro-anonymity-advocate-amato-783445.html",
       "/wiki/gkniftyheads-alessandro-satoshi-samurai-ferrari-783442.html",
@@ -20527,7 +20545,7 @@
   },
   "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html": {
     "outbound_count": 39,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -20572,6 +20590,7 @@
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ],
     "inbound_from": [
+      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -22836,7 +22855,7 @@
     ]
   },
   "/wiki/gkniftyheads.html": {
-    "outbound_count": 110,
+    "outbound_count": 109,
     "inbound_count": 201,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
@@ -22845,19 +22864,20 @@
       "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-book-7-the-hold.html",
-      "/wiki/first-witness-faction-commentaries.html",
-      "/wiki/first-witness-forty-paths.html",
-      "/wiki/first-witness-master-chronology.html",
       "/wiki/genesis-kernel.html",
       "/wiki/gkniftyheads-gkniftyheads-fun-coupon-782888.html",
       "/wiki/gkniftyheads-nft-collection.html",
+      "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
       "/wiki/graffiti-kings.html",
       "/wiki/graffpunks.html",
       "/wiki/hodl-warriors.html",
       "/wiki/hodl-x-warriors.html",
       "/wiki/the-allcity-bulls.html",
-      "/wiki/the-first-witness.html",
-      "/wiki/the-nomad-bears.html"
+      "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
+      "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
+      "/wiki/the-gkniftyheads-the-immortal-architects.html",
+      "/wiki/the-nomad-bears.html",
+      "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html"
     ],
     "suggested_outbound": [
       "/wiki/atomicassets.html",
@@ -22875,9 +22895,11 @@
       "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-death-grief-remembrance.html",
       "/wiki/first-witness-digital-inheritance-after-death.html",
+      "/wiki/first-witness-faction-commentaries.html",
       "/wiki/first-witness-glossary.html",
       "/wiki/first-witness-great-concord-2030.html",
       "/wiki/first-witness-life-readings.html",
+      "/wiki/first-witness-master-chronology.html",
       "/wiki/first-witness-parables.html",
       "/wiki/first-witness-sacred-fork.html",
       "/wiki/first-witness-source-register.html",
@@ -22892,7 +22914,6 @@
       "/wiki/gkniftyheads-mr-cheo-spit-head-776103.html",
       "/wiki/gkniftyheads-mr-cheo-spit-head-776117.html",
       "/wiki/gkniftyheads-mr-cheo-tab-head-776120.html",
-      "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
       "/wiki/gkniftyheads-scribe-serpent-783260.html",
       "/wiki/graffpunks-collection.html",
       "/wiki/hard-fork-games.html",
@@ -22918,15 +22939,13 @@
       "/wiki/the-case-for-digital-id-and-cbdcs-security-and-expansion.html",
       "/wiki/the-chain-scribes.html",
       "/wiki/the-crypto-moonboy-bible-the-eternal.html",
-      "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "/wiki/the-crypto-stoned-boys-digital-philosophers.html",
       "/wiki/the-ducky-boys-the-digital-fixers.html",
       "/wiki/the-evm-punks-aggressive-digital.html",
       "/wiki/the-finance-guild-the-digital-ledger.html",
+      "/wiki/the-first-witness.html",
       "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
       "/wiki/the-gk-protocol-the-eastern-hemisphere-is-kool.html",
-      "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
-      "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "/wiki/the-graffpunks-digital-renegades.html",
       "/wiki/the-great-reset-and-the-global-grid.html",
       "/wiki/the-hard-fork-rise-of-the-hodl-warriors.html",
@@ -22940,7 +22959,6 @@
       "/wiki/the-nice-and-easy-bois-the-digital.html",
       "/wiki/the-nomad-bears-solitude-in-the-digital.html",
       "/wiki/the-null-protocol-collapse-of-digital.html",
-      "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html",
       "/wiki/the-protocol-of-ascension-why-the.html",
       "/wiki/the-rugpull-miners-digital-parasites.html",
       "/wiki/the-salvagers-the-digital-logisticians.html",
@@ -24873,7 +24891,7 @@
   },
   "/wiki/hard-fork-games.html": {
     "outbound_count": 113,
-    "inbound_count": 101,
+    "inbound_count": 99,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
@@ -25008,12 +25026,10 @@
       "/wiki/ethereum.html",
       "/wiki/exchanges.html",
       "/wiki/exyboy.html",
-      "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-faction-commentaries.html",
       "/wiki/first-witness-faction-ritual-variations.html",
       "/wiki/first-witness-forty-paths.html",
       "/wiki/first-witness-hodl-doctrine.html",
-      "/wiki/first-witness-master-chronology.html",
       "/wiki/first-witness-source-register.html",
       "/wiki/forkborn-collective.html",
       "/wiki/games-graffpunks.html",
@@ -25345,7 +25361,7 @@
   },
   "/wiki/hodl-warriors.html": {
     "outbound_count": 71,
-    "inbound_count": 55,
+    "inbound_count": 54,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/bitcoin-kid-army.html",
@@ -25434,7 +25450,6 @@
       "/wiki/block-node-defenders.html",
       "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
-      "/wiki/elder-codex-7.html",
       "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-faction-ritual-variations.html",
       "/wiki/first-witness-forty-paths.html",
@@ -26686,7 +26701,7 @@
   },
   "/wiki/legacy-over-hype-the-inevitable-rise-of-the-block-the-kings.html": {
     "outbound_count": 35,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -26727,6 +26742,7 @@
       "/wiki/wax-blockchain.html"
     ],
     "inbound_from": [
+      "/wiki/block-topia.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -28426,7 +28442,7 @@
   },
   "/wiki/null-the-prophet.html": {
     "outbound_count": 69,
-    "inbound_count": 93,
+    "inbound_count": 89,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/block-topia.html",
@@ -28510,7 +28526,6 @@
       "/wiki/bit-cap-5000.html",
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
-      "/wiki/block-topia.html",
       "/wiki/crypto-moonboys-universe-comprehensive.html",
       "/wiki/crypto-moonboys.html",
       "/wiki/cryptographic-tactical-incident-report.html",
@@ -28565,8 +28580,6 @@
       "/wiki/the-crypto-moonboy-bible-the-eternal.html",
       "/wiki/the-crypto-moongirls.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-finance-guild.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
@@ -28582,7 +28595,6 @@
       "/wiki/the-null-protocol-collapse-of-digital.html",
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-sacred-chain-ontology-non-euclidean.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
@@ -29859,7 +29871,7 @@
   },
   "/wiki/sacred-chain.html": {
     "outbound_count": 109,
-    "inbound_count": 53,
+    "inbound_count": 55,
     "existing_outbound": [
       "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
@@ -30017,11 +30029,13 @@
       "/wiki/the-chain-scribes.html",
       "/wiki/the-crypto-moongirls.html",
       "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-finance-guild.html",
       "/wiki/the-first-witness.html",
       "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
       "/wiki/the-great-reset-and-the-global-grid.html",
       "/wiki/the-nomad-bears.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-sacred-chain-ontology-non-euclidean.html",
       "/wiki/the-sacred-chain.html",
       "/wiki/the-squeaky-pinks.html",
@@ -31644,7 +31658,7 @@
   },
   "/wiki/the-artists-awakening-the-call-from.html": {
     "outbound_count": 37,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
@@ -31687,6 +31701,7 @@
       "/wiki/the-infiltration-of-block-topia-part.html"
     ],
     "inbound_from": [
+      "/wiki/block-topia.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -32635,7 +32650,7 @@
   },
   "/wiki/the-chain-scribes.html": {
     "outbound_count": 61,
-    "inbound_count": 38,
+    "inbound_count": 35,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-ai-synthetic-minds.html",
@@ -32723,8 +32738,6 @@
       "/wiki/the-cleanupcentr.html",
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
@@ -32733,7 +32746,6 @@
       "/wiki/the-moonlords.html",
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -33321,7 +33333,7 @@
   },
   "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html": {
     "outbound_count": 36,
-    "inbound_count": 1,
+    "inbound_count": 3,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -33363,6 +33375,8 @@
       "/wiki/the-protocol-of-ascension-why-the.html"
     ],
     "inbound_from": [
+      "/wiki/genesis-kernel.html",
+      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -33566,40 +33580,37 @@
     ]
   },
   "/wiki/the-ducky-boys.html": {
-    "outbound_count": 68,
+    "outbound_count": 65,
     "inbound_count": 6,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
       "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
+      "/wiki/first-witness-block-topia-reading.html",
       "/wiki/first-witness-faction-commentaries.html",
+      "/wiki/first-witness-faction-ritual-variations.html",
+      "/wiki/first-witness-forty-paths.html",
+      "/wiki/first-witness-life-readings.html",
+      "/wiki/first-witness-long-transmission.html",
       "/wiki/first-witness-master-chronology.html",
       "/wiki/hard-fork-games.html",
-      "/wiki/null-the-prophet.html",
       "/wiki/sacred-chain.html",
       "/wiki/street-kingdoms.html",
-      "/wiki/the-chain-scribes.html",
-      "/wiki/the-finance-guild.html",
-      "/wiki/the-high-hats.html",
+      "/wiki/the-first-witness.html",
       "/wiki/the-nice-easy-bois.html",
-      "/wiki/the-princess.html",
       "/wiki/the-salvagers.html",
-      "/wiki/the-whitewasher.html",
-      "/wiki/thorne-the-architect.html",
       "/wiki/triple-fork-event.html"
     ],
     "suggested_outbound": [
       "/wiki/crypto-moonboys-universe-comprehensive.html",
       "/wiki/diamond-hands.html",
       "/wiki/first-witness-digital-inheritance-after-death.html",
-      "/wiki/first-witness-forty-paths.html",
       "/wiki/first-witness-prisons-punishment-return.html",
       "/wiki/first-witness-work-craft-service.html",
       "/wiki/gkniftyheads-digital-diva-783394.html",
       "/wiki/gkniftyheads-digital-duchess-783404.html",
       "/wiki/gkniftyheads-drift-doodle-783252.html",
-      "/wiki/graffpunks.html",
       "/wiki/in-the-year-3008-truth-became-encrypted.html",
       "/wiki/paper-hands.html",
       "/wiki/patchwork.html",
@@ -33800,18 +33811,17 @@
     "inbound_count": 3,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
+      "/wiki/first-witness-block-topia-reading.html",
       "/wiki/first-witness-faction-commentaries.html",
+      "/wiki/first-witness-faction-ritual-variations.html",
+      "/wiki/first-witness-forty-paths.html",
+      "/wiki/first-witness-life-readings.html",
+      "/wiki/first-witness-long-transmission.html",
       "/wiki/first-witness-money-debt-honest-scales.html",
       "/wiki/first-witness-work-craft-service.html",
-      "/wiki/null-the-prophet.html",
-      "/wiki/the-chain-scribes.html",
+      "/wiki/sacred-chain.html",
       "/wiki/the-code-alchemists.html",
-      "/wiki/the-finance-guild.html",
-      "/wiki/the-high-hats.html",
-      "/wiki/the-nice-easy-bois.html",
-      "/wiki/the-princess.html",
-      "/wiki/the-whitewasher.html",
-      "/wiki/thorne-the-architect.html"
+      "/wiki/the-first-witness.html"
     ],
     "suggested_outbound": [
       "/wiki/bear-market-siege.html",
@@ -33823,7 +33833,6 @@
       "/wiki/gkniftyheads-antonio-ether-emperor-costa-783448.html",
       "/wiki/gkniftyheads-raze-rebel-783250.html",
       "/wiki/gkniftyheads-rebel-riff-783269.html",
-      "/wiki/graffpunks.html",
       "/wiki/hard-fork-games.html",
       "/wiki/hard-fork-rockers-mech.html",
       "/wiki/hodl-warriors.html",
@@ -33835,10 +33844,12 @@
       "/wiki/the-bonnet-prophecy-the-true-signal.html",
       "/wiki/the-ducky-boys.html",
       "/wiki/the-evm-punks-aggressive-digital.html",
+      "/wiki/the-finance-guild.html",
       "/wiki/the-hard-fork-rise-of-the-hodl-warriors.html",
       "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
       "/wiki/the-hard-fork-rockers.html",
       "/wiki/the-high-hats-the-digital-aristocrats.html",
+      "/wiki/the-high-hats.html",
       "/wiki/the-rugpull-miners.html",
       "/wiki/the-signal-from-3008.html"
     ],
@@ -33921,7 +33932,7 @@
   },
   "/wiki/the-finance-guild.html": {
     "outbound_count": 64,
-    "inbound_count": 38,
+    "inbound_count": 35,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
@@ -34010,8 +34021,6 @@
       "/wiki/the-cleanupcentr.html",
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-finance-guild-the-digital-ledger.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
@@ -34022,7 +34031,6 @@
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
       "/wiki/the-protocol-of-ascension-why-the.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -34033,7 +34041,7 @@
   },
   "/wiki/the-first-witness.html": {
     "outbound_count": 144,
-    "inbound_count": 103,
+    "inbound_count": 105,
     "existing_outbound": [
       "/wiki/alfie-bitcoin-kid-blaze.html",
       "/wiki/bitcoin-kid-army.html",
@@ -34269,7 +34277,6 @@
       "/wiki/first-witness-world-chain-error.html",
       "/wiki/forksplit.html",
       "/wiki/genesis-kernel.html",
-      "/wiki/gkniftyheads.html",
       "/wiki/graffiti-nexus.html",
       "/wiki/graffpunks.html",
       "/wiki/grit.html",
@@ -34280,8 +34287,11 @@
       "/wiki/sacred-chain.html",
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-crypto-moongirls.html",
+      "/wiki/the-ducky-boys.html",
+      "/wiki/the-evm-punks.html",
       "/wiki/the-nomad-bears.html",
       "/wiki/the-princess.html",
+      "/wiki/the-rugpull-miners.html",
       "/wiki/the-squeaky-pinks.html",
       "/wiki/triple-fork-event.html",
       "/wiki/whale-lords.html",
@@ -34290,7 +34300,7 @@
   },
   "/wiki/the-flesh-fade-autopsy-of-the-zero.html": {
     "outbound_count": 37,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -34333,6 +34343,7 @@
       "/wiki/triple-fork-event.html"
     ],
     "inbound_from": [
+      "/wiki/block-topia.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -34579,7 +34590,7 @@
   },
   "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html": {
     "outbound_count": 59,
-    "inbound_count": 1,
+    "inbound_count": 3,
     "existing_outbound": [
       "/wiki/bitcoin-x-kids.html",
       "/wiki/crypto-moonboys.html",
@@ -34644,12 +34655,14 @@
       "/wiki/yo-listen-up-this-is-just-phase-one.html"
     ],
     "inbound_from": [
+      "/wiki/genesis-kernel.html",
+      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
   "/wiki/the-gkniftyheads-the-immortal-architects.html": {
     "outbound_count": 32,
-    "inbound_count": 1,
+    "inbound_count": 3,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
@@ -34687,6 +34700,8 @@
       "/wiki/triple-fork-event.html"
     ],
     "inbound_from": [
+      "/wiki/genesis-kernel.html",
+      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -35260,7 +35275,7 @@
   },
   "/wiki/the-high-hats.html": {
     "outbound_count": 64,
-    "inbound_count": 34,
+    "inbound_count": 31,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
@@ -35345,8 +35360,6 @@
       "/wiki/the-cleanupcentr.html",
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-finance-guild.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
@@ -35357,7 +35370,6 @@
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
       "/wiki/the-protocol-of-ascension-why-the.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -35437,7 +35449,7 @@
   },
   "/wiki/the-infiltration-of-block-topia-part.html": {
     "outbound_count": 54,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/aleema-child-of-the-shard.html",
       "/wiki/alfie-bitcoin-kid-blaze.html",
@@ -35497,6 +35509,7 @@
       "/wiki/triple-fork-event.html"
     ],
     "inbound_from": [
+      "/wiki/block-topia.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -35660,7 +35673,7 @@
   },
   "/wiki/the-master-codex-the-triple-tier.html": {
     "outbound_count": 52,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/bitcoin-kids.html",
       "/wiki/bitcoin-x-kids.html",
@@ -35718,6 +35731,7 @@
       "/wiki/whisper-codex.html"
     ],
     "inbound_from": [
+      "/wiki/elder-codex-7.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
@@ -35907,7 +35921,7 @@
   },
   "/wiki/the-nice-easy-bois.html": {
     "outbound_count": 53,
-    "inbound_count": 38,
+    "inbound_count": 36,
     "existing_outbound": [
       "/wiki/bitcoin-kid-army.html",
       "/wiki/bitcoin-kids.html",
@@ -35986,7 +36000,6 @@
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
       "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
       "/wiki/the-hard-fork-rockers.html",
@@ -35996,7 +36009,6 @@
       "/wiki/the-nice-and-easy-bois-the-digital.html",
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -36432,7 +36444,7 @@
   },
   "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html": {
     "outbound_count": 36,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/charlie-buster.html",
       "/wiki/crypto-moonboys.html",
@@ -36474,12 +36486,13 @@
       "/wiki/the-graffpunks-rise.html"
     ],
     "inbound_from": [
+      "/wiki/gkniftyheads.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
   "/wiki/the-princess.html": {
     "outbound_count": 44,
-    "inbound_count": 39,
+    "inbound_count": 34,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-great-concord-2030.html",
@@ -36532,9 +36545,7 @@
       "/wiki/agent-sam.html",
       "/wiki/bear-market-siege.html",
       "/wiki/billy-the-goat-kid.html",
-      "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
-      "/wiki/elder-codex-7.html",
       "/wiki/fomo-plague.html",
       "/wiki/frequency-of-the-fallen.html",
       "/wiki/hodl-warriors.html",
@@ -36552,15 +36563,12 @@
       "/wiki/the-cleanupcentr.html",
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
       "/wiki/the-hard-fork-rockers.html",
       "/wiki/the-information-mercenaries.html",
       "/wiki/the-moonlords.html",
       "/wiki/the-og-pixel-saints.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-sacred-expansion-the-great-consensus.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
@@ -36707,24 +36715,22 @@
     ]
   },
   "/wiki/the-rugpull-miners.html": {
-    "outbound_count": 64,
+    "outbound_count": 63,
     "inbound_count": 8,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
+      "/wiki/first-witness-block-topia-reading.html",
       "/wiki/first-witness-concordance.html",
       "/wiki/first-witness-faction-commentaries.html",
+      "/wiki/first-witness-faction-ritual-variations.html",
       "/wiki/first-witness-forty-paths.html",
+      "/wiki/first-witness-life-readings.html",
+      "/wiki/first-witness-long-transmission.html",
       "/wiki/jimmy-rugpull.html",
-      "/wiki/null-the-prophet.html",
+      "/wiki/sacred-chain.html",
       "/wiki/the-allcity-bulls.html",
       "/wiki/the-blockchain-furies.html",
-      "/wiki/the-chain-scribes.html",
-      "/wiki/the-finance-guild.html",
-      "/wiki/the-high-hats.html",
-      "/wiki/the-nice-easy-bois.html",
-      "/wiki/the-princess.html",
-      "/wiki/the-whitewasher.html",
-      "/wiki/thorne-the-architect.html"
+      "/wiki/the-first-witness.html"
     ],
     "suggested_outbound": [
       "/wiki/bitcoin-kids.html",
@@ -36761,6 +36767,7 @@
       "/wiki/the-ducky-boys-the-digital-fixers.html",
       "/wiki/the-evm-punks-aggressive-digital.html",
       "/wiki/the-finance-guild-the-digital-ledger.html",
+      "/wiki/the-finance-guild.html",
       "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
       "/wiki/the-graffpunks-digital-renegades.html",
       "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
@@ -37540,7 +37547,7 @@
   },
   "/wiki/the-whisper-codex-tales-of-the-darkside.html": {
     "outbound_count": 32,
-    "inbound_count": 1,
+    "inbound_count": 2,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-apocrypha-disputed-passages.html",
@@ -37578,12 +37585,13 @@
       "/wiki/web3.html"
     ],
     "inbound_from": [
+      "/wiki/elder-codex-7.html",
       "/wiki/graffpunks-reading-library.html"
     ]
   },
   "/wiki/the-whitewasher.html": {
     "outbound_count": 44,
-    "inbound_count": 31,
+    "inbound_count": 28,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/m1ntr-k1ll.html",
@@ -37649,8 +37657,6 @@
       "/wiki/the-cleanupcentr.html",
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
       "/wiki/the-hard-fork-rockers.html",
@@ -37658,7 +37664,6 @@
       "/wiki/the-moonlords.html",
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -37733,7 +37738,7 @@
   },
   "/wiki/thorne-the-architect.html": {
     "outbound_count": 30,
-    "inbound_count": 28,
+    "inbound_count": 25,
     "existing_outbound": [
       "/wiki/crypto-moonboys.html",
       "/wiki/null-the-prophet.html",
@@ -37782,8 +37787,6 @@
       "/wiki/the-code-alchemists.html",
       "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "/wiki/the-crypto-stoned-boys.html",
-      "/wiki/the-ducky-boys.html",
-      "/wiki/the-evm-punks.html",
       "/wiki/the-gasless-ghosts.html",
       "/wiki/the-great-dip.html",
       "/wiki/the-hard-fork-rockers.html",
@@ -37791,7 +37794,6 @@
       "/wiki/the-moonlords.html",
       "/wiki/the-og-pixel-saints.html",
       "/wiki/the-princess.html",
-      "/wiki/the-rugpull-miners.html",
       "/wiki/the-salvagers.html",
       "/wiki/the-shard-mothers-of-manhattan.html",
       "/wiki/the-tuskon-ogs.html",
@@ -37902,13 +37904,18 @@
     ]
   },
   "/wiki/triple-fork-event.html": {
-    "outbound_count": 65,
+    "outbound_count": 69,
     "inbound_count": 47,
     "existing_outbound": [
       "/wiki/block-topia.html",
       "/wiki/crypto-moonboys.html",
       "/wiki/first-witness-concordance.html",
+      "/wiki/first-witness-faction-commentaries.html",
+      "/wiki/first-witness-forty-paths.html",
+      "/wiki/first-witness-justice-mercy-restitution.html",
+      "/wiki/first-witness-life-readings.html",
       "/wiki/first-witness-master-chronology.html",
+      "/wiki/first-witness-source-register.html",
       "/wiki/first-witness-triple-fork-chainfire.html",
       "/wiki/first-witness-world-chain-error.html",
       "/wiki/genesis-kernel.html",
@@ -37938,7 +37945,6 @@
       "/wiki/first-witness-great-concord-2030.html",
       "/wiki/first-witness-proverbs-street-sayings.html",
       "/wiki/first-witness-sacred-fork.html",
-      "/wiki/first-witness-source-register.html",
       "/wiki/first-witness-street-kingdoms-reading.html",
       "/wiki/graffiti-queens-in-decentraland.html",
       "/wiki/graffiti-themed-substack-publication.html",

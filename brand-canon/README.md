@@ -1,6 +1,6 @@
 # Official canon and source index
 
-Updated: 16 November 2026. This is repository editorial guidance, not another fictional bible or a new canon decision. Start here to find the existing authorities. GK remains final canon authority.
+Updated: 30 November 2026. This is repository editorial guidance, not another fictional bible or a new canon decision. Start here to find the existing authorities. GK remains final canon authority.
 
 ## Read in this order
 
@@ -27,6 +27,10 @@ Updated: 16 November 2026. This is repository editorial guidance, not another fi
 | Page-owned structured summaries | `wiki/bibles/*.json`, including the main Crypto Moonboys identity, market factions, Army and Queen overrides; these summarise, not replace, their owning articles |
 | Discovery and publication state | `wiki-content-state.json`, `approved-pages.json`, generated `js/wiki-index.json`, entity graphs and `sam-memory.json`; generated status is not a new authority |
 | Work receipts and verification limits | [Issue #1458 progress](wiki-rewrites/issue-1458-progress.md), [story-entrance audit](wiki-rewrites/story-entrance-audit-20261116.md) and scoped PR descriptions |
+
+## Approved chronology correction — 30 November 2026
+
+GK approved **2889** for the Great Datapocalypse, nine years after the **2880** World Chain Triple Fork. This is a devastating data-and-memory collapse within the continuing Great Unravelling. It supersedes the old 2789 Datapocalypse date, not unrelated personal-history claims using that year. The later collapse measures and 3008 setting remain unchanged. See `GK-20261130-DATAPOCALYPSE-2889` and its anchor-lock receipt in `reconciliation-decisions.json`, plus the [master chronology](../wiki/first-witness-master-chronology.html#datapocalypse-date). Older source readings and dated reconciliation receipts preserve their original evidence; GK will update external blog pages separately.
 
 ## The current spine
 

@@ -41,6 +41,7 @@ const SITEMAP_ONLY_PLAY_ROUTES = [
   '/games/chain-maze/',
   '/games/forkfield/',
   '/games/bullrun-brick-smash/',
+  '/games/nbg-london-run/',
   '/battle-chamber/factions/',
   '/battle-chamber/factions/blockstars.html',
   '/battle-chamber/factions/crypto-stoned-boys.html',

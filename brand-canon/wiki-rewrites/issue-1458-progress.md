@@ -1607,3 +1607,74 @@ full Linux suite was run for this documentation/metadata batch. No automatic
 Actions triggers, production merge or deployment are authorised by this receipt.
 Checks validate provenance and consistency, not every possible scene-level
 semantic interpretation. Keep the existing publication boundary and GK review.
+
+## 30 November 2026 — approved Datapocalypse chronology correction
+
+GK explicitly accepted the proposed 2889 date: “yes agree, fix site cannon and
+ill edit blog pages after”. The preceding proposal fixed the Great Datapocalypse
+nine years after the 2880 World Chain Triple Fork. Recorded approval and exact
+old/new anchor objects in GK-20261130-DATAPOCALYPSE-2889 and its ANCHOR-LOCK
+receipt. The approval URL identifies the implementing public chronology; it
+is not represented as a public approval comment.
+
+The Datapocalypse is now the devastating data-and-memory collapse of 2889
+within the continuing Great Unravelling. It is not a second Triple Fork or
+universe reset. All earlier anchors, including the separate by-2900 city-loss
+and by-2930 secure-region measures, the 3008 saga and the unresolved public
+Final Fork, are preserved. This does not date the Kernel's origin or every
+Self-Fork stage, certify a character biography, or repair unrelated Alfie 2789
+claims.
+
+Updated the master, locks, canon index, chronology/concordance and nine connected
+owning lore pages. Twelve exact paragraph replacements have sourced receipts.
+Four original reading editions have a visible correction beside their source
+narratives; their source-story sections are unchanged. The Block Topia bible
+marks its old migrated 2789 claims SUPERSEDED and supplies a current-canon
+override. Earlier dated audit receipts remain historical evidence. GK will
+edit external blogs separately.
+
+Regenerated scoped related paths, publishing/search graphs, content state and
+the Waterfront deterministic knowledge pack. Preserved the main story page's
+existing category navigation after the related-path generator tried to rewrite
+it. The publishing generator also omitted the already-published NBG London Run
+route: added that existing route to its sitemap-only list so regeneration
+retains it and the page count. No gameplay or new route was added.
+
+Companion GKNiftyHEADS PR:
+https://github.com/HODLKONG64/GK-NIFTY-HEADS/pull/5
+It updates the Architects summary, approved sequence, source reference 8 and
+local search. All eight mini-site pages passed local link/fragment and
+duplicate-ID checks; JavaScript syntax and git diff --check passed.
+
+Protected areas: canon/wiki/publishing (brand-canon, wiki and generated
+knowledge/discovery files); public navigation/SEO (sitemap generator and
+generated sitemap/statistics). No runtime, auth, reward, Worker, migration,
+workflow or new automatic guard change.
+
+Verification:
+- W81 recovered from the immutable commit and all 94 source files verified.
+- BASE_SHA=615300b9eff6eb38182f97c932df01da6401fa4e npm run test:canon passed:
+  22 JavaScript cases, Python verification regressions and the canon guard
+  over 612 wiki pages / 100 decisions, including the historical baseline.
+- Lore functional preservation passed for all 15 changed public pages.
+- Wiki structure passed: 554 article pages, 58 redirect pages.
+- Publishing graph integrity passed: 551 indexed wiki pages, 602 graph nodes,
+  3,737 edges and 75 mobile nodes.
+- Generated content-state and deterministic-knowledge checks passed.
+- All wiki-domain commands passed across the approved ci:wiki run and its
+  resumed remainder. The run stopped at wiki-engagement-api because local jose
+  was not installed; npm ci --ignore-scripts --no-audit --no-fund restored the
+  locked dependencies, then that check and every subsequent domain command
+  passed. No package manifest, lockfile or test command changed.
+- Shell parity and SEO tests passed. SEO audit: 610 URLs, zero errors and
+  233 existing source-metadata warnings; these are not claimed resolved.
+- Original source-story sections checked unchanged; new chronology fragments
+  resolve; every pre-existing anchor value is unchanged.
+- The default protected-prose check correctly rejected edits without its
+  approval input. The approved run uses CANON_PROSE_CHANGE_APPROVED=1 to
+  represent GK's explicit instruction above; no guard was weakened.
+
+Browser screenshots, mobile/no-JavaScript visual rendering, production
+deployment and the Full Linux runtime domains were not run for this text/data
+correction. No visual rendering or live-release claim is made. Merge and release
+remain separate from GK's already-recorded canon approval.

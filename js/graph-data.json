@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-24T17:29:17.011Z",
-  "verified_at": "2026-11-24T17:29:17.011Z",
+  "generated_at": "2026-11-30T23:11:18.913Z",
+  "verified_at": "2026-11-30T23:11:18.913Z",
   "nodes": [
     {
       "id": "/",
@@ -331,7 +331,7 @@
     {
       "id": "/search.html",
       "url": "/search.html",
-      "title": "Search / All Articles — Crypto Moonboys Wiki",
+      "title": "SWARMSY Wiki Search — Crypto Moonboys",
       "category": "site"
     },
     {
@@ -339,7 +339,7 @@
       "title": "SWARMSY | Creator Workspace",
       "url": "/swarmsy.html",
       "category": "characters",
-      "rank_score": 164,
+      "rank_score": 168,
       "authority_score": 8
     },
     {
@@ -931,7 +931,7 @@
       "title": "Block Topia and the Controlled Reading",
       "url": "/wiki/first-witness-block-topia-reading.html",
       "category": "core",
-      "rank_score": 381,
+      "rank_score": 387,
       "authority_score": 18
     },
     {
@@ -1147,7 +1147,7 @@
       "title": "How the Forty Practise the Same Covenant Differently",
       "url": "/wiki/first-witness-faction-ritual-variations.html",
       "category": "core",
-      "rank_score": 371,
+      "rank_score": 377,
       "authority_score": 25
     },
     {
@@ -1235,7 +1235,7 @@
       "title": "Justice, Mercy and Restitution",
       "url": "/wiki/first-witness-justice-mercy-restitution.html",
       "category": "core",
-      "rank_score": 387,
+      "rank_score": 388,
       "authority_score": 14
     },
     {
@@ -1283,7 +1283,7 @@
       "title": "The Long Transmission",
       "url": "/wiki/first-witness-long-transmission.html",
       "category": "core",
-      "rank_score": 367,
+      "rank_score": 373,
       "authority_score": 21
     },
     {
@@ -1339,7 +1339,7 @@
       "title": "NULL and the Theology of Erasure",
       "url": "/wiki/first-witness-null-erasure.html",
       "category": "core",
-      "rank_score": 312,
+      "rank_score": 314,
       "authority_score": 16
     },
     {
@@ -1579,15 +1579,15 @@
       "title": "Genesis Kernel",
       "url": "/wiki/genesis-kernel.html",
       "category": "core",
-      "rank_score": 345,
-      "authority_score": 24
+      "rank_score": 352,
+      "authority_score": 28
     },
     {
       "id": "/wiki/genesis-spray-drop.html",
       "title": "Genesis Spray Drop",
       "url": "/wiki/genesis-spray-drop.html",
       "category": "characters",
-      "rank_score": 292,
+      "rank_score": 294,
       "authority_score": 28
     },
     {
@@ -1595,7 +1595,7 @@
       "title": "Genesis Spray",
       "url": "/wiki/genesis-spray.html",
       "category": "factions",
-      "rank_score": 290,
+      "rank_score": 292,
       "authority_score": 28
     },
     {
@@ -2427,7 +2427,7 @@
       "title": "The Blockchain Uprising: A GKniftyHEADS Manifesto | Crypto Moonboys",
       "url": "/wiki/gkniftyheads-present-world-war-3-the-blockchain-uprising-this-isnt-a-drill.html",
       "category": "concepts",
-      "rank_score": 266,
+      "rank_score": 268,
       "authority_score": 21
     },
     {
@@ -3155,7 +3155,7 @@
       "title": "Legacy Over Hype: The Block and the Kings | Crypto Moonboys",
       "url": "/wiki/legacy-over-hype-the-inevitable-rise-of-the-block-the-kings.html",
       "category": "concepts",
-      "rank_score": 256,
+      "rank_score": 258,
       "authority_score": 21
     },
     {
@@ -3851,7 +3851,7 @@
       "title": "The Artist’s Awakening: The Call from Block Topia | Crypto Moonboys",
       "url": "/wiki/the-artists-awakening-the-call-from.html",
       "category": "core",
-      "rank_score": 298,
+      "rank_score": 300,
       "authority_score": 21
     },
     {
@@ -4019,8 +4019,8 @@
       "title": "The Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys",
       "url": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
       "category": "core",
-      "rank_score": 304,
-      "authority_score": 24
+      "rank_score": 308,
+      "authority_score": 28
     },
     {
       "id": "/wiki/the-crypto-moonboys-wiki-system.html",
@@ -4051,7 +4051,7 @@
       "title": "The Crypto Protocol: The GKniftyHEADS Chronicle | Crypto Moonboys",
       "url": "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "category": "core",
-      "rank_score": 286,
+      "rank_score": 290,
       "authority_score": 21
     },
     {
@@ -4083,7 +4083,7 @@
       "title": "The DUCKY BOYS",
       "url": "/wiki/the-ducky-boys.html",
       "category": "factions",
-      "rank_score": 301,
+      "rank_score": 300,
       "authority_score": 28
     },
     {
@@ -4091,8 +4091,8 @@
       "title": "The Eternal Pulse: The War That Forged the Bloodline | Crypto Moonboys",
       "url": "/wiki/the-eternal-pulse-the-war-that-forged.html",
       "category": "core",
-      "rank_score": 293,
-      "authority_score": 24
+      "rank_score": 297,
+      "authority_score": 28
     },
     {
       "id": "/wiki/the-evm-punks-aggressive-digital.html",
@@ -4107,7 +4107,7 @@
       "title": "The EVM PUNKS",
       "url": "/wiki/the-evm-punks.html",
       "category": "factions",
-      "rank_score": 287,
+      "rank_score": 286,
       "authority_score": 24
     },
     {
@@ -4139,7 +4139,7 @@
       "title": "The Flesh Fade and the Zero-Block Account | Crypto Moonboys",
       "url": "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
       "category": "core",
-      "rank_score": 283,
+      "rank_score": 285,
       "authority_score": 21
     },
     {
@@ -4179,16 +4179,16 @@
       "title": "The GKniftyHEADS Manifesto: An Early Warning | Crypto Moonboys",
       "url": "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
       "category": "concepts",
-      "rank_score": 281,
-      "authority_score": 24
+      "rank_score": 289,
+      "authority_score": 28
     },
     {
       "id": "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "title": "The GKniftyHEADS (The Immortal Architects) | Crypto Moonboys",
       "url": "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "category": "core",
-      "rank_score": 275,
-      "authority_score": 17
+      "rank_score": 283,
+      "authority_score": 21
     },
     {
       "id": "/wiki/the-graffpunks-digital-renegades.html",
@@ -4283,7 +4283,7 @@
       "title": "The Infiltration of Block Topia | Crypto Moonboys",
       "url": "/wiki/the-infiltration-of-block-topia-part.html",
       "category": "core",
-      "rank_score": 296,
+      "rank_score": 298,
       "authority_score": 24
     },
     {
@@ -4307,7 +4307,7 @@
       "title": "The Master Codex: The Triple-Tier Protocol | Crypto Moonboys",
       "url": "/wiki/the-master-codex-the-triple-tier.html",
       "category": "core",
-      "rank_score": 298,
+      "rank_score": 300,
       "authority_score": 24
     },
     {
@@ -4395,7 +4395,7 @@
       "title": "Graffiti Kings and GKniftyHEADS: Finding the Project Channels | Crypto Moonboys",
       "url": "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html",
       "category": "concepts",
-      "rank_score": 241,
+      "rank_score": 243,
       "authority_score": 18
     },
     {
@@ -4427,7 +4427,7 @@
       "title": "The RUGPULL MINERS",
       "url": "/wiki/the-rugpull-miners.html",
       "category": "factions",
-      "rank_score": 301,
+      "rank_score": 300,
       "authority_score": 28
     },
     {
@@ -4523,7 +4523,7 @@
       "title": "THE WHISPER CODEX: TALES OF THE DARKSIDE & THE CONFORMAL PLAN | Crypto Moonboys",
       "url": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
       "category": "core",
-      "rank_score": 291,
+      "rank_score": 293,
       "authority_score": 24
     },
     {
@@ -4571,8 +4571,8 @@
       "title": "Triple Fork Event",
       "url": "/wiki/triple-fork-event.html",
       "category": "core",
-      "rank_score": 350,
-      "authority_score": 24
+      "rank_score": 354,
+      "authority_score": 28
     },
     {
       "id": "/wiki/veyra-nyx.html",
@@ -10883,8 +10883,8 @@
     {
       "source": "/wiki/aleema-child-of-the-shard.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/aleema-child-of-the-shard.html",
@@ -10936,6 +10936,12 @@
     },
     {
       "source": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
+    },
+    {
+      "source": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
       "target": "/wiki/the-first-witness.html",
       "score": 84,
       "weight": 0.84
@@ -10943,12 +10949,6 @@
     {
       "source": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 83,
       "weight": 0.83
     },
@@ -10972,15 +10972,15 @@
     },
     {
       "source": "/wiki/algorithmic-sanitation-inside-the.html",
-      "target": "/wiki/gkniftyheads.html",
+      "target": "/wiki/the-squeaky-pinks-the-digital-enforcers.html",
       "score": 80,
       "weight": 0.8
     },
     {
       "source": "/wiki/algorithmic-sanitation-inside-the.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/alien-worlds-tlm.html",
@@ -10997,12 +10997,6 @@
     {
       "source": "/wiki/alien-worlds-tlm.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/alien-worlds-tlm.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -11011,6 +11005,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/alien-worlds-tlm.html",
+      "target": "/wiki/m1ntr-k1ll.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/allcity-bulls-mech.html",
@@ -11087,12 +11087,6 @@
     {
       "source": "/wiki/atomicassets.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/atomicassets.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -11101,6 +11095,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/atomicassets.html",
+      "target": "/wiki/m1ntr-k1ll.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/atomichub-graffpunks-collection.html",
@@ -11177,12 +11177,6 @@
     {
       "source": "/wiki/ava-chen.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/ava-chen.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -11191,6 +11185,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/ava-chen.html",
+      "target": "/wiki/dragan-volkov.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/battlemech-blast.html",
@@ -11230,12 +11230,6 @@
     },
     {
       "source": "/wiki/bear-market-siege.html",
-      "target": "/wiki/block-topia.html",
-      "score": 87,
-      "weight": 0.87
-    },
-    {
-      "source": "/wiki/bear-market-siege.html",
       "target": "/wiki/the-princess.html",
       "score": 86,
       "weight": 0.86
@@ -11249,8 +11243,14 @@
     {
       "source": "/wiki/bear-market-siege.html",
       "target": "/wiki/the-whitewasher.html",
-      "score": 85,
-      "weight": 0.85
+      "score": 84,
+      "weight": 0.84
+    },
+    {
+      "source": "/wiki/bear-market-siege.html",
+      "target": "/wiki/thorne-the-architect.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/bear-xrpl.html",
@@ -11297,12 +11297,6 @@
     {
       "source": "/wiki/billy-the-goat-kid.html",
       "target": "/wiki/the-whitewasher.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/billy-the-goat-kid.html",
-      "target": "/wiki/block-topia.html",
       "score": 84,
       "weight": 0.84
     },
@@ -11313,16 +11307,16 @@
       "weight": 0.84
     },
     {
+      "source": "/wiki/billy-the-goat-kid.html",
+      "target": "/wiki/bitcoin-kids.html",
+      "score": 83,
+      "weight": 0.83
+    },
+    {
       "source": "/wiki/bit-cap-5000.html",
       "target": "/wiki/crypto-moonboys.html",
       "score": 113,
       "weight": 1
-    },
-    {
-      "source": "/wiki/bit-cap-5000.html",
-      "target": "/wiki/block-topia.html",
-      "score": 91,
-      "weight": 0.91
     },
     {
       "source": "/wiki/bit-cap-5000.html",
@@ -11338,9 +11332,15 @@
     },
     {
       "source": "/wiki/bit-cap-5000.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
+      "target": "/wiki/block-topia.html",
+      "score": 87,
+      "weight": 0.87
+    },
+    {
+      "source": "/wiki/bit-cap-5000.html",
+      "target": "/wiki/hodl-x-warriors.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/bitcoin-kid-army.html",
@@ -11368,8 +11368,8 @@
     },
     {
       "source": "/wiki/bitcoin-kid-army.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 105,
+      "target": "/wiki/first-witness-forty-paths.html",
+      "score": 103,
       "weight": 1
     },
     {
@@ -11386,21 +11386,21 @@
     },
     {
       "source": "/wiki/bitcoin-kids.html",
-      "target": "/wiki/block-topia.html",
-      "score": 97,
-      "weight": 0.97
-    },
-    {
-      "source": "/wiki/bitcoin-kids.html",
       "target": "/wiki/hodl-x-warriors.html",
       "score": 96,
       "weight": 0.96
     },
     {
       "source": "/wiki/bitcoin-kids.html",
+      "target": "/wiki/block-topia.html",
+      "score": 94,
+      "weight": 0.94
+    },
+    {
+      "source": "/wiki/bitcoin-kids.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 88,
-      "weight": 0.88
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/bitcoin-x-kids.html",
@@ -11416,21 +11416,21 @@
     },
     {
       "source": "/wiki/bitcoin-x-kids.html",
-      "target": "/wiki/block-topia.html",
-      "score": 100,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/bitcoin-x-kids.html",
       "target": "/wiki/hodl-x-warriors.html",
       "score": 99,
       "weight": 0.99
     },
     {
       "source": "/wiki/bitcoin-x-kids.html",
+      "target": "/wiki/block-topia.html",
+      "score": 97,
+      "weight": 0.97
+    },
+    {
+      "source": "/wiki/bitcoin-x-kids.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 88,
-      "weight": 0.88
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/bitcoin.html",
@@ -11482,45 +11482,45 @@
     },
     {
       "source": "/wiki/block-node-defenders.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/hard-fork-games.html",
+      "score": 88,
+      "weight": 0.88
     },
     {
       "source": "/wiki/block-node-defenders.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 89,
-      "weight": 0.89
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/block-topia.html",
       "target": "/wiki/crypto-moonboys.html",
-      "score": 129,
+      "score": 123,
       "weight": 1
     },
     {
       "source": "/wiki/block-topia.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 98,
-      "weight": 0.98
+      "score": 97,
+      "weight": 0.97
     },
     {
       "source": "/wiki/block-topia.html",
       "target": "/wiki/bitcoin-x-kids.html",
-      "score": 95,
-      "weight": 0.95
+      "score": 92,
+      "weight": 0.92
     },
     {
       "source": "/wiki/block-topia.html",
       "target": "/wiki/bitcoin-kids.html",
-      "score": 93,
-      "weight": 0.93
+      "score": 90,
+      "weight": 0.9
     },
     {
       "source": "/wiki/block-topia.html",
       "target": "/wiki/hodl-x-warriors.html",
-      "score": 87,
-      "weight": 0.87
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/blockchain-furies-mech.html",
@@ -11656,12 +11656,6 @@
     },
     {
       "source": "/wiki/bone-idol-ink.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 79,
-      "weight": 0.79
-    },
-    {
-      "source": "/wiki/bone-idol-ink.html",
       "target": "/wiki/agent-sam.html",
       "score": 77,
       "weight": 0.77
@@ -11669,6 +11663,12 @@
     {
       "source": "/wiki/bone-idol-ink.html",
       "target": "/wiki/the-bally-boys.html",
+      "score": 75,
+      "weight": 0.75
+    },
+    {
+      "source": "/wiki/bone-idol-ink.html",
+      "target": "/wiki/the-chain-scribes.html",
       "score": 75,
       "weight": 0.75
     },
@@ -11710,13 +11710,13 @@
     },
     {
       "source": "/wiki/burn-to-earn.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/block-topia.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/burn-to-earn.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 81,
       "weight": 0.81
     },
@@ -11807,8 +11807,8 @@
     {
       "source": "/wiki/chada-boi.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/chada-boi.html",
@@ -11909,8 +11909,8 @@
     {
       "source": "/wiki/create-your-moonboy.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/croydon-tower-blocks.html",
@@ -12065,7 +12065,7 @@
     {
       "source": "/wiki/crypto-moonboys.html",
       "target": "/wiki/block-topia.html",
-      "score": 122,
+      "score": 116,
       "weight": 1
     },
     {
@@ -12082,13 +12082,13 @@
     },
     {
       "source": "/wiki/crypto-moonboys.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 107,
+      "target": "/wiki/hodl-x-warriors.html",
+      "score": 106,
       "weight": 1
     },
     {
       "source": "/wiki/crypto-moonboys.html",
-      "target": "/wiki/hodl-x-warriors.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 106,
       "weight": 1
     },
@@ -12112,15 +12112,15 @@
     },
     {
       "source": "/wiki/cryptographic-tactical-incident-report.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/cryptographic-tactical-incident-report.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/danny-rankz.html",
@@ -12137,8 +12137,8 @@
     {
       "source": "/wiki/danny-rankz.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/danny-rankz.html",
@@ -12287,14 +12287,14 @@
     {
       "source": "/wiki/diamond-hands.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/diamond-hands.html",
       "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/diamond-hands.html",
@@ -12323,14 +12323,14 @@
     {
       "source": "/wiki/dragan-volkov.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/dragan-volkov.html",
-      "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "target": "/wiki/bitcoin-kids.html",
+      "score": 80,
+      "weight": 0.8
     },
     {
       "source": "/wiki/dream-sovereign.html",
@@ -12370,13 +12370,13 @@
     },
     {
       "source": "/wiki/eddie-stax.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 76,
-      "weight": 0.76
+      "target": "/wiki/block-topia.html",
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/eddie-stax.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 75,
       "weight": 0.75
     },
@@ -12395,32 +12395,32 @@
     {
       "source": "/wiki/elder-codex-7.html",
       "target": "/wiki/crypto-moonboys.html",
-      "score": 104,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/elder-codex-7.html",
-      "target": "/wiki/block-topia.html",
-      "score": 84,
-      "weight": 0.84
+      "score": 98,
+      "weight": 0.98
     },
     {
       "source": "/wiki/elder-codex-7.html",
       "target": "/wiki/bitcoin-x-kids.html",
-      "score": 79,
-      "weight": 0.79
+      "score": 76,
+      "weight": 0.76
+    },
+    {
+      "source": "/wiki/elder-codex-7.html",
+      "target": "/wiki/block-topia.html",
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/elder-codex-7.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 79,
-      "weight": 0.79
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/elder-codex-7.html",
       "target": "/wiki/bitcoin-kids.html",
-      "score": 77,
-      "weight": 0.77
+      "score": 74,
+      "weight": 0.74
     },
     {
       "source": "/wiki/ethereum-ecosystem.html",
@@ -12580,6 +12580,12 @@
     },
     {
       "source": "/wiki/first-witness-addiction-intoxication-compulsion.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-addiction-intoxication-compulsion.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -12587,12 +12593,6 @@
     {
       "source": "/wiki/first-witness-addiction-intoxication-compulsion.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-addiction-intoxication-compulsion.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -12610,6 +12610,12 @@
     },
     {
       "source": "/wiki/first-witness-ageing-retirement-elderhood.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-ageing-retirement-elderhood.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -12622,12 +12628,6 @@
     },
     {
       "source": "/wiki/first-witness-ageing-retirement-elderhood.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-ageing-retirement-elderhood.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
       "score": 314,
       "weight": 1
@@ -12635,7 +12635,7 @@
     {
       "source": "/wiki/first-witness-ai-synthetic-minds.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -12670,6 +12670,12 @@
     },
     {
       "source": "/wiki/first-witness-anonymity-pseudonyms-hidden-names.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-anonymity-pseudonyms-hidden-names.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -12677,12 +12683,6 @@
     {
       "source": "/wiki/first-witness-anonymity-pseudonyms-hidden-names.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-anonymity-pseudonyms-hidden-names.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -12695,6 +12695,12 @@
     {
       "source": "/wiki/first-witness-apocrypha-disputed-passages.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-apocrypha-disputed-passages.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -12702,12 +12708,6 @@
       "source": "/wiki/first-witness-apocrypha-disputed-passages.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-apocrypha-disputed-passages.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -12724,14 +12724,14 @@
     },
     {
       "source": "/wiki/first-witness-beauty-luxury-modesty-status.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-beauty-luxury-modesty-status.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -12754,6 +12754,12 @@
     },
     {
       "source": "/wiki/first-witness-birth-naming-coming-of-age.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-birth-naming-coming-of-age.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -12761,12 +12767,6 @@
     {
       "source": "/wiki/first-witness-birth-naming-coming-of-age.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-birth-naming-coming-of-age.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -12780,18 +12780,18 @@
       "source": "/wiki/first-witness-birth-naming-coming-of-age.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
       "score": 314,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-bitcoin-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 337,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-bitcoin-witness.html",
       "target": "/wiki/the-first-witness.html",
       "score": 337,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-bitcoin-witness.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 336,
       "weight": 1
     },
     {
@@ -12820,14 +12820,14 @@
     },
     {
       "source": "/wiki/first-witness-block-topia-reading.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-block-topia-reading.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "target": "/wiki/the-first-witness.html",
+      "score": 329,
       "weight": 1
     },
     {
@@ -12844,14 +12844,14 @@
     },
     {
       "source": "/wiki/first-witness-book-1-the-first-witness.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 345,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-book-1-the-first-witness.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 344,
+      "target": "/wiki/the-first-witness.html",
+      "score": 345,
       "weight": 1
     },
     {
@@ -12874,6 +12874,12 @@
     },
     {
       "source": "/wiki/first-witness-book-2-the-common-blood.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-2-the-common-blood.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -12881,12 +12887,6 @@
     {
       "source": "/wiki/first-witness-book-2-the-common-blood.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-2-the-common-blood.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -12904,6 +12904,12 @@
     },
     {
       "source": "/wiki/first-witness-book-3-the-keeper.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-3-the-keeper.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -12911,12 +12917,6 @@
     {
       "source": "/wiki/first-witness-book-3-the-keeper.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-3-the-keeper.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -12934,6 +12934,12 @@
     },
     {
       "source": "/wiki/first-witness-book-4-the-wall.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-4-the-wall.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -12941,12 +12947,6 @@
     {
       "source": "/wiki/first-witness-book-4-the-wall.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-4-the-wall.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -12964,6 +12964,12 @@
     },
     {
       "source": "/wiki/first-witness-book-5-the-chain.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-5-the-chain.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -12971,12 +12977,6 @@
     {
       "source": "/wiki/first-witness-book-5-the-chain.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-5-the-chain.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -12994,6 +12994,12 @@
     },
     {
       "source": "/wiki/first-witness-book-6-the-fork.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-6-the-fork.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -13001,12 +13007,6 @@
     {
       "source": "/wiki/first-witness-book-6-the-fork.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-6-the-fork.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -13024,6 +13024,12 @@
     },
     {
       "source": "/wiki/first-witness-book-7-the-hold.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-7-the-hold.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -13031,12 +13037,6 @@
     {
       "source": "/wiki/first-witness-book-7-the-hold.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-7-the-hold.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -13054,6 +13054,12 @@
     },
     {
       "source": "/wiki/first-witness-book-8-the-fire.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-8-the-fire.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -13061,12 +13067,6 @@
     {
       "source": "/wiki/first-witness-book-8-the-fire.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-8-the-fire.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -13084,6 +13084,12 @@
     },
     {
       "source": "/wiki/first-witness-book-9-the-unwritten-block.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-book-9-the-unwritten-block.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -13091,19 +13097,13 @@
     {
       "source": "/wiki/first-witness-book-9-the-unwritten-block.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-book-9-the-unwritten-block.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-book-9-the-unwritten-block.html",
       "target": "/wiki/first-witness-block-topia-reading.html",
-      "score": 323,
+      "score": 327,
       "weight": 1
     },
     {
@@ -13115,6 +13115,12 @@
     {
       "source": "/wiki/first-witness-calendar-feasts-remembrance.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-calendar-feasts-remembrance.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -13122,12 +13128,6 @@
       "source": "/wiki/first-witness-calendar-feasts-remembrance.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-calendar-feasts-remembrance.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -13144,14 +13144,14 @@
     },
     {
       "source": "/wiki/first-witness-censorship-offence-public-marks.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-censorship-offence-public-marks.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -13174,14 +13174,14 @@
     },
     {
       "source": "/wiki/first-witness-chain-archaeology-forensics.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-chain-archaeology-forensics.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -13210,6 +13210,12 @@
     },
     {
       "source": "/wiki/first-witness-charity-mutual-aid-dependence.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-charity-mutual-aid-dependence.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13217,12 +13223,6 @@
     {
       "source": "/wiki/first-witness-charity-mutual-aid-dependence.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-charity-mutual-aid-dependence.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13234,6 +13234,12 @@
     },
     {
       "source": "/wiki/first-witness-child-of-fire.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-child-of-fire.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -13241,12 +13247,6 @@
     {
       "source": "/wiki/first-witness-child-of-fire.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-child-of-fire.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -13265,13 +13265,19 @@
     {
       "source": "/wiki/first-witness-children-first-lessons.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 333,
+      "score": 337,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-children-first-lessons.html",
       "target": "/wiki/the-first-witness.html",
       "score": 331,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-children-first-lessons.html",
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 325,
       "weight": 1
     },
     {
@@ -13287,9 +13293,9 @@
       "weight": 1
     },
     {
-      "source": "/wiki/first-witness-children-first-lessons.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
+      "source": "/wiki/first-witness-concordance.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 371,
       "weight": 1
     },
     {
@@ -13300,26 +13306,26 @@
     },
     {
       "source": "/wiki/first-witness-concordance.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 370,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-concordance.html",
       "target": "/wiki/first-witness-forty-paths.html",
-      "score": 355,
+      "score": 352,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-concordance.html",
       "target": "/wiki/first-witness-source-register.html",
-      "score": 355,
+      "score": 352,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-concordance.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
-      "score": 344,
+      "score": 341,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-confession-apology-reconciliation.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
       "weight": 1
     },
     {
@@ -13331,12 +13337,6 @@
     {
       "source": "/wiki/first-witness-confession-apology-reconciliation.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-confession-apology-reconciliation.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13354,14 +13354,14 @@
     },
     {
       "source": "/wiki/first-witness-counterfeit-relics-fraud.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-counterfeit-relics-fraud.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -13385,6 +13385,12 @@
     {
       "source": "/wiki/first-witness-daily-practices-rituals.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-daily-practices-rituals.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -13392,12 +13398,6 @@
       "source": "/wiki/first-witness-daily-practices-rituals.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-daily-practices-rituals.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -13415,6 +13415,12 @@
     {
       "source": "/wiki/first-witness-death-grief-remembrance.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-death-grief-remembrance.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -13422,12 +13428,6 @@
       "source": "/wiki/first-witness-death-grief-remembrance.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-death-grief-remembrance.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -13444,14 +13444,14 @@
     },
     {
       "source": "/wiki/first-witness-digital-inheritance-after-death.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-digital-inheritance-after-death.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -13480,6 +13480,12 @@
     },
     {
       "source": "/wiki/first-witness-disaster-famine-mutual-aid.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-disaster-famine-mutual-aid.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13487,12 +13493,6 @@
     {
       "source": "/wiki/first-witness-disaster-famine-mutual-aid.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-disaster-famine-mutual-aid.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13504,14 +13504,14 @@
     },
     {
       "source": "/wiki/first-witness-dreams-omens-coincidence.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-dreams-omens-coincidence.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -13540,6 +13540,12 @@
     },
     {
       "source": "/wiki/first-witness-dual-use-tools-weapons.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-dual-use-tools-weapons.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13547,12 +13553,6 @@
     {
       "source": "/wiki/first-witness-dual-use-tools-weapons.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-dual-use-tools-weapons.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13564,6 +13564,12 @@
     },
     {
       "source": "/wiki/first-witness-education-schools-apprenticeship.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-education-schools-apprenticeship.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13571,12 +13577,6 @@
     {
       "source": "/wiki/first-witness-education-schools-apprenticeship.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-education-schools-apprenticeship.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13607,7 +13607,7 @@
     {
       "source": "/wiki/first-witness-faction-commentaries.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 368,
+      "score": 366,
       "weight": 1
     },
     {
@@ -13619,25 +13619,25 @@
     {
       "source": "/wiki/first-witness-faction-commentaries.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 352,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-faction-ritual-variations.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 355,
+      "score": 349,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-faction-ritual-variations.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 355,
+      "score": 353,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-faction-ritual-variations.html",
       "target": "/wiki/the-first-witness.html",
       "score": 353,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-faction-ritual-variations.html",
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 352,
       "weight": 1
     },
     {
@@ -13655,6 +13655,12 @@
     {
       "source": "/wiki/first-witness-family-children-elders.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-family-children-elders.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -13662,12 +13668,6 @@
       "source": "/wiki/first-witness-family-children-elders.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-family-children-elders.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -13685,7 +13685,7 @@
     {
       "source": "/wiki/first-witness-food-hospitality-common-table.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -13726,14 +13726,14 @@
     },
     {
       "source": "/wiki/first-witness-forty-paths.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 367,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 365,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-forty-paths.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 367,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 364,
       "weight": 1
     },
     {
@@ -13744,14 +13744,14 @@
     },
     {
       "source": "/wiki/first-witness-glossary.html",
-      "target": "/wiki/the-first-witness.html",
-      "score": 345,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 348,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-glossary.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 344,
+      "target": "/wiki/the-first-witness.html",
+      "score": 345,
       "weight": 1
     },
     {
@@ -13762,25 +13762,25 @@
     },
     {
       "source": "/wiki/first-witness-glossary.html",
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 334,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-glossary.html",
       "target": "/wiki/first-witness-life-readings.html",
       "score": 333,
       "weight": 1
     },
     {
-      "source": "/wiki/first-witness-glossary.html",
-      "target": "/wiki/first-witness-source-register.html",
-      "score": 332,
+      "source": "/wiki/first-witness-great-concord-2030.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-great-concord-2030.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-great-concord-2030.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -13804,6 +13804,12 @@
     },
     {
       "source": "/wiki/first-witness-healing-illness-disability-care.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-healing-illness-disability-care.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13811,12 +13817,6 @@
     {
       "source": "/wiki/first-witness-healing-illness-disability-care.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-healing-illness-disability-care.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13835,7 +13835,7 @@
     {
       "source": "/wiki/first-witness-heresies-corruptions-abuses.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -13870,14 +13870,14 @@
     },
     {
       "source": "/wiki/first-witness-hodl-doctrine.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 364,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 362,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-hodl-doctrine.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 364,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 361,
       "weight": 1
     },
     {
@@ -13894,6 +13894,12 @@
     },
     {
       "source": "/wiki/first-witness-humour-satire-sacred-mockery.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-humour-satire-sacred-mockery.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13901,12 +13907,6 @@
     {
       "source": "/wiki/first-witness-humour-satire-sacred-mockery.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-humour-satire-sacred-mockery.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13924,6 +13924,12 @@
     },
     {
       "source": "/wiki/first-witness-intimacy-sexuality-privacy.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-intimacy-sexuality-privacy.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -13931,12 +13937,6 @@
     {
       "source": "/wiki/first-witness-intimacy-sexuality-privacy.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-intimacy-sexuality-privacy.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -13955,6 +13955,12 @@
     {
       "source": "/wiki/first-witness-justice-mercy-restitution.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-justice-mercy-restitution.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -13962,12 +13968,6 @@
       "source": "/wiki/first-witness-justice-mercy-restitution.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-justice-mercy-restitution.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -13985,7 +13985,7 @@
     {
       "source": "/wiki/first-witness-land-water-stewardship.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -14020,6 +14020,12 @@
     },
     {
       "source": "/wiki/first-witness-language-translation-sacred-words.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-language-translation-sacred-words.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -14032,12 +14038,6 @@
     },
     {
       "source": "/wiki/first-witness-language-translation-sacred-words.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-language-translation-sacred-words.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
       "score": 314,
       "weight": 1
@@ -14045,7 +14045,7 @@
     {
       "source": "/wiki/first-witness-leadership-councils-succession.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -14080,6 +14080,12 @@
     },
     {
       "source": "/wiki/first-witness-libraries-architecture-archive-houses.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-libraries-architecture-archive-houses.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -14087,12 +14093,6 @@
     {
       "source": "/wiki/first-witness-libraries-architecture-archive-houses.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-libraries-architecture-archive-houses.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -14111,7 +14111,7 @@
     {
       "source": "/wiki/first-witness-life-readings.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 335,
+      "score": 336,
       "weight": 1
     },
     {
@@ -14134,6 +14134,12 @@
     },
     {
       "source": "/wiki/first-witness-long-transmission.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-long-transmission.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -14141,12 +14147,6 @@
     {
       "source": "/wiki/first-witness-long-transmission.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-long-transmission.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -14165,7 +14165,7 @@
     {
       "source": "/wiki/first-witness-marriage-partnership-adoption.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -14201,7 +14201,7 @@
     {
       "source": "/wiki/first-witness-master-chronology.html",
       "target": "/wiki/first-witness-source-register.html",
-      "score": 374,
+      "score": 371,
       "weight": 1
     },
     {
@@ -14213,19 +14213,19 @@
     {
       "source": "/wiki/first-witness-master-chronology.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
-      "score": 360,
+      "score": 357,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-master-chronology.html",
       "target": "/wiki/first-witness-forty-paths.html",
-      "score": 355,
+      "score": 352,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-mediation-witness-circles.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 333,
+      "score": 337,
       "weight": 1
     },
     {
@@ -14237,7 +14237,7 @@
     {
       "source": "/wiki/first-witness-mediation-witness-circles.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "score": 328,
       "weight": 1
     },
     {
@@ -14254,6 +14254,12 @@
     },
     {
       "source": "/wiki/first-witness-migration-refuge-exile-borders.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-migration-refuge-exile-borders.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -14261,12 +14267,6 @@
     {
       "source": "/wiki/first-witness-migration-refuge-exile-borders.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-migration-refuge-exile-borders.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -14285,6 +14285,12 @@
     {
       "source": "/wiki/first-witness-money-debt-honest-scales.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-money-debt-honest-scales.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14296,12 +14302,6 @@
     },
     {
       "source": "/wiki/first-witness-money-debt-honest-scales.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-money-debt-honest-scales.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
       "score": 317,
       "weight": 1
@@ -14315,6 +14315,12 @@
     {
       "source": "/wiki/first-witness-music-dance-performance.html",
       "target": "/wiki/first-witness-life-readings.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-music-dance-performance.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 323,
       "weight": 1
     },
@@ -14332,25 +14338,19 @@
     },
     {
       "source": "/wiki/first-witness-music-dance-performance.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-music-dance-performance.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
       "score": 314,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-null-erasure.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 331,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 332,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-null-erasure.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 331,
       "weight": 1
     },
@@ -14375,6 +14375,12 @@
     {
       "source": "/wiki/first-witness-oaths-promises-vows.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-oaths-promises-vows.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14382,12 +14388,6 @@
       "source": "/wiki/first-witness-oaths-promises-vows.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-oaths-promises-vows.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14405,7 +14405,7 @@
     {
       "source": "/wiki/first-witness-parables.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 341,
+      "score": 345,
       "weight": 1
     },
     {
@@ -14435,6 +14435,12 @@
     {
       "source": "/wiki/first-witness-pride-temptation-false-idols.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-pride-temptation-false-idols.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14442,12 +14448,6 @@
       "source": "/wiki/first-witness-pride-temptation-false-idols.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-pride-temptation-false-idols.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14464,6 +14464,12 @@
     },
     {
       "source": "/wiki/first-witness-prisons-punishment-return.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 323,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-prisons-punishment-return.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
       "weight": 1
@@ -14471,12 +14477,6 @@
     {
       "source": "/wiki/first-witness-prisons-punishment-return.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-prisons-punishment-return.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 322,
       "weight": 1
     },
@@ -14495,6 +14495,12 @@
     {
       "source": "/wiki/first-witness-proverbs-street-sayings.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-proverbs-street-sayings.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14502,12 +14508,6 @@
       "source": "/wiki/first-witness-proverbs-street-sayings.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-proverbs-street-sayings.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14525,6 +14525,12 @@
     {
       "source": "/wiki/first-witness-questions-for-the-living.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-questions-for-the-living.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14532,12 +14538,6 @@
       "source": "/wiki/first-witness-questions-for-the-living.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-questions-for-the-living.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14555,6 +14555,12 @@
     {
       "source": "/wiki/first-witness-relics-manuscripts-lost-editions.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-relics-manuscripts-lost-editions.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14562,12 +14568,6 @@
       "source": "/wiki/first-witness-relics-manuscripts-lost-editions.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-relics-manuscripts-lost-editions.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14580,18 +14580,18 @@
       "source": "/wiki/first-witness-relics-manuscripts-lost-editions.html",
       "target": "/wiki/first-witness-life-readings.html",
       "score": 317,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-roles-keepers-witnesses-mediators.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-roles-keepers-witnesses-mediators.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-roles-keepers-witnesses-mediators.html",
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -14610,6 +14610,12 @@
       "source": "/wiki/first-witness-roles-keepers-witnesses-mediators.html",
       "target": "/wiki/first-witness-life-readings.html",
       "score": 317,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-sacred-fork.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
@@ -14621,12 +14627,6 @@
     {
       "source": "/wiki/first-witness-sacred-fork.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-sacred-fork.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -14645,6 +14645,12 @@
     {
       "source": "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14652,12 +14658,6 @@
       "source": "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-sacred-places-walls-pilgrimage.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14675,6 +14675,12 @@
     {
       "source": "/wiki/first-witness-sects-schools-schisms.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-sects-schools-schisms.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14682,12 +14688,6 @@
       "source": "/wiki/first-witness-sects-schools-schisms.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-sects-schools-schisms.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14704,14 +14704,14 @@
     },
     {
       "source": "/wiki/first-witness-silence-solitude-attention.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-silence-solitude-attention.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -14735,6 +14735,12 @@
     {
       "source": "/wiki/first-witness-songs-chants-responses.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-songs-chants-responses.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14742,12 +14748,6 @@
       "source": "/wiki/first-witness-songs-chants-responses.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-songs-chants-responses.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14765,7 +14765,7 @@
     {
       "source": "/wiki/first-witness-source-register.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 389,
+      "score": 387,
       "weight": 1
     },
     {
@@ -14777,7 +14777,7 @@
     {
       "source": "/wiki/first-witness-source-register.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 370,
+      "score": 367,
       "weight": 1
     },
     {
@@ -14795,7 +14795,7 @@
     {
       "source": "/wiki/first-witness-street-kingdoms-reading.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 334,
+      "score": 335,
       "weight": 1
     },
     {
@@ -14825,7 +14825,7 @@
     {
       "source": "/wiki/first-witness-symbols-marks-sacred-design.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -14854,13 +14854,13 @@
     },
     {
       "source": "/wiki/first-witness-triple-fork-chainfire.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 331,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 332,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-triple-fork-chainfire.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 331,
       "weight": 1
     },
@@ -14884,14 +14884,14 @@
     },
     {
       "source": "/wiki/first-witness-truth-commissions-after-conflict.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 325,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-truth-commissions-after-conflict.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 325,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 328,
       "weight": 1
     },
     {
@@ -14915,7 +14915,7 @@
     {
       "source": "/wiki/first-witness-war-defence-peacekeeping.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 328,
+      "score": 329,
       "weight": 1
     },
     {
@@ -14945,6 +14945,12 @@
     {
       "source": "/wiki/first-witness-work-craft-service.html",
       "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-work-craft-service.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 325,
       "weight": 1
     },
@@ -14952,12 +14958,6 @@
       "source": "/wiki/first-witness-work-craft-service.html",
       "target": "/wiki/the-first-witness.html",
       "score": 323,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-work-craft-service.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 322,
       "weight": 1
     },
     {
@@ -14974,6 +14974,12 @@
     },
     {
       "source": "/wiki/first-witness-world-chain-error.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 329,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-world-chain-error.html",
       "target": "/wiki/the-first-witness.html",
       "score": 329,
       "weight": 1
@@ -14981,12 +14987,6 @@
     {
       "source": "/wiki/first-witness-world-chain-error.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 328,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-world-chain-error.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 328,
       "weight": 1
     },
@@ -15028,9 +15028,9 @@
     },
     {
       "source": "/wiki/fomo-plague.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/the-code-alchemists.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/forkborn-collective.html",
@@ -15070,27 +15070,27 @@
     },
     {
       "source": "/wiki/forklord-you.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/forklord-you.html",
       "target": "/wiki/jodie-zoom-2000.html",
       "score": 84,
       "weight": 0.84
     },
     {
       "source": "/wiki/forklord-you.html",
-      "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "target": "/wiki/null-the-prophet.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/forklord-you.html",
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/forklord-you.html",
+      "target": "/wiki/bitcoin-kids.html",
+      "score": 80,
+      "weight": 0.8
     },
     {
       "source": "/wiki/forksplit.html",
@@ -15107,14 +15107,14 @@
     {
       "source": "/wiki/forksplit.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/forksplit.html",
       "target": "/wiki/block-topia.html",
-      "score": 84,
-      "weight": 0.84
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/forksplit.html",
@@ -15124,15 +15124,15 @@
     },
     {
       "source": "/wiki/frequency-of-the-fallen.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 86,
-      "weight": 0.86
-    },
-    {
-      "source": "/wiki/frequency-of-the-fallen.html",
       "target": "/wiki/hodl-wars.html",
       "score": 85,
       "weight": 0.85
+    },
+    {
+      "source": "/wiki/frequency-of-the-fallen.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/frequency-of-the-fallen.html",
@@ -15148,7 +15148,7 @@
     },
     {
       "source": "/wiki/frequency-of-the-fallen.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/gkniftyheads.html",
       "score": 83,
       "weight": 0.83
     },
@@ -15245,8 +15245,8 @@
     {
       "source": "/wiki/genesis-kernel.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 99,
-      "weight": 0.99
+      "score": 98,
+      "weight": 0.98
     },
     {
       "source": "/wiki/genesis-kernel.html",
@@ -15256,21 +15256,21 @@
     },
     {
       "source": "/wiki/genesis-kernel.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 96,
-      "weight": 0.96
-    },
-    {
-      "source": "/wiki/genesis-kernel.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 96,
-      "weight": 0.96
-    },
-    {
-      "source": "/wiki/genesis-kernel.html",
       "target": "/wiki/sacred-chain.html",
-      "score": 94,
-      "weight": 0.94
+      "score": 97,
+      "weight": 0.97
+    },
+    {
+      "source": "/wiki/genesis-kernel.html",
+      "target": "/wiki/the-first-witness.html",
+      "score": 97,
+      "weight": 0.97
+    },
+    {
+      "source": "/wiki/genesis-kernel.html",
+      "target": "/wiki/gkniftyheads.html",
+      "score": 96,
+      "weight": 0.96
     },
     {
       "source": "/wiki/genesis-spray-drop.html",
@@ -15281,8 +15281,8 @@
     {
       "source": "/wiki/genesis-spray-drop.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/genesis-spray-drop.html",
@@ -15298,7 +15298,7 @@
     },
     {
       "source": "/wiki/genesis-spray-drop.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/hodl-x-warriors.html",
       "score": 81,
       "weight": 0.81
     },
@@ -15376,19 +15376,19 @@
     },
     {
       "source": "/wiki/gk-factions-to-collect-and-hodl.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/graffpunks.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/gk-factions-to-collect-and-hodl.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 83,
-      "weight": 0.83
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/gk-factions-to-collect-and-hodl.html",
-      "target": "/wiki/graffpunks.html",
+      "target": "/wiki/hodl-warriors.html",
       "score": 82,
       "weight": 0.82
     },
@@ -19774,33 +19774,33 @@
     },
     {
       "source": "/wiki/gkniftyheads.html",
-      "target": "/wiki/hodl-wars.html",
-      "score": 114,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/gkniftyheads.html",
       "target": "/wiki/the-first-witness.html",
-      "score": 113,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/gkniftyheads.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 105,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/gkniftyheads.html",
-      "target": "/wiki/first-witness-forty-paths.html",
       "score": 103,
       "weight": 1
     },
     {
       "source": "/wiki/gkniftyheads.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 102,
+      "target": "/wiki/hodl-wars.html",
+      "score": 101,
       "weight": 1
+    },
+    {
+      "source": "/wiki/gkniftyheads.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 94,
+      "weight": 0.94
+    },
+    {
+      "source": "/wiki/gkniftyheads.html",
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 93,
+      "weight": 0.93
+    },
+    {
+      "source": "/wiki/gkniftyheads.html",
+      "target": "/wiki/first-witness-forty-paths.html",
+      "score": 93,
+      "weight": 0.93
     },
     {
       "source": "/wiki/graff-bear.html",
@@ -19900,12 +19900,6 @@
     },
     {
       "source": "/wiki/graffiti-kings.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 92,
-      "weight": 0.92
-    },
-    {
-      "source": "/wiki/graffiti-kings.html",
       "target": "/wiki/hodl-wars.html",
       "score": 92,
       "weight": 0.92
@@ -19918,15 +19912,15 @@
     },
     {
       "source": "/wiki/graffiti-kings.html",
+      "target": "/wiki/gkniftyheads.html",
+      "score": 89,
+      "weight": 0.89
+    },
+    {
+      "source": "/wiki/graffiti-kings.html",
       "target": "/wiki/hodl-warriors.html",
       "score": 87,
       "weight": 0.87
-    },
-    {
-      "source": "/wiki/graffiti-nexus.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 104,
-      "weight": 1
     },
     {
       "source": "/wiki/graffiti-nexus.html",
@@ -19936,15 +19930,21 @@
     },
     {
       "source": "/wiki/graffiti-nexus.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 101,
       "weight": 1
     },
     {
       "source": "/wiki/graffiti-nexus.html",
-      "target": "/wiki/hard-fork-games.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 99,
       "weight": 0.99
+    },
+    {
+      "source": "/wiki/graffiti-nexus.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 98,
+      "weight": 0.98
     },
     {
       "source": "/wiki/graffiti-nexus.html",
@@ -20099,7 +20099,7 @@
     {
       "source": "/wiki/graffpunks-ecosystem.html",
       "target": "/wiki/gkniftyheads.html",
-      "score": 108,
+      "score": 105,
       "weight": 1
     },
     {
@@ -20116,6 +20116,12 @@
     },
     {
       "source": "/wiki/graffpunks-mech.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 75,
+      "weight": 0.75
+    },
+    {
+      "source": "/wiki/graffpunks-mech.html",
       "target": "/wiki/graffpunks-reading-library.html",
       "score": 75,
       "weight": 0.75
@@ -20127,10 +20133,10 @@
       "weight": 0.74
     },
     {
-      "source": "/wiki/graffpunks-mech.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 74,
-      "weight": 0.74
+      "source": "/wiki/graffpunks-reading-library.html",
+      "target": "/wiki/gkniftyheads.html",
+      "score": 92,
+      "weight": 0.92
     },
     {
       "source": "/wiki/graffpunks-reading-library.html",
@@ -20140,15 +20146,9 @@
     },
     {
       "source": "/wiki/graffpunks-reading-library.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/graffpunks-reading-library.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/graffpunks-reading-library.html",
@@ -20158,7 +20158,7 @@
     },
     {
       "source": "/wiki/graffpunks-reading-library.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 78,
       "weight": 0.78
     },
@@ -20188,9 +20188,9 @@
     },
     {
       "source": "/wiki/graffpunks.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 99,
-      "weight": 0.99
+      "target": "/wiki/hard-fork-games.html",
+      "score": 95,
+      "weight": 0.95
     },
     {
       "source": "/wiki/great-consensus.html",
@@ -20266,19 +20266,19 @@
     },
     {
       "source": "/wiki/grit.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/grit.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/forksplit.html",
       "score": 81,
       "weight": 0.81
     },
     {
       "source": "/wiki/grit.html",
-      "target": "/wiki/forksplit.html",
+      "target": "/wiki/grit42.html",
+      "score": 81,
+      "weight": 0.81
+    },
+    {
+      "source": "/wiki/grit.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 81,
       "weight": 0.81
     },
@@ -20296,19 +20296,19 @@
     },
     {
       "source": "/wiki/grit42.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/grit42.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/forksplit.html",
       "score": 81,
       "weight": 0.81
     },
     {
       "source": "/wiki/grit42.html",
-      "target": "/wiki/forksplit.html",
+      "target": "/wiki/grit.html",
+      "score": 81,
+      "weight": 0.81
+    },
+    {
+      "source": "/wiki/grit42.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 81,
       "weight": 0.81
     },
@@ -20374,13 +20374,13 @@
     },
     {
       "source": "/wiki/hard-fork-games.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 132,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 133,
       "weight": 1
     },
     {
       "source": "/wiki/hard-fork-games.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 132,
       "weight": 1
     },
@@ -20392,14 +20392,14 @@
     },
     {
       "source": "/wiki/hard-fork-games.html",
-      "target": "/wiki/sacred-chain.html",
-      "score": 118,
+      "target": "/wiki/triple-fork-event.html",
+      "score": 123,
       "weight": 1
     },
     {
       "source": "/wiki/hard-fork-games.html",
-      "target": "/wiki/first-witness-forty-paths.html",
-      "score": 117,
+      "target": "/wiki/sacred-chain.html",
+      "score": 118,
       "weight": 1
     },
     {
@@ -20417,8 +20417,8 @@
     {
       "source": "/wiki/hard-fork-rockers-mech.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 61,
-      "weight": 0.61
+      "score": 60,
+      "weight": 0.6
     },
     {
       "source": "/wiki/hard-fork-rockers-mech.html",
@@ -20507,14 +20507,14 @@
     {
       "source": "/wiki/hex-tagger-prime.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/hex-tagger-prime.html",
       "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/hex-tagger-prime.html",
@@ -20536,9 +20536,9 @@
     },
     {
       "source": "/wiki/hodl-warriors-the-calling.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 86,
-      "weight": 0.86
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/hodl-warriors-the-calling.html",
@@ -20566,20 +20566,20 @@
     },
     {
       "source": "/wiki/hodl-warriors.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 111,
+      "target": "/wiki/hard-fork-games.html",
+      "score": 110,
       "weight": 1
     },
     {
       "source": "/wiki/hodl-warriors.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 111,
+      "score": 109,
       "weight": 1
     },
     {
       "source": "/wiki/hodl-warriors.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 111,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 108,
       "weight": 1
     },
     {
@@ -20608,7 +20608,7 @@
     },
     {
       "source": "/wiki/hodl-wars-mech.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 75,
       "weight": 0.75
     },
@@ -20626,14 +20626,14 @@
     },
     {
       "source": "/wiki/hodl-wars.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 121,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 119,
       "weight": 1
     },
     {
       "source": "/wiki/hodl-wars.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 121,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 118,
       "weight": 1
     },
     {
@@ -20663,8 +20663,8 @@
     {
       "source": "/wiki/hodl-x-warriors.html",
       "target": "/wiki/block-topia.html",
-      "score": 97,
-      "weight": 0.97
+      "score": 94,
+      "weight": 0.94
     },
     {
       "source": "/wiki/hodl-x-warriors.html",
@@ -20722,15 +20722,15 @@
     },
     {
       "source": "/wiki/house-of-rackinsats.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 72,
-      "weight": 0.72
-    },
-    {
-      "source": "/wiki/house-of-rackinsats.html",
       "target": "/wiki/the-crypto-moongirls.html",
       "score": 70,
       "weight": 0.7
+    },
+    {
+      "source": "/wiki/house-of-rackinsats.html",
+      "target": "/wiki/stikfamwars.html",
+      "score": 69,
+      "weight": 0.69
     },
     {
       "source": "/wiki/ian-harrison.html",
@@ -20747,14 +20747,14 @@
     {
       "source": "/wiki/ian-harrison.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/ian-harrison.html",
       "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/ian-harrison.html",
@@ -20800,12 +20800,6 @@
     },
     {
       "source": "/wiki/iris-7.html",
-      "target": "/wiki/block-topia.html",
-      "score": 94,
-      "weight": 0.94
-    },
-    {
-      "source": "/wiki/iris-7.html",
       "target": "/wiki/bitcoin-kids.html",
       "score": 90,
       "weight": 0.9
@@ -20815,6 +20809,12 @@
       "target": "/wiki/bitcoin-x-kids.html",
       "score": 89,
       "weight": 0.89
+    },
+    {
+      "source": "/wiki/iris-7.html",
+      "target": "/wiki/block-topia.html",
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/iris-7.html",
@@ -20867,8 +20867,8 @@
     {
       "source": "/wiki/jack-the-bull.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/jack-the-bull.html",
@@ -20957,8 +20957,8 @@
     {
       "source": "/wiki/jimmy-rugpull.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/jimmy-rugpull.html",
@@ -20999,8 +20999,8 @@
     {
       "source": "/wiki/jodie-zoom-2000.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/jonny-laurence-nelson-tag-records.html",
@@ -21035,7 +21035,7 @@
     {
       "source": "/wiki/journal-entry-jodie-zoom-2000-the-games.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 101,
+      "score": 100,
       "weight": 1
     },
     {
@@ -21058,9 +21058,9 @@
     },
     {
       "source": "/wiki/journal-entry-jodie-zoom-2000-the-games.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/kael-voss.html",
@@ -21070,13 +21070,13 @@
     },
     {
       "source": "/wiki/kael-voss.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
+      "target": "/wiki/block-topia.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/kael-voss.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 84,
       "weight": 0.84
     },
@@ -21100,12 +21100,6 @@
     },
     {
       "source": "/wiki/lady-ink.html",
-      "target": "/wiki/block-topia.html",
-      "score": 87,
-      "weight": 0.87
-    },
-    {
-      "source": "/wiki/lady-ink.html",
       "target": "/wiki/bitcoin-x-kids.html",
       "score": 86,
       "weight": 0.86
@@ -21118,9 +21112,15 @@
     },
     {
       "source": "/wiki/lady-ink.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/block-topia.html",
+      "score": 81,
+      "weight": 0.81
+    },
+    {
+      "source": "/wiki/lady-ink.html",
+      "target": "/wiki/hodl-x-warriors.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/legacy-over-hype-gk-turned-the-waxp.html",
@@ -21202,13 +21202,13 @@
     },
     {
       "source": "/wiki/level-9-cosmological-overdrive-metaphysics.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/level-9-cosmological-overdrive-metaphysics.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 83,
       "weight": 0.83
     },
@@ -21293,12 +21293,12 @@
     {
       "source": "/wiki/loopfiend.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/loopfiend.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/snipey-d-man-sirus.html",
       "score": 81,
       "weight": 0.81
     },
@@ -21347,20 +21347,20 @@
     {
       "source": "/wiki/m1ntr-k1ll.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 88,
-      "weight": 0.88
-    },
-    {
-      "source": "/wiki/m1ntr-k1ll.html",
-      "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/m1ntr-k1ll.html",
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/m1ntr-k1ll.html",
+      "target": "/wiki/block-topia.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/maidstone-base.html",
@@ -21604,18 +21604,6 @@
     },
     {
       "source": "/wiki/moonboy-bible-entry-agent-sam.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/moonboy-bible-entry-agent-sam.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/moonboy-bible-entry-agent-sam.html",
       "target": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
       "score": 80,
       "weight": 0.8
@@ -21628,21 +21616,21 @@
     },
     {
       "source": "/wiki/moonboy-bible-entry-agent-sam.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/moonboy-bible-entry-agent-sam.html",
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
     },
     {
-      "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "source": "/wiki/moonboy-bible-entry-agent-sam.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
@@ -21652,9 +21640,21 @@
     },
     {
       "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/moonboy-bible-entry-denise-aethelgard.html",
@@ -21737,8 +21737,8 @@
     {
       "source": "/wiki/nbg.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/nbg.html",
@@ -21887,18 +21887,18 @@
     {
       "source": "/wiki/nfts.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/nfts.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
     {
       "source": "/wiki/nfts.html",
       "target": "/wiki/diamond-hands.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/nfts.html",
+      "target": "/wiki/wallets.html",
       "score": 79,
       "weight": 0.79
     },
@@ -22007,8 +22007,8 @@
     {
       "source": "/wiki/nine-toes-joe.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/nine-toes-joe.html",
@@ -22066,21 +22066,21 @@
     },
     {
       "source": "/wiki/noballgamess-nft-collection.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 75,
+      "weight": 0.75
+    },
+    {
+      "source": "/wiki/noballgamess-nft-collection.html",
       "target": "/wiki/first-witness-concordance.html",
       "score": 74,
       "weight": 0.74
     },
     {
       "source": "/wiki/noballgamess-nft-collection.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 74,
-      "weight": 0.74
-    },
-    {
-      "source": "/wiki/noballgamess-nft-collection.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 74,
-      "weight": 0.74
+      "score": 73,
+      "weight": 0.73
     },
     {
       "source": "/wiki/nobby.html",
@@ -22097,8 +22097,8 @@
     {
       "source": "/wiki/nobby.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/nobby.html",
@@ -22307,12 +22307,6 @@
     {
       "source": "/wiki/pixil-mini.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/pixil-mini.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -22321,6 +22315,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/pixil-mini.html",
+      "target": "/wiki/m1ntr-k1ll.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/playable-nft-murals.html",
@@ -22601,8 +22601,8 @@
     {
       "source": "/wiki/punk-token.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/punk-token.html",
@@ -22637,12 +22637,6 @@
     {
       "source": "/wiki/pyralith.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/pyralith.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -22651,6 +22645,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/pyralith.html",
+      "target": "/wiki/m1ntr-k1ll.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/queen-sarah-p-fly.html",
@@ -22697,12 +22697,6 @@
     {
       "source": "/wiki/quell.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/quell.html",
-      "target": "/wiki/block-topia.html",
       "score": 81,
       "weight": 0.81
     },
@@ -22711,6 +22705,12 @@
       "target": "/wiki/thera-9.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/quell.html",
+      "target": "/wiki/m1ntr-k1ll.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/rave-relics.html",
@@ -22787,14 +22787,14 @@
     {
       "source": "/wiki/rune-tag.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 82,
-      "weight": 0.82
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/rune-tag.html",
       "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/rune-tag.html",
@@ -22835,7 +22835,7 @@
     {
       "source": "/wiki/sacred-chain.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 123,
+      "score": 122,
       "weight": 1
     },
     {
@@ -22846,14 +22846,14 @@
     },
     {
       "source": "/wiki/sacred-chain.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 114,
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 111,
       "weight": 1
     },
     {
       "source": "/wiki/sacred-chain.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 114,
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 110,
       "weight": 1
     },
     {
@@ -22901,20 +22901,20 @@
     {
       "source": "/wiki/samaelexe.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/samaelexe.html",
-      "target": "/wiki/block-topia.html",
-      "score": 78,
-      "weight": 0.78
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/samaelexe.html",
       "target": "/wiki/bitcoin-x-kids.html",
       "score": 76,
       "weight": 0.76
+    },
+    {
+      "source": "/wiki/samaelexe.html",
+      "target": "/wiki/block-topia.html",
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/samaelexe.html",
@@ -22997,20 +22997,20 @@
     {
       "source": "/wiki/seeding-rights.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 96,
-      "weight": 0.96
+      "score": 94,
+      "weight": 0.94
     },
     {
       "source": "/wiki/seeding-rights.html",
-      "target": "/wiki/first-witness-concordance.html",
+      "target": "/wiki/hodl-warriors.html",
       "score": 93,
       "weight": 0.93
     },
     {
       "source": "/wiki/seeding-rights.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 93,
-      "weight": 0.93
+      "score": 92,
+      "weight": 0.92
     },
     {
       "source": "/wiki/sister-halcyon.html",
@@ -23128,7 +23128,7 @@
     },
     {
       "source": "/wiki/snipey-d-man-sirus.html",
-      "target": "/wiki/null-the-prophet.html",
+      "target": "/wiki/patchwork.html",
       "score": 82,
       "weight": 0.82
     },
@@ -23320,13 +23320,13 @@
     },
     {
       "source": "/wiki/staking.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "target": "/wiki/block-topia.html",
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/staking.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 72,
       "weight": 0.72
     },
@@ -23452,13 +23452,13 @@
     },
     {
       "source": "/wiki/street-artist-buster-aka-charlie-buster.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "target": "/wiki/block-topia.html",
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/street-artist-buster-aka-charlie-buster.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 72,
       "weight": 0.72
     },
@@ -23561,14 +23561,14 @@
     {
       "source": "/wiki/sylas-the-unbroken.html",
       "target": "/wiki/block-topia.html",
-      "score": 81,
-      "weight": 0.81
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/sylas-the-unbroken.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 79,
-      "weight": 0.79
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/sylas-the-unbroken.html",
@@ -23657,8 +23657,8 @@
     {
       "source": "/wiki/teddy-boi-jones.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 73,
-      "weight": 0.73
+      "score": 72,
+      "weight": 0.72
     },
     {
       "source": "/wiki/teddy-boi-jones.html",
@@ -23692,21 +23692,15 @@
     },
     {
       "source": "/wiki/the-28th-century-began-with-godlike.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 90,
+      "weight": 0.9
     },
     {
       "source": "/wiki/the-28th-century-began-with-godlike.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 89,
       "weight": 0.89
-    },
-    {
-      "source": "/wiki/the-allcity-bulls-the-hyper-competitive.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
     },
     {
       "source": "/wiki/the-allcity-bulls-the-hyper-competitive.html",
@@ -23722,13 +23716,19 @@
     },
     {
       "source": "/wiki/the-allcity-bulls-the-hyper-competitive.html",
-      "target": "/wiki/hard-fork-games.html",
+      "target": "/wiki/gkniftyheads.html",
       "score": 80,
       "weight": 0.8
     },
     {
       "source": "/wiki/the-allcity-bulls-the-hyper-competitive.html",
       "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-allcity-bulls-the-hyper-competitive.html",
+      "target": "/wiki/hard-fork-games.html",
       "score": 79,
       "weight": 0.79
     },
@@ -23746,6 +23746,12 @@
     },
     {
       "source": "/wiki/the-allcity-bulls.html",
+      "target": "/wiki/the-ducky-boys.html",
+      "score": 99,
+      "weight": 0.99
+    },
+    {
+      "source": "/wiki/the-allcity-bulls.html",
       "target": "/wiki/the-first-witness.html",
       "score": 93,
       "weight": 0.93
@@ -23753,12 +23759,6 @@
     {
       "source": "/wiki/the-allcity-bulls.html",
       "target": "/wiki/alfie-bitcoin-kid-blaze.html",
-      "score": 92,
-      "weight": 0.92
-    },
-    {
-      "source": "/wiki/the-allcity-bulls.html",
-      "target": "/wiki/queen-sarah-p-fly.html",
       "score": 92,
       "weight": 0.92
     },
@@ -23782,15 +23782,15 @@
     },
     {
       "source": "/wiki/the-artists-awakening-the-call-from.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 96,
-      "weight": 0.96
+      "target": "/wiki/hard-fork-games.html",
+      "score": 95,
+      "weight": 0.95
     },
     {
       "source": "/wiki/the-artists-awakening-the-call-from.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 96,
-      "weight": 0.96
+      "target": "/wiki/the-bonnet-prophecy-the-true-signal.html",
+      "score": 95,
+      "weight": 0.95
     },
     {
       "source": "/wiki/the-aztec-raiders-the-digital-conquerors.html",
@@ -23824,12 +23824,6 @@
     },
     {
       "source": "/wiki/the-aztec-raiders.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 102,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/the-aztec-raiders.html",
       "target": "/wiki/the-blockstars.html",
       "score": 101,
       "weight": 1
@@ -23851,6 +23845,12 @@
       "target": "/wiki/the-hard-fork-rockers.html",
       "score": 97,
       "weight": 0.97
+    },
+    {
+      "source": "/wiki/the-aztec-raiders.html",
+      "target": "/wiki/the-moonlords.html",
+      "score": 96,
+      "weight": 0.96
     },
     {
       "source": "/wiki/the-bally-boys-digital-entrepreneurs.html",
@@ -23884,12 +23884,6 @@
     },
     {
       "source": "/wiki/the-bally-boys.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 110,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/the-bally-boys.html",
       "target": "/wiki/the-blockstars.html",
       "score": 104,
       "weight": 1
@@ -23909,6 +23903,12 @@
     {
       "source": "/wiki/the-bally-boys.html",
       "target": "/wiki/the-crypto-stoned-boys.html",
+      "score": 95,
+      "weight": 0.95
+    },
+    {
+      "source": "/wiki/the-bally-boys.html",
+      "target": "/wiki/the-high-hats.html",
       "score": 95,
       "weight": 0.95
     },
@@ -23938,9 +23938,9 @@
     },
     {
       "source": "/wiki/the-bitcoin-kid-army-the-1-rebels.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 86,
-      "weight": 0.86
+      "target": "/wiki/graffpunks.html",
+      "score": 85,
+      "weight": 0.85
     },
     {
       "source": "/wiki/the-bitcoin-kid-army.html",
@@ -23962,15 +23962,15 @@
     },
     {
       "source": "/wiki/the-bitcoin-kid-army.html",
-      "target": "/wiki/gkniftyheads.html",
+      "target": "/wiki/hodl-warriors.html",
       "score": 102,
       "weight": 1
     },
     {
       "source": "/wiki/the-bitcoin-kid-army.html",
-      "target": "/wiki/hodl-warriors.html",
-      "score": 102,
-      "weight": 1
+      "target": "/wiki/gkniftyheads.html",
+      "score": 99,
+      "weight": 0.99
     },
     {
       "source": "/wiki/the-blockchain-furies-digital-vigilantes.html",
@@ -24028,7 +24028,7 @@
     },
     {
       "source": "/wiki/the-blockchain-furies.html",
-      "target": "/wiki/the-ducky-boys.html",
+      "target": "/wiki/the-high-hats.html",
       "score": 89,
       "weight": 0.89
     },
@@ -24070,12 +24070,6 @@
     },
     {
       "source": "/wiki/the-blockstars.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 99,
-      "weight": 0.99
-    },
-    {
-      "source": "/wiki/the-blockstars.html",
       "target": "/wiki/the-aztec-raiders.html",
       "score": 97,
       "weight": 0.97
@@ -24091,6 +24085,12 @@
       "target": "/wiki/the-high-hats.html",
       "score": 92,
       "weight": 0.92
+    },
+    {
+      "source": "/wiki/the-blockstars.html",
+      "target": "/wiki/the-blockchain-furies.html",
+      "score": 91,
+      "weight": 0.91
     },
     {
       "source": "/wiki/the-bonnet-prophecy-the-true-signal.html",
@@ -24112,15 +24112,15 @@
     },
     {
       "source": "/wiki/the-bonnet-prophecy-the-true-signal.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 99,
-      "weight": 0.99
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 97,
+      "weight": 0.97
     },
     {
       "source": "/wiki/the-bonnet-prophecy-the-true-signal.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 99,
-      "weight": 0.99
+      "target": "/wiki/first-witness-concordance.html",
+      "score": 96,
+      "weight": 0.96
     },
     {
       "source": "/wiki/the-case-for-digital-id-and-cbdcs-security-and-expansion.html",
@@ -24160,19 +24160,13 @@
     },
     {
       "source": "/wiki/the-chain-scribes-the-stoic-archivists.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-chain-scribes-the-stoic-archivists.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-chain-scribes-the-stoic-archivists.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -24181,6 +24175,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-chain-scribes-the-stoic-archivists.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-chain-scribes.html",
@@ -24202,15 +24202,15 @@
     },
     {
       "source": "/wiki/the-chain-scribes.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/the-blockchain-furies.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-chain-scribes.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/the-blockstars.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
@@ -24220,19 +24220,13 @@
     },
     {
       "source": "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/graffpunks.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
-      "target": "/wiki/graffpunks.html",
       "score": 82,
       "weight": 0.82
     },
@@ -24241,6 +24235,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 82,
       "weight": 0.82
+    },
+    {
+      "source": "/wiki/the-chronicle-of-the-cipher-lord-a-satoshi-testament.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-chronicles-of-the-whale-lords.html",
@@ -24256,12 +24256,6 @@
     },
     {
       "source": "/wiki/the-chronicles-of-the-whale-lords.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-chronicles-of-the-whale-lords.html",
       "target": "/wiki/hodl-wars.html",
       "score": 82,
       "weight": 0.82
@@ -24271,6 +24265,12 @@
       "target": "/wiki/the-first-witness.html",
       "score": 81,
       "weight": 0.81
+    },
+    {
+      "source": "/wiki/the-chronicles-of-the-whale-lords.html",
+      "target": "/wiki/gkniftyheads.html",
+      "score": 80,
+      "weight": 0.8
     },
     {
       "source": "/wiki/the-citadel-of-optimization-a-deep.html",
@@ -24292,15 +24292,15 @@
     },
     {
       "source": "/wiki/the-citadel-of-optimization-a-deep.html",
-      "target": "/wiki/first-witness-concordance.html",
+      "target": "/wiki/hodl-warriors.html",
       "score": 83,
       "weight": 0.83
     },
     {
       "source": "/wiki/the-citadel-of-optimization-a-deep.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/hard-fork-games.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-cleanupcentr.html",
@@ -24322,31 +24322,25 @@
     },
     {
       "source": "/wiki/the-cleanupcentr.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 82,
-      "weight": 0.82
-    },
-    {
-      "source": "/wiki/the-cleanupcentr.html",
       "target": "/wiki/the-code-alchemists.html",
       "score": 81,
       "weight": 0.81
     },
     {
-      "source": "/wiki/the-code-alchemists-the-technical.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-code-alchemists-the-technical.html",
-      "target": "/wiki/hard-fork-games.html",
+      "source": "/wiki/the-cleanupcentr.html",
+      "target": "/wiki/satoshi-scroll.html",
       "score": 80,
       "weight": 0.8
     },
     {
       "source": "/wiki/the-code-alchemists-the-technical.html",
       "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-code-alchemists-the-technical.html",
+      "target": "/wiki/hard-fork-games.html",
       "score": 79,
       "weight": 0.79
     },
@@ -24361,6 +24355,12 @@
       "target": "/wiki/the-great-reset-and-the-global-grid.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-code-alchemists-the-technical.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-code-alchemists.html",
@@ -24406,9 +24406,9 @@
     },
     {
       "source": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
@@ -24455,14 +24455,20 @@
     {
       "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 86,
-      "weight": 0.86
+      "score": 85,
+      "weight": 0.85
     },
     {
       "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
       "target": "/wiki/hodl-wars.html",
       "score": 85,
       "weight": 0.85
+    },
+    {
+      "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
@@ -24473,12 +24479,6 @@
     {
       "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-crypto-moongirls-cosmic-dreamers.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 83,
       "weight": 0.83
     },
@@ -24502,21 +24502,21 @@
     },
     {
       "source": "/wiki/the-crypto-moongirls.html",
+      "target": "/wiki/the-ducky-boys.html",
+      "score": 92,
+      "weight": 0.92
+    },
+    {
+      "source": "/wiki/the-crypto-moongirls.html",
       "target": "/wiki/whale-lords.html",
       "score": 88,
       "weight": 0.88
     },
     {
-      "source": "/wiki/the-crypto-moongirls.html",
-      "target": "/wiki/crypto-moonboys.html",
-      "score": 87,
-      "weight": 0.87
-    },
-    {
       "source": "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
       "target": "/wiki/gkniftyheads.html",
-      "score": 91,
-      "weight": 0.91
+      "score": 88,
+      "weight": 0.88
     },
     {
       "source": "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
@@ -24532,13 +24532,13 @@
     },
     {
       "source": "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-crypto-protocol-the-gkniftyheads-chronicle.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 80,
       "weight": 0.8
     },
@@ -24574,12 +24574,6 @@
     },
     {
       "source": "/wiki/the-crypto-stoned-boys.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 95,
-      "weight": 0.95
-    },
-    {
-      "source": "/wiki/the-crypto-stoned-boys.html",
       "target": "/wiki/the-bally-boys.html",
       "score": 93,
       "weight": 0.93
@@ -24601,6 +24595,12 @@
       "target": "/wiki/the-chain-scribes.html",
       "score": 85,
       "weight": 0.85
+    },
+    {
+      "source": "/wiki/the-crypto-stoned-boys.html",
+      "target": "/wiki/the-aztec-raiders.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-ducky-boys-the-digital-fixers.html",
@@ -24634,33 +24634,33 @@
     },
     {
       "source": "/wiki/the-ducky-boys.html",
-      "target": "/wiki/the-bally-boys.html",
-      "score": 108,
+      "target": "/wiki/the-nomad-bears.html",
+      "score": 109,
       "weight": 1
     },
     {
       "source": "/wiki/the-ducky-boys.html",
-      "target": "/wiki/the-blockstars.html",
-      "score": 101,
+      "target": "/wiki/the-allcity-bulls.html",
+      "score": 102,
       "weight": 1
     },
     {
       "source": "/wiki/the-ducky-boys.html",
-      "target": "/wiki/the-aztec-raiders.html",
-      "score": 100,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/the-ducky-boys.html",
-      "target": "/wiki/the-moonlords.html",
-      "score": 96,
-      "weight": 0.96
-    },
-    {
-      "source": "/wiki/the-ducky-boys.html",
-      "target": "/wiki/the-crypto-stoned-boys.html",
+      "target": "/wiki/the-crypto-moongirls.html",
       "score": 95,
       "weight": 0.95
+    },
+    {
+      "source": "/wiki/the-ducky-boys.html",
+      "target": "/wiki/the-bally-boys.html",
+      "score": 89,
+      "weight": 0.89
+    },
+    {
+      "source": "/wiki/the-ducky-boys.html",
+      "target": "/wiki/queen-sarah-p-fly.html",
+      "score": 86,
+      "weight": 0.86
     },
     {
       "source": "/wiki/the-eternal-pulse-the-war-that-forged.html",
@@ -24676,6 +24676,12 @@
     },
     {
       "source": "/wiki/the-eternal-pulse-the-war-that-forged.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
+    },
+    {
+      "source": "/wiki/the-eternal-pulse-the-war-that-forged.html",
       "target": "/wiki/the-first-witness.html",
       "score": 84,
       "weight": 0.84
@@ -24687,26 +24693,14 @@
       "weight": 0.83
     },
     {
-      "source": "/wiki/the-eternal-pulse-the-war-that-forged.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
       "source": "/wiki/the-evm-punks-aggressive-digital.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-evm-punks-aggressive-digital.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-evm-punks-aggressive-digital.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -24715,6 +24709,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-evm-punks-aggressive-digital.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-evm-punks-aggressive-digital.html",
@@ -24724,45 +24724,33 @@
     },
     {
       "source": "/wiki/the-evm-punks.html",
-      "target": "/wiki/the-chain-scribes.html",
-      "score": 88,
-      "weight": 0.88
+      "target": "/wiki/the-nomad-bears.html",
+      "score": 87,
+      "weight": 0.87
     },
     {
       "source": "/wiki/the-evm-punks.html",
-      "target": "/wiki/the-salvagers.html",
-      "score": 86,
-      "weight": 0.86
+      "target": "/wiki/the-squeaky-pinks.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-evm-punks.html",
-      "target": "/wiki/the-blockstars.html",
-      "score": 85,
-      "weight": 0.85
+      "target": "/wiki/the-allcity-bulls.html",
+      "score": 83,
+      "weight": 0.83
     },
     {
       "source": "/wiki/the-evm-punks.html",
-      "target": "/wiki/the-og-pixel-saints.html",
-      "score": 85,
-      "weight": 0.85
+      "target": "/wiki/the-crypto-moongirls.html",
+      "score": 83,
+      "weight": 0.83
     },
     {
       "source": "/wiki/the-evm-punks.html",
       "target": "/wiki/the-rugpull-miners.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/the-finance-guild-the-digital-ledger.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-finance-guild-the-digital-ledger.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-finance-guild-the-digital-ledger.html",
@@ -24772,9 +24760,21 @@
     },
     {
       "source": "/wiki/the-finance-guild-the-digital-ledger.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-finance-guild-the-digital-ledger.html",
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-finance-guild-the-digital-ledger.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-finance-guild-the-digital-ledger.html",
@@ -24796,12 +24796,6 @@
     },
     {
       "source": "/wiki/the-finance-guild.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-finance-guild.html",
       "target": "/wiki/the-nice-easy-bois.html",
       "score": 83,
       "weight": 0.83
@@ -24813,9 +24807,15 @@
       "weight": 0.82
     },
     {
+      "source": "/wiki/the-finance-guild.html",
+      "target": "/wiki/stikfamwars.html",
+      "score": 81,
+      "weight": 0.81
+    },
+    {
       "source": "/wiki/the-first-witness.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 389,
+      "score": 390,
       "weight": 1
     },
     {
@@ -24856,6 +24856,12 @@
     },
     {
       "source": "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
+    },
+    {
+      "source": "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
       "target": "/wiki/sacred-chain.html",
       "score": 84,
       "weight": 0.84
@@ -24867,26 +24873,14 @@
       "weight": 0.83
     },
     {
-      "source": "/wiki/the-flesh-fade-autopsy-of-the-zero.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
       "source": "/wiki/the-gasless-ghosts-spies-and-assassins.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-gasless-ghosts-spies-and-assassins.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-gasless-ghosts-spies-and-assassins.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -24898,15 +24892,15 @@
     },
     {
       "source": "/wiki/the-gasless-ghosts-spies-and-assassins.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 78,
       "weight": 0.78
     },
     {
-      "source": "/wiki/the-gasless-ghosts.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 96,
-      "weight": 0.96
+      "source": "/wiki/the-gasless-ghosts-spies-and-assassins.html",
+      "target": "/wiki/the-first-witness.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-gasless-ghosts.html",
@@ -24933,6 +24927,12 @@
       "weight": 0.91
     },
     {
+      "source": "/wiki/the-gasless-ghosts.html",
+      "target": "/wiki/the-information-mercenaries.html",
+      "score": 91,
+      "weight": 0.91
+    },
+    {
       "source": "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
       "target": "/wiki/sacred-chain.html",
       "score": 87,
@@ -24952,21 +24952,21 @@
     },
     {
       "source": "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/graffpunks.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-gk-grid-warfare-protocols-a-gkniftyheads.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 83,
-      "weight": 0.83
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-gk-protocol-the-eastern-hemisphere-is-kool.html",
       "target": "/wiki/gkniftyheads.html",
-      "score": 86,
-      "weight": 0.86
+      "score": 83,
+      "weight": 0.83
     },
     {
       "source": "/wiki/the-gk-protocol-the-eastern-hemisphere-is-kool.html",
@@ -24982,15 +24982,15 @@
     },
     {
       "source": "/wiki/the-gk-protocol-the-eastern-hemisphere-is-kool.html",
-      "target": "/wiki/the-first-witness.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 81,
       "weight": 0.81
     },
     {
       "source": "/wiki/the-gk-protocol-the-eastern-hemisphere-is-kool.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/the-first-witness.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
@@ -25025,14 +25025,20 @@
     {
       "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "target": "/wiki/gkniftyheads.html",
-      "score": 91,
-      "weight": 0.91
+      "score": 88,
+      "weight": 0.88
     },
     {
       "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "target": "/wiki/hodl-wars.html",
       "score": 82,
       "weight": 0.82
+    },
+    {
+      "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
@@ -25043,12 +25049,6 @@
     {
       "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-gkniftyheads-the-immortal-architects.html",
-      "target": "/wiki/first-witness-master-chronology.html",
       "score": 80,
       "weight": 0.8
     },
@@ -25066,12 +25066,6 @@
     },
     {
       "source": "/wiki/the-graffpunks-digital-renegades.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-graffpunks-digital-renegades.html",
       "target": "/wiki/the-aztec-raiders-the-digital-conquerors.html",
       "score": 83,
       "weight": 0.83
@@ -25079,6 +25073,12 @@
     {
       "source": "/wiki/the-graffpunks-digital-renegades.html",
       "target": "/wiki/the-bally-boys-digital-entrepreneurs.html",
+      "score": 83,
+      "weight": 0.83
+    },
+    {
+      "source": "/wiki/the-graffpunks-digital-renegades.html",
+      "target": "/wiki/the-blockchain-furies-digital-vigilantes.html",
       "score": 83,
       "weight": 0.83
     },
@@ -25120,21 +25120,21 @@
     },
     {
       "source": "/wiki/the-graffpunks-rise.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-graffpunks-rise.html",
       "target": "/wiki/graffpunks-reading-library.html",
       "score": 81,
       "weight": 0.81
     },
     {
       "source": "/wiki/the-graffpunks-rise.html",
-      "target": "/wiki/hard-fork-games.html",
+      "target": "/wiki/gkniftyheads.html",
       "score": 80,
       "weight": 0.8
+    },
+    {
+      "source": "/wiki/the-graffpunks-rise.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-graffpunks-rise.html",
@@ -25162,15 +25162,15 @@
     },
     {
       "source": "/wiki/the-great-dip.html",
-      "target": "/wiki/the-evm-punks.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/fomo-plague.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-great-dip.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 82,
-      "weight": 0.82
+      "target": "/wiki/the-code-alchemists.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/the-great-reset-and-the-global-grid.html",
@@ -25192,20 +25192,20 @@
     },
     {
       "source": "/wiki/the-great-reset-and-the-global-grid.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-great-reset-and-the-global-grid.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 83,
       "weight": 0.83
     },
     {
       "source": "/wiki/the-hard-fork-rise-of-the-hodl-warriors.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 109,
+      "score": 108,
       "weight": 1
     },
     {
@@ -25235,7 +25235,7 @@
     {
       "source": "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 109,
+      "score": 108,
       "weight": 1
     },
     {
@@ -25252,13 +25252,13 @@
     },
     {
       "source": "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-hard-fork-rockers-digital-revolutionaries.html",
-      "target": "/wiki/graffpunks.html",
+      "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
     },
@@ -25288,7 +25288,7 @@
     },
     {
       "source": "/wiki/the-hard-fork-rockers.html",
-      "target": "/wiki/the-ducky-boys.html",
+      "target": "/wiki/the-high-hats.html",
       "score": 89,
       "weight": 0.89
     },
@@ -25372,21 +25372,27 @@
     },
     {
       "source": "/wiki/the-hodl-warriors-the-protocol-of.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/hard-fork-games.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-hodl-warriors-the-protocol-of.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 83,
-      "weight": 0.83
+      "target": "/wiki/the-hard-fork-rise-of-the-hodl-warriors.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-infiltration-of-block-topia-part.html",
       "target": "/wiki/the-artists-awakening-the-call-from.html",
-      "score": 99,
-      "weight": 0.99
+      "score": 100,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/the-infiltration-of-block-topia-part.html",
+      "target": "/wiki/first-witness-block-topia-reading.html",
+      "score": 89,
+      "weight": 0.89
     },
     {
       "source": "/wiki/the-infiltration-of-block-topia-part.html",
@@ -25402,15 +25408,9 @@
     },
     {
       "source": "/wiki/the-infiltration-of-block-topia-part.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 86,
-      "weight": 0.86
-    },
-    {
-      "source": "/wiki/the-infiltration-of-block-topia-part.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 86,
-      "weight": 0.86
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-information-mercenaries-the-digital.html",
@@ -25420,19 +25420,13 @@
     },
     {
       "source": "/wiki/the-information-mercenaries-the-digital.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-information-mercenaries-the-digital.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-information-mercenaries-the-digital.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -25443,16 +25437,16 @@
       "weight": 0.79
     },
     {
+      "source": "/wiki/the-information-mercenaries-the-digital.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
+    },
+    {
       "source": "/wiki/the-information-mercenaries.html",
       "target": "/wiki/the-blockstars.html",
       "score": 94,
       "weight": 0.94
-    },
-    {
-      "source": "/wiki/the-information-mercenaries.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 92,
-      "weight": 0.92
     },
     {
       "source": "/wiki/the-information-mercenaries.html",
@@ -25473,16 +25467,22 @@
       "weight": 0.91
     },
     {
+      "source": "/wiki/the-information-mercenaries.html",
+      "target": "/wiki/the-aztec-raiders.html",
+      "score": 90,
+      "weight": 0.9
+    },
+    {
       "source": "/wiki/the-master-codex-the-triple-tier.html",
       "target": "/wiki/first-witness-master-chronology.html",
-      "score": 98,
-      "weight": 0.98
+      "score": 99,
+      "weight": 0.99
     },
     {
       "source": "/wiki/the-master-codex-the-triple-tier.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 93,
-      "weight": 0.93
+      "score": 92,
+      "weight": 0.92
     },
     {
       "source": "/wiki/the-master-codex-the-triple-tier.html",
@@ -25504,19 +25504,13 @@
     },
     {
       "source": "/wiki/the-moonlords-the-corruptors-the.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-moonlords-the-corruptors-the.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-moonlords-the-corruptors-the.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -25525,6 +25519,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-moonlords-the-corruptors-the.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-moonlords-the-corruptors-the.html",
@@ -25546,12 +25546,6 @@
     },
     {
       "source": "/wiki/the-moonlords.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 96,
-      "weight": 0.96
-    },
-    {
-      "source": "/wiki/the-moonlords.html",
       "target": "/wiki/the-aztec-raiders.html",
       "score": 94,
       "weight": 0.94
@@ -25561,6 +25555,12 @@
       "target": "/wiki/the-high-hats.html",
       "score": 92,
       "weight": 0.92
+    },
+    {
+      "source": "/wiki/the-moonlords.html",
+      "target": "/wiki/the-blockchain-furies.html",
+      "score": 91,
+      "weight": 0.91
     },
     {
       "source": "/wiki/the-nice-and-easy-bois-the-digital.html",
@@ -25654,12 +25654,6 @@
     },
     {
       "source": "/wiki/the-nomad-bears-solitude-in-the-digital.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 83,
-      "weight": 0.83
-    },
-    {
-      "source": "/wiki/the-nomad-bears-solitude-in-the-digital.html",
       "target": "/wiki/hodl-wars.html",
       "score": 82,
       "weight": 0.82
@@ -25672,13 +25666,19 @@
     },
     {
       "source": "/wiki/the-nomad-bears-solitude-in-the-digital.html",
-      "target": "/wiki/hard-fork-games.html",
+      "target": "/wiki/gkniftyheads.html",
       "score": 80,
       "weight": 0.8
     },
     {
       "source": "/wiki/the-nomad-bears-solitude-in-the-digital.html",
       "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-nomad-bears-solitude-in-the-digital.html",
+      "target": "/wiki/hard-fork-games.html",
       "score": 79,
       "weight": 0.79
     },
@@ -25696,6 +25696,12 @@
     },
     {
       "source": "/wiki/the-nomad-bears.html",
+      "target": "/wiki/the-ducky-boys.html",
+      "score": 102,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/the-nomad-bears.html",
       "target": "/wiki/alfie-bitcoin-kid-blaze.html",
       "score": 92,
       "weight": 0.92
@@ -25705,12 +25711,6 @@
       "target": "/wiki/queen-sarah-p-fly.html",
       "score": 92,
       "weight": 0.92
-    },
-    {
-      "source": "/wiki/the-nomad-bears.html",
-      "target": "/wiki/crypto-moonboys.html",
-      "score": 90,
-      "weight": 0.9
     },
     {
       "source": "/wiki/the-null-protocol-collapse-of-digital.html",
@@ -25732,15 +25732,15 @@
     },
     {
       "source": "/wiki/the-null-protocol-collapse-of-digital.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-null-protocol-collapse-of-digital.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-og-pixel-saints-warriors-of-light.html",
@@ -25750,19 +25750,13 @@
     },
     {
       "source": "/wiki/the-og-pixel-saints-warriors-of-light.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-og-pixel-saints-warriors-of-light.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-og-pixel-saints-warriors-of-light.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -25771,6 +25765,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-og-pixel-saints-warriors-of-light.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-og-pixel-saints.html",
@@ -25786,21 +25786,21 @@
     },
     {
       "source": "/wiki/the-og-pixel-saints.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 89,
-      "weight": 0.89
-    },
-    {
-      "source": "/wiki/the-og-pixel-saints.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 88,
-      "weight": 0.88
-    },
-    {
-      "source": "/wiki/the-og-pixel-saints.html",
       "target": "/wiki/the-aztec-raiders.html",
       "score": 87,
       "weight": 0.87
+    },
+    {
+      "source": "/wiki/the-og-pixel-saints.html",
+      "target": "/wiki/the-hard-fork-rockers.html",
+      "score": 87,
+      "weight": 0.87
+    },
+    {
+      "source": "/wiki/the-og-pixel-saints.html",
+      "target": "/wiki/the-blockchain-furies.html",
+      "score": 85,
+      "weight": 0.85
     },
     {
       "source": "/wiki/the-only-official-graffiti-kings-aka-gkniftyheads-channels-websites-socials.html",
@@ -25841,8 +25841,8 @@
     {
       "source": "/wiki/the-princess.html",
       "target": "/wiki/the-whitewasher.html",
-      "score": 85,
-      "weight": 0.85
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-princess.html",
@@ -25858,21 +25858,9 @@
     },
     {
       "source": "/wiki/the-princess.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 76,
-      "weight": 0.76
-    },
-    {
-      "source": "/wiki/the-protocol-of-ascension-why-the.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-protocol-of-ascension-why-the.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/billy-the-goat-kid.html",
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/the-protocol-of-ascension-why-the.html",
@@ -25882,9 +25870,21 @@
     },
     {
       "source": "/wiki/the-protocol-of-ascension-why-the.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-protocol-of-ascension-why-the.html",
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-protocol-of-ascension-why-the.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-protocol-of-ascension-why-the.html",
@@ -25924,33 +25924,33 @@
     },
     {
       "source": "/wiki/the-rugpull-miners.html",
-      "target": "/wiki/the-moonlords.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/the-nomad-bears.html",
+      "score": 93,
+      "weight": 0.93
     },
     {
       "source": "/wiki/the-rugpull-miners.html",
-      "target": "/wiki/the-salvagers.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/the-allcity-bulls.html",
+      "score": 86,
+      "weight": 0.86
     },
     {
       "source": "/wiki/the-rugpull-miners.html",
-      "target": "/wiki/the-blockchain-furies.html",
-      "score": 88,
-      "weight": 0.88
+      "target": "/wiki/the-crypto-moongirls.html",
+      "score": 86,
+      "weight": 0.86
     },
     {
       "source": "/wiki/the-rugpull-miners.html",
-      "target": "/wiki/the-chain-scribes.html",
-      "score": 88,
-      "weight": 0.88
+      "target": "/wiki/the-squeaky-pinks.html",
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/the-rugpull-miners.html",
-      "target": "/wiki/the-bally-boys.html",
-      "score": 87,
-      "weight": 0.87
+      "target": "/wiki/whale-lords.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-sacred-chain-ontology-non-euclidean.html",
@@ -25978,9 +25978,9 @@
     },
     {
       "source": "/wiki/the-sacred-chain-ontology-non-euclidean.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 86,
-      "weight": 0.86
+      "target": "/wiki/graffpunks.html",
+      "score": 85,
+      "weight": 0.85
     },
     {
       "source": "/wiki/the-sacred-expansion-the-great-consensus.html",
@@ -25996,19 +25996,19 @@
     },
     {
       "source": "/wiki/the-sacred-expansion-the-great-consensus.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-sacred-expansion-the-great-consensus.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-sacred-expansion-the-great-consensus.html",
-      "target": "/wiki/graffpunks.html",
+      "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
     },
@@ -26056,12 +26056,6 @@
     },
     {
       "source": "/wiki/the-salvagers.html",
-      "target": "/wiki/the-ducky-boys.html",
-      "score": 89,
-      "weight": 0.89
-    },
-    {
-      "source": "/wiki/the-salvagers.html",
       "target": "/wiki/the-blockchain-furies.html",
       "score": 88,
       "weight": 0.88
@@ -26073,16 +26067,10 @@
       "weight": 0.88
     },
     {
-      "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
+      "source": "/wiki/the-salvagers.html",
+      "target": "/wiki/the-chain-scribes.html",
+      "score": 88,
+      "weight": 0.88
     },
     {
       "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
@@ -26092,9 +26080,21 @@
     },
     {
       "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
+      "target": "/wiki/hard-fork-games.html",
+      "score": 79,
+      "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-shard-mothers-of-manhattan-the.html",
@@ -26122,13 +26122,13 @@
     },
     {
       "source": "/wiki/the-shard-mothers-of-manhattan.html",
-      "target": "/wiki/the-rugpull-miners.html",
-      "score": 85,
-      "weight": 0.85
+      "target": "/wiki/the-crypto-stoned-boys.html",
+      "score": 83,
+      "weight": 0.83
     },
     {
       "source": "/wiki/the-shard-mothers-of-manhattan.html",
-      "target": "/wiki/the-crypto-stoned-boys.html",
+      "target": "/wiki/the-moonlords.html",
       "score": 83,
       "weight": 0.83
     },
@@ -26152,13 +26152,13 @@
     },
     {
       "source": "/wiki/the-signal-from-3008.html",
-      "target": "/wiki/first-witness-concordance.html",
-      "score": 89,
-      "weight": 0.89
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 90,
+      "weight": 0.9
     },
     {
       "source": "/wiki/the-signal-from-3008.html",
-      "target": "/wiki/first-witness-master-chronology.html",
+      "target": "/wiki/first-witness-concordance.html",
       "score": 89,
       "weight": 0.89
     },
@@ -26212,15 +26212,15 @@
     },
     {
       "source": "/wiki/the-squeaky-pinks.html",
-      "target": "/wiki/whale-lords.html",
+      "target": "/wiki/the-rugpull-miners.html",
       "score": 82,
       "weight": 0.82
     },
     {
       "source": "/wiki/the-squeaky-pinks.html",
-      "target": "/wiki/squeaky-pinks-enforcers.html",
-      "score": 72,
-      "weight": 0.72
+      "target": "/wiki/whale-lords.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/the-tuskon-ogs-the-digital-loyalists.html",
@@ -26290,19 +26290,13 @@
     },
     {
       "source": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
-      "target": "/wiki/gkniftyheads.html",
-      "score": 80,
-      "weight": 0.8
+      "target": "/wiki/graffpunks.html",
+      "score": 79,
+      "weight": 0.79
     },
     {
       "source": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
       "target": "/wiki/hard-fork-games.html",
-      "score": 80,
-      "weight": 0.8
-    },
-    {
-      "source": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
-      "target": "/wiki/graffpunks.html",
       "score": 79,
       "weight": 0.79
     },
@@ -26311,6 +26305,12 @@
       "target": "/wiki/hodl-wars.html",
       "score": 79,
       "weight": 0.79
+    },
+    {
+      "source": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-whitewasher.html",
@@ -26333,14 +26333,14 @@
     {
       "source": "/wiki/the-whitewasher.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 79,
-      "weight": 0.79
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/the-whitewasher.html",
-      "target": "/wiki/block-topia.html",
-      "score": 78,
-      "weight": 0.78
+      "target": "/wiki/wagmi-prophecy.html",
+      "score": 77,
+      "weight": 0.77
     },
     {
       "source": "/wiki/thera-9.html",
@@ -26362,15 +26362,15 @@
     },
     {
       "source": "/wiki/thera-9.html",
-      "target": "/wiki/block-topia.html",
+      "target": "/wiki/snipey-d-man-sirus.html",
       "score": 84,
       "weight": 0.84
     },
     {
       "source": "/wiki/thera-9.html",
-      "target": "/wiki/snipey-d-man-sirus.html",
-      "score": 84,
-      "weight": 0.84
+      "target": "/wiki/bitcoin-kids.html",
+      "score": 83,
+      "weight": 0.83
     },
     {
       "source": "/wiki/thorne-the-architect.html",
@@ -26387,20 +26387,20 @@
     {
       "source": "/wiki/thorne-the-architect.html",
       "target": "/wiki/the-whitewasher.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/thorne-the-architect.html",
-      "target": "/wiki/block-topia.html",
-      "score": 78,
-      "weight": 0.78
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/thorne-the-architect.html",
       "target": "/wiki/wagmi-prophecy.html",
       "score": 77,
       "weight": 0.77
+    },
+    {
+      "source": "/wiki/thorne-the-architect.html",
+      "target": "/wiki/billy-the-goat-kid.html",
+      "score": 75,
+      "weight": 0.75
     },
     {
       "source": "/wiki/tokenomics.html",
@@ -26464,33 +26464,33 @@
     },
     {
       "source": "/wiki/triple-fork-event.html",
-      "target": "/wiki/first-witness-triple-fork-chainfire.html",
-      "score": 121,
+      "target": "/wiki/hard-fork-games.html",
+      "score": 131,
       "weight": 1
     },
     {
       "source": "/wiki/triple-fork-event.html",
-      "target": "/wiki/hard-fork-games.html",
-      "score": 120,
+      "target": "/wiki/first-witness-triple-fork-chainfire.html",
+      "score": 127,
       "weight": 1
     },
     {
       "source": "/wiki/triple-fork-event.html",
       "target": "/wiki/the-first-witness.html",
-      "score": 102,
+      "score": 118,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/triple-fork-event.html",
+      "target": "/wiki/first-witness-master-chronology.html",
+      "score": 111,
       "weight": 1
     },
     {
       "source": "/wiki/triple-fork-event.html",
       "target": "/wiki/first-witness-concordance.html",
-      "score": 98,
-      "weight": 0.98
-    },
-    {
-      "source": "/wiki/triple-fork-event.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 98,
-      "weight": 0.98
+      "score": 110,
+      "weight": 1
     },
     {
       "source": "/wiki/veyra-nyx.html",
@@ -26507,8 +26507,8 @@
     {
       "source": "/wiki/veyra-nyx.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
+      "score": 84,
+      "weight": 0.84
     },
     {
       "source": "/wiki/veyra-nyx.html",
@@ -26537,12 +26537,6 @@
     {
       "source": "/wiki/wagmi-prophecy.html",
       "target": "/wiki/the-whitewasher.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/wagmi-prophecy.html",
-      "target": "/wiki/block-topia.html",
       "score": 84,
       "weight": 0.84
     },
@@ -26551,6 +26545,12 @@
       "target": "/wiki/thorne-the-architect.html",
       "score": 84,
       "weight": 0.84
+    },
+    {
+      "source": "/wiki/wagmi-prophecy.html",
+      "target": "/wiki/bear-market-siege.html",
+      "score": 81,
+      "weight": 0.81
     },
     {
       "source": "/wiki/walking-boombox.html",
@@ -26597,12 +26597,6 @@
     {
       "source": "/wiki/wallets.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 85,
-      "weight": 0.85
-    },
-    {
-      "source": "/wiki/wallets.html",
-      "target": "/wiki/block-topia.html",
       "score": 84,
       "weight": 0.84
     },
@@ -26611,6 +26605,12 @@
       "target": "/wiki/bitcoin-kids.html",
       "score": 83,
       "weight": 0.83
+    },
+    {
+      "source": "/wiki/wallets.html",
+      "target": "/wiki/bitcoin-x-kids.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/waterfront-roamers.html",
@@ -26938,9 +26938,9 @@
     },
     {
       "source": "/wiki/whale-lords.html",
-      "target": "/wiki/midevilpunks.html",
-      "score": 72,
-      "weight": 0.72
+      "target": "/wiki/the-rugpull-miners.html",
+      "score": 82,
+      "weight": 0.82
     },
     {
       "source": "/wiki/whisper-codex.html",
@@ -27167,8 +27167,8 @@
     {
       "source": "/wiki/zarah8.html",
       "target": "/wiki/null-the-prophet.html",
-      "score": 79,
-      "weight": 0.79
+      "score": 78,
+      "weight": 0.78
     },
     {
       "source": "/wiki/zarah8.html",

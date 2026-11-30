@@ -58,7 +58,9 @@
       ],
       "first_seen_cycle": 0,
       "last_verified_cycle": 0,
-      "status": "VERIFIED"
+      "status": "SUPERSEDED",
+      "superseded_by": "decision:GK-20261130-DATAPOCALYPSE-2889",
+      "source_note": "Retained as a historical migration record; not current chronology."
     },
     {
       "fact": "A neon-lit city in the Crypto Moonboys universe where code is law, rebuilt after the Great Datapocalypse of 2789.",
@@ -72,10 +74,12 @@
       ],
       "first_seen_cycle": 5,
       "last_verified_cycle": 5,
-      "status": "VERIFIED"
+      "status": "SUPERSEDED",
+      "superseded_by": "decision:GK-20261130-DATAPOCALYPSE-2889",
+      "source_note": "Retained as a historical migration record; not current chronology."
     },
     {
-      "fact": "Districts evolve via smart contracts, reflecting the fluid, decentralized nature of Block Topia\u2019s digital landscape.",
+      "fact": "Districts evolve via smart contracts, reflecting the fluid, decentralized nature of Block Topia’s digital landscape.",
       "confidence": 80,
       "sources": [
         "PROJECT-DNA.md",
@@ -119,5 +123,17 @@
   ],
   "relationships": [],
   "timeline": [],
-  "cross_links": []
+  "cross_links": [],
+  "current_canon": {
+    "decision": "decision:GK-20261130-DATAPOCALYPSE-2889",
+    "approved_by": "GK direct instruction, 30 November 2026",
+    "as_of": "2026-11-30",
+    "authority": "Supersedes conflicting legacy_migration chronology below; those records are retained as attributed history.",
+    "reference": "/wiki/first-witness-master-chronology.html#datapocalypse-date",
+    "facts": [
+      "The World Chain Triple Fork occurs in 2880. The Great Datapocalypse occurs in 2889, nine years later, as a devastating data-and-memory collapse within the ongoing Great Unravelling.",
+      "Over 75% of major cities have been lost by 2900. Fewer than twelve secure regions remain by 2930; the Queens stronghold becomes the basis of Block Topia. These are separate measures.",
+      "Block Topia develops over subsequent decades; no exact inauguration year is established. The main saga remains 3008 and the public Final Fork remains unresolved."
+    ]
+  }
 }
