@@ -1678,3 +1678,43 @@ Browser screenshots, mobile/no-JavaScript visual rendering, production
 deployment and the Full Linux runtime domains were not run for this text/data
 correction. No visual rendering or live-release claim is made. Merge and release
 remain separate from GK's already-recorded canon approval.
+
+## 30 November 2026 — pre-live lore reads as established history
+
+GK clarified that the beta lore should look correct to readers, without public
+edit notices. Decision GK-20261130-DATAPOCALYPSE-2889-PUBLIC-LORE records the exact
+instruction and 26 paragraph-replacement receipts, including the chains from
+earlier wording. This supersedes the public correction-note presentation in the
+preceding receipt.
+
+Removed Datapocalypse correction banners, old-date explanations and GK approval
+history from public chronology, connected lore and mini-wiki citations. Published
+reading editions now use 2889 directly, including the Eternal Pulse's returns to
+that event and the two Datapocalypse references in Alfie's dossier. Their narrative
+sections otherwise remain unchanged. Alfie's separately attributed breach/service
+dates and unrelated narrator/future claims were not re-dated. The immutable W81
+archive remains unchanged. Block Topia's structured facts now use the established
+chronology directly. Editorial records retain the provenance.
+
+The canon policy and index record GK's pre-live presentation instruction.
+Refreshed scoped related links, search/publishing graphs, content state and the
+NPC knowledge pack. Existing IDs and functional shells remain intact.
+
+Validation completed on this revision:
+- BASE_SHA=615300b9eff6eb38182f97c932df01da6401fa4e
+  CANON_PROSE_CHANGE_APPROVED=1 npm run ci:wiki: 46/46 commands passed, zero
+  failures. Includes 94 immutable source identities, 101 canon decisions,
+  preservation, ownership, structure, knowledge, search and publishing checks.
+- Functional preservation against the preceding PR commit passed for all
+  12 changed public pages.
+- Graph integrity, shell parity, SEO tests and whitespace checks passed.
+  SEO audit: 610 URLs, zero errors, 233 pre-existing metadata warnings.
+- Scoped reading comparison confirms that story sections changed only the
+  Datapocalypse years; public notice/date scans and structured-fact checks passed.
+- Mini-wiki JavaScript syntax, eight-page ID/link/fragment checks and absence of
+  public date-repair commentary passed.
+
+No browser screenshots, mobile/no-JavaScript rendering or live deployment was
+performed for this prose/data update. No runtime, auth, reward, workflow, image
+or migration change. Both existing PRs carry the revision; merge/release remains
+separate from the approved canon edits.

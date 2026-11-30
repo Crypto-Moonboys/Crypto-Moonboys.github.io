@@ -30,7 +30,7 @@ Updated: 30 November 2026. This is repository editorial guidance, not another fi
 
 ## Approved chronology correction — 30 November 2026
 
-GK approved **2889** for the Great Datapocalypse, nine years after the **2880** World Chain Triple Fork. This is a devastating data-and-memory collapse within the continuing Great Unravelling. It supersedes the old 2789 Datapocalypse date, not unrelated personal-history claims using that year. The later collapse measures and 3008 setting remain unchanged. See `GK-20261130-DATAPOCALYPSE-2889` and its anchor-lock receipt in `reconciliation-decisions.json`, plus the [master chronology](../wiki/first-witness-master-chronology.html#datapocalypse-date). Older source readings and dated reconciliation receipts preserve their original evidence; GK will update external blog pages separately.
+GK approved **2889** for the Great Datapocalypse, nine years after the **2880** World Chain Triple Fork. This is a devastating data-and-memory collapse within the continuing Great Unravelling. It supersedes the old 2789 Datapocalypse date, not unrelated personal-history claims using that year. The later collapse measures and 3008 setting remain unchanged. See `GK-20261130-DATAPOCALYPSE-2889` and its anchor-lock receipt in `reconciliation-decisions.json`, plus the [master chronology](../wiki/first-witness-master-chronology.html#datapocalypse-date). Published reading editions use 2889 directly, with no correction notices or approval history in reader-facing lore. The immutable W81 archive and editorial decision ledger preserve provenance; GK will update external blog pages separately.
 
 ## The current spine
 

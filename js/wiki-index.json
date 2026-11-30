@@ -186,11 +186,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 105,
+      "inbound_count": 110,
       "outbound_count": 144,
       "existing_outbound_count": 100,
       "suggested_outbound_count": 44,
-      "authority": 260
+      "authority": 270
     },
     "brand": null
   },
@@ -439,11 +439,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 44,
+      "inbound_count": 49,
       "outbound_count": 126,
       "existing_outbound_count": 27,
       "suggested_outbound_count": 99,
-      "authority": 101.5
+      "authority": 111.5
     },
     "brand": null
   },
@@ -631,11 +631,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 43,
+      "inbound_count": 48,
       "outbound_count": 116,
       "existing_outbound_count": 29,
       "suggested_outbound_count": 87,
-      "authority": 100.5
+      "authority": 110.5
     },
     "brand": null
   },
@@ -797,11 +797,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 94,
+      "inbound_count": 99,
       "outbound_count": 94,
       "existing_outbound_count": 7,
       "suggested_outbound_count": 87,
-      "authority": 191.5
+      "authority": 201.5
     },
     "brand": null
   },
@@ -859,7 +859,7 @@
       "category": "core",
       "category_priority": 10,
       "has_description": true,
-      "article_word_count": 1827,
+      "article_word_count": 1821,
       "keyword_bag_size": 54,
       "heading_count": 15,
       "list_count": 1,
@@ -1024,7 +1024,7 @@
       "category": "core",
       "category_priority": 10,
       "has_description": true,
-      "article_word_count": 1474,
+      "article_word_count": 1460,
       "keyword_bag_size": 60,
       "heading_count": 12,
       "list_count": 0,
@@ -1126,6 +1126,186 @@
       "existing_outbound_count": 21,
       "suggested_outbound_count": 81,
       "authority": 364.5
+    },
+    "brand": null
+  },
+  {
+    "title": "Block Topia and the Controlled Reading",
+    "desc": "How Block Topia uses the Covenant to justify verified order and disciplined survival.",
+    "url": "/wiki/first-witness-block-topia-reading.html",
+    "tags": [
+      "block",
+      "topia",
+      "controlled",
+      "reading",
+      "first witness",
+      "first witness bible",
+      "crypto moonboys bible",
+      "graffiti kings bible",
+      "GK bible",
+      "covenant",
+      "scripture",
+      "sacred text",
+      "bitcoin witness",
+      "bitcoin provenance",
+      "sacred chain",
+      "aether-chain",
+      "forty paths",
+      "40 GK factions",
+      "HODL WARS",
+      "Block Topia",
+      "Year 3008",
+      "2030 Concord",
+      "no single keeper",
+      "Crypto Moonboys lore",
+      "Graffiti Kings lore",
+      "religion",
+      "religious philosophy",
+      "philosophy",
+      "ethics",
+      "moral philosophy",
+      "spirituality",
+      "faith tradition",
+      "theology",
+      "belief system",
+      "Block Topia religion",
+      "Block Topia theology",
+      "Queen Sarah P-fly",
+      "True Bitcoin Fork religion"
+    ],
+    "category": "core",
+    "aliases": [
+      {
+        "title": "block topia controlled reading"
+      },
+      {
+        "title": "first witness block topia reading"
+      }
+    ],
+    "rank_score": 389,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 2,
+      "tag_count": 38,
+      "mention_count": 0,
+      "category": "core",
+      "category_priority": 10,
+      "has_description": true,
+      "article_word_count": 912,
+      "keyword_bag_size": 62,
+      "heading_count": 11,
+      "list_count": 1,
+      "internal_link_count": 9,
+      "paragraph_count": 21,
+      "section_count": 9,
+      "lore_paragraph_count": 20,
+      "content_quality_score": 89,
+      "authority_score": 18
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 50,
+      "word_count_points": 46,
+      "keyword_bag_points": 62,
+      "content_quality_points": 133,
+      "authority_points": 68,
+      "final_rank_score": 389,
+      "authority_graph_points": 50
+    },
+    "search_index": {
+      "normalized_title": "block topia and the controlled reading crypto moonboys wiki",
+      "tokens": [
+        "block",
+        "topia",
+        "and",
+        "the",
+        "controlled",
+        "reading",
+        "crypto",
+        "moonboys",
+        "wiki"
+      ],
+      "keyword_bag": [
+        "block",
+        "topia",
+        "and",
+        "the",
+        "controlled",
+        "reading",
+        "crypto",
+        "moonboys",
+        "wiki",
+        "how",
+        "uses",
+        "covenant",
+        "to",
+        "justify",
+        "verified",
+        "order",
+        "disciplined",
+        "survival",
+        "first",
+        "witness",
+        "bible",
+        "graffiti",
+        "kings",
+        "gk",
+        "scripture",
+        "sacred",
+        "text",
+        "bitcoin",
+        "provenance",
+        "chain",
+        "aether",
+        "forty",
+        "paths",
+        "40",
+        "factions",
+        "hodl",
+        "wars",
+        "year",
+        "3008",
+        "2030",
+        "concord",
+        "no",
+        "single",
+        "keeper",
+        "lore",
+        "religion",
+        "religious",
+        "philosophy",
+        "ethics",
+        "moral",
+        "spirituality",
+        "faith",
+        "tradition",
+        "theology",
+        "belief",
+        "system",
+        "queen",
+        "sarah",
+        "p",
+        "fly",
+        "true",
+        "fork",
+        "ground",
+        "array",
+        "mira",
+        "memory",
+        "permission",
+        "cass",
+        "duty",
+        "ascension",
+        "caption"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 27,
+      "outbound_count": 100,
+      "existing_outbound_count": 7,
+      "suggested_outbound_count": 93,
+      "authority": 57.5
     },
     "brand": null
   },
@@ -1449,186 +1629,6 @@
     "brand": null
   },
   {
-    "title": "Block Topia and the Controlled Reading",
-    "desc": "How Block Topia uses the Covenant to justify verified order and disciplined survival.",
-    "url": "/wiki/first-witness-block-topia-reading.html",
-    "tags": [
-      "block",
-      "topia",
-      "controlled",
-      "reading",
-      "first witness",
-      "first witness bible",
-      "crypto moonboys bible",
-      "graffiti kings bible",
-      "GK bible",
-      "covenant",
-      "scripture",
-      "sacred text",
-      "bitcoin witness",
-      "bitcoin provenance",
-      "sacred chain",
-      "aether-chain",
-      "forty paths",
-      "40 GK factions",
-      "HODL WARS",
-      "Block Topia",
-      "Year 3008",
-      "2030 Concord",
-      "no single keeper",
-      "Crypto Moonboys lore",
-      "Graffiti Kings lore",
-      "religion",
-      "religious philosophy",
-      "philosophy",
-      "ethics",
-      "moral philosophy",
-      "spirituality",
-      "faith tradition",
-      "theology",
-      "belief system",
-      "Block Topia religion",
-      "Block Topia theology",
-      "Queen Sarah P-fly",
-      "True Bitcoin Fork religion"
-    ],
-    "category": "core",
-    "aliases": [
-      {
-        "title": "block topia controlled reading"
-      },
-      {
-        "title": "first witness block topia reading"
-      }
-    ],
-    "rank_score": 387,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 2,
-      "tag_count": 38,
-      "mention_count": 0,
-      "category": "core",
-      "category_priority": 10,
-      "has_description": true,
-      "article_word_count": 912,
-      "keyword_bag_size": 62,
-      "heading_count": 11,
-      "list_count": 1,
-      "internal_link_count": 9,
-      "paragraph_count": 21,
-      "section_count": 9,
-      "lore_paragraph_count": 20,
-      "content_quality_score": 89,
-      "authority_score": 18
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 50,
-      "word_count_points": 46,
-      "keyword_bag_points": 62,
-      "content_quality_points": 133,
-      "authority_points": 66,
-      "final_rank_score": 387,
-      "authority_graph_points": 48
-    },
-    "search_index": {
-      "normalized_title": "block topia and the controlled reading crypto moonboys wiki",
-      "tokens": [
-        "block",
-        "topia",
-        "and",
-        "the",
-        "controlled",
-        "reading",
-        "crypto",
-        "moonboys",
-        "wiki"
-      ],
-      "keyword_bag": [
-        "block",
-        "topia",
-        "and",
-        "the",
-        "controlled",
-        "reading",
-        "crypto",
-        "moonboys",
-        "wiki",
-        "how",
-        "uses",
-        "covenant",
-        "to",
-        "justify",
-        "verified",
-        "order",
-        "disciplined",
-        "survival",
-        "first",
-        "witness",
-        "bible",
-        "graffiti",
-        "kings",
-        "gk",
-        "scripture",
-        "sacred",
-        "text",
-        "bitcoin",
-        "provenance",
-        "chain",
-        "aether",
-        "forty",
-        "paths",
-        "40",
-        "factions",
-        "hodl",
-        "wars",
-        "year",
-        "3008",
-        "2030",
-        "concord",
-        "no",
-        "single",
-        "keeper",
-        "lore",
-        "religion",
-        "religious",
-        "philosophy",
-        "ethics",
-        "moral",
-        "spirituality",
-        "faith",
-        "tradition",
-        "theology",
-        "belief",
-        "system",
-        "queen",
-        "sarah",
-        "p",
-        "fly",
-        "true",
-        "fork",
-        "ground",
-        "array",
-        "mira",
-        "memory",
-        "permission",
-        "cass",
-        "duty",
-        "ascension",
-        "caption"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 22,
-      "outbound_count": 100,
-      "existing_outbound_count": 7,
-      "suggested_outbound_count": 93,
-      "authority": 47.5
-    },
-    "brand": null
-  },
-  {
     "title": "How the Forty Practise the Same Covenant Differently",
     "desc": "Examples of how the same First Witness rituals change across different GK faction cultures.",
     "url": "/wiki/first-witness-faction-ritual-variations.html",
@@ -1675,7 +1675,7 @@
         "title": "first witness faction ritual variations"
       }
     ],
-    "rank_score": 377,
+    "rank_score": 387,
     "rank_signals": {
       "is_canonical": true,
       "alias_count": 1,
@@ -1702,9 +1702,9 @@
       "word_count_points": 50,
       "keyword_bag_points": 59,
       "content_quality_points": 135,
-      "authority_points": 53,
-      "final_rank_score": 377,
-      "authority_graph_points": 28
+      "authority_points": 63,
+      "final_rank_score": 387,
+      "authority_graph_points": 38
     },
     "search_index": {
       "normalized_title": "how the forty practise the same covenant differently crypto moonboys wiki",
@@ -1793,11 +1793,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 10,
+      "inbound_count": 15,
       "outbound_count": 89,
       "existing_outbound_count": 15,
       "suggested_outbound_count": 74,
-      "authority": 27.5
+      "authority": 37.5
     },
     "brand": null
   },
@@ -1848,7 +1848,7 @@
         "title": "first witness long transmission"
       }
     ],
-    "rank_score": 373,
+    "rank_score": 383,
     "rank_signals": {
       "is_canonical": true,
       "alias_count": 2,
@@ -1875,9 +1875,9 @@
       "word_count_points": 50,
       "keyword_bag_points": 57,
       "content_quality_points": 135,
-      "authority_points": 51,
-      "final_rank_score": 373,
-      "authority_graph_points": 30
+      "authority_points": 61,
+      "final_rank_score": 383,
+      "authority_graph_points": 40
     },
     "search_index": {
       "normalized_title": "the long transmission crypto moonboys wiki",
@@ -1968,11 +1968,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 13,
+      "inbound_count": 18,
       "outbound_count": 91,
       "existing_outbound_count": 7,
       "suggested_outbound_count": 84,
-      "authority": 29.5
+      "authority": 39.5
     },
     "brand": null
   },
@@ -2380,11 +2380,11 @@
       ]
     },
     "link_score": {
-      "inbound_count": 55,
+      "inbound_count": 60,
       "outbound_count": 109,
       "existing_outbound_count": 19,
       "suggested_outbound_count": 90,
-      "authority": 119.5
+      "authority": 129.5
     },
     "brand": null
   },
@@ -2419,7 +2419,7 @@
       "category": "core",
       "category_priority": 10,
       "has_description": true,
-      "article_word_count": 6997,
+      "article_word_count": 6992,
       "keyword_bag_size": 27,
       "heading_count": 44,
       "list_count": 1,
@@ -2740,11 +2740,11 @@
       "category": "core",
       "category_priority": 10,
       "has_description": true,
-      "article_word_count": 7624,
+      "article_word_count": 7605,
       "keyword_bag_size": 28,
       "heading_count": 47,
       "list_count": 1,
-      "internal_link_count": 22,
+      "internal_link_count": 23,
       "paragraph_count": 127,
       "section_count": 43,
       "lore_paragraph_count": 115,
@@ -4312,7 +4312,7 @@
       "category": "characters",
       "category_priority": 8,
       "has_description": true,
-      "article_word_count": 10042,
+      "article_word_count": 10046,
       "keyword_bag_size": 26,
       "heading_count": 37,
       "list_count": 2,
@@ -5464,7 +5464,7 @@
       "category": "core",
       "category_priority": 10,
       "has_description": true,
-      "article_word_count": 4908,
+      "article_word_count": 4894,
       "keyword_bag_size": 21,
       "heading_count": 29,
       "list_count": 2,
@@ -11772,6 +11772,112 @@
     "brand": null
   },
   {
+    "title": "The Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys",
+    "desc": "This volume enters the world through the Paint Rebellion, where a mark can carry a name, a loss and a refusal to disappear.",
+    "url": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
+    "tags": [
+      "eternal",
+      "promise",
+      "crypto",
+      "moonboy",
+      "bible",
+      "moonboys"
+    ],
+    "category": "core",
+    "aliases": [
+      {
+        "title": "Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys"
+      },
+      {
+        "title": "the crypto moonboy bible the eternal"
+      }
+    ],
+    "rank_score": 312,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 2,
+      "tag_count": 6,
+      "mention_count": 0,
+      "category": "core",
+      "category_priority": 10,
+      "has_description": true,
+      "article_word_count": 33136,
+      "keyword_bag_size": 25,
+      "heading_count": 53,
+      "list_count": 1,
+      "internal_link_count": 22,
+      "paragraph_count": 1712,
+      "section_count": 5,
+      "lore_paragraph_count": 1704,
+      "content_quality_score": 105,
+      "authority_score": 28
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 50,
+      "word_count_points": 50,
+      "keyword_bag_points": 25,
+      "content_quality_points": 117,
+      "authority_points": 40,
+      "final_rank_score": 312,
+      "authority_graph_points": 12
+    },
+    "search_index": {
+      "normalized_title": "the eternal promise the crypto moonboy bible crypto moonboys",
+      "tokens": [
+        "the",
+        "eternal",
+        "promise",
+        "the",
+        "crypto",
+        "moonboy",
+        "bible",
+        "crypto",
+        "moonboys"
+      ],
+      "keyword_bag": [
+        "the",
+        "eternal",
+        "promise",
+        "crypto",
+        "moonboy",
+        "bible",
+        "moonboys",
+        "this",
+        "volume",
+        "enters",
+        "world",
+        "through",
+        "paint",
+        "rebellion",
+        "where",
+        "a",
+        "mark",
+        "can",
+        "carry",
+        "name",
+        "loss",
+        "and",
+        "refusal",
+        "to",
+        "disappear",
+        "w5",
+        "txt",
+        "graffpunks",
+        "lore"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 1,
+      "outbound_count": 63,
+      "existing_outbound_count": 20,
+      "suggested_outbound_count": 43,
+      "authority": 12
+    },
+    "brand": null
+  },
+  {
     "title": "Mediation and Witness Circles",
     "desc": "How First Witness communities handle disputes before they become courts, factions or permanent enemies.",
     "url": "/wiki/first-witness-mediation-witness-circles.html",
@@ -12567,112 +12673,6 @@
       "existing_outbound_count": 19,
       "suggested_outbound_count": 45,
       "authority": 13.5
-    },
-    "brand": null
-  },
-  {
-    "title": "The Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys",
-    "desc": "This volume enters the world through the Paint Rebellion, where a mark can carry a name, a loss and a refusal to disappear.",
-    "url": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
-    "tags": [
-      "eternal",
-      "promise",
-      "crypto",
-      "moonboy",
-      "bible",
-      "moonboys"
-    ],
-    "category": "core",
-    "aliases": [
-      {
-        "title": "Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys"
-      },
-      {
-        "title": "the crypto moonboy bible the eternal"
-      }
-    ],
-    "rank_score": 308,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 2,
-      "tag_count": 6,
-      "mention_count": 0,
-      "category": "core",
-      "category_priority": 10,
-      "has_description": true,
-      "article_word_count": 33020,
-      "keyword_bag_size": 25,
-      "heading_count": 52,
-      "list_count": 1,
-      "internal_link_count": 15,
-      "paragraph_count": 1713,
-      "section_count": 5,
-      "lore_paragraph_count": 1705,
-      "content_quality_score": 105,
-      "authority_score": 28
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 50,
-      "word_count_points": 50,
-      "keyword_bag_points": 25,
-      "content_quality_points": 117,
-      "authority_points": 36,
-      "final_rank_score": 308,
-      "authority_graph_points": 8
-    },
-    "search_index": {
-      "normalized_title": "the eternal promise the crypto moonboy bible crypto moonboys",
-      "tokens": [
-        "the",
-        "eternal",
-        "promise",
-        "the",
-        "crypto",
-        "moonboy",
-        "bible",
-        "crypto",
-        "moonboys"
-      ],
-      "keyword_bag": [
-        "the",
-        "eternal",
-        "promise",
-        "crypto",
-        "moonboy",
-        "bible",
-        "moonboys",
-        "this",
-        "volume",
-        "enters",
-        "world",
-        "through",
-        "paint",
-        "rebellion",
-        "where",
-        "a",
-        "mark",
-        "can",
-        "carry",
-        "name",
-        "loss",
-        "and",
-        "refusal",
-        "to",
-        "disappear",
-        "w5",
-        "txt",
-        "graffpunks",
-        "lore"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 1,
-      "outbound_count": 57,
-      "existing_outbound_count": 12,
-      "suggested_outbound_count": 45,
-      "authority": 8
     },
     "brand": null
   },
@@ -15267,6 +15267,107 @@
     "brand": null
   },
   {
+    "title": "The Eternal Pulse: The War That Forged the Bloodline | Crypto Moonboys",
+    "desc": "The Eternal Pulse: The War That Forged the Bloodline. Read the full account and its wider context.",
+    "url": "/wiki/the-eternal-pulse-the-war-that-forged.html",
+    "tags": [
+      "eternal",
+      "pulse",
+      "war",
+      "that",
+      "forged",
+      "bloodline",
+      "crypto",
+      "moonboys"
+    ],
+    "category": "core",
+    "aliases": [
+      {
+        "title": "Eternal Pulse: The War That Forged the Bloodline | Crypto Moonboys"
+      },
+      {
+        "title": "the eternal pulse the war that forged"
+      }
+    ],
+    "rank_score": 301,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 2,
+      "tag_count": 8,
+      "mention_count": 0,
+      "category": "core",
+      "category_priority": 10,
+      "has_description": true,
+      "article_word_count": 25794,
+      "keyword_bag_size": 16,
+      "heading_count": 154,
+      "list_count": 1,
+      "internal_link_count": 22,
+      "paragraph_count": 528,
+      "section_count": 8,
+      "lore_paragraph_count": 520,
+      "content_quality_score": 101,
+      "authority_score": 28
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 50,
+      "word_count_points": 50,
+      "keyword_bag_points": 16,
+      "content_quality_points": 115,
+      "authority_points": 40,
+      "final_rank_score": 301,
+      "authority_graph_points": 12
+    },
+    "search_index": {
+      "normalized_title": "the eternal pulse the war that forged the bloodline crypto moonboys",
+      "tokens": [
+        "the",
+        "eternal",
+        "pulse",
+        "the",
+        "war",
+        "that",
+        "forged",
+        "the",
+        "bloodline",
+        "crypto",
+        "moonboys"
+      ],
+      "keyword_bag": [
+        "the",
+        "eternal",
+        "pulse",
+        "war",
+        "that",
+        "forged",
+        "bloodline",
+        "crypto",
+        "moonboys",
+        "read",
+        "full",
+        "account",
+        "and",
+        "its",
+        "wider",
+        "context",
+        "w25",
+        "txt",
+        "graffpunks",
+        "lore"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 1,
+      "outbound_count": 72,
+      "existing_outbound_count": 20,
+      "suggested_outbound_count": 52,
+      "authority": 12
+    },
+    "brand": null
+  },
+  {
     "title": "Diamond Hands",
     "desc": "Diamond Hands in HODL Wars: conviction, diamond-plate imagery, the Open Grip account and the difference between endurance and refusing to let go.",
     "url": "/wiki/diamond-hands.html",
@@ -17365,107 +17466,6 @@
       "existing_outbound_count": 14,
       "suggested_outbound_count": 37,
       "authority": 11
-    },
-    "brand": null
-  },
-  {
-    "title": "The Eternal Pulse: The War That Forged the Bloodline | Crypto Moonboys",
-    "desc": "The Eternal Pulse: The War That Forged the Bloodline. Read the full account and its wider context.",
-    "url": "/wiki/the-eternal-pulse-the-war-that-forged.html",
-    "tags": [
-      "eternal",
-      "pulse",
-      "war",
-      "that",
-      "forged",
-      "bloodline",
-      "crypto",
-      "moonboys"
-    ],
-    "category": "core",
-    "aliases": [
-      {
-        "title": "Eternal Pulse: The War That Forged the Bloodline | Crypto Moonboys"
-      },
-      {
-        "title": "the eternal pulse the war that forged"
-      }
-    ],
-    "rank_score": 297,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 2,
-      "tag_count": 8,
-      "mention_count": 0,
-      "category": "core",
-      "category_priority": 10,
-      "has_description": true,
-      "article_word_count": 25678,
-      "keyword_bag_size": 16,
-      "heading_count": 153,
-      "list_count": 1,
-      "internal_link_count": 15,
-      "paragraph_count": 529,
-      "section_count": 8,
-      "lore_paragraph_count": 521,
-      "content_quality_score": 101,
-      "authority_score": 28
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 50,
-      "word_count_points": 50,
-      "keyword_bag_points": 16,
-      "content_quality_points": 115,
-      "authority_points": 36,
-      "final_rank_score": 297,
-      "authority_graph_points": 8
-    },
-    "search_index": {
-      "normalized_title": "the eternal pulse the war that forged the bloodline crypto moonboys",
-      "tokens": [
-        "the",
-        "eternal",
-        "pulse",
-        "the",
-        "war",
-        "that",
-        "forged",
-        "the",
-        "bloodline",
-        "crypto",
-        "moonboys"
-      ],
-      "keyword_bag": [
-        "the",
-        "eternal",
-        "pulse",
-        "war",
-        "that",
-        "forged",
-        "bloodline",
-        "crypto",
-        "moonboys",
-        "read",
-        "full",
-        "account",
-        "and",
-        "its",
-        "wider",
-        "context",
-        "w25",
-        "txt",
-        "graffpunks",
-        "lore"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 1,
-      "outbound_count": 64,
-      "existing_outbound_count": 12,
-      "suggested_outbound_count": 52,
-      "authority": 8
     },
     "brand": null
   },
@@ -20107,6 +20107,115 @@
     "brand": null
   },
   {
+    "title": "The GKniftyHEADS Manifesto: An Early Warning | Crypto Moonboys",
+    "desc": "The manifesto asks its reader to look past a narrow account of crypto culture and recognise a longer creative undertaking.",
+    "url": "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
+    "tags": [
+      "gkniftyheads",
+      "manifesto",
+      "early",
+      "warning",
+      "crypto",
+      "moonboys"
+    ],
+    "category": "concepts",
+    "aliases": [
+      {
+        "title": "GKniftyHEADS Manifesto: An Early Warning | Crypto Moonboys"
+      },
+      {
+        "title": "the gkniftyheads manifesto this is your early warning"
+      }
+    ],
+    "rank_score": 293,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 2,
+      "tag_count": 6,
+      "mention_count": 0,
+      "category": "concepts",
+      "category_priority": 5,
+      "has_description": true,
+      "article_word_count": 3282,
+      "keyword_bag_size": 27,
+      "heading_count": 13,
+      "list_count": 1,
+      "internal_link_count": 22,
+      "paragraph_count": 80,
+      "section_count": 5,
+      "lore_paragraph_count": 72,
+      "content_quality_score": 105,
+      "authority_score": 28
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 25,
+      "word_count_points": 50,
+      "keyword_bag_points": 27,
+      "content_quality_points": 117,
+      "authority_points": 44,
+      "final_rank_score": 293,
+      "authority_graph_points": 16
+    },
+    "search_index": {
+      "normalized_title": "the gkniftyheads manifesto an early warning crypto moonboys",
+      "tokens": [
+        "the",
+        "gkniftyheads",
+        "manifesto",
+        "an",
+        "early",
+        "warning",
+        "crypto",
+        "moonboys"
+      ],
+      "keyword_bag": [
+        "the",
+        "gkniftyheads",
+        "manifesto",
+        "an",
+        "early",
+        "warning",
+        "crypto",
+        "moonboys",
+        "asks",
+        "its",
+        "reader",
+        "to",
+        "look",
+        "past",
+        "a",
+        "narrow",
+        "account",
+        "of",
+        "culture",
+        "and",
+        "recognise",
+        "longer",
+        "creative",
+        "undertaking",
+        "this",
+        "is",
+        "your",
+        "w87",
+        "txt",
+        "graffpunks",
+        "art",
+        "amp",
+        "creativity"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 3,
+      "outbound_count": 66,
+      "existing_outbound_count": 19,
+      "suggested_outbound_count": 47,
+      "authority": 15.5
+    },
+    "brand": null
+  },
+  {
     "title": "THE WHISPER CODEX: TALES OF THE DARKSIDE &amp; THE CONFORMAL PLAN | Crypto Moonboys",
     "desc": "The Whisper Codex makes knowledge dangerous before anyone draws a weapon.",
     "url": "/wiki/the-whisper-codex-tales-of-the-darkside.html",
@@ -21979,6 +22088,103 @@
     "brand": null
   },
   {
+    "title": "The GKniftyHEADS (The Immortal Architects) | Crypto Moonboys",
+    "desc": "The GKniftyHEADS’ older portrait imagines architects whose knowledge exceeds their ability to intervene.",
+    "url": "/wiki/the-gkniftyheads-the-immortal-architects.html",
+    "tags": [
+      "gkniftyheads",
+      "immortal",
+      "architects",
+      "crypto",
+      "moonboys"
+    ],
+    "category": "core",
+    "aliases": [
+      {
+        "title": "GKniftyHEADS (The Immortal Architects) | Crypto Moonboys"
+      },
+      {
+        "title": "gkniftyheads immortal architects crypto moonboys"
+      },
+      {
+        "title": "the gkniftyheads the immortal architects"
+      }
+    ],
+    "rank_score": 291,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 3,
+      "tag_count": 5,
+      "mention_count": 0,
+      "category": "core",
+      "category_priority": 10,
+      "has_description": true,
+      "article_word_count": 1486,
+      "keyword_bag_size": 16,
+      "heading_count": 8,
+      "list_count": 1,
+      "internal_link_count": 15,
+      "paragraph_count": 39,
+      "section_count": 5,
+      "lore_paragraph_count": 31,
+      "content_quality_score": 93,
+      "authority_score": 25
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 50,
+      "word_count_points": 50,
+      "keyword_bag_points": 16,
+      "content_quality_points": 107,
+      "authority_points": 38,
+      "final_rank_score": 291,
+      "authority_graph_points": 13
+    },
+    "search_index": {
+      "normalized_title": "the gkniftyheads the immortal architects crypto moonboys",
+      "tokens": [
+        "the",
+        "gkniftyheads",
+        "the",
+        "immortal",
+        "architects",
+        "crypto",
+        "moonboys"
+      ],
+      "keyword_bag": [
+        "the",
+        "gkniftyheads",
+        "immortal",
+        "architects",
+        "crypto",
+        "moonboys",
+        "older",
+        "portrait",
+        "imagines",
+        "whose",
+        "knowledge",
+        "exceeds",
+        "their",
+        "ability",
+        "to",
+        "intervene",
+        "w61",
+        "txt",
+        "graffpunks",
+        "lore"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 3,
+      "outbound_count": 40,
+      "existing_outbound_count": 13,
+      "suggested_outbound_count": 27,
+      "authority": 12.5
+    },
+    "brand": null
+  },
+  {
     "title": "Calendar, Feasts and Days of Remembrance",
     "desc": "The decentralised calendar of remembrance, release, maintenance and common meals that grew around the First Witness.",
     "url": "/wiki/first-witness-calendar-feasts-remembrance.html",
@@ -23539,115 +23745,6 @@
       "existing_outbound_count": 9,
       "suggested_outbound_count": 47,
       "authority": 14.5
-    },
-    "brand": null
-  },
-  {
-    "title": "The GKniftyHEADS Manifesto: An Early Warning | Crypto Moonboys",
-    "desc": "The manifesto asks its reader to look past a narrow account of crypto culture and recognise a longer creative undertaking.",
-    "url": "/wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
-    "tags": [
-      "gkniftyheads",
-      "manifesto",
-      "early",
-      "warning",
-      "crypto",
-      "moonboys"
-    ],
-    "category": "concepts",
-    "aliases": [
-      {
-        "title": "GKniftyHEADS Manifesto: An Early Warning | Crypto Moonboys"
-      },
-      {
-        "title": "the gkniftyheads manifesto this is your early warning"
-      }
-    ],
-    "rank_score": 289,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 2,
-      "tag_count": 6,
-      "mention_count": 0,
-      "category": "concepts",
-      "category_priority": 5,
-      "has_description": true,
-      "article_word_count": 3162,
-      "keyword_bag_size": 27,
-      "heading_count": 11,
-      "list_count": 1,
-      "internal_link_count": 15,
-      "paragraph_count": 81,
-      "section_count": 5,
-      "lore_paragraph_count": 73,
-      "content_quality_score": 105,
-      "authority_score": 28
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 25,
-      "word_count_points": 50,
-      "keyword_bag_points": 27,
-      "content_quality_points": 117,
-      "authority_points": 40,
-      "final_rank_score": 289,
-      "authority_graph_points": 12
-    },
-    "search_index": {
-      "normalized_title": "the gkniftyheads manifesto an early warning crypto moonboys",
-      "tokens": [
-        "the",
-        "gkniftyheads",
-        "manifesto",
-        "an",
-        "early",
-        "warning",
-        "crypto",
-        "moonboys"
-      ],
-      "keyword_bag": [
-        "the",
-        "gkniftyheads",
-        "manifesto",
-        "an",
-        "early",
-        "warning",
-        "crypto",
-        "moonboys",
-        "asks",
-        "its",
-        "reader",
-        "to",
-        "look",
-        "past",
-        "a",
-        "narrow",
-        "account",
-        "of",
-        "culture",
-        "and",
-        "recognise",
-        "longer",
-        "creative",
-        "undertaking",
-        "this",
-        "is",
-        "your",
-        "w87",
-        "txt",
-        "graffpunks",
-        "art",
-        "amp",
-        "creativity"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 3,
-      "outbound_count": 59,
-      "existing_outbound_count": 11,
-      "suggested_outbound_count": 48,
-      "authority": 11.5
     },
     "brand": null
   },
@@ -25358,6 +25455,102 @@
       "existing_outbound_count": 8,
       "suggested_outbound_count": 22,
       "authority": 6
+    },
+    "brand": null
+  },
+  {
+    "title": "ALFIE “THE BITCOIN KID” BLAZE | Crypto Moonboys",
+    "desc": "Alfie Blaze’s significance extends beyond the spectacle of an escapee becoming a war leader.",
+    "url": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
+    "tags": [
+      "alfie",
+      "bitcoin",
+      "kid",
+      "blaze",
+      "crypto",
+      "moonboys"
+    ],
+    "category": "core",
+    "aliases": [
+      {
+        "title": "alfie the bitcoin kid blaze reading"
+      }
+    ],
+    "rank_score": 286,
+    "rank_signals": {
+      "is_canonical": true,
+      "alias_count": 1,
+      "tag_count": 6,
+      "mention_count": 0,
+      "category": "core",
+      "category_priority": 10,
+      "has_description": true,
+      "article_word_count": 1934,
+      "keyword_bag_size": 20,
+      "heading_count": 24,
+      "list_count": 1,
+      "internal_link_count": 16,
+      "paragraph_count": 33,
+      "section_count": 5,
+      "lore_paragraph_count": 25,
+      "content_quality_score": 93,
+      "authority_score": 25
+    },
+    "rank_diagnostics": {
+      "canonical_points": 20,
+      "description_points": 10,
+      "category_points": 50,
+      "word_count_points": 50,
+      "keyword_bag_points": 20,
+      "content_quality_points": 102,
+      "authority_points": 34,
+      "final_rank_score": 286,
+      "authority_graph_points": 9
+    },
+    "search_index": {
+      "normalized_title": "alfie the bitcoin kid blaze crypto moonboys",
+      "tokens": [
+        "alfie",
+        "the",
+        "bitcoin",
+        "kid",
+        "blaze",
+        "crypto",
+        "moonboys"
+      ],
+      "keyword_bag": [
+        "alfie",
+        "the",
+        "bitcoin",
+        "kid",
+        "blaze",
+        "crypto",
+        "moonboys",
+        "s",
+        "significance",
+        "extends",
+        "beyond",
+        "spectacle",
+        "of",
+        "an",
+        "escapee",
+        "becoming",
+        "a",
+        "war",
+        "leader",
+        "reading",
+        "w18",
+        "txt",
+        "graffpunks",
+        "lore"
+      ]
+    },
+    "link_score": {
+      "inbound_count": 1,
+      "outbound_count": 63,
+      "existing_outbound_count": 14,
+      "suggested_outbound_count": 49,
+      "authority": 9
     },
     "brand": null
   },
@@ -27445,103 +27638,6 @@
       "existing_outbound_count": 5,
       "suggested_outbound_count": 82,
       "authority": 10.5
-    },
-    "brand": null
-  },
-  {
-    "title": "The GKniftyHEADS (The Immortal Architects) | Crypto Moonboys",
-    "desc": "The GKniftyHEADS’ older portrait imagines architects whose knowledge exceeds their ability to intervene.",
-    "url": "/wiki/the-gkniftyheads-the-immortal-architects.html",
-    "tags": [
-      "gkniftyheads",
-      "immortal",
-      "architects",
-      "crypto",
-      "moonboys"
-    ],
-    "category": "core",
-    "aliases": [
-      {
-        "title": "GKniftyHEADS (The Immortal Architects) | Crypto Moonboys"
-      },
-      {
-        "title": "gkniftyheads immortal architects crypto moonboys"
-      },
-      {
-        "title": "the gkniftyheads the immortal architects"
-      }
-    ],
-    "rank_score": 283,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 3,
-      "tag_count": 5,
-      "mention_count": 0,
-      "category": "core",
-      "category_priority": 10,
-      "has_description": true,
-      "article_word_count": 1370,
-      "keyword_bag_size": 16,
-      "heading_count": 7,
-      "list_count": 1,
-      "internal_link_count": 8,
-      "paragraph_count": 40,
-      "section_count": 5,
-      "lore_paragraph_count": 32,
-      "content_quality_score": 93,
-      "authority_score": 21
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 50,
-      "word_count_points": 50,
-      "keyword_bag_points": 16,
-      "content_quality_points": 107,
-      "authority_points": 30,
-      "final_rank_score": 283,
-      "authority_graph_points": 9
-    },
-    "search_index": {
-      "normalized_title": "the gkniftyheads the immortal architects crypto moonboys",
-      "tokens": [
-        "the",
-        "gkniftyheads",
-        "the",
-        "immortal",
-        "architects",
-        "crypto",
-        "moonboys"
-      ],
-      "keyword_bag": [
-        "the",
-        "gkniftyheads",
-        "immortal",
-        "architects",
-        "crypto",
-        "moonboys",
-        "older",
-        "portrait",
-        "imagines",
-        "whose",
-        "knowledge",
-        "exceeds",
-        "their",
-        "ability",
-        "to",
-        "intervene",
-        "w61",
-        "txt",
-        "graffpunks",
-        "lore"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 3,
-      "outbound_count": 32,
-      "existing_outbound_count": 5,
-      "suggested_outbound_count": 27,
-      "authority": 8.5
     },
     "brand": null
   },
@@ -30186,102 +30282,6 @@
       "existing_outbound_count": 5,
       "suggested_outbound_count": 30,
       "authority": 4.5
-    },
-    "brand": null
-  },
-  {
-    "title": "ALFIE “THE BITCOIN KID” BLAZE | Crypto Moonboys",
-    "desc": "Alfie Blaze’s significance extends beyond the spectacle of an escapee becoming a war leader.",
-    "url": "/wiki/alfie-the-bitcoin-kid-blaze-reading.html",
-    "tags": [
-      "alfie",
-      "bitcoin",
-      "kid",
-      "blaze",
-      "crypto",
-      "moonboys"
-    ],
-    "category": "core",
-    "aliases": [
-      {
-        "title": "alfie the bitcoin kid blaze reading"
-      }
-    ],
-    "rank_score": 278,
-    "rank_signals": {
-      "is_canonical": true,
-      "alias_count": 1,
-      "tag_count": 6,
-      "mention_count": 0,
-      "category": "core",
-      "category_priority": 10,
-      "has_description": true,
-      "article_word_count": 1752,
-      "keyword_bag_size": 20,
-      "heading_count": 23,
-      "list_count": 1,
-      "internal_link_count": 8,
-      "paragraph_count": 33,
-      "section_count": 5,
-      "lore_paragraph_count": 25,
-      "content_quality_score": 93,
-      "authority_score": 21
-    },
-    "rank_diagnostics": {
-      "canonical_points": 20,
-      "description_points": 10,
-      "category_points": 50,
-      "word_count_points": 50,
-      "keyword_bag_points": 20,
-      "content_quality_points": 102,
-      "authority_points": 26,
-      "final_rank_score": 278,
-      "authority_graph_points": 5
-    },
-    "search_index": {
-      "normalized_title": "alfie the bitcoin kid blaze crypto moonboys",
-      "tokens": [
-        "alfie",
-        "the",
-        "bitcoin",
-        "kid",
-        "blaze",
-        "crypto",
-        "moonboys"
-      ],
-      "keyword_bag": [
-        "alfie",
-        "the",
-        "bitcoin",
-        "kid",
-        "blaze",
-        "crypto",
-        "moonboys",
-        "s",
-        "significance",
-        "extends",
-        "beyond",
-        "spectacle",
-        "of",
-        "an",
-        "escapee",
-        "becoming",
-        "a",
-        "war",
-        "leader",
-        "reading",
-        "w18",
-        "txt",
-        "graffpunks",
-        "lore"
-      ]
-    },
-    "link_score": {
-      "inbound_count": 1,
-      "outbound_count": 57,
-      "existing_outbound_count": 6,
-      "suggested_outbound_count": 51,
-      "authority": 5
     },
     "brand": null
   },

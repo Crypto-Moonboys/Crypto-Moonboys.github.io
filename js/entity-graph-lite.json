@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T23:11:18.913Z",
-  "verified_at": "2026-11-30T23:11:18.913Z",
+  "generated_at": "2026-11-30T23:25:24.254Z",
+  "verified_at": "2026-11-30T23:25:24.254Z",
   "lite": true,
   "nodes": [
     {
@@ -52,6 +52,14 @@
       "authority_score": 25
     },
     {
+      "id": "/wiki/first-witness-block-topia-reading.html",
+      "title": "Block Topia and the Controlled Reading",
+      "url": "/wiki/first-witness-block-topia-reading.html",
+      "category": "core",
+      "rank_score": 389,
+      "authority_score": 18
+    },
+    {
       "id": "/wiki/first-witness-source-register.html",
       "title": "First Witness Source Register",
       "url": "/wiki/first-witness-source-register.html",
@@ -68,19 +76,11 @@
       "authority_score": 14
     },
     {
-      "id": "/wiki/first-witness-block-topia-reading.html",
-      "title": "Block Topia and the Controlled Reading",
-      "url": "/wiki/first-witness-block-topia-reading.html",
-      "category": "core",
-      "rank_score": 387,
-      "authority_score": 18
-    },
-    {
       "id": "/wiki/first-witness-faction-ritual-variations.html",
       "title": "How the Forty Practise the Same Covenant Differently",
       "url": "/wiki/first-witness-faction-ritual-variations.html",
       "category": "core",
-      "rank_score": 377,
+      "rank_score": 387,
       "authority_score": 25
     },
     {
@@ -88,7 +88,7 @@
       "title": "The Long Transmission",
       "url": "/wiki/first-witness-long-transmission.html",
       "category": "core",
-      "rank_score": 373,
+      "rank_score": 383,
       "authority_score": 21
     },
     {
@@ -588,20 +588,20 @@
       "authority_score": 24
     },
     {
+      "id": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
+      "title": "The Eternal Promise: The Crypto Moonboy Bible | Crypto Moonboys",
+      "url": "/wiki/the-crypto-moonboy-bible-the-eternal.html",
+      "category": "core",
+      "rank_score": 312,
+      "authority_score": 28
+    },
+    {
       "id": "/wiki/first-witness-mediation-witness-circles.html",
       "title": "Mediation and Witness Circles",
       "url": "/wiki/first-witness-mediation-witness-circles.html",
       "category": "core",
       "rank_score": 311,
       "authority_score": 14
-    },
-    {
-      "id": "/wiki/first-witness-glossary.html",
-      "title": "First Witness Glossary",
-      "url": "/wiki/first-witness-glossary.html",
-      "category": "core",
-      "rank_score": 310,
-      "authority_score": 18
     }
   ],
   "edges": [
@@ -614,18 +614,18 @@
     {
       "source": "/wiki/first-witness-master-chronology.html",
       "target": "/wiki/the-first-witness.html",
-      "score": 387,
-      "weight": 1
-    },
-    {
-      "source": "/wiki/first-witness-source-register.html",
-      "target": "/wiki/first-witness-master-chronology.html",
-      "score": 387,
+      "score": 388,
       "weight": 1
     },
     {
       "source": "/wiki/first-witness-source-register.html",
       "target": "/wiki/the-first-witness.html",
+      "score": 388,
+      "weight": 1
+    },
+    {
+      "source": "/wiki/first-witness-source-register.html",
+      "target": "/wiki/first-witness-master-chronology.html",
       "score": 387,
       "weight": 1
     },
@@ -660,9 +660,9 @@
       "weight": 1
     },
     {
-      "source": "/wiki/first-witness-glossary.html",
+      "source": "/wiki/first-witness-book-1-the-first-witness.html",
       "target": "/wiki/first-witness-faction-commentaries.html",
-      "score": 339,
+      "score": 336,
       "weight": 1
     },
     {
@@ -672,15 +672,15 @@
       "weight": 1
     },
     {
-      "source": "/wiki/first-witness-glossary.html",
+      "source": "/wiki/first-witness-parables.html",
       "target": "/wiki/first-witness-life-readings.html",
       "score": 333,
       "weight": 1
     },
     {
-      "source": "/wiki/first-witness-parables.html",
+      "source": "/wiki/first-witness-bitcoin-witness.html",
       "target": "/wiki/first-witness-life-readings.html",
-      "score": 333,
+      "score": 328,
       "weight": 1
     },
     {
@@ -864,14 +864,14 @@
       "weight": 1
     },
     {
-      "source": "/wiki/block-topia.html",
-      "target": "/wiki/null-the-prophet.html",
-      "score": 97,
-      "weight": 0.97
-    },
-    {
       "source": "/wiki/genesis-kernel.html",
       "target": "/wiki/sacred-chain.html",
+      "score": 98,
+      "weight": 0.98
+    },
+    {
+      "source": "/wiki/block-topia.html",
+      "target": "/wiki/null-the-prophet.html",
       "score": 97,
       "weight": 0.97
     },

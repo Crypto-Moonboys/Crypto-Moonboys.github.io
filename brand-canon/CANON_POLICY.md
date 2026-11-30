@@ -14,6 +14,16 @@ language treating W81 as disposable inspiration, forbidding all retcons, or
 permanently freezing the six unnamed positions. Dated ledgers retain evidence
 of earlier decisions; they do not overrule a later explicit GK decision.
 
+## Pre-live public lore presentation — GK direction, 30 November 2026
+
+GK directs that pre-live lore fixes read as coherent finished fiction. Apply the
+approved continuity directly in public articles and reading editions. Keep
+correction notices, superseded dates and approval history in the editorial
+decision/progress records instead of reader-facing callouts. Preserve immutable
+W81 source bytes as evidence, and record precise replacements when revising
+published editions. This does not authorise new chronology, unrelated retcons,
+changes to real-world documentary claims or a production release.
+
 ## Two authorities
 
 Fiction: W81 / RAW CANNON's 94 texts are foundational truth. Read the relevant
