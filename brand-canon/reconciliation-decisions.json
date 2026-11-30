@@ -5129,7 +5129,340 @@
           "reason": "Replace only the retired GitHub Pages host with the production canonical host."
         }
       ]
+    },
+    {
+      "id": "GK-20261130-DATAPOCALYPSE-2889",
+      "status": "implemented",
+      "sources": [
+        "GK direct user approval, 30 November 2026",
+        "w61.txt",
+        "w25.txt",
+        "w70.txt",
+        "wiki/first-witness-master-chronology.html",
+        "wiki/first-witness-concordance.html",
+        "W5.txt",
+        "w87.txt"
+      ],
+      "old": "The Architects and related historical accounts use 2789 for a Datapocalypse described after the locked 2880 Triple Fork; current owning pages flag the sequence as unresolved.",
+      "new": "The Great Datapocalypse occurs in 2889, nine years after the 2880 World Chain Triple Fork: a devastating data-and-memory collapse within the ongoing Great Unravelling. It is not another Triple Fork or universe reset. The by-2900 city-loss measure, by-2930 secure regions and main saga 3008 remain unchanged. Original source readings retain their wording; the explicit approved chronology supersedes their older Datapocalypse date. No Kernel origin, exact Self-Fork year, personal biography or Final Fork outcome is newly settled.",
+      "reason": "Implement GK’s explicit acceptance of the proposed 2889 date and repair dependent current-canon explanations together. This later approval supersedes only the earlier unresolved 2789 Datapocalypse date dispositions; it does not rewrite historical source artifacts or unrelated Alfie 2789 claims. External blog edits remain with GK.",
+      "approval": {
+        "date": "2026-11-30",
+        "url": "https://cryptomoonboys.com/wiki/first-witness-master-chronology.html#datapocalypse-date",
+        "source_type": "direct-user-instruction",
+        "source_note": "The current conversation supplies GK’s approval; this URL is the implementing chronology, not a public approval comment. GK approved the preceding recommendation to adopt 2889 for the Datapocalypse, nine years after the 2880 Triple Fork, and will edit external blog pages separately.",
+        "quote": "yes agree, fix site cannon and ill edit blog pages after"
+      },
+      "affected_paths": [
+        "wiki/first-witness-master-chronology.html",
+        "wiki/first-witness-concordance.html",
+        "wiki/crypto-moonboys.html",
+        "wiki/gkniftyheads.html",
+        "wiki/genesis-kernel.html",
+        "wiki/triple-fork-event.html",
+        "wiki/elder-codex-7.html",
+        "wiki/the-ducky-boys.html",
+        "wiki/the-evm-punks.html",
+        "wiki/the-rugpull-miners.html",
+        "wiki/block-topia.html",
+        "brand-canon/story-bibles/gk-master-canon.md",
+        "brand-canon/README.md",
+        "brand-canon/canon-locks.json",
+        "wiki/bibles/block-topia.json",
+        "brand-canon/reconciliation-decisions.json",
+        "wiki/the-gkniftyheads-the-immortal-architects.html",
+        "wiki/the-eternal-pulse-the-war-that-forged.html",
+        "wiki/the-crypto-moonboy-bible-the-eternal.html",
+        "wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html"
+      ],
+      "paragraph_changes": [
+        {
+          "old_sha256": "sha256:a357e0cf66fec8215ffaea3bb4878bc78138107852720b78d852c707d6943f22",
+          "new_sha256": "sha256:b7d2b9d4cae27f7d6abe1b5528603319bd479f49a43abe056f70db0b86696673",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:f1d22a43572b68361794e01aa952c202439a07188054a68de2598afc6fc56a52",
+          "new_sha256": "sha256:4e59de1b81c7eb3846071e8a3795bebfbeb6abdfe2066447571078d48f7f5c2c",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:b9efb8b853ce7910e116bce13ce5e7fbb942ea91518c231f1f6e1774e66504b9",
+          "new_sha256": "sha256:90fdc78e95047a6bd53a9d42f92dcd47fe38d55c8d1c7158306b65e08b99994e",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:6aa6dfbdfc885789cee93d55cb0af158d424c74dc272c6614a9b3790a0e0b36d",
+          "new_sha256": "sha256:b6eca0368d289f3ed0708ab9d4f9aad8ee945f7fa096a5220330c530d7d7a084",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:ad0c25f47eb263de8be64557fe90eeecf8b95ee53d1b51a8c33a14360481978c",
+          "new_sha256": "sha256:897398ecfbed1231f2524380ae2c885059618f22ffdd2eee777e272ef4a162c3",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:d6b44a140e6defc09b34cbdd6bf3a117f3d4edb9492eb967290fb0a4281d03b9",
+          "new_sha256": "sha256:feb300e5f3a97565ba7567cd153e6853eb28d6a10b966644bc63e101067bf3c9",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:4c0563e2d1e685f105a11268cf03d94a1bfdb0592fbbdf9591d82c6bccb1a7c3",
+          "new_sha256": "sha256:5b915cc9aa536b823ed359b53bd636b4d53548f34a2b93dfb5d3161277279a9e",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:e4b155dfd6ae94cf8f1fb292bb04d8850231e23ae16943f44b84cdf08ad61640",
+          "new_sha256": "sha256:8ba5a0a0b54474044d86cb007b8179833a7bcf88c1489036deab2fe293954b82",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:e1b60c46a7bf1ec10e62fada507befd6ee32b7b3833dc09baf89334abfa2119f",
+          "new_sha256": "sha256:329b137cd4fa084811657f77a9adfaf4279eaa6a018d75efc00b371ab3d632a8",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:6252fa900e888934025f221cdba2c8cb0449e6d06d445b5a909aca48c2926714",
+          "new_sha256": "sha256:4a5555d8c3c20469bb732fec950606550dcf36d73547fab4f9324efa1a2fab3a",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:70776360ad9d2a2ddf1ddd9f08ec5cf5e649e61f9963d719df208c582f1687fe",
+          "new_sha256": "sha256:46f2be0fd597b652ea91cadc8246aaad3d1b4d557cf5beef4acdd4ee0edc1e2f",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        },
+        {
+          "old_sha256": "sha256:3a304dae767cbcf408761c450d10132f298424532be5bfddc0c0934f5ab3a0cc",
+          "new_sha256": "sha256:7d6982bb8cd09c51e79fc4d06397c2021088452018b24703eb950013d01ce623",
+          "reason": "GK approved the 2889 Datapocalypse date on 30 November 2026. Replace the previous chronological wording while retaining the paragraph’s other historical and character limits."
+        }
+      ]
+    },
+    {
+      "id": "GK-20261130-DATAPOCALYPSE-2889-ANCHOR-LOCK",
+      "status": "approved",
+      "lock_field": "anchors",
+      "sources": [
+        "GK direct user approval, 30 November 2026",
+        "decision:GK-20261130-DATAPOCALYPSE-2889"
+      ],
+      "old": {
+        "great_concord": 2030,
+        "sacred_fork": "later, undated",
+        "world_chain_triple_fork": 2880,
+        "secure_regions": "fewer than twelve by 2930",
+        "main_saga": 3008,
+        "final_fork": "unresolved in public Year 3008; editorial intent approved",
+        "major_city_loss": "over 75% by 2900",
+        "sam_upload": 2036,
+        "sam_council": 2039,
+        "sam_reset": 2040,
+        "sam_bridge": 2041,
+        "sam_disappearance": 2042,
+        "sam_climax": 2045
+      },
+      "new": {
+        "great_concord": 2030,
+        "sacred_fork": "later, undated",
+        "world_chain_triple_fork": 2880,
+        "secure_regions": "fewer than twelve by 2930",
+        "main_saga": 3008,
+        "final_fork": "unresolved in public Year 3008; editorial intent approved",
+        "major_city_loss": "over 75% by 2900",
+        "sam_upload": 2036,
+        "sam_council": 2039,
+        "sam_reset": 2040,
+        "sam_bridge": 2041,
+        "sam_disappearance": 2042,
+        "sam_climax": 2045,
+        "great_datapocalypse": 2889
+      },
+      "reason": "Record the explicitly approved 2889 Datapocalypse anchor while preserving every existing historical anchor.",
+      "approval": {
+        "date": "2026-11-30",
+        "url": "https://cryptomoonboys.com/wiki/first-witness-master-chronology.html#datapocalypse-date",
+        "source_type": "direct-user-instruction",
+        "source_note": "The current conversation supplies GK’s approval; this URL is the implementing chronology, not a public approval comment. GK approved the preceding recommendation to adopt 2889 for the Datapocalypse, nine years after the 2880 Triple Fork, and will edit external blog pages separately.",
+        "quote": "yes agree, fix site cannon and ill edit blog pages after"
+      },
+      "affected_paths": [
+        "brand-canon/canon-locks.json",
+        "wiki/first-witness-master-chronology.html"
+      ]
+    },
+    {
+      "id": "GK-20261130-DATAPOCALYPSE-2889-PUBLIC-LORE",
+      "status": "implemented",
+      "sources": [
+        "GK direct user instruction, 30 November 2026",
+        "decision:GK-20261130-DATAPOCALYPSE-2889",
+        "w61.txt",
+        "w25.txt",
+        "W5.txt",
+        "w87.txt",
+        "W18.txt"
+      ],
+      "old": "The initial 2889 implementation left public approval/correction notices and retained the older Datapocalypse year in published source readings.",
+      "new": "Public pre-live lore consistently presents the Great Datapocalypse in 2889 as established history, nine years after the 2880 Triple Fork. Remove correction banners, superseded-date explanations and approval-history text from reader-facing lore; align the Datapocalypse references inside the reading editions themselves. The immutable W81 archive and editorial ledger retain provenance. Unrelated Alfie breach/service dates, narrator disputes and future-story claims are not newly settled.",
+      "reason": "GK explicitly rejected public edit notices while building and fixing beta lore before launch. Implement that presentation instruction directly without shortening the stories, weakening preservation checks or changing historical anchor values.",
+      "approval": {
+        "date": "2026-11-30",
+        "url": "https://cryptomoonboys.com/wiki/first-witness-master-chronology.html#datapocalypse-date",
+        "source_type": "direct-user-instruction",
+        "source_note": "Approval is from the current conversation. The URL is the implementing page, not a public approval comment. This supersedes the earlier presentation choice to retain old Datapocalypse dates with visible correction notes in public reading editions.",
+        "quote": "DONT LEAVE EDITS, MAKE IT ALL LOOK CORRECT NOT A FIX, YES ITS A FIX BUT NOT A PUBLIC ONE, ITS ALL NEW BETA LORE NO ONE HERE INGAGED YET, WE BUILDING FIXING BUGS BEFORE LIVE."
+      },
+      "affected_paths": [
+        "wiki/first-witness-master-chronology.html",
+        "wiki/first-witness-concordance.html",
+        "wiki/crypto-moonboys.html",
+        "wiki/gkniftyheads.html",
+        "wiki/genesis-kernel.html",
+        "wiki/triple-fork-event.html",
+        "wiki/elder-codex-7.html",
+        "wiki/the-gkniftyheads-the-immortal-architects.html",
+        "wiki/the-eternal-pulse-the-war-that-forged.html",
+        "wiki/the-crypto-moonboy-bible-the-eternal.html",
+        "wiki/the-gkniftyheads-manifesto-this-is-your-early-warning.html",
+        "wiki/alfie-the-bitcoin-kid-blaze-reading.html",
+        "wiki/bibles/block-topia.json",
+        "brand-canon/README.md",
+        "brand-canon/CANON_POLICY.md",
+        "brand-canon/reconciliation-decisions.json"
+      ],
+      "paragraph_changes": [
+        {
+          "old_sha256": "sha256:ae30e26522a1a2fbafa313a99a147846d01b10fc7c9b3f54973a49233ad279c7",
+          "new_sha256": "sha256:3a208fd671611fb12bc3258b6b8868032b6648503674a02f47ceef00b72955d0",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:b1ceced53cc2a706dd633ce6a8c6f25bf14cfbefeceb141af307719059965af9",
+          "new_sha256": "sha256:7f89684c3c7bc158a20d64b54a3f254009bc84e6dee85aa42157b3e8c9f21b91",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:b6eca0368d289f3ed0708ab9d4f9aad8ee945f7fa096a5220330c530d7d7a084",
+          "new_sha256": "sha256:4c94d94b5c89e1efd655d501a7b389dd04409ac17d1eb983c3d898da4aeaefb8",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:897398ecfbed1231f2524380ae2c885059618f22ffdd2eee777e272ef4a162c3",
+          "new_sha256": "sha256:dc3befb6b1bffb9a18001af32d5f8fafefe5bd49375be7ce22a611a4e68d9dbe",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:5b915cc9aa536b823ed359b53bd636b4d53548f34a2b93dfb5d3161277279a9e",
+          "new_sha256": "sha256:c613b24ac33d950c50090164ab4eb694c7c88effdfc158a4d91d1478352b6fd1",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:8ba5a0a0b54474044d86cb007b8179833a7bcf88c1489036deab2fe293954b82",
+          "new_sha256": "sha256:bbee2a834fa34ab11b9ceeeaf15c11a7092322624f18ac5134337930f8579e88",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:fd6bde0547a60eaf3c2e23bd5b0f439f33f8602054d0f75815be30e518727737",
+          "new_sha256": "sha256:558f0d1e742507f0e940f8f2ca6300e565ccf54ce000f3ddb6fcdee0a314e512",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:76d1b1327b661100c91870db8cbad4011271da3d2235cff5089a8fdea2321026",
+          "new_sha256": "sha256:809e5a1d517e43cc8dd43e0715736d9ef6919c96da5b0f26a708c2b2c155127f",
+          "reason": "GK directs removal of the public correction notice. Its 2889 chronology now appears directly in the revised narrative instead of an editorial aside."
+        },
+        {
+          "old_sha256": "sha256:2131485f32f9bebd74ebb0dd67700ed0098fb4f5e4f264814623123a8e88a6b9",
+          "new_sha256": "sha256:809e5a1d517e43cc8dd43e0715736d9ef6919c96da5b0f26a708c2b2c155127f",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:76d1b1327b661100c91870db8cbad4011271da3d2235cff5089a8fdea2321026",
+          "new_sha256": "sha256:774f2ad25c110f8f679ae72c35a66ee9726684ee4b1a92e4b0edd01e6aa31878",
+          "reason": "GK directs removal of the public correction notice. Its 2889 chronology now appears directly in the revised narrative instead of an editorial aside."
+        },
+        {
+          "old_sha256": "sha256:1947554579efdf680128d06e46c9b977ac5a162525e4f61f28a3fc04626351ed",
+          "new_sha256": "sha256:ddbbcc74ff15bd42511bb1708119b982cceda1e121e5930ecfa449f5e35321ef",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:78c13ccc1ca0692fd35ca969068ed9a79c3910bf0b66c36855bca1be9be7e806",
+          "new_sha256": "sha256:5061d7a3894d4cc5ff8b3ca4df34d60838bd8f46d48007b96dd51c525250b8fb",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:46bdf26b2157068f020d5482f3f478e54d07abfaf778f3bcbb77b716851051fe",
+          "new_sha256": "sha256:774f2ad25c110f8f679ae72c35a66ee9726684ee4b1a92e4b0edd01e6aa31878",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:1ea7a0acee17db4fa193a9cc6c6672d0068c1348b3be96dd4289c52006c37f1c",
+          "new_sha256": "sha256:8a930df3f71a9a4155844a42dc99b2bcd60b3a48004fd175381bea5b1262b18d",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:363b52c300b352046e77515317c6257957696f68d314b4f4d2ec525369261e64",
+          "new_sha256": "sha256:ac331c8e9c1287578c8f0761cdeccace7df6943f87db8260b0d96d6ebf3f1611",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:76d1b1327b661100c91870db8cbad4011271da3d2235cff5089a8fdea2321026",
+          "new_sha256": "sha256:5ce0e333d3f489830fec742b7499e32674b2bde265d18933dbd92f3cbcf8e0f8",
+          "reason": "GK directs removal of the public correction notice. Its 2889 chronology now appears directly in the revised narrative instead of an editorial aside."
+        },
+        {
+          "old_sha256": "sha256:ca1541b40a0bde9067a14fdbb388180439b50fe54e1e45653fda183c22eefa26",
+          "new_sha256": "sha256:d5a2cf6eeac3f0bde0b54431233357159d7172a080cb354b60b96701c4b6ce49",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:868f715de7b73bf1766e020837c59b76623a6bfb0aaf83797a3645b0b2bb49e3",
+          "new_sha256": "sha256:5ce0e333d3f489830fec742b7499e32674b2bde265d18933dbd92f3cbcf8e0f8",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:76d1b1327b661100c91870db8cbad4011271da3d2235cff5089a8fdea2321026",
+          "new_sha256": "sha256:d4492da91f50ba4d0cc010e85a95d91e293179ef305c266b550f71f633d2ed81",
+          "reason": "GK directs removal of the public correction notice. Its 2889 chronology now appears directly in the revised narrative instead of an editorial aside."
+        },
+        {
+          "old_sha256": "sha256:d1b614b4c8b03eac315272ad4f8ece884f6e70020e6fe3e3f2d9e12de6f43a92",
+          "new_sha256": "sha256:d4492da91f50ba4d0cc010e85a95d91e293179ef305c266b550f71f633d2ed81",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:bec0e8e76a4971cb176f6c14887bdf3c4c7132e48b3e4ae44503b69b6ac4a258",
+          "new_sha256": "sha256:3746486844497af333eee671d483e4c63bedbba64e9d96c88b75a06b3aa9e5c4",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:51cf55dea49437e0d91faa8c640cfbd6f455fc20872e92947c7581187c110bfc",
+          "new_sha256": "sha256:f20c6f36767fe85439581366a9dbd8bd59ec6c46716461dabd9c50f7d49087aa",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits."
+        },
+        {
+          "old_sha256": "sha256:6aa6dfbdfc885789cee93d55cb0af158d424c74dc272c6614a9b3790a0e0b36d",
+          "new_sha256": "sha256:4c94d94b5c89e1efd655d501a7b389dd04409ac17d1eb983c3d898da4aeaefb8",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits. This extends an earlier preserved-prose replacement receipt."
+        },
+        {
+          "old_sha256": "sha256:ad0c25f47eb263de8be64557fe90eeecf8b95ee53d1b51a8c33a14360481978c",
+          "new_sha256": "sha256:dc3befb6b1bffb9a18001af32d5f8fafefe5bd49375be7ce22a611a4e68d9dbe",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits. This extends an earlier preserved-prose replacement receipt."
+        },
+        {
+          "old_sha256": "sha256:4c0563e2d1e685f105a11268cf03d94a1bfdb0592fbbdf9591d82c6bccb1a7c3",
+          "new_sha256": "sha256:c613b24ac33d950c50090164ab4eb694c7c88effdfc158a4d91d1478352b6fd1",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits. This extends an earlier preserved-prose replacement receipt."
+        },
+        {
+          "old_sha256": "sha256:e4b155dfd6ae94cf8f1fb292bb04d8850231e23ae16943f44b84cdf08ad61640",
+          "new_sha256": "sha256:bbee2a834fa34ab11b9ceeeaf15c11a7092322624f18ac5134337930f8579e88",
+          "reason": "GK directs coherent pre-live lore without public repair commentary. Present the approved 2889 event directly, retaining all unrelated story substance and limits. This extends an earlier preserved-prose replacement receipt."
+        }
+      ]
     }
   ],
-  "updated": "2026-11-16"
+  "updated": "2026-11-30"
 }

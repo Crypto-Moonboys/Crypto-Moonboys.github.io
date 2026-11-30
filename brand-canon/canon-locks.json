@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "policy": "brand-canon/CANON_POLICY.md",
-  "authority": "GK final decisions, Issue #1458, 9 October 2026; W81 foundational; https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/issues/1458#issuecomment-6077443666",
+  "authority": "GK final decisions, Issue #1458, 9 October 2026; W81 foundational; https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/issues/1458#issuecomment-6077443666; GK direct chronology approval, 30 November 2026, decision:GK-20261130-DATAPOCALYPSE-2889",
   "anchors": {
     "great_concord": 2030,
     "sacred_fork": "later, undated",
@@ -15,7 +15,8 @@
     "sam_reset": 2040,
     "sam_bridge": 2041,
     "sam_disappearance": 2042,
-    "sam_climax": 2045
+    "sam_climax": 2045,
+    "great_datapocalypse": 2889
   },
   "forty": {
     "named_readings": [
@@ -362,7 +363,7 @@
     },
     {
       "id": "sam-runtime-merge",
-      "pattern": "\\b(?:Samuel (?:[\u201c\"]?HyroSAM[\u201d\"]? )?Blake|HyroSAM Blake)\\b\\s+(?:is|was)\\s+(?:the\\s+)?(?:deployed SAM|SWARMSY SPARKY)\\b"
+      "pattern": "\\b(?:Samuel (?:[“\"]?HyroSAM[”\"]? )?Blake|HyroSAM Blake)\\b\\s+(?:is|was)\\s+(?:the\\s+)?(?:deployed SAM|SWARMSY SPARKY)\\b"
     },
     {
       "id": "sacred-fork-open-date",

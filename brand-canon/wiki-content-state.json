@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generator": "scripts/generate-wiki-content-state.mjs",
-  "source_tree_hash": "sha256:3f85ec17eb3a83960d2ab29cc1f86363cdeec4210ef5488737f75a4c100f3718",
+  "source_tree_hash": "sha256:177166c05735c482f08caef3a113744d4f49a1346205a1a9d0fb4334e0cd81fe",
   "hash_algorithm": "sha256",
   "page_count": 612,
   "manifest_entry_count": 612,
@@ -43,7 +43,7 @@
       "label": "Published First Witness convergence canon",
       "path": "wiki/{the-first-witness,first-witness-*}.html",
       "file_count": 82,
-      "content_hash": "sha256:88e49b056d45bc35cbc595b3039f947a9a4c356f035c99d9eda3677790a6024c"
+      "content_hash": "sha256:ded0d1995acb65e45316e9e989a3db13d3b4416d979079ba7b7054c6435eaa6f"
     },
     {
       "rank": 2,
@@ -84,7 +84,7 @@
       "label": "Existing specialist bible JSON",
       "path": "wiki/bibles/*.json",
       "file_count": 115,
-      "content_hash": "sha256:6b587dfcc7fc98c09d5d8a92f457e95c438496eb8e53b03da73e3f337937d7a9",
+      "content_hash": "sha256:5a82d9e49a1eb9e49383ead305ba336f30d2146fa42ae9849df220d318e52e49",
       "treatment": "SAM-generated/legacy-migration specialist public archive; not automatically current Tier 4 canon"
     }
   ],
@@ -711,10 +711,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:66b1b570bbea32edc5f60f43864b5a477f74de3bc66f63354c543f9c618fab20",
-      "article_content_hash": "sha256:49ef047af128a4e1f2e14e2f26e80810e37e5f37dbceb055ed6dd494487f14cc",
-      "article_markup_hash": "sha256:15d3021629242b4d0ff4c0996c17fc5ef12de7c693923a4254720037d7607f97",
-      "git_blob_oid": "42a62599372beb4a27afb620476ec0674011e5c1",
+      "content_hash": "sha256:2dff9043189da0b91c06beb92514d74aa0ebe3a814d414b2f17949f5fcf0fc0f",
+      "article_content_hash": "sha256:6da9fe522448377d5982140180ce895b20c6480c22a0ce031aceca3951cb8438",
+      "article_markup_hash": "sha256:d30da72230a7d2bcefeaf15b78064d55b7429534dbc51c31c700420303004c16",
+      "git_blob_oid": "a9dfe9ac68bc5f627e10dc0a7ea36c7019640066",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -734,10 +734,10 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (W18, w62, w73, M16; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 1 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
+        "Canon revision 2 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
       ],
       "content_owner": "canon",
-      "canon_revision": 1,
+      "canon_revision": 2,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -1661,7 +1661,7 @@
       "title": "Block Topia The Queens citadel: survival infrastructure, managed identity and the state behind the Games",
       "page_exists": true,
       "page_type": "lore",
-      "current_word_count": 5428,
+      "current_word_count": 5436,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -1670,10 +1670,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:cc4f655afea84eec19128936ccb6880adedf9fa8997fb90b79e2a50b3c0287d7",
-      "article_content_hash": "sha256:84355642891a2c06ec047ae56b97b9bb20f1b7429b20d01d1aa6fe2be092e923",
-      "article_markup_hash": "sha256:3868d94819cf68d3f3e19ee75769078a2cb249276eeea219b4be035a1a9e0355",
-      "git_blob_oid": "3753629cba15228b47bb4df78bc15b5cd74e1d09",
+      "content_hash": "sha256:fa5bfb14fe19533926766eda669ffec45c8ede89ceef9266c60b368410e5ce4b",
+      "article_content_hash": "sha256:a8e93184184ed9c6303634ba69c46b0b0f2a297b4689837697062b518e7d3b29",
+      "article_markup_hash": "sha256:626e057c522cad8732f64c124bcc76d82b0c7018ce0a838d3651f491ff7278c8",
+      "git_blob_oid": "9983cdd31b759367eba39633239abe1c2c2d13f4",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -1694,11 +1694,11 @@
         "wiki/bibles/block-topia.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 12 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 13 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/block-topia.json; it is not automatically the unavailable Tier 4 modern bible."
       ],
       "content_owner": "canon",
-      "canon_revision": 12,
+      "canon_revision": 13,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -2386,7 +2386,7 @@
       "title": "CRYPTO MOONBOYS The world is your canvas. Somebody else wants to own the wall.",
       "page_exists": true,
       "page_type": "lore",
-      "current_word_count": 9407,
+      "current_word_count": 9473,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -2395,10 +2395,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:f76a274d2cf36f9d4b56048e4e326e7997f5d6d6eaf9ece032cdc8291b0e3826",
-      "article_content_hash": "sha256:65ad4f23061f42607dc91a3de22e1fd2ce0d6d3d2f77e173c8a915da028e0dca",
-      "article_markup_hash": "sha256:d95fffc21a9ea4b6236a730c069e6be64eca642c32ddcdcbd7f775899e6994f3",
-      "git_blob_oid": "46bd3adea0b5916c5f1669c64b13df4f6743834f",
+      "content_hash": "sha256:26d5b465bc72c588c0e925dd60b59e5ecc380db3c14df939f4cec6a40914d2b5",
+      "article_content_hash": "sha256:b7dbcaafe27b8e654e64ccec2d3f2e88fe49f34f857c4f0752c05dd98df52caa",
+      "article_markup_hash": "sha256:24561e5fcf3988247e4bac8bf6733e7ed972abb5ec8191b55e89f25b6711c709",
+      "git_blob_oid": "3667a1dfab6c1acad821b03a1553b4db16c49936",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -2420,11 +2420,11 @@
         "wiki/bibles/crypto-moonboys.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 5 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 7 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/crypto-moonboys.json; it is not automatically the unavailable Tier 4 modern bible."
       ],
       "content_owner": "canon",
-      "canon_revision": 5,
+      "canon_revision": 7,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -3119,7 +3119,7 @@
       "title": "Elder Codex-7",
       "page_exists": true,
       "page_type": "character",
-      "current_word_count": 3989,
+      "current_word_count": 4006,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -3128,10 +3128,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:391dc6daef55604a9467105436c6cae3aa0f3088faa2c23378d2e37442c8beb1",
-      "article_content_hash": "sha256:33cdba7314468df516d982e94aca3eb8fdb82f56abc2baffeffeb4dc689eadbd",
-      "article_markup_hash": "sha256:9648023b2a4c0c99cb501880ef57a159c77554f800512ddc282f642c3c3c9b3b",
-      "git_blob_oid": "c66d9ee65380c3a14a7427ea3e846fda635bd93a",
+      "content_hash": "sha256:d0ad2597082c68add0f0537f46fb76f10c8fbb56feffa2007d10171df11e309e",
+      "article_content_hash": "sha256:b6c0f09ab54303ababf61ff9e4d5751bb8cdc6cdb210f710affc566d071ce9ce",
+      "article_markup_hash": "sha256:565adabe8f489bab922053cddb8412a4346b5fb24b9e95b9ce188f0ded52c5d9",
+      "git_blob_oid": "d42eb4795f22d5a53dc385d3e02db9188c607876",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -3150,12 +3150,12 @@
         "wiki/bibles/elder-codex-7.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 5 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/elder-codex-7.json; it is not automatically the unavailable Tier 4 modern bible.",
         "The requested modern Tier 4 subject bible is not separately identifiable in this checkout; canon classification remains a human-review item."
       ],
       "content_owner": "canon",
-      "canon_revision": 3,
+      "canon_revision": 5,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -4257,7 +4257,7 @@
       "title": "Concordance of Broken Records",
       "page_exists": true,
       "page_type": "first_witness_canon",
-      "current_word_count": 1157,
+      "current_word_count": 1193,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 0,
@@ -4266,10 +4266,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:9e88f568ae2632d394d4cb31354b1bb7fb4946a7a57874a8df2beea2246bcc4b",
-      "article_content_hash": "sha256:2e30aaf7ed1df93a7ebdef3483ec7b39b417abcbeaf18c7e6880f5e53d82e938",
-      "article_markup_hash": "sha256:106fcb22a7a4b1e786d156bb2cd668ed0c8a6c20719b774a31795f263243519d",
-      "git_blob_oid": "c9afb32b9e2dbcf37662da91f80411a9a4d0e5da",
+      "content_hash": "sha256:4aa22acc28e27966dd1cc847f8782126b56502bccd53972b05fa13dd1a2b9195",
+      "article_content_hash": "sha256:439d0f2ddebe8a41aab199209d8cb4f55268918d4d165c14ecfbcd96ba4cf311",
+      "article_markup_hash": "sha256:988f95bbe37fbfc63c7443dabbb611241760c5ce6c08cccae4814d290a967630",
+      "git_blob_oid": "8c555bb5147cbcadac3e0ac4e5670961af939b61",
       "wiki_stub_marker_scope": null,
       "first_witness_page": true,
       "nft_template_generated_page": false,
@@ -5367,7 +5367,7 @@
       "title": "First Witness Master Chronology",
       "page_exists": true,
       "page_type": "first_witness_canon",
-      "current_word_count": 1402,
+      "current_word_count": 1561,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 0,
@@ -5376,10 +5376,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:6bb3ad6040173ed1b6fd3400150be2cffcada20c32c743abf6087ca0ad6cdc98",
-      "article_content_hash": "sha256:c6db4903a6306321376cfa070043b21a93bf4e5c6d96a9399682c58ae0160ab3",
-      "article_markup_hash": "sha256:cebdd03a510b28765a8edb79aaf7c22650d3777800f6a557f83c9b0382b4f894",
-      "git_blob_oid": "6d5b29e3218317c8b96b52c04e8fca42ef6f359d",
+      "content_hash": "sha256:e75ce79d67c05fc0571a1224590e5d0c4d2c9b329298507b93923a80a44d4566",
+      "article_content_hash": "sha256:c9b4d718bb618f80ebdbd24d1cbe799234004e1ce6927b867ab158aa6698131a",
+      "article_markup_hash": "sha256:99bb081fc316f9cb5c0ebda95325f7f4b47b0f0a7a3b66dc1b2225f6f63065eb",
+      "git_blob_oid": "bf71004692c96a899d986293f59633e691dff695",
       "wiki_stub_marker_scope": null,
       "first_witness_page": true,
       "nft_template_generated_page": false,
@@ -6802,10 +6802,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:04cdc6e74ef45f433054c493c5c996705674cd1955bf84c3bc50b8013fe2bf2c",
-      "article_content_hash": "sha256:5192e6a88a4e9c357b8bb8ccd74daf1cc53018f80ca1435e11e1260572633214",
-      "article_markup_hash": "sha256:9e9dd3f8005d3a838b513a1daa2b52ebcfb8898b2d12ba3c9006e4c00ff724fd",
-      "git_blob_oid": "1ed5cc5c4289f616ad35118cd3858a951dd47617",
+      "content_hash": "sha256:bc8c043c9bbda0ba5d42a674a88d867a81330bb24059d20eab8bc0c9c10b572d",
+      "article_content_hash": "sha256:4640719f8dc2753090956c642ea7ea5df378efb189380efe1aba638ac262f876",
+      "article_markup_hash": "sha256:48fb79cbd1001409a0c5706e8e2e79454ac812009c03ddea510e59f365a6f36d",
+      "git_blob_oid": "6f16fd5bf2ab669de3eda9bdd28184f8c73a1fae",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -6826,10 +6826,10 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (major lore/cosmology files; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 6 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
+        "Canon revision 8 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
       ],
       "content_owner": "canon",
-      "canon_revision": 6,
+      "canon_revision": 8,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -7118,7 +7118,7 @@
       "title": "GKniftyHEADS Creator identities, collection records and the Immortal Architects",
       "page_exists": true,
       "page_type": "lore",
-      "current_word_count": 4511,
+      "current_word_count": 4527,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -7127,10 +7127,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:e129b6e2cf5574b7ae304d9cc9393ea9ec3ca041f7d91c59ecff947748f9849a",
-      "article_content_hash": "sha256:e296adb20c37e864405e62c1c0838307ba25fff7f08c4d9254c9375c66402b24",
-      "article_markup_hash": "sha256:3363befe49ebfe4fa4c701dd6c6ceec68a7d52637f1e3209df268af77232654d",
-      "git_blob_oid": "fd44a71013d2f0d577d99f70e306c82cf69f1703",
+      "content_hash": "sha256:a9fa11ef0dc2fc7d961ecf8fadfe343a46f87c433a51169ba0ca67eda84905e4",
+      "article_content_hash": "sha256:496d911a7b8dc82f5fd0ab278b15383ee0b4a50360e83e74968633a4858beb3a",
+      "article_markup_hash": "sha256:954c4ac91c6e099340aa7e4a5b90cb95a73e55c0a0eff43414e5a75ae33393b7",
+      "git_blob_oid": "c049cf0791f633cc9ab17e4dfa2a1135b192ced0",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -7149,11 +7149,11 @@
         "wiki/bibles/the-gkniftyheads.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 10 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 12 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/the-gkniftyheads.json; it is not automatically the unavailable Tier 4 modern bible."
       ],
       "content_owner": "canon",
-      "canon_revision": 10,
+      "canon_revision": 12,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -22386,10 +22386,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:4c9a2c11478abb6afc4dbf49d26555feb37a507930a9416d2d24b2875c9aec35",
-      "article_content_hash": "sha256:db0fc713c5235c9c10533d6d0bf6a3c7e06c53aeef0e6f479d5a4ea50b2544d6",
-      "article_markup_hash": "sha256:c2801851fec8398aa5e140c3e35619233e775ed66957a1669c2e65cb77abd140",
-      "git_blob_oid": "7ac21c7c53a82061edf909793bae862f993c195e",
+      "content_hash": "sha256:2c8a8ea4c14976aece5e98eac610ae59dffbf377aa3c1698980482616fc4b702",
+      "article_content_hash": "sha256:9946a435354297975e14f0e33691d208f547387dd677ce7be0d47720b766c876",
+      "article_markup_hash": "sha256:5803a433d328b8a97521a168f88ce6d520c966cba7bbd94f654397f454c94749",
+      "git_blob_oid": "8577af6b22d3b6069091a5382176feccd384d541",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -22407,10 +22407,10 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (unresolved archive bucket; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 1 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
+        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
       ],
       "content_owner": "canon",
-      "canon_revision": 1,
+      "canon_revision": 3,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -22677,7 +22677,7 @@
       "title": "The DUCKY BOYS",
       "page_exists": true,
       "page_type": "faction",
-      "current_word_count": 3525,
+      "current_word_count": 3527,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -22686,10 +22686,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:d4a0129735e185d295d85fc80b23d314afaa207f8a235e389b6d22cc62aca7df",
-      "article_content_hash": "sha256:2e42f6d7c13a7857c00a8a878b3ab8874d3d1fd14015cdf48d1bf534c117df5d",
-      "article_markup_hash": "sha256:46ee24678a406c5742d48e495a6e45c3e7bcbe8c927545e51485cf2cb477fa56",
-      "git_blob_oid": "a7df9357d5b6ccbfceddbc8986f2569dc695e802",
+      "content_hash": "sha256:3dd976b56b3567ee6af315b9f4ca2f23269bf2871c835530bbccf4541854d56e",
+      "article_content_hash": "sha256:245efd1263178336c4b636b633a99a53393d84ed5594e02c3de6e73f721caaf0",
+      "article_markup_hash": "sha256:f1ca5a82df95f5d949f96ad9e6adeac25f2d93c13a7d5ff9985a3d68c6c97cb4",
+      "git_blob_oid": "f174d22e06e470a74100e1568792d62d597a8344",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -22710,12 +22710,12 @@
         "wiki/bibles/the-ducky-boys.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 5 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 6 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/the-ducky-boys.json; it is not automatically the unavailable Tier 4 modern bible.",
         "The requested modern Tier 4 subject bible is not separately identifiable in this checkout; canon classification remains a human-review item."
       ],
       "content_owner": "canon",
-      "canon_revision": 5,
+      "canon_revision": 6,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -23592,10 +23592,10 @@
           "shared_token_count": 93
         }
       ],
-      "content_hash": "sha256:854d2f119c434f6ed271e11ec3d36eb5eea05bbfbc596a22cdbdaec5cfcbde65",
-      "article_content_hash": "sha256:035192c47f8c7fea59bed098eb6879154050fabf50d79ede86f7f83fa4d9c87c",
-      "article_markup_hash": "sha256:9ec75b2f093fe5d09b22bffccdd49716e572194c98f8e9e725b19075dcbd720e",
-      "git_blob_oid": "7dcb3f6cea720a2892887762d525a7b1234c5790",
+      "content_hash": "sha256:7b2439a197adf6dc9a41e180d4d9a10a0f55592ae259eea7cb80034d0c29d79f",
+      "article_content_hash": "sha256:54244f9d2ac46de86f56677f1fbe78bc1851026ce3b48c78bae64bb2b9c364b7",
+      "article_markup_hash": "sha256:c7243f7d2e8725b2e9d944274774f17c94bbf0cf42146302d20dda9612b4fbfe",
+      "git_blob_oid": "685f31489106d5b3e2745d27203fce557b784b7c",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -23613,11 +23613,11 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (unresolved archive bucket; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 1 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "102 likely near-duplicate section pair(s) reported; no text was removed."
       ],
       "content_owner": "canon",
-      "canon_revision": 1,
+      "canon_revision": 3,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -23626,7 +23626,7 @@
       "title": "The EVM PUNKS",
       "page_exists": true,
       "page_type": "faction",
-      "current_word_count": 4297,
+      "current_word_count": 4302,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -23635,10 +23635,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:7b336095953c4300fe1efe1995cc1efac803a3e6114ce42d479bebafc413e713",
-      "article_content_hash": "sha256:cfa9382256393b2b7554aeb8e03f5d7504c390ebef1d06c2727365fdca6c8e7d",
-      "article_markup_hash": "sha256:4609395f23f75e1b5f7b9ae213c1204adff2c6dc6c8c1122d72328d8e550a851",
-      "git_blob_oid": "a98f8c4e591cfcd9d502cfd9759a2c51a17f9920",
+      "content_hash": "sha256:e5e7cbbef6d91983faafbe180566070e329cffc58e8bb98117304071a7353e71",
+      "article_content_hash": "sha256:58e7fb7810cd1aa08c74282fd6ac772e224f27105dd8916465a2b36303542113",
+      "article_markup_hash": "sha256:ff71c59ffc59ae993bb0072f1be1aac42e9fc6950f1ee70374fa302d49589ada",
+      "git_blob_oid": "043bd3540d0cc8eebf30e64bf0cd25eccb85feee",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -23659,12 +23659,12 @@
         "wiki/bibles/the-evm-punks.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 6 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 7 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/the-evm-punks.json; it is not automatically the unavailable Tier 4 modern bible.",
         "The requested modern Tier 4 subject bible is not separately identifiable in this checkout; canon classification remains a human-review item."
       ],
       "content_owner": "canon",
-      "canon_revision": 6,
+      "canon_revision": 7,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -24131,7 +24131,7 @@
       "title": "The GKniftyHEADS Manifesto: An Early Warning",
       "page_exists": true,
       "page_type": "lore",
-      "current_word_count": 3004,
+      "current_word_count": 3005,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -24140,10 +24140,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:b2b92d522eb2aec8429fb71c8223def52dc1ca99dfb3704ef63272c0ed148810",
-      "article_content_hash": "sha256:a53ad252f138d63655a7abf12478bcd889b02ae202092e3053ffd2841960e977",
-      "article_markup_hash": "sha256:3f03e1d59b57d6e29fadc09ff4d0c564b914a5c0f2df8dadd11574e9b6fdb7df",
-      "git_blob_oid": "6c44939c07c7e0cebad37832065dc44af6f77544",
+      "content_hash": "sha256:e4889720cb73be1d8c457191d151ed4da2d1e7a4ea40d4009296af4fe430f120",
+      "article_content_hash": "sha256:4941ff0bc83de82fa3b066ac3d0510c9b6d49ebdcf7a4960d2c4327d154c0834",
+      "article_markup_hash": "sha256:6f304af5d315c3623529c30e290cc229fcc70deb1ebf2e04c739782d7c015900",
+      "git_blob_oid": "69c7a384d1f290c64c08d048cc11d21824342590",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -24161,10 +24161,10 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (W2, W6, W8, w21, w61, w68-w69, w74, w79, w85, w87, w90-w91; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 1 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
+        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
       ],
       "content_owner": "canon",
-      "canon_revision": 1,
+      "canon_revision": 3,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -24182,10 +24182,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:b52081706e3c04eb5bdd43134276bf8a7a8b7bcb18521370c1da45ba2084ea39",
-      "article_content_hash": "sha256:771f3b158a977a5324741df5bb6a334d51e25c07ae59f2050f53784369d11aa0",
-      "article_markup_hash": "sha256:cce2cfa6ed196b09838b9bed9a35011a7bf5e6917a7b71ce0b82383f0cb9dd20",
-      "git_blob_oid": "5030f3c7c4c544c19a5f0dd44fb330b5372e04e2",
+      "content_hash": "sha256:3f96e379adeeb9ad12ff9a5b2db35d3eb083aa6f1d9e1244a8c929f44caa9db9",
+      "article_content_hash": "sha256:9bbdb7d7131f9672e45146bab69b41b65e316607abde9b4bc27d8c384710f5a4",
+      "article_markup_hash": "sha256:f9cff1aac83a85e331e87ed648aca0a9297fb36852e7904068479974874dbf1c",
+      "git_blob_oid": "593575005db38e5c14ffbd47b03e670665583f78",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -24203,10 +24203,10 @@
         "brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md (W2, W6, W8, w21, w61, w68-w69, w74, w79, w85, w87, w90-w91; historical W81 sources)"
       ],
       "audit_notes": [
-        "Canon revision 1 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
+        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified."
       ],
       "content_owner": "canon",
-      "canon_revision": 1,
+      "canon_revision": 3,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -25526,7 +25526,7 @@
       "title": "The RUGPULL MINERS",
       "page_exists": true,
       "page_type": "faction",
-      "current_word_count": 4914,
+      "current_word_count": 4928,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -25535,10 +25535,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:50ffe2cde8a363072eaa02a590d44b0d8662d88da8106760b679bfe0e6ad72e6",
-      "article_content_hash": "sha256:cd1e6874be087d49537c8d0c4d9006cf2b870750573db6a71c5d16adf22077f0",
-      "article_markup_hash": "sha256:476ff168fe1f18b08182aadca5743a1fd8bda32b9cafe8850734dcae5ba3a68c",
-      "git_blob_oid": "b574b1749b1c64b0b43adddf7c50f2df6c640d52",
+      "content_hash": "sha256:5056acba2aafab4be689a9f88046bd81e8cb390d962966c8c9c3512b5d823ff5",
+      "article_content_hash": "sha256:87189ea30a582751de31da5e3a5b5db2df38ca43fd06b4ebdc3c3a69ccf67290",
+      "article_markup_hash": "sha256:00e4d1dae9288bbb7a910d1d4111e50498b4b24300429500538ebe90b87474c5",
+      "git_blob_oid": "2d27e90671345e04491b910837225d447ec1954f",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -25559,12 +25559,12 @@
         "wiki/bibles/the-rugpull-miners.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 8 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 9 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/the-rugpull-miners.json; it is not automatically the unavailable Tier 4 modern bible.",
         "The requested modern Tier 4 subject bible is not separately identifiable in this checkout; canon classification remains a human-review item."
       ],
       "content_owner": "canon",
-      "canon_revision": 8,
+      "canon_revision": 9,
       "canon_source_tier": "first-witness+w81"
     },
     {
@@ -26543,7 +26543,7 @@
       "title": "Triple Fork Event",
       "page_exists": true,
       "page_type": "lore",
-      "current_word_count": 6692,
+      "current_word_count": 6714,
       "manual_content_block_count": 0,
       "sam_content_block_count": 0,
       "canonical_content_block_count": 1,
@@ -26552,10 +26552,10 @@
       "duplicate_heading_count": 0,
       "exact_duplicate_paragraph_count": 0,
       "likely_near_duplicate_sections": [],
-      "content_hash": "sha256:08c39280f3a1f09b8efaad451f61c2ac264e8d7d5efb8e3922c62df4fcb75fd9",
-      "article_content_hash": "sha256:a7bac1f8e627d61acef75da2985d602f0f2ce1edc435c0ebf9eca372d6eb08fc",
-      "article_markup_hash": "sha256:1a756efc39d054067f48e3c3d5fcc3ad9a8dc0f7af71dc026c912dfefc6dd873",
-      "git_blob_oid": "63f00e667766486d076b3633ab4bbdc2a099551b",
+      "content_hash": "sha256:3de866b44e45095f297a4cc9798539e53359441889d074c6cac657c6289d1a63",
+      "article_content_hash": "sha256:973e80a305fd1a5d66bdf039d03fd5bf5effe57244aa29132b3618f55f176fa0",
+      "article_markup_hash": "sha256:6152ebebddc324744821f3562830d230ddb7b1a0b1ddb02588667987b8e9215d",
+      "git_blob_oid": "f3d7bc3436c13ca97e003aa594b0fe82c0a50940",
       "wiki_stub_marker_scope": null,
       "first_witness_page": false,
       "nft_template_generated_page": false,
@@ -26577,11 +26577,11 @@
         "wiki/bibles/triple-fork-event.json (specialist public archive; not identified Tier 4 canon)"
       ],
       "audit_notes": [
-        "Canon revision 3 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
+        "Canon revision 5 reconciled against First Witness and W81; disputed traditions remain explicitly identified.",
         "Specialist archive record found at wiki/bibles/triple-fork-event.json; it is not automatically the unavailable Tier 4 modern bible."
       ],
       "content_owner": "canon",
-      "canon_revision": 3,
+      "canon_revision": 5,
       "canon_source_tier": "first-witness+w81"
     },
     {

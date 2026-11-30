@@ -7,7 +7,7 @@
   "search_index_pages": 551,
   "graph_nodes": 551,
   "sitemap_wiki_urls": 551,
-  "published_pages": 609,
+  "published_pages": 610,
   "total_categories": 19,
   "article_count": 612,
   "totalArticles": 612,
@@ -20,5 +20,5 @@
   "excluded_legacy_paths": [
     "/wiki/index.html"
   ],
-  "last_updated": "2026-11-24T17:27:51.035Z"
+  "last_updated": "2026-11-30T23:08:03.474Z"
 }

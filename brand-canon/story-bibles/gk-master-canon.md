@@ -657,9 +657,16 @@ consensual affair do not suppress her unflattering jacket history. Vera/Noll’s
 Second Shift obligations and Ruva/Fenna/Rell/Pell’s private custody conflicts
 remain current adult lives beside the source’s market and purist schools.
 
-All w61 claims already have owning coverage, including its impossible2789
-Datapocalypse described as subsequent to2880. No replacement date or second
-catastrophe is invented. The source’s failed rescue, selective whispers,
+All w61 claims already have owning coverage. Its older 2789 Datapocalypse
+described as subsequent to 2880 is superseded by GK’s explicit 30 November
+2026 approval: the Great Datapocalypse occurs in 2889, nine years after the
+2880 World Chain Triple Fork. It is the devastating data-and-memory collapse
+within the ongoing Great Unravelling, not another Triple Fork or universe reset.
+Decision GK-20261130-DATAPOCALYPSE-2889 records this correction; original
+witness wording and earlier dated audit receipts remain historical evidence.
+The by-2900 city-loss measure, by-2930 secure regions and 3008 main saga remain
+unchanged. Kernel/Self-Fork details and personal biographies are not settled
+by assigning this event its year. The source’s failed rescue, selective whispers,
 quarantine and destroyed/rebuilt identity remain; a rebuilt copy is not quietly
 declared the erased person. Glass Face uncertainty, Rell’s gatekeeping, Omra’s
 withheld laughter and household fragment remain. W5’s crowned house does not
