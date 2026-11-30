@@ -269,6 +269,9 @@ for (const generatedPath of [
   'data/gkniftyheads/',
   'data/gkniftyheads_rarity/',
   'data/noballgamess/',
+  'data/hodlmoonboys/',
+  'wiki/hodlmoonboys-nft-collection.html',
+  'img/hodlmoonboys/thumbs/manifest.json',
   'data/feed-status.json',
   'wiki/gkniftyheads-nft-collection.html',
   'wiki/noballgamess-nft-collection.html',
@@ -277,7 +280,11 @@ for (const generatedPath of [
 ]) {
   assert.match(workflow, new RegExp(generatedPath.replace(/[/.]/g, '\\$&')), `workflow must stage generated output ${generatedPath}`);
 }
-assert.match(workflow, /git add "\$\{GENERATED_PATHS\[@\]\}"/, 'workflow must use targeted generated output staging');
+assert.match(workflow, /uses: peter-evans\/create-pull-request@v8/, 'workflow must propose a PR instead of pushing main');
+assert.match(workflow, /add-paths: \|/, 'workflow must restrict generated output staging');
+assert.doesNotMatch(workflow, /git push/, 'feed refresh must never directly push main');
+assert.match(workflow, /gh workflow run runtime-image-policy.yml/, 'bot PR must explicitly request its required check');
+assert.match(workflow, /HODL_SKIP_THUMB_FETCH: '1'/, 'scheduled refresh must not generate unregistered raster thumbnails');
 assert.doesNotMatch(workflow, /git add data\s*(?:\n|$)/, 'workflow must not only stage data and miss generated pages/thumbs');
 
 const gk = readJson('data/gkniftyheads/template-rarity.json');

@@ -7,18 +7,48 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: update-site-data-feeds
   cancel-in-progress: false
 
 jobs:
-  update-site-feeds:
+  pending-review:
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - name: Preserve an open feed review
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open_pr_count="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head automation/site-data-feeds --json number --jq 'length')"
+          if ! [[ "$open_pr_count" =~ ^[0-9]+$ ]]; then
+            echo "Invalid PR lookup; refusing to change the feed branch." >&2
+            exit 1
+          fi
+          if [ "$open_pr_count" -gt 0 ]; then
+            echo "An existing feed PR awaits review; preserving its exact head."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            # Also recover a previous run that created its PR but failed dispatch.
+            gh workflow run runtime-image-policy.yml --repo "$GITHUB_REPOSITORY" --ref automation/site-data-feeds
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  update-site-feeds:
+    needs: pending-review
+    if: needs.pending-review.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Setup Node
@@ -49,6 +79,7 @@ jobs:
         env:
           GK_USE_EXISTING_STAGED_CACHES: '1'
           NBG_USE_EXISTING_STAGED_CACHES: '1'
+          HODL_SKIP_THUMB_FETCH: '1'
         run: node scripts/update-site-feeds.mjs
 
       - name: Validate feed registry
@@ -70,27 +101,39 @@ jobs:
       - name: Refresh wiki inventory after collection updates
         run: node scripts/generate-wiki-content-state.mjs
 
-      - name: Commit changed feed data
-        shell: bash
-        run: |
-          GENERATED_PATHS=(
+      - name: Propose refreshed feed data
+        id: feed_pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: automation/site-data-feeds
+          delete-branch: true
+          add-paths: |
             data/gkniftyheads/
             data/gkniftyheads_rarity/
             data/noballgamess/
+            data/hodlmoonboys/
             data/feed-status.json
             wiki/gkniftyheads-nft-collection.html
             wiki/noballgamess-nft-collection.html
+            wiki/hodlmoonboys-nft-collection.html
             brand-canon/wiki-content-state.json
             brand-canon/wiki-rewrite-audit.md
-            img/gkniftyheads/thumbs/
             img/gkniftyheads/thumbs/manifest.json
-          )
-          if [[ -n "$(git status --short "${GENERATED_PATHS[@]}")" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add "${GENERATED_PATHS[@]}"
-            git commit -m "chore: update site data feeds"
-            git push
-          else
-            echo "No feed values changed; no commit required."
-          fi
+            img/hodlmoonboys/thumbs/manifest.json
+          commit-message: 'chore: update site data feeds'
+          title: 'chore: refresh collection feeds'
+          body: |
+            Refresh collection snapshots and pages through a reviewed PR.
+            Stale/degraded source results remain visible in data/feed-status.json.
+            Registry, rarity, market-display and related-page audits ran in the producing workflow.
+            Existing thumbnails are reused; this job does not generate raster images.
+            Runtime Image Policy must pass on this exact head before merging.
+            Merge/deploy/migrate remains pending GK approval.
+
+      # GITHUB_TOKEN-created PRs do not trigger pull_request workflows.
+      - name: Check generated PR image policy
+        if: steps.feed_pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FEED_PR_REF: ${{ steps.feed_pr.outputs.pull-request-branch }}
+        run: gh workflow run runtime-image-policy.yml --repo "$GITHUB_REPOSITORY" --ref "$FEED_PR_REF"

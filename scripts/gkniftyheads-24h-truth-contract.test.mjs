@@ -41,6 +41,7 @@ assert.match(workflow, /cron: '17 3 \* \* \*'/, 'daily workflow schedule must re
 assert.match(workflow, /gkniftyheads-24h-truth-contract\.test\.mjs/, 'scheduled workflow must run this truth contract');
 assert.match(workflow, /nft-market-analytics-render\.test\.mjs/, 'scheduled workflow must validate market analytics rendering');
 assert.match(workflow, /wiki\/gkniftyheads-nft-collection\.html/, 'scheduled workflow must commit regenerated collection HTML');
-assert.match(workflow, /No feed values changed; no commit required\./, 'workflow must avoid meaningless commits when no values changed');
+assert.match(workflow, /uses: peter-evans\/create-pull-request@v8/, 'PR action must handle unchanged output without an empty commit');
+assert.match(workflow, /if: steps\.feed_pr\.outputs\.pull-request-number != ''/, 'only a generated PR needs a policy dispatch');
 
 console.log('gkniftyheads-24h-truth-contract.test.mjs passed');

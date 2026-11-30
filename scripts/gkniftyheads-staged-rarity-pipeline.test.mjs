@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   parseAtomicAssetsCount,
+  prepareGkniftyheadsThumbnails,
   runGenerateGkniftyheadsRarity,
 } from './generate-gkniftyheads-rarity.mjs';
 import { updateGkniftyheadsLiveSupplyCache } from './update-gkniftyheads-live-supply-cache.mjs';
@@ -16,6 +17,45 @@ assert.equal(parseAtomicAssetsCount({ data: '1' }), 1, 'AtomicAssets count parse
 assert.equal(parseAtomicAssetsCount({ data: 1 }), 1, 'AtomicAssets count parser must handle data as a number');
 assert.equal(parseAtomicAssetsCount({ count: '2' }), 2, 'AtomicAssets count parser must handle count as a string');
 assert.equal(parseAtomicAssetsCount({ data: { count: 3 } }), 3, 'AtomicAssets count parser must handle data.count');
+
+// A shared cached source must not create an unstaged raster in cached-only mode.
+const thumbnailRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gk-cached-only-'));
+const previousFetch = globalThis.fetch;
+try {
+  const thumbDir = path.join(thumbnailRoot, 'img/gkniftyheads/thumbs');
+  fs.mkdirSync(thumbDir, { recursive: true });
+  const source = 'https://example.invalid/shared.webp';
+  const cachedBytes = Buffer.from('existing thumbnail fixture');
+  fs.writeFileSync(path.join(thumbDir, '900001.webp'), cachedBytes);
+  fs.writeFileSync(path.join(thumbDir, 'manifest.json'), JSON.stringify({
+    900001: { source_url: source, image_sources: [source], thumbnail_url: '/img/gkniftyheads/thumbs/900001.webp' },
+  }));
+  let fetches = 0;
+  globalThis.fetch = async () => { fetches += 1; throw new Error('Cached-only mode must not fetch'); };
+  const rows = [
+    { template_id: 900001, image_url: source, image_sources: [source] },
+    { template_id: 900002, image_url: source, image_sources: [source] },
+    { template_id: 900003, image_url: 'https://example.invalid/missing.webp' },
+  ];
+  // Exercise both passes as well as repeated refreshes.
+  for (let pass = 0; pass < 2; pass += 1) {
+    await prepareGkniftyheadsThumbnails(rows, thumbnailRoot, { fetchMissing: false });
+    assert.equal(rows[0].thumbnail_status, 'cached');
+    assert.equal(rows[0].thumbnail_url, '/img/gkniftyheads/thumbs/900001.webp');
+    for (const row of rows.slice(1)) {
+      assert.equal(row.thumbnail_status, 'original_fallback');
+      assert.equal(row.thumbnail_url, row.image_url);
+    }
+    assert.deepEqual(fs.readdirSync(thumbDir).sort(), ['900001.webp', 'manifest.json']);
+    assert.deepEqual(fs.readFileSync(path.join(thumbDir, '900001.webp')), cachedBytes);
+    const manifest = JSON.parse(fs.readFileSync(path.join(thumbDir, 'manifest.json'), 'utf8'));
+    assert.equal(manifest['900002'], undefined, 'No manifest reference to an unstaged copied raster');
+  }
+  assert.equal(fetches, 0);
+} finally {
+  globalThis.fetch = previousFetch;
+  fs.rmSync(thumbnailRoot, { recursive: true, force: true });
+}
 
 function makeRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gk-rarity-staged-'));
