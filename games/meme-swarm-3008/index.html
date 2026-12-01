@@ -98,6 +98,22 @@
         inset 0 0 44px rgba(0,0,0,.65);
     }
 
+    /* Large landscape displays use the full stage below the toolbar.
+       Keep the logical game coordinates unchanged for scoring and input. */
+    @media (min-width:1100px) and (orientation:landscape) {
+      body #game-overlay canvas#invCanvas {
+        width:100% !important;
+        height:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        aspect-ratio:auto !important;
+        min-height:0;
+        box-sizing:border-box;
+        flex:1 1 0;
+        margin:0;
+      }
+    }
+
     /* ── Controls ─────────────────────────────────────────────────────── */
     .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
     .game-btn{

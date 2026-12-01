@@ -37,6 +37,22 @@
     .note{margin-top:14px;color:var(--color-text-muted);font-size:.85rem}
     /* Mobile: 2-column grid so each stat still gets a card box */
     @media(max-width:720px){.game-card .hud{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    /* Large landscape displays use the full stage below the toolbar.
+       Keep the logical game coordinates unchanged for scoring and input. */
+    @media (min-width:1100px) and (orientation:landscape) {
+      body #game-overlay canvas#invCanvas {
+        width:100% !important;
+        height:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        aspect-ratio:auto !important;
+        min-height:0;
+        box-sizing:border-box;
+        flex:1 1 0;
+        margin:0;
+      }
+    }
+
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/css/meme-swarm-meta-art.css?v=wide-20261201">
