@@ -13,7 +13,7 @@
   function status(text) { $("status").textContent = text; }
   function refresh() {
     const d = data();
-    $("prompt-output").value = kit.prompt(d);
+    $("prompt-output").value = kit.prompt(d, previousMemory);
     $("open-provider").href = kit.PROVIDERS[$("provider").value].url;
   }
   function download(filename, content, mime) {
@@ -59,6 +59,7 @@
       const payload = codec.serialize(next);
       download("sparky-creator-memory.json", payload, "application/json;charset=utf-8");
       previousMemory = next;
+      refresh(); // Include newly approved decisions in the next copied AI starter.
       status("Downloaded Portable Creator Memory v1. Keep the file private; no network upload occurred.");
     } catch (error) { status("Could not export: " + error.message); }
   });
@@ -74,25 +75,48 @@
           throw Error("Invalid or oversized " + k + " collection.");
         }
       }
-      previousMemory = codec.parse(raw);
-      // Do not convert imported canon/proofs into official or verified status.
-      $("title").value = previousMemory.project.title || "";
-      $("route").value = previousMemory.project.kind === "character-faction-proposal" ? "faction" : "campaign";
-      $("visual").value = previousMemory.identity.visual_style || "";
-      $("message").value = previousMemory.identity.themes || "";
-      $("lore").value = previousMemory.project.summary || "";
-      $("rights").value = previousMemory.identity.boundaries || "";
-      $("approvedDecision").value = "";
+      const imported = codec.parse(raw);
+      const brief = kit.unpackSummary(imported.project.summary);
+      // A new import replaces the active project, never inheriting character,
+      // attribution, artwork, audience or links from the previous project.
+      for (const key of keys) if (key !== "route") $(key).value = "";
       $("decisionConfirmed").checked = false;
-      $("artNotes").value = "";
-      $("sourceLink").value = "";
-      const getLink = category => previousMemory.sources.find(s => s.category === "creator-supplied-unverified" && s.title === category)?.url || "";
+      $("route").value = imported.project.kind === "character-faction-proposal" ? "faction" : "campaign";
+      $("title").value = imported.project.title || "";
+      $("character").value = brief.character;
+      $("audience").value = brief.audience;
+      $("credits").value = brief.credits;
+      $("art").value = brief.art || imported.assets.find(a =>
+        a.label === "Hero art (file not included)" && kit.safeArtName(a.reference.replace(/^assets\//, ""))
+      )?.reference.replace(/^assets\//, "") || "";
+      $("visual").value = imported.identity.visual_style || "";
+      $("message").value = imported.identity.themes || "";
+      $("lore").value = brief.lore;
+      $("rights").value = imported.identity.boundaries || "";
+      const getLink = title => imported.sources.find(s =>
+        s.category === "creator-supplied-unverified" && s.title === title
+      )?.url || "";
       $("xUrl").value = getLink("Creator X");
       $("wikiUrl").value = getLink("Creator wiki");
+      $("sourceLink").value = getLink("Creator-supplied reference / proof link");
+      $("artNotes").value = imported.assets.find(a =>
+        a.label === "Artwork reference notes (not attached)"
+      )?.reference || "";
+      $("approvedDecision").value = "";
+      previousMemory = imported;
       refresh();
       status("Imported local memory. Existing decisions and other records remain in JSON exports; review fields before saving.");
     } catch (error) { status("Import rejected: " + error.message); }
     finally { event.target.value = ""; }
+  });
+  $("new-project").addEventListener("click", () => {
+    if (!window.confirm("Start a fresh project? Save your current Markdown/JSON files first; this clears the current editor and imported memory from this tab.")) return;
+    previousMemory = null;
+    for (const key of keys) $(key).value = key === "route" ? "faction" : "";
+    $("decisionConfirmed").checked = false;
+    $("import-file").value = "";
+    refresh();
+    status("New blank project. Previous memory is no longer attached to this editor.");
   });
   refresh();
 })();

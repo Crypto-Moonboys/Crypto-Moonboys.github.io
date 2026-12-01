@@ -42,15 +42,15 @@ small,footer{color:var(--muted)}.note{background:#222b2f;border-left:3px solid v
 <label for="character">Lead character, mascot or existing IP</label>
 <textarea id="character" maxlength="280" placeholder="Upload the character image directly to your chosen AI; or describe it here."></textarea>
 <label for="rights">Rights / owner notes</label>
-<input id="rights" maxlength="400" placeholder="e.g. Original character I designed; rights not yet verified">
+<textarea id="rights" maxlength="2000" placeholder="e.g. Original character I designed; rights not yet verified"></textarea>
 <label for="audience">Who is this for?</label>
 <input id="audience" maxlength="260" placeholder="e.g. street-art and illustration fans">
 <label for="visual">Locked visual reference / style</label>
-<textarea id="visual" maxlength="360" placeholder="Describe silhouette, colour, defining mark. Draft until approved."></textarea>
+<textarea id="visual" maxlength="2000" placeholder="Describe silhouette, colour, defining mark. Draft until approved."></textarea>
 <label for="message">Draft shock message</label>
-<input id="message" maxlength="160" placeholder="Leave blank and SPARKY will propose three">
+<textarea id="message" maxlength="2000" placeholder="Leave blank and SPARKY will propose three"></textarea>
 <label for="lore">Existing story / creative context</label>
-<textarea id="lore" maxlength="1200" placeholder="Your actual ideas, sources and boundaries."></textarea>
+<textarea id="lore" maxlength="3000" placeholder="Your actual ideas, sources and boundaries."></textarea>
 <div class="divider"></div>
 <h2>Optional launch details</h2>
 <p class="help">These are not automatically published or verified.</p>
@@ -67,6 +67,8 @@ small,footer{color:var(--muted)}.note{background:#222b2f;border-left:3px solid v
 <p class="help">For the wiki, put your actual image in an <code>assets/</code> folder beside index.html. Leave blank for a visible placeholder.</p>
 <label for="xUrl">Live X profile URL</label><input id="xUrl" inputmode="url" placeholder="https://x.com/yourhandle">
 <label for="wikiUrl">Live GitHub Pages wiki URL</label><input id="wikiUrl" inputmode="url" placeholder="https://username.github.io/repository/">
+<button class="secondary" type="button" id="new-project">Start a fresh project</button>
+<p class="help">Clear the current editor and imported memory before creating a different project. Save your existing files first.</p>
 <label for="import-file">Continue from saved Portable Creator Memory v1 JSON</label><input id="import-file" type="file" accept=".json,application/json">
 <p class="help">Import happens entirely in the browser. Existing approved decisions are retained in the next JSON export; imported canon/proof status is never trusted.</p>
 </div>
