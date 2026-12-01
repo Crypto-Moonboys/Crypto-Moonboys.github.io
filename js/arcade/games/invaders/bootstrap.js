@@ -82,7 +82,7 @@ import {
 } from '/js/arcade/systems/boss-system.js';
 
 import { navigateChoice } from './choice-input.js?v=mobile-choice-20261014';
-import { createRenderer } from './render-system.js?v=boss-fleet-20261201';
+import { createRenderer } from './render-system.js?v=popup-ui-20261201';
 
 const MEME_IMPACT_COLORS = [
   '#ff3158','#ffd43b','#ff6b2b','#ff2ed1','#ad5cff','#2ee8ff','#ff4fd1','#ff7849','#9cff31','#f7c948',

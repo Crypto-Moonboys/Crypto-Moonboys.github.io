@@ -1137,6 +1137,18 @@
         "columns": 4,
         "rows": 4
       }
+    },
+    {
+      "source": "art/invaders/popup-ui/notifications-master.png",
+      "output": "art/invaders/popup-ui/notifications-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/invaders/popup-ui/panels-master.png",
+      "output": "art/invaders/popup-ui/panels-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }
