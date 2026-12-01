@@ -44,6 +44,7 @@ avatar.addEventListener("change", () => {
   draw();
 });
 let editing = false;
+let hasUnsavedMapEdits = false;
 let walkTimer;
 
 function walkable(tile) {
@@ -262,10 +263,10 @@ function walkTo(x, y) {
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(rows));
-    window.waterfrontReloadSafe = true;
+    hasUnsavedMapEdits = false;
     status.textContent = "Saved in this browser.";
   } catch {
-    window.waterfrontReloadSafe = false;
+    hasUnsavedMapEdits = true;
     status.textContent = "Browser storage is unavailable. Download the map to keep your edits.";
   }
 }
@@ -336,7 +337,6 @@ document.querySelector("#download").addEventListener("click", () => {
   link.href = url;
   link.download = "luminas-waterfront.json";
   link.click();
-  window.waterfrontReloadSafe = true;
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 document.querySelector("#reset").addEventListener("click", () => {
@@ -640,19 +640,20 @@ document.addEventListener("visibilitychange", syncAnimation);
 reducedMotion.addEventListener("change", syncAnimation);
 syncAnimation();
 
-// Refresh public displays without interrupting map edits or active gestures.
+// Refresh active games through the seat release path once it is safe to leave.
 const refreshInterval = 20 * 60 * 1000;
-let refreshDeadline = Date.now() + refreshInterval;
+const refreshDeadline = Date.now() + refreshInterval;
 function refreshWaterfront() {
   clearTimeout(refreshTimer);
   const remaining = refreshDeadline - Date.now();
-  if (remaining <= 0 && window.waterfrontAccess.canPlay() && !editing && !mapTouchActive && !mousePan &&
+  const playing = window.waterfrontAccess.canPlay();
+  if (remaining <= 0 && playing && !hasUnsavedMapEdits && !editing && !mapTouchActive && !mousePan &&
       !viewport.querySelector('dialog[open]') && !viewport.hasAttribute('data-leader-question-pending')) {
     window.waterfrontAccess.reload();
     return;
   }
   refreshTimer = setTimeout(refreshWaterfront, remaining > 0 ? remaining
-    : window.waterfrontAccess.canPlay() ? 1000 : 20000);
+    : hasUnsavedMapEdits ? 60000 : playing ? 1000 : 20000);
 }
 let refreshTimer = setTimeout(refreshWaterfront, refreshInterval);
 window.addEventListener("pageshow", refreshWaterfront);
