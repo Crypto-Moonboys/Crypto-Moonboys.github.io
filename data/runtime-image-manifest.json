@@ -1149,6 +1149,19 @@
       "output": "art/invaders/popup-ui/panels-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "art/invaders/bonus-drops/bonus-orbs-master.png",
+      "output": "art/invaders/bonus-drops/bonus-orbs-runtime.webp",
+      "mode": "lossless",
+      "width": 800,
+      "height": 500,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 5
+      }
     }
   ]
 }
