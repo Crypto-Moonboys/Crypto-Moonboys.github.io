@@ -9,6 +9,97 @@
   },
   "assets": [
     {
+      "source": "art/arcade-neon/block-topia-icon-master.png",
+      "output": "art/arcade-neon/block-topia-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/brick-smash-icon-master.png",
+      "output": "art/arcade-neon/brick-smash-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/chain-maze-icon-master.png",
+      "output": "art/arcade-neon/chain-maze-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/dead-run-icon-master.png",
+      "output": "art/arcade-neon/dead-run-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/dropzone-icon-master.png",
+      "output": "art/arcade-neon/dropzone-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/forkfield-icon-master.png",
+      "output": "art/arcade-neon/forkfield-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/kaiju-icon-master.png",
+      "output": "art/arcade-neon/kaiju-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/leaderboard-icon-master.png",
+      "output": "art/arcade-neon/leaderboard-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/meme-swarm-icon-master.png",
+      "output": "art/arcade-neon/meme-swarm-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/moonpet-icon-master.png",
+      "output": "art/arcade-neon/moonpet-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/nbg-london-icon-master.png",
+      "output": "art/arcade-neon/nbg-london-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/quest-maze-icon-master.png",
+      "output": "art/arcade-neon/quest-maze-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/arcade-neon/snake-run-icon-master.png",
+      "output": "art/arcade-neon/snake-run-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
       "source": "art/search/category-activism-counter-culture-master.png",
       "output": "art/search/category-activism-counter-culture-runtime.webp",
       "mode": "lossy",

@@ -17,15 +17,20 @@
   <link rel="stylesheet" href="/css/action-page-cards.css">
   <link rel="icon" type="image/png" href="/favicon.png">
   <style>
-    .games-launch-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:20px 0 28px; }
-    .games-launch-card { display:flex; gap:14px; align-items:flex-start; padding:18px; border:1px solid rgba(255,255,255,.14); border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.025)); color:inherit; text-decoration:none; box-shadow:0 14px 40px rgba(0,0,0,.25); }
-    .games-launch-card:hover, .games-launch-card:focus { transform:translateY(-1px); border-color:rgba(255,255,255,.28); }
-    .games-launch-icon { width:46px; height:46px; flex:0 0 auto; display:grid; place-items:center; border-radius:14px; background:rgba(0,0,0,.28); font-weight:900; font-size:24px; }
-    .games-launch-title { font-weight:900; letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px; }
-    .games-launch-desc { color:var(--color-text-muted); line-height:1.45; font-size:.95rem; }
-    .games-launch-meta { margin-top:10px; color:var(--color-accent,#ffd15c); font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-    .games-launch-card--primary { border-color:rgba(60,255,87,.42); box-shadow:0 0 0 1px rgba(60,255,87,.08),0 18px 50px rgba(0,0,0,.28); }
-    .games-launch-card--danger { border-color:rgba(255,54,85,.45); }
+
+    /* Large, isolated character artwork for the arcade catalogue only. */
+    #arcade-games .article-list-item {
+      display: flex; flex-direction: column; align-items: stretch; min-width: 0;
+    }
+    #arcade-games .arcade-character {
+      display: block; width: min(100%, 220px); height: auto; aspect-ratio: 1;
+      object-fit: contain; align-self: center; flex: none;
+    }
+    @media (max-width: 600px) {
+      #arcade-games .arcade-character {
+        width: min(100%, 180px);
+      }
+    }
   </style>
   <link rel="stylesheet" href="/css/page-hero-art.css">
 </head>
@@ -39,54 +44,30 @@
       <div class="swarmsy-kicker">&#10022; MOONBOYS ARCADE / XP SYSTEM</div>
       <h1 id="arcade-title" class="swarmsy-title">CHOOSE A GAME.<br><span>CHASE THE SCORE.</span><br>BUILD VERIFIED XP.</h1>
       <p class="swarmsy-lead">Pick a game. Play for score. Your verified progress lives in <a href="/my-moonboy.html">My Moonboy</a>. Explore the <a href="/wiki/crypto-moonboys.html">Crypto Moonboys lore hub</a>.</p>
-      <div class="swarmsy-action-grid" role="navigation" aria-label="Arcade actions">
-  <a href="#arcade-games" class="swarmsy-action-card swarmsy-action-card--gold"><strong>PLAY A GAME</strong></a>
-  <a href="#telegram-games" class="swarmsy-action-card"><strong>FEATURED GAMES</strong></a>
-  <a href="/games/leaderboard.html" class="swarmsy-action-card"><strong>LEADERBOARD</strong></a>
-  <a href="/how-to-play.html" class="swarmsy-action-card"><strong>HOW TO PLAY</strong></a>
-  <a href="/community.html#clan-operation" class="swarmsy-action-card"><strong>BATTLE CHAMBER</strong><span>Clan Operations, Daily PFP Roll and faction rewards</span></a>
-  <a href="/my-moonboy.html" class="swarmsy-action-card"><strong>MY MOONBOY</strong></a>
 </div>
-      
-    </div>
   </section>
 
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Home</a><span class="sep">›</span><span aria-current="page">Arcade</span></nav>
 
-
-  
-
-  <section id="telegram-games" aria-labelledby="telegram-games-title">
-    <h2 id="telegram-games-title" class="page-title">Featured Games</h2>
-    <p style="color:var(--color-text-muted)">A few places to start. More games are listed below.</p>
-    <div class="games-launch-grid" aria-label="Telegram games and live systems">
-      <a href="/wiki/crypto-moonboy-pets.html" class="games-launch-card games-launch-card--primary"><div class="games-launch-icon">🐾</div><div><div class="games-launch-title">Play Crypto Moonboy Pets</div><div class="games-launch-desc">Adopt, grow and upgrade a Crypto Moonboys pet inside Telegram. </div><div class="games-launch-meta">Telegram Game · Pets · Seasons</div></div></a>
-      <a href="/games/dead-run/" class="games-launch-card games-launch-card--danger"><div class="games-launch-icon">☣</div><div><div class="games-launch-title">Play Dead Run</div><div class="games-launch-desc">Real-GPS zombie survival. Run outdoors, collect pickups, survive waves and use the server-authoritative Dead Run system.</div><div class="games-launch-meta">Telegram Mini App · GPS Survival</div></div></a>
-      <a href="/community.html#battle-wtf-signal" class="games-launch-card"><div class="games-launch-icon">⚔</div><div><div class="games-launch-title">Battle Chamber</div><div class="games-launch-desc">Choose a faction, follow live daily signals and complete mission loops tied into the shared progression layer.</div><div class="games-launch-meta">Faction Missions · Daily WTF</div></div></a>
-      <a href="/games/nbg-london-run/" class="games-launch-card"><div class="games-launch-icon">NBG</div><div><div class="games-launch-title">NBG London Runner</div><div class="games-launch-desc">Run, tag, collect XP and clear the London wall before the bots box you in.</div><div class="games-launch-meta">Arcade · Runner · Graffiti</div></div></a>
-    </div>
-  </section>
-
-  <section id="arcade-games" aria-labelledby="arcade-games-title">
+<section id="arcade-games" aria-labelledby="arcade-games-title">
     <h2 id="arcade-games-title" class="page-title">Choose a Game</h2>
     <p style="color:var(--color-text-muted)">Choose a game below. Score and XP are separate.</p>
     <div class="article-list" aria-label="Games in the Moonboys Arcade">
-      <a href="/games/meme-swarm-3008/" class="article-list-item"><div class="ali-icon">👾</div><div><div class="ali-title">Meme Swarm 3008 — 🏆 Current Season Game</div><div class="ali-desc">Bitcoin Cannon versus the Meme-Coin Swarm. Survive escalating waves, defeat bosses and sync eligible Arcade XP after server acceptance.</div><div class="ali-meta">Arcade · Shooter · Waves · Season Active</div></div></a>
-      <a href="/games/chain-maze/" class="article-list-item"><div class="ali-icon">🟡</div><div><div class="ali-title">Chain Maze</div><div class="ali-desc">Navigate a hostile maze, collect signals, trigger surge mode and build a score chain.</div><div class="ali-meta">Maze · Reflex · Chains</div></div></a>
-      <a href="/games/dead-run/" class="article-list-item"><div class="ali-icon">☣</div><div><div class="ali-title">Dead Run — GPS Horde Survival</div><div class="ali-desc">A Telegram Mini App where zombies chase the player's real GPS position. Use the bot menu launch for saved profile and ranked flow.</div><div class="ali-meta">Telegram Mini App · GPS · Survival</div></div></a>
-      <a href="/games/nbg-london-run/" class="article-list-item"><div class="ali-icon">NBG</div><div><div class="ali-title">NBG London Graffiti Run</div><div class="ali-desc">Run, tag, collect XP and clear the London wall before the bots box you in.</div><div class="ali-meta">Arcade · Runner · Graffiti</div></div></a>
-      <a href="/games/forkfield/" class="article-list-item"><div class="ali-icon">🌑</div><div><div class="ali-title">Forkfield</div><div class="ali-desc">Pilot through a splitting rock field and survive escalating attack waves.</div><div class="ali-meta">Arcade · Shooter · Survival</div></div></a>
-      <a href="/games/bullrun-brick-smash/" class="article-list-item"><div class="ali-icon">🧱</div><div><div class="ali-title">Bullrun Brick Smash</div><div class="ali-desc">Crypto brick-smashing action with combo scoring and bonus drops.</div><div class="ali-meta">Arcade · Combo · Brick Smash</div></div></a>
-      <a href="/games/block-topia-dropzone/" class="article-list-item"><div class="ali-icon">🟦</div><div><div class="ali-title">Block Topia Dropzone</div><div class="ali-desc">Original falling-block puzzle with next-piece preview and line-clear chains.</div><div class="ali-meta">Puzzle · Score Chase · Dropzone</div></div></a>
-      <a href="/games/block-topia-quest-maze/" class="article-list-item"><div class="ali-icon">🗺️</div><div><div class="ali-title">Block Topia Quest Maze</div><div class="ali-desc">Retro RPG dungeon crawler with crypto zones and turn-based battles.</div><div class="ali-meta">RPG · Dungeon · Daily Reset</div></div></a>
-      <a href="/games/snake-run/" class="article-list-item"><div class="ali-icon">🐍</div><div><div class="ali-title">SnakeRun 3008</div><div class="ali-desc">Fast reflex runs with score, streak and bonus hooks.</div><div class="ali-meta">Arcade · Reflex · Replayable</div></div></a>
-      <a href="/games/kaiju-sticker-battle/" class="article-list-item"><div class="ali-icon">K</div><div><div class="ali-title">Kaiju Sticker Battle</div><div class="ali-desc">Telegram sticker-card battle using original Crypto Moonboys Kaiju characters.</div><div class="ali-meta">Telegram Stickers · Dice Battle · Arcade XP</div></div></a>
-      <a href="/games/block-topia/" class="article-list-item"><div class="ali-icon">🏙️</div><div><div class="ali-title">Block Topia Multiplayer — Public Beta</div><div class="ali-desc">Gated multiplayer world layer. Eligible scores convert to Arcade XP only after Telegram sync and server acceptance.</div><div class="ali-meta">Multiplayer · ISO 3D · 5000 XP Gate</div></div></a>
-      <a href="/wiki/crypto-moonboy-pets.html" class="article-list-item"><div class="ali-icon">🐾</div><div><div class="ali-title">Crypto Moonboy Pets — Telegram Game</div><div class="ali-desc">Adopt, grow and upgrade a Crypto Moonboys pet inside Telegram.</div><div class="ali-meta">Telegram Game · Pet Economy · Seasons</div></div></a>
-      <a href="/games/leaderboard.html" class="article-list-item"><div class="ali-icon">🏆</div><div><div class="ali-title">Arcade Leaderboard</div><div class="ali-desc">View shared score rankings across the active original-brand roster.</div><div class="ali-meta">Leaderboard · All Games</div></div></a>
+      <a href="/games/meme-swarm-3008/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/meme-swarm-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Meme Swarm 3008 — 🏆 Current Season Game</div><div class="ali-desc">Bitcoin Cannon versus the Meme-Coin Swarm. Survive escalating waves, defeat bosses and sync eligible Arcade XP after server acceptance.</div><div class="ali-meta">Arcade · Shooter · Waves · Season Active</div></div></a>
+      <a href="/games/chain-maze/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/chain-maze-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Chain Maze</div><div class="ali-desc">Navigate a hostile maze, collect signals, trigger surge mode and build a score chain.</div><div class="ali-meta">Maze · Reflex · Chains</div></div></a>
+      <a href="/games/dead-run/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/dead-run-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Dead Run — GPS Horde Survival</div><div class="ali-desc">A Telegram Mini App where zombies chase the player's real GPS position. Use the bot menu launch for saved profile and ranked flow.</div><div class="ali-meta">Telegram Mini App · GPS · Survival</div></div></a>
+      <a href="/games/nbg-london-run/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/nbg-london-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">NBG London Graffiti Run</div><div class="ali-desc">Run, tag, collect XP and clear the London wall before the bots box you in.</div><div class="ali-meta">Arcade · Runner · Graffiti</div></div></a>
+      <a href="/games/forkfield/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/forkfield-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Forkfield</div><div class="ali-desc">Pilot through a splitting rock field and survive escalating attack waves.</div><div class="ali-meta">Arcade · Shooter · Survival</div></div></a>
+      <a href="/games/bullrun-brick-smash/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/brick-smash-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Bullrun Brick Smash</div><div class="ali-desc">Crypto brick-smashing action with combo scoring and bonus drops.</div><div class="ali-meta">Arcade · Combo · Brick Smash</div></div></a>
+      <a href="/games/block-topia-dropzone/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/dropzone-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Block Topia Dropzone</div><div class="ali-desc">Original falling-block puzzle with next-piece preview and line-clear chains.</div><div class="ali-meta">Puzzle · Score Chase · Dropzone</div></div></a>
+      <a href="/games/block-topia-quest-maze/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/quest-maze-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Block Topia Quest Maze</div><div class="ali-desc">Retro RPG dungeon crawler with crypto zones and turn-based battles.</div><div class="ali-meta">RPG · Dungeon · Daily Reset</div></div></a>
+      <a href="/games/snake-run/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/snake-run-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">SnakeRun 3008</div><div class="ali-desc">Fast reflex runs with score, streak and bonus hooks.</div><div class="ali-meta">Arcade · Reflex · Replayable</div></div></a>
+      <a href="/games/kaiju-sticker-battle/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/kaiju-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Kaiju Sticker Battle</div><div class="ali-desc">Telegram sticker-card battle using original Crypto Moonboys Kaiju characters.</div><div class="ali-meta">Telegram Stickers · Dice Battle · Arcade XP</div></div></a>
+      <a href="/games/block-topia/" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/block-topia-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Block Topia Multiplayer — Public Beta</div><div class="ali-desc">Gated multiplayer world layer. Eligible scores convert to Arcade XP only after Telegram sync and server acceptance.</div><div class="ali-meta">Multiplayer · ISO 3D · 5000 XP Gate</div></div></a>
+      <a href="/wiki/crypto-moonboy-pets.html" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/moonpet-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Crypto Moonboy Pets — Telegram Game</div><div class="ali-desc">Adopt, grow and upgrade a Crypto Moonboys pet inside Telegram.</div><div class="ali-meta">Telegram Game · Pet Economy · Seasons</div></div></a>
+      <a href="/games/leaderboard.html" class="article-list-item"><img class="arcade-character" src="/art/arcade-neon/leaderboard-icon-runtime.webp" width="324" height="324" alt="" loading="lazy" decoding="async"><div><div class="ali-title">Arcade Leaderboard</div><div class="ali-desc">View shared score rankings across the active original-brand roster.</div><div class="ali-meta">Leaderboard · All Games</div></div></a>
     </div>
   </section>
-
 
 </main>
 
