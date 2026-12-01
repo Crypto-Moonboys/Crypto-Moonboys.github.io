@@ -10,6 +10,7 @@ import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
 import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
+import { bossSpriteFrame, bossSpriteSourceRect, createBossSpriteLoader } from './boss-sprites.js?v=boss-fleet-20261201';
 
 // Boss phase colour palette — shared between drawBoss() and the phase label.
 const BOSS_PHASE_COLORS = ['#ff4444', '#ff8800', '#ff0055'];
@@ -96,7 +97,8 @@ const _bitcoinProjectile = (() => {
 
 // Load only sheets actually encountered; failed images retain procedural fallback.
 const frogFleet = createFrogFleetLoader();
-const frogMotionPreference = typeof matchMedia === 'function'
+const bossSprites = createBossSpriteLoader();
+const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 // ── BTC bunker sprite loader ──────────────────────────────────────────────────
@@ -606,7 +608,7 @@ export function createRenderer(ctx, W, H) {
     }
     const { x, y, w, h } = inv;
     const cx = x + w / 2, cy = y + h / 2;
-    const frame = frogFrame(inv, elapsed, frogMotionPreference?.matches);
+    const frame = frogFrame(inv, elapsed, spriteMotionPreference?.matches);
     const source = frogSourceRect(entry.spec, frame);
     const scale = Math.min(48 / source[2], Math.max(34, h * 1.42) / source[3]);
     const visualW = source[2] * scale, visualH = source[3] * scale;
@@ -676,7 +678,29 @@ export function createRenderer(ctx, W, H) {
 
   // ── Boss ──────────────────────────────────────────────────────────────────────
 
-  function drawBoss(b, phase) {
+  function drawBossSprite(b, elapsed) {
+    const entry = bossSprites.get(b.archetypeId);
+    if (!entry || entry.status !== 'ready') return false;
+    const frame = bossSpriteFrame(elapsed, spriteMotionPreference?.matches);
+    const source = bossSpriteSourceRect(entry.spec, frame);
+    // Fit the artwork inside the existing collision body without stretching it.
+    const scale = Math.min(b.w / source[2], b.h / source[3]);
+    const w = source[2] * scale, h = source[3] * scale;
+    const target = [b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h];
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (b.flashTimer > 0) ctx.filter = 'brightness(1.35)';
+    ctx.drawImage(entry.image, ...source, ...target);
+    if (b.hitTimer > 0) {
+      ctx.globalAlpha *= 0.8 * clamp(b.hitTimer / 0.12, 0, 1);
+      ctx.filter = 'brightness(0) invert(1)';
+      ctx.drawImage(entry.image, ...source, ...target);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  function drawBoss(b, phase, elapsed) {
     const isShooting = b.flashTimer > 0;
     const isHit      = b.hitTimer > 0;
     const cx         = b.x + b.w / 2;
@@ -690,59 +714,62 @@ export function createRenderer(ctx, W, H) {
     const baseColor   = archetype ? archetype.color : phaseColors[(phase || 1) - 1];
     const bodyColor   = isHit ? '#ffd3d3' : isShooting ? '#ff2f2f' : baseColor;
 
-    ctx.save();
-    ctx.shadowBlur  = phase === 3 ? 28 : 18;
-    ctx.shadowColor = baseColor;
-    ctx.fillStyle   = bodyColor;
-
-    // theWall: heavier rectangular shape
-    if (b.archetypeId === 'theWall') {
-      ctx.beginPath();
-      ctx.rect(b.x, b.y, b.w, b.h);
-      ctx.fill();
-      ctx.fillStyle = isHit ? '#ffd3d3' : '#555';
-      ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
-    } else if (b.archetypeId === 'theGlitchCore') {
-      // Glitch: jittery polygon
-      ctx.beginPath();
-      const jitter = () => (Math.random() - 0.5) * 6;
-      ctx.moveTo(cx + jitter(),         b.y + jitter());
-      ctx.lineTo(b.x + b.w + jitter(),  b.y + b.h / 2 + jitter());
-      ctx.lineTo(cx + jitter(),         b.y + b.h + jitter());
-      ctx.lineTo(b.x + jitter(),        b.y + b.h / 2 + jitter());
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      // Default hexagonal body
-      ctx.beginPath();
-      ctx.moveTo(cx - b.w / 2 + cut, b.y);
-      ctx.lineTo(cx + b.w / 2 - cut, b.y);
-      ctx.lineTo(cx + b.w / 2,       b.y + cut);
-      ctx.lineTo(cx + b.w / 2,       b.y + b.h - cut);
-      ctx.lineTo(cx + b.w / 2 - cut, b.y + b.h);
-      ctx.lineTo(cx - b.w / 2 + cut, b.y + b.h);
-      ctx.lineTo(cx - b.w / 2,       b.y + b.h - cut);
-      ctx.lineTo(cx - b.w / 2,       b.y + cut);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-
-    // Eyes
-    ctx.fillStyle  = '#fff';
-    ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle  = archetype ? archetype.color : '#ff0000';
-    ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    drawHitTint(b.x, b.y, b.w, b.h, isHit ? 1 : 0);
-    if (isShooting) {
+    // Preserve the existing procedural boss if its sheet is unavailable.
+    if (!drawBossSprite(b, elapsed)) {
       ctx.save();
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = '#ff2f2f';
-      ctx.fillRect(b.x, b.y - 3, b.w, b.h + 6);
+      ctx.shadowBlur  = phase === 3 ? 28 : 18;
+      ctx.shadowColor = baseColor;
+      ctx.fillStyle   = bodyColor;
+
+      // theWall: heavier rectangular shape
+      if (b.archetypeId === 'theWall') {
+        ctx.beginPath();
+        ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.fill();
+        ctx.fillStyle = isHit ? '#ffd3d3' : '#555';
+        ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
+      } else if (b.archetypeId === 'theGlitchCore') {
+        // Glitch: jittery polygon
+        ctx.beginPath();
+        const jitter = () => (Math.random() - 0.5) * 6;
+        ctx.moveTo(cx + jitter(),         b.y + jitter());
+        ctx.lineTo(b.x + b.w + jitter(),  b.y + b.h / 2 + jitter());
+        ctx.lineTo(cx + jitter(),         b.y + b.h + jitter());
+        ctx.lineTo(b.x + jitter(),        b.y + b.h / 2 + jitter());
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Default hexagonal body
+        ctx.beginPath();
+        ctx.moveTo(cx - b.w / 2 + cut, b.y);
+        ctx.lineTo(cx + b.w / 2 - cut, b.y);
+        ctx.lineTo(cx + b.w / 2,       b.y + cut);
+        ctx.lineTo(cx + b.w / 2,       b.y + b.h - cut);
+        ctx.lineTo(cx + b.w / 2 - cut, b.y + b.h);
+        ctx.lineTo(cx - b.w / 2 + cut, b.y + b.h);
+        ctx.lineTo(cx - b.w / 2,       b.y + b.h - cut);
+        ctx.lineTo(cx - b.w / 2,       b.y + cut);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      // Eyes
+      ctx.fillStyle  = '#fff';
+      ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle  = archetype ? archetype.color : '#ff0000';
+      ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
+      drawHitTint(b.x, b.y, b.w, b.h, isHit ? 1 : 0);
+      if (isShooting) {
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#ff2f2f';
+        ctx.fillRect(b.x, b.y - 3, b.w, b.h + 6);
+        ctx.restore();
+      }
     }
 
     // HP bar
@@ -1675,7 +1702,7 @@ export function createRenderer(ctx, W, H) {
     drawShip(s.player);
     if (s.upgrades && s.upgrades.drone > 0) drawDrone(s.player, s.droneAngle);
     for (const inv of s.invaders) { if (inv.alive) drawInvader(inv, s.elapsed); }
-    if (s.boss) drawBoss(s.boss, s.bossPhase);
+    if (s.boss) drawBoss(s.boss, s.bossPhase, s.elapsed);
     drawMiniEnemies(s.miniEnemies);
     drawAsteroids(s.asteroids);
 
