@@ -79,3 +79,25 @@ body.meme-meta-art-enabled #arcade-meta-near-miss {
 }
 
 body.meme-meta-art-enabled .arcade-meta-popup .sub {display:block;}
+
+/* Only Meme Swarm's info panel is collapsible; stats continue updating hidden. */
+body.meme-meta-art-enabled #arcade-meta-hud { padding-top:max(58px,var(--meme-top,32px)); }
+body.meme-meta-art-enabled #arcade-meta-hud[hidden],
+body.meme-meta-art-enabled .meme-info-open[hidden] { display:none; }
+body.meme-meta-art-enabled .meme-info-close,
+body.meme-meta-art-enabled .meme-info-open {
+  pointer-events:auto;
+  min-width:36px;
+  min-height:36px;
+  border:1px solid #b9a364;
+  border-radius:3px;
+  background:#0b1224;
+  color:#fff;
+  font:16px 'Share Tech Mono','Courier New',monospace;
+  cursor:pointer;
+  z-index:1;
+}
+body.meme-meta-art-enabled .meme-info-close { position:absolute; top:14px; right:14px; }
+body.meme-meta-art-enabled .meme-info-open { position:fixed; top:78px; right:14px; padding:8px 14px; }
+body.meme-meta-art-enabled .meme-info-close:focus-visible,
+body.meme-meta-art-enabled .meme-info-open:focus-visible { outline:2px solid #fff; outline-offset:3px; }

@@ -36,8 +36,41 @@ export function installMemeMetaArtwork() {
     scheduled = true;
     requestAnimationFrame(paint);
   }
+  function addHudToggle(hud) {
+    if (hud.querySelector('.meme-info-close')) return;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'meme-info-close';
+    close.textContent = 'X';
+    close.setAttribute('aria-label', 'Close game info');
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'meme-info-open';
+    open.textContent = 'Info';
+    open.setAttribute('aria-label', 'Open game info');
+    open.setAttribute('aria-controls', hud.id);
+    open.setAttribute('aria-expanded', 'true');
+    open.hidden = true;
+    function setOpen(value) {
+      hud.hidden = !value;
+      open.hidden = value;
+      open.setAttribute('aria-expanded', String(value));
+      (value ? close : open).focus({preventScroll:true});
+      schedule();
+    }
+    close.addEventListener('click', event => { event.stopPropagation(); setOpen(false); });
+    open.addEventListener('click', event => { event.stopPropagation(); setOpen(true); });
+    // Keyboard activation belongs to these controls, not the game beneath them.
+    for (const button of [close,open]) {
+      button.addEventListener('keydown', event => event.stopPropagation());
+      button.addEventListener('keyup', event => event.stopPropagation());
+    }
+    hud.appendChild(close);
+    hud.parentElement.appendChild(open);
+  }
   function decorate(node) {
     if (!node?.matches?.(selector)) return;
+    if (node.id === 'arcade-meta-hud') addHudToggle(node);
     let entry = entries.get(node);
     if (!entry) {
       const canvas = document.createElement('canvas');
