@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SPARKY Creator Studio — free, local browser workflow for creative factions, art, campaigns and portable AI handoffs.">
+<title>SPARKY Creator Studio | SWARMSY</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#17212b;--ink:#f4f2e9;--muted:#b5c1c8;--yellow:#f4ce54;--line:#415364;--focus:#8bceff}
+*{box-sizing:border-box}html{font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}body{background:radial-gradient(ellipse at top right,#293321,#0b1017 58%);color:var(--ink);margin:0}
+main{max-width:1080px;margin:0 auto;padding:clamp(16px,3vw,36px)}a{color:var(--yellow)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{padding:24px 0;border-bottom:2px solid var(--yellow)}.kicker{color:var(--yellow);font-size:.8rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(2.1rem,6vw,4.8rem);line-height:1.08;margin:10px 0;letter-spacing:-.04em}h2{margin:.1em 0 .6em;font-size:1.35rem}
+.lead{color:var(--muted);font-size:1.12rem;max-width:740px}.pill{display:inline-block;border:1px solid #72808c;border-radius:30px;padding:4px 10px;font-size:.8rem}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:24px 0}.panel{background:rgba(23,33,43,.96);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);min-width:0}
+label{display:block;font-weight:700;font-size:.94rem;margin:13px 0 5px}.help{font-size:.85rem;color:var(--muted);margin:4px 0 12px}
+input,select,textarea{width:100%;border:1px solid #6b7b88;background:#0e171f;color:#fff;border-radius:8px;padding:12px;font:inherit}
+textarea{resize:vertical;min-height:108px}#prompt-output{min-height:340px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}#status{min-height:1.5em;color:var(--yellow)}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}button,.button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--yellow);background:var(--yellow);color:#111;font-weight:800;padding:11px 15px;text-decoration:none;font:700 .94rem/1.3 system-ui,Arial}
+button.secondary,.button.secondary{background:transparent;color:var(--yellow)}button:disabled{opacity:.55;cursor:default}
+.steps{margin:14px 0;padding-left:20px}.steps li{margin:7px 0}.divider{border-top:1px solid var(--line);margin:23px 0}
+small,footer{color:var(--muted)}.note{background:#222b2f;border-left:3px solid var(--yellow);padding:12px;border-radius:3px}
+@media(max-width:760px){.columns{grid-template-columns:1fr}.buttons>*{flex:1 1 170px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="kicker">SWARMSY / SPARKY · Browser-first creator workflows</span>
+<h1>Start with one character.<br>Build a world.</h1>
+<p class="lead">Make striking art, fiction, mascots and creator campaigns in ChatGPT, Grok, Gemini or your preferred AI. No local model, API key or account on this site is required.</p>
+<span class="pill">Runs in your browser · project data stays on this device until you copy, download or share it</span>
+</header>
+<section class="columns" aria-label="Creative project editor">
+<div class="panel">
+<h2>1. Define the creator project</h2>
+<label for="route">Creative route</label>
+<select id="route"><option value="faction">Moonboy / Fly Girl faction proposal</option><option value="campaign">My own art, brand or general campaign</option></select>
+<label for="title">Project / faction working name</label>
+<input id="title" maxlength="140" placeholder="Optional — SPARKY can help name it">
+<label for="character">Lead character, mascot or existing IP</label>
+<textarea id="character" maxlength="280" placeholder="Upload the character image directly to your chosen AI; or describe it here."></textarea>
+<label for="rights">Rights / owner notes</label>
+<input id="rights" maxlength="400" placeholder="e.g. Original character I designed; rights not yet verified">
+<label for="audience">Who is this for?</label>
+<input id="audience" maxlength="260" placeholder="e.g. street-art and illustration fans">
+<label for="visual">Locked visual reference / style</label>
+<textarea id="visual" maxlength="360" placeholder="Describe silhouette, colour, defining mark. Draft until approved."></textarea>
+<label for="message">Draft shock message</label>
+<input id="message" maxlength="160" placeholder="Leave blank and SPARKY will propose three">
+<label for="lore">Existing story / creative context</label>
+<textarea id="lore" maxlength="1200" placeholder="Your actual ideas, sources and boundaries."></textarea>
+<div class="divider"></div>
+<h2>Optional launch details</h2>
+<p class="help">These are not automatically published or verified.</p>
+<label for="approvedDecision">Creator-approved decision or draft idea</label>
+<textarea id="approvedDecision" maxlength="420" placeholder="Example: Keep the existing character silhouette. This is a draft until I approve it."></textarea>
+<label><input type="checkbox" id="decisionConfirmed" style="width:auto;margin-right:9px">I explicitly approve the decision above for my project</label>
+<p class="help">Unchecked text remains an unapproved idea. Imported approved decisions are not overwritten.</p>
+<label for="sourceLink">Actual source or proof link (optional, unverified)</label>
+<input id="sourceLink" inputmode="url" placeholder="https://example.com/my-real-artwork">
+<label for="artNotes">Artwork/source file notes</label>
+<input id="artNotes" maxlength="450" placeholder="Original PSD or PNG filenames; actual files are separate">
+<label for="credits">Creator credits</label><input id="credits" maxlength="180" placeholder="Name or handle to credit">
+<label for="art">Hero image filename</label><input id="art" maxlength="100" placeholder="hero.png (only if you have this image)">
+<p class="help">For the wiki, put your actual image in an <code>assets/</code> folder beside index.html. Leave blank for a visible placeholder.</p>
+<label for="xUrl">Live X profile URL</label><input id="xUrl" inputmode="url" placeholder="https://x.com/yourhandle">
+<label for="wikiUrl">Live GitHub Pages wiki URL</label><input id="wikiUrl" inputmode="url" placeholder="https://username.github.io/repository/">
+<label for="import-file">Continue from saved Portable Creator Memory v1 JSON</label><input id="import-file" type="file" accept=".json,application/json">
+<p class="help">Import happens entirely in the browser. Existing approved decisions are retained in the next JSON export; imported canon/proof status is never trusted.</p>
+</div>
+<div class="panel">
+<h2>2. Choose your AI</h2>
+<label for="provider">Preferred browser assistant</label>
+<select id="provider">
+<option value="chatgpt">ChatGPT</option><option value="grok">Grok</option><option value="gemini">Gemini</option><option value="claude">Claude</option><option value="copilot">Copilot</option>
+</select>
+<div class="buttons"><button type="button" id="copy-prompt">Copy SPARKY starter</button><a class="button secondary" id="open-provider" href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Open AI in new tab</a></div>
+<p class="help">Copy first, then paste into your AI chat. Your project details are <strong>not</strong> embedded in the destination URL or sent by this page.</p>
+<label for="prompt-output">Generated starter — editable before copying</label>
+<textarea id="prompt-output" spellcheck="false" aria-label="Generated creative workflow prompt"></textarea>
+<div class="buttons"><button type="button" id="copy-art" class="secondary">Copy hero-image request</button><button type="button" id="download-handoff" class="secondary">Download Markdown handoff</button></div>
+<div class="buttons"><button type="button" id="download-json" class="secondary">Download portable memory JSON</button><button type="button" id="download-wiki" class="secondary">Download editable wiki index.html</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="divider"></div>
+<h2>3. Produce real assets</h2>
+<ol class="steps">
+<li>Paste the starter into your preferred AI. Attach <a href="https://cryptomoonboys.com/guides/sparky/creator-campaign.md">the public brief</a> if the AI cannot open it, and <a href="https://cryptomoonboys.com/graffiti-kings-creative-guide.html">the creative guide</a> when needed.</li>
+<li>Upload your character image to the AI if you have one. Ask it to generate hero art <strong>only if that service actually offers image generation</strong>.</li>
+<li>Save the image files yourself. The generated wiki HTML is an editable starter and does not contain images until you add them.</li>
+<li>Publish the wiki under a GitHub Pages project repository, then set up your branded X profile. Share both verified links to <a href="https://t.me/gkniftyheads" rel="noopener noreferrer">GKniftyHEADS Telegram</a> for feedback.</li>
+<li>Submission is a <strong>separate explicit request</strong> after those links have been shared. SPARKY must never submit automatically.</li>
+</ol>
+<p class="note">All outputs are drafts until reviewed. Fictional spoof posts must be labelled fiction. Creator-owned IP is not official Moonboys canon. No external posts, purchases or submissions are performed by this page.</p>
+</div>
+</section>
+<footer>Source of truth: <a href="https://cryptomoonboys.com/guides/sparky/creator-campaign.md">Universal AI Creator Campaign Brief</a> · <a href="https://cryptomoonboys.com/graffiti-kings-creative-guide.html">Graffiti Kings Creative Guide</a>. No analytics or background project upload in this standalone tool.</footer>
+</main>
+<script src="./creator-memory.js"></script>
+<script src="./studio-core.js"></script>
+<script src="./studio-app.js"></script>
+</body>
+</html>
