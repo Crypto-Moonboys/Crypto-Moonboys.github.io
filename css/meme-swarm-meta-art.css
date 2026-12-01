@@ -1,0 +1,42 @@
+/* Page-local skin for the shared Arcade DOM notices, including CHAOS MODE. */
+body.meme-meta-art-enabled .arcade-meta-popup,
+body.meme-meta-art-enabled #arcade-meta-near-miss {
+  box-sizing:border-box;
+  isolation:isolate;
+  width:max-content;
+  max-width:min(540px,calc(100vw - 32px));
+  min-width:min(260px,calc(100vw - 32px));
+  padding:var(--meme-top,28px) var(--meme-right,32px) var(--meme-bottom,28px) var(--meme-left,32px);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:#fff;
+  font-family:'Share Tech Mono','Courier New',monospace;
+  font-size:20px;
+  line-height:1.35;
+  text-align:center;
+  letter-spacing:0;
+  overflow-wrap:anywhere;
+}
+body.meme-meta-art-enabled .arcade-meta-popup { position:relative; }
+body.meme-meta-art-enabled .arcade-meta-popup .sub {
+  font-size:16px;
+  line-height:1.4;
+  margin-top:8px;
+  opacity:1;
+}
+body.meme-meta-art-enabled #arcade-meta-near-miss { font-size:16px; bottom:24px; }
+body.meme-meta-art-enabled .meme-meta-art-canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+@media (prefers-reduced-motion:reduce) {
+  body.meme-meta-art-enabled .arcade-meta-popup { animation:none; opacity:1; transform:none; }
+  body.meme-meta-art-enabled #arcade-meta-near-miss { transition:none; }
+}

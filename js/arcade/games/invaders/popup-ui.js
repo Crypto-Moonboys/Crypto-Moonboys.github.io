@@ -66,7 +66,7 @@ export function frameContent(id, box, scale = 0.24) {
     w: box.w-i.left-i.right-8, h: box.h-i.top-i.bottom-8 };
 }
 
-export function createPopupUI(ImageCtor = globalThis.Image) {
+export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {} } = {}) {
   const images = new Map();
   function get(sheet) {
     if (!ImageCtor) return null;
@@ -75,7 +75,7 @@ export function createPopupUI(ImageCtor = globalThis.Image) {
       const entry = { image, ready: false };
       images.set(sheet, entry);
       image.decoding = 'async';
-      image.onload = () => { entry.ready = image.naturalWidth === POPUP_SHEETS[sheet].width && image.naturalHeight === POPUP_SHEETS[sheet].height; };
+      image.onload = () => { entry.ready = image.naturalWidth === POPUP_SHEETS[sheet].width && image.naturalHeight === POPUP_SHEETS[sheet].height; onLoad(); };
       image.onerror = () => { entry.ready = false; };
       image.src = POPUP_SHEETS[sheet].src;
     }
