@@ -18,7 +18,9 @@
   };
   const starter = () => [
     "I want to start in this AI chat, not fill out a website form.",
-    "I will upload ONE GK Moonboy / Fly Girl I have rights to, my own character/PFP or existing artwork directly in this chat, OR describe a new original character to create.",
+    route === "faction"
+      ? "I will upload ONE GK Moonboy / Fly Girl I have rights to or an original character/PFP directly here, OR describe a new original character to create."
+      : "I will upload my own existing artwork, PFP, original mascot, artist logo or brand reference directly here, OR describe a new creative idea. Do not require a Moonboy or NFT.",
     "FIRST ACTION: Ask me to attach my character/PFP image in this chat, or describe the original character, then proceed with one useful creative draft. If I attach art, examine it before naming, designing or generating the faction. Preserve my character's visual identity and original IP.",
     "If this AI can generate images and I choose AI-generated work, generate actual artwork here. If unavailable, clearly say so and supply reusable art prompts. Do not claim assets exist before they are made.",
     "",
