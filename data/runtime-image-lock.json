@@ -1513,6 +1513,30 @@
       "height": 1024,
       "savingsPercent": 73.09,
       "psnr": null
+    },
+    "art/invaders/popup-ui/notifications-runtime.webp": {
+      "source": "art/invaders/popup-ui/notifications-master.png",
+      "sourceSha256": "44a08c19451765b5d841841c9fabf6cd4a5b6070fb4bb11a52bbae6b357424aa",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "40aadfeb9cf0337383b008f68904ccc050c0e650f828fedbbe0bb1b7cd94d1d1",
+      "sourceBytes": 1928901,
+      "outputBytes": 1050242,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 45.55,
+      "psnr": null
+    },
+    "art/invaders/popup-ui/panels-runtime.webp": {
+      "source": "art/invaders/popup-ui/panels-master.png",
+      "sourceSha256": "037e05b7576483082b4e3644e4584449d8bd8ee7410df8c9d1af4fd7fc0ca503",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "166b55bfc8b3e1cc8e357280d5c82451521a534a724be12f23ced2495e808503",
+      "sourceBytes": 1970765,
+      "outputBytes": 1395286,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 29.2,
+      "psnr": null
     }
   }
 }
