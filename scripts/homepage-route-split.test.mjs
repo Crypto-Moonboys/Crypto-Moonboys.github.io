@@ -22,9 +22,10 @@ assert.equal((landingMain.match(/<h1\b/g) || []).length, 1, 'Keep one main homep
 assert.match(landingMain, /<h2\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
 assert.match(landingMain, /<a\b[^>]*class="wax-entry-button"[^>]*href="\/join-us-on-the-wax-blockchain\.html"/);
 assert.equal((landingMain.match(/class="wax-entry-button"/g) || []).length, 1, 'Keep one primary WAX entry CTA');
-assert.match(landingMain, /aria-label="Project and artist guides"/);
-assert.match(landingMain, /href="\/ai-user\.html"/,
-  'The public Creator Studio must be discoverable without the JavaScript shell');
+assert.doesNotMatch(landing, /home-explore|Project and artist guides/,
+  'The removed homepage discovery cards, guide links and styles must stay removed');
+assert.match(experienceMain, /href="\/ai-user\.html"/,
+  'The WAX experience must keep a direct link to the public Creator Studio');
 assert.doesNotMatch(landing, /<iframe\b|<video\b|home-art-strip|homepage-avatar-builder|Marilyn%20Monroe|src="\/js\/avatar-builder-test\.js"/i,
   'Entry route must not load the previous large videos, images or embedded builder');
 assert.doesNotMatch(landing, /src="\/js\/(?:home-widgets|price-ticker|index_stats_v2|battle-layer)\.js"/i,
