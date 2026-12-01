@@ -100,6 +100,342 @@
       "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
     },
     {
+      "source": "art/my-moonboy-characters/character-01-icon-master.png",
+      "output": "art/my-moonboy-characters/character-01-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-02-icon-master.png",
+      "output": "art/my-moonboy-characters/character-02-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-03-icon-master.png",
+      "output": "art/my-moonboy-characters/character-03-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-04-icon-master.png",
+      "output": "art/my-moonboy-characters/character-04-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-05-icon-master.png",
+      "output": "art/my-moonboy-characters/character-05-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-06-icon-master.png",
+      "output": "art/my-moonboy-characters/character-06-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-07-icon-master.png",
+      "output": "art/my-moonboy-characters/character-07-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-08-icon-master.png",
+      "output": "art/my-moonboy-characters/character-08-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-09-icon-master.png",
+      "output": "art/my-moonboy-characters/character-09-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-10-icon-master.png",
+      "output": "art/my-moonboy-characters/character-10-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-11-icon-master.png",
+      "output": "art/my-moonboy-characters/character-11-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-12-icon-master.png",
+      "output": "art/my-moonboy-characters/character-12-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-13-icon-master.png",
+      "output": "art/my-moonboy-characters/character-13-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-14-icon-master.png",
+      "output": "art/my-moonboy-characters/character-14-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-15-icon-master.png",
+      "output": "art/my-moonboy-characters/character-15-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-16-icon-master.png",
+      "output": "art/my-moonboy-characters/character-16-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-17-icon-master.png",
+      "output": "art/my-moonboy-characters/character-17-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-18-icon-master.png",
+      "output": "art/my-moonboy-characters/character-18-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-19-icon-master.png",
+      "output": "art/my-moonboy-characters/character-19-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-20-icon-master.png",
+      "output": "art/my-moonboy-characters/character-20-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-21-icon-master.png",
+      "output": "art/my-moonboy-characters/character-21-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-22-icon-master.png",
+      "output": "art/my-moonboy-characters/character-22-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-23-icon-master.png",
+      "output": "art/my-moonboy-characters/character-23-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-24-icon-master.png",
+      "output": "art/my-moonboy-characters/character-24-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-25-icon-master.png",
+      "output": "art/my-moonboy-characters/character-25-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-26-icon-master.png",
+      "output": "art/my-moonboy-characters/character-26-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-27-icon-master.png",
+      "output": "art/my-moonboy-characters/character-27-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-28-icon-master.png",
+      "output": "art/my-moonboy-characters/character-28-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-29-icon-master.png",
+      "output": "art/my-moonboy-characters/character-29-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-30-icon-master.png",
+      "output": "art/my-moonboy-characters/character-30-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-31-icon-master.png",
+      "output": "art/my-moonboy-characters/character-31-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-32-icon-master.png",
+      "output": "art/my-moonboy-characters/character-32-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-33-icon-master.png",
+      "output": "art/my-moonboy-characters/character-33-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-34-icon-master.png",
+      "output": "art/my-moonboy-characters/character-34-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-35-icon-master.png",
+      "output": "art/my-moonboy-characters/character-35-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-36-icon-master.png",
+      "output": "art/my-moonboy-characters/character-36-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-37-icon-master.png",
+      "output": "art/my-moonboy-characters/character-37-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-38-icon-master.png",
+      "output": "art/my-moonboy-characters/character-38-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-39-icon-master.png",
+      "output": "art/my-moonboy-characters/character-39-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-40-icon-master.png",
+      "output": "art/my-moonboy-characters/character-40-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-41-icon-master.png",
+      "output": "art/my-moonboy-characters/character-41-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-42-icon-master.png",
+      "output": "art/my-moonboy-characters/character-42-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-43-icon-master.png",
+      "output": "art/my-moonboy-characters/character-43-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-44-icon-master.png",
+      "output": "art/my-moonboy-characters/character-44-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-45-icon-master.png",
+      "output": "art/my-moonboy-characters/character-45-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-46-icon-master.png",
+      "output": "art/my-moonboy-characters/character-46-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-47-icon-master.png",
+      "output": "art/my-moonboy-characters/character-47-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/my-moonboy-characters/character-48-icon-master.png",
+      "output": "art/my-moonboy-characters/character-48-icon-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
       "source": "art/search/category-activism-counter-culture-master.png",
       "output": "art/search/category-activism-counter-culture-runtime.webp",
       "mode": "lossy",
