@@ -22,3 +22,9 @@ This public mirror includes the portable memory fixes from the Creator Pack bran
 - A new-project action clears current memory from the editor tab.
 
 No AI API calls or automatic submission/publishing were added. All four runtime files must remain byte-for-byte matched to the original Creator Pack.
+
+## Quick-start user experience (December 2026)
+
+The public `/creator-studio/` page now asks ONLY for a creative route and chosen browser AI, copies an image-first SPARKY prompt, and directs the user to upload their character/PFP in that AI conversation. All detailed project fields, Portable Creator Memory imports/exports and static wiki generator remain at `/creator-studio/advanced.html` as optional power-user features.
+
+This removes the compulsory creator-details form without removing advanced functionality. New `creator-studio/launcher.js` calls the existing tested `studio-core.js`; no third-party requests or project data are sent by the public page.
