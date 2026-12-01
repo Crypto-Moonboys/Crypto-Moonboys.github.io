@@ -17,7 +17,7 @@ export function metaPopupFrame(text, hint = false) {
 export function installMemeMetaArtwork() {
   if (!document.getElementById('invCanvas') || document.body.classList.contains('meme-meta-art-enabled')) return;
   document.body.classList.add('meme-meta-art-enabled');
-  const selector = '.arcade-meta-popup, #arcade-meta-near-miss';
+  const selector = '.arcade-meta-popup, #arcade-meta-near-miss, #arcade-meta-hud, #game-over-modal .game-over-box, #game-over-modal .game-btn';
   const entries = new Map();
   let scheduled = false;
   const ui = createPopupUI(globalThis.Image, { onLoad: schedule });
@@ -36,7 +36,11 @@ export function installMemeMetaArtwork() {
       canvas.setAttribute('aria-hidden','true');
       entry = { canvas }; entries.set(node,entry); resize.observe(node);
     }
-    const frame = metaPopupFrame(node.textContent,node.id === 'arcade-meta-near-miss');
+    const frame = node.id === 'arcade-meta-hud' ? 'summary'
+      : node.classList.contains('game-over-box') ? 'gameOver'
+      : node.id === 'game-over-play-again' ? 'combo'
+      : node.id === 'game-over-exit-btn' ? 'warning'
+      : metaPopupFrame(node.textContent,node.id === 'arcade-meta-near-miss');
     node.dataset.memeFrame = frame;
     const i = frameInsets(frame,0.20);
     node.style.setProperty('--meme-top',`${Math.ceil(i.top+12)}px`);
