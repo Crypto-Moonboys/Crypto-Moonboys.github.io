@@ -97,5 +97,40 @@ for(const m of MILESTONE_DEFS) {
 }
 assert.ok(y<=632,'six milestones fit above restart instruction');
 const missing=createPopupUI(null);assert.doesNotThrow(()=>missing.message(ctx,'warning','Still readable',{x:270,y:0,maxWidth:500}));
+// An unavailable decorative icon must behave exactly like no icon: no draw,
+// no reserved gap, and unchanged text. Model the browser's failed-image throw.
+const iconContext = new Proxy(ctx, { get(target,key) {
+  if (key === 'drawImage') return (image,...args) => {
+    assert.ok(image.complete && image.naturalWidth > 0 && image.naturalHeight > 0,
+      'browser would throw InvalidStateError for a broken image');
+    imageDraws.push([image,...args]);
+  };
+  return target[key];
+} });
+const iconUI = createPopupUI(null);
+const iconMessage = 'Blockchain Furies: Speed and revenge chain active';
+const iconOptions = {x:270,y:64,maxWidth:516,size:12};
+textDraws.length=0;
+const noIconBox=iconUI.message(iconContext,'warning',iconMessage,iconOptions);
+const noIconText=textDraws.map(t=>({...t}));
+for (const icon of [null,
+  {complete:false,naturalWidth:0,naturalHeight:0},
+  {complete:false,naturalWidth:32,naturalHeight:32},
+  {complete:true,naturalWidth:0,naturalHeight:0},
+  {complete:true,naturalWidth:32,naturalHeight:0}]) {
+  textDraws.length=0; imageDraws.length=0;
+  assert.deepEqual(iconUI.message(iconContext,'warning',iconMessage,{...iconOptions,icon}),noIconBox);
+  assert.equal(imageDraws.length,0,'unavailable icon never reaches drawImage');
+  assert.deepEqual(textDraws,noIconText,'unavailable icon reserves no space');
+}
+const readyIcon={complete:true,naturalWidth:32,naturalHeight:32};
+textDraws.length=0; imageDraws.length=0;
+const readyBox=iconUI.message(iconContext,'warning',iconMessage,{...iconOptions,icon:readyIcon});
+assert.equal(imageDraws.length,1,'loaded icon renders once');
+assert.equal(imageDraws[0][0],readyIcon);
+const readyArea=frameContent('warning',readyBox);
+for(const t of textDraws) assert.ok(t.x-t.width/2>=readyArea.x+22-.01 &&
+  t.x+t.width/2<=readyArea.x+readyArea.w+.01,'loaded icon retains its text-safe gap');
+console.log('PASS: pending, broken and zero-size faction icons fall back to full-width text; ready icon renders');
 assert.equal(stack.length,0);
 console.log('PASS: 18 alpha/crop-safe frames; 51 notices + dynamic numbers; 17 upgrades + 6 risks; six-toast stack; image fallback');

@@ -137,7 +137,9 @@ export function createPopupUI(ImageCtor = globalThis.Image) {
   function message(ctx,id,value,{ x,y,maxWidth,width,size=12,color='#f4f7ff',scale=0.24,icon=null,padding=16 }={}) {
     ctx.save(); ctx.font = `${size}px "Share Tech Mono", "Courier New", monospace`;
     const i = frameInsets(id,scale);
-    const iconSpace = icon ? 22 : 0;
+    // Cached faction images can still be loading or have failed permanently.
+    const iconReady = Boolean(icon && icon.complete && icon.naturalWidth > 0 && icon.naturalHeight > 0);
+    const iconSpace = iconReady ? 22 : 0;
     const natural = Math.max(...cleanPopupText(value).split('\n').map(t=>ctx.measureText(t).width));
     const w = Math.min(maxWidth, width || Math.max(130,natural+i.left+i.right+24+iconSpace));
     const contentW = w-i.left-i.right-8-iconSpace;
@@ -145,7 +147,7 @@ export function createPopupUI(ImageCtor = globalThis.Image) {
     const h = lines.length*Math.ceil(size*1.25)+i.top+i.bottom+padding;
     const box = { x: x-w/2, y, w, h };
     const area = panel(ctx,id,box,scale);
-    if (icon) {
+    if (iconReady) {
       ctx.drawImage(icon,area.x,area.y+(area.h-18)/2,18,18);
       area.x += iconSpace; area.w -= iconSpace;
     }
