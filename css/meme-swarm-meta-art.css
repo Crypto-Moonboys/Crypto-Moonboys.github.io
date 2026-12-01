@@ -40,3 +40,34 @@ body.meme-meta-art-enabled .meme-meta-art-canvas {
   body.meme-meta-art-enabled .arcade-meta-popup { animation:none; opacity:1; transform:none; }
   body.meme-meta-art-enabled #arcade-meta-near-miss { transition:none; }
 }
+
+/* Fullscreen shell surfaces are DOM elements, not canvas game panels. */
+body.meme-meta-art-enabled #game-over-modal .game-over-box,
+body.meme-meta-art-enabled #game-over-modal .game-btn,
+body.meme-meta-art-enabled #arcade-meta-hud {
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding:var(--meme-top,32px) var(--meme-right,28px) var(--meme-bottom,28px) var(--meme-left,28px);
+  color:#fff;
+  font-family:'Share Tech Mono','Courier New',monospace;
+  overflow-wrap:anywhere;
+}
+body.meme-meta-art-enabled #game-over-modal .game-over-box {
+  width:480px;
+  max-width:calc(100vw - 24px);
+}
+body.meme-meta-art-enabled #game-over-modal .game-over-title { color:#fff; font-size:24px; }
+body.meme-meta-art-enabled #game-over-modal .game-over-score-line { color:#fff; }
+body.meme-meta-art-enabled #game-over-modal .game-btn { font-size:16px; min-width:0; max-width:100%; }
+body.meme-meta-art-enabled #game-over-modal .game-btn:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+body.meme-meta-art-enabled #arcade-meta-hud {
+  position:fixed;
+  width:260px;
+  max-width:calc(100vw - 28px);
+  backdrop-filter:none;
+}

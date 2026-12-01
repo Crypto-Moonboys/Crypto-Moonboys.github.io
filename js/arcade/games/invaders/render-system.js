@@ -9,7 +9,7 @@ import { bonusSourceRect, createBonusSpriteLoader } from './bonus-sprites.js?v=b
 import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-system.js';
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
-import { createPopupUI } from './popup-ui.js?v=popup-ui-20261201';
+import { createPopupUI } from './popup-ui.js?v=shell-art-20261201';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
 import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
 import { bossSpriteFrame, bossSpriteSourceRect, createBossSpriteLoader } from './boss-sprites.js?v=boss-fleet-20261201';
@@ -158,7 +158,11 @@ export const __btcBunkerLoader = BTC_BUNKER_ASSETS;
  */
 export function createRenderer(ctx, W, H) {
   let upgradeScreenEventOpen = false;
-  const popupUI = createPopupUI();
+  let lastDrawState = null;
+  const popupUI = createPopupUI(globalThis.Image, {
+    // Idle/paused screens have no engine tick to replace the loading fallback.
+    onLoad: () => { if (lastDrawState) draw(lastDrawState); },
+  });
 
   // ── Internal helpers ────────────────────────────────────────────────────────
 
@@ -1319,6 +1323,7 @@ export function createRenderer(ctx, W, H) {
    * @param {object} s  full game snapshot (read-only from renderer's perspective)
    */
   function draw(s) {
+    lastDrawState = s;
     // Optional page-level visual/audio layer hook (see meme-visual-hotfix.js).
     // Read-only: it inspects the frame state, never mutates gameplay.
     const frameHook = typeof window !== 'undefined' ? window.__INVADERS_FRAME_HOOK__ : null;
