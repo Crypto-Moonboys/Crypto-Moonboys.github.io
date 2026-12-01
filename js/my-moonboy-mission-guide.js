@@ -63,7 +63,7 @@
     if (!target) return;
     target.innerHTML = resources.map((group, index) => {
       const cards = ECONOMY.filter(entry => entry.group === group).map(entry =>
-        '<article class="mm-economy-item"><h3>' + escape(entry.title) + '</h3>' +
+        '<article class="mm-economy-item" data-mm-economy-id="' + escape(entry.id) + '"><h3>' + escape(entry.title) + '</h3>' +
         '<p><strong>Gain / earn:</strong> ' + escape(entry.gain) + '</p>' +
         '<p><strong>Spend / use:</strong> ' + escape(entry.spend) + '</p>' +
         '<p><strong>Lose / risk / limits:</strong> ' + escape(entry.risk) + '</p>' +
