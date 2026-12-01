@@ -2,73 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Start your original character, Moonboy or Fly Girl faction or creative campaign in ChatGPT, Grok or Gemini. Choose an AI, copy the starter and upload your art there.">
-<title>Start Creating with SPARKY | Creator Studio</title>
-<style>
-:root{color-scheme:dark;--bg:#090e15;--panel:#15212c;--text:#f4f6f4;--muted:#c7d0d3;--yellow:#f5ce4e;--stroke:#536474;--focus:#86c9ff}
-*{box-sizing:border-box}html{font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}body{margin:0;background:radial-gradient(ellipse at 85% 5%,#1d302a 0%,#090e15 60%);color:var(--text)}
-main{max-width:870px;margin:0 auto;padding:clamp(18px,5vw,52px) clamp(16px,4vw,36px) 72px}
-.kicker{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;font-weight:850;color:var(--yellow)}h1{font-size:clamp(2.45rem,7.5vw,5.5rem);letter-spacing:-.06em;line-height:1.04;margin:14px 0 18px}
-h1 span{color:var(--yellow)}.lead{font-size:clamp(1.05rem,2.3vw,1.25rem);color:var(--muted);max-width:650px;margin:0 0 28px}
-.panel{background:rgba(21,33,44,.98);border:1px solid var(--stroke);border-radius:16px;padding:clamp(19px,4vw,32px);margin:20px 0}
-h2{font-size:1.19rem;margin:0 0 14px}.hint{color:var(--muted);margin:7px 0 18px;font-size:.94rem}
-.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{background:#0c151d;border:2px solid #677889;color:var(--text);border-radius:12px;text-align:left;padding:18px;cursor:pointer;min-height:109px;font:inherit}
-.choice strong{display:block;font-size:1.09rem;margin-bottom:5px}.choice span{display:block;color:var(--muted);font-size:.91rem}
-.choice[aria-pressed="true"]{border-color:var(--yellow);background:#273029}.choice[aria-pressed="true"] strong{color:var(--yellow)}
-label{display:block;font-weight:750;margin:6px 0 9px}select{width:100%;background:#0c151d;color:#fff;border:1px solid #728594;border-radius:10px;padding:13px 14px;font:inherit}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin:19px 0}.button,button.action{display:inline-flex;justify-content:center;align-items:center;min-height:56px;padding:13px 20px;border:2px solid var(--yellow);border-radius:10px;font:800 1rem/1.25 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;cursor:pointer}
-button.action{background:var(--yellow);color:#111}.button{color:var(--yellow);background:transparent}.actions>*{flex:1 1 230px}
-a{color:var(--yellow);overflow-wrap:anywhere}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.how{margin:0;padding-left:23px}.how li{padding:5px 0}.how strong{color:var(--yellow)}
-#status{min-height:1.4em;color:var(--yellow);font-size:.94rem}footer{border-top:1px solid var(--stroke);padding-top:22px;color:var(--muted);font-size:.88rem}
-.mini{border-left:3px solid var(--yellow);padding-left:13px;color:var(--muted);font-size:.91rem}
-@media(max-width:610px){.choice-grid{grid-template-columns:1fr}.panel{padding:18px}.actions>*{flex-basis:100%}.choice{min-height:0}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=/ai-user.html">
+<link rel="canonical" href="https://cryptomoonboys.com/ai-user.html">
+<title>SPARKY Creator Studio</title>
+<script>window.location.replace('/ai-user.html' + window.location.search + window.location.hash);</script>
 </head>
 <body>
-<main>
-<header>
-<div class="kicker">SWARMSY / SPARKY · Creative worlds</div>
-<h1>YOUR CHARACTER.<br><span>YOUR WORLD.</span></h1>
-<p class="lead">No forms. No software installation. Choose your creative route and your AI. Upload your character or PFP <strong>in the AI chat</strong> and start making art.</p>
-</header>
-<section class="panel" aria-labelledby="route-heading">
-<h2 id="route-heading">1. What are you creating?</h2>
-<div class="choice-grid" role="group" aria-label="Creative route">
-<button class="choice" id="faction" type="button" aria-pressed="true"><strong>Moonboy / Fly Girl faction</strong><span>Bring a GK character you have rights to, or create your own original character.</span></button>
-<button class="choice" id="campaign" type="button" aria-pressed="false"><strong>My own art or brand</strong><span>Use your own character, PFP, mascot, graffiti art, music or creative project.</span></button>
-</div>
-</section>
-<section class="panel" aria-labelledby="ai-heading">
-<h2 id="ai-heading">2. Open your AI</h2>
-<label for="provider">Choose your AI assistant</label>
-<select id="provider">
-<option value="chatgpt">ChatGPT</option>
-<option value="grok">Grok</option>
-<option value="gemini">Gemini</option>
-<option value="claude">Claude</option>
-<option value="copilot">Copilot</option>
-</select>
-<div class="actions">
-<button class="action" id="copy-prompt" type="button">Copy SPARKY starter</button>
-<a class="button" id="open-provider" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
-</div>
-<p class="hint" id="status" role="status" aria-live="polite">Copy the starter, then open your AI and paste it into a new chat.</p>
-<ol class="how">
-<li><strong>Copy</strong> the SPARKY starter above.</li>
-<li><strong>Open</strong> your chosen AI and paste it.</li>
-<li><strong>Upload your character/PFP there</strong>, or tell the AI to help you create one.</li>
-<li><strong>Make the artwork and story</strong> with that AI's available tools; save the files and project handoff it produces.</li>
-</ol>
-</section>
-<p class="mini">The chosen AI handles images and files when supported by your account. This page does not upload your art, access your AI accounts or publish anything for you. New faction ideas are creator proposals until reviewed.</p>
-<p><a href="./advanced.html">Advanced tools (optional): edit a full brief, import/export Portable Creator Memory, download a starter wiki</a></p>
-<footer>
-Source: <a href="https://cryptomoonboys.com/guides/sparky/creator-campaign.md">SPARKY creator brief</a> · <a href="https://cryptomoonboys.com/graffiti-kings-creative-guide.html">Graffiti Kings guide</a>. If your AI cannot open these links, download the brief and attach it.
-</footer>
-</main>
-<script src="./studio-core.js"></script>
-<script src="./launcher.js"></script>
+<main><h1>SPARKY Creator Studio</h1><p><a href="/ai-user.html">Open Creator Studio</a></p></main>
 </body>
 </html>
