@@ -5,6 +5,7 @@
  * The renderer is pure canvas writes — it never mutates game state.
  */
 
+import { bonusSourceRect, createBonusSpriteLoader } from './bonus-sprites.js?v=bonus-drops-20261201';
 import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-system.js';
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
@@ -99,6 +100,7 @@ const _bitcoinProjectile = (() => {
 // Load only sheets actually encountered; failed images retain procedural fallback.
 const frogFleet = createFrogFleetLoader();
 const bossSprites = createBossSpriteLoader();
+const bonusSprites = createBonusSpriteLoader();
 const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -865,8 +867,17 @@ export function createRenderer(ctx, W, H) {
 
   // ── Powerup items ──────────────────────────────────────────────────────────────
 
-  function drawPowerupItems(powerupItems) {
+  function drawPowerupItems(powerupItems, elapsed) {
+    const sprite = powerupItems.length ? bonusSprites.get() : null;
     for (const p of powerupItems) {
+      const source = bonusSourceRect(p.type,elapsed,spriteMotionPreference?.matches);
+      if (sprite?.status === 'ready' && source) {
+        ctx.save(); ctx.shadowBlur=0; ctx.imageSmoothingEnabled=false;
+        // 24px artwork around the unchanged 20px-diameter pickup hitbox.
+        ctx.drawImage(sprite.image,...source,p.x-12,p.y-12,24,24);
+        ctx.restore();
+        continue;
+      }
       const col = POWERUP_COLORS[p.type] || '#fff';
       ctx.save();
       ctx.fillStyle    = col;
@@ -1390,7 +1401,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle='#fff'; ctx.fillRect(-3,-1,2,2); ctx.fillRect(2,-1,2,2); ctx.restore();
     }
 
-    drawPowerupItems(s.powerupItems);
+    drawPowerupItems(s.powerupItems, s.elapsed);
     drawEffects(s.particles, s.scoreTexts, s.hitFlashes);
     drawWaveIntro(s.waveIntroTimer, s.wave, s.WAVE_INTRO_DURATION);
     drawComboOverlay(s.streak, s.streakTimer);

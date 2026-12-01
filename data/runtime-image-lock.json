@@ -1537,6 +1537,18 @@
       "height": 1254,
       "savingsPercent": 29.2,
       "psnr": null
+    },
+    "art/invaders/bonus-drops/bonus-orbs-runtime.webp": {
+      "source": "art/invaders/bonus-drops/bonus-orbs-master.png",
+      "sourceSha256": "f19046a50530174f8fd1e4bebb857b52b9710ee95acea724c2a980f4b90914fa",
+      "configSha256": "065349c6b7502c3dadd796eb233dc2ab02537962ea0267393c50b2cdbaed58a2",
+      "outputSha256": "61a0ec80c6c8bd31de40eebfa7557311b1081a6d9a3aab590c185183949c0086",
+      "sourceBytes": 2258187,
+      "outputBytes": 419974,
+      "width": 800,
+      "height": 500,
+      "savingsPercent": 81.4,
+      "psnr": null
     }
   }
 }
