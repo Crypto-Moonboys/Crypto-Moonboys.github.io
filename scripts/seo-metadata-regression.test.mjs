@@ -65,13 +65,11 @@ for (const route of publicEntries) {
   assert.ok(urls.includes(BASE + route), route + ' missing from sitemap');
   assert.equal(searchIndex.filter(entry => entry.url === route).length, 1, route + ' missing or duplicated in search');
 }
-const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// GK removed the homepage discovery block; the article hub still provides these direct links.
 const searchPage = fs.readFileSync(path.join(ROOT, 'search.html'), 'utf8');
+const searchMain = searchPage.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
 for (const route of ['/ai-user.html', '/wiki/crypto-moonboys.html', '/wiki/waxp.html', '/wiki/graffiti-kings.html', '/wiki/darren-cullen.html', '/wiki/charlie-buster.html', '/wiki/gkniftyheads-nft-collection.html']) {
-  for (const [name, source] of [['homepage', home], ['article hub', searchPage]]) {
-    const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
-    assert.ok(main.includes('href="' + route + '"'), name + ' needs a visible direct link to ' + route);
-  }
+  assert.ok(searchMain.includes('href="' + route + '"'), 'article hub needs a visible direct link to ' + route);
 }
 for (const file of ['paths.html', 'hubs.html']) {
   const blocks = [...fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
