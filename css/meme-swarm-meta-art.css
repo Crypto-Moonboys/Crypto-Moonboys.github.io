@@ -80,6 +80,59 @@ body.meme-meta-art-enabled #arcade-meta-near-miss {
 
 body.meme-meta-art-enabled .arcade-meta-popup .sub {display:block;}
 
+/* Fullscreen Info, Data, Modifiers and Faction drawers use the same art family. */
+body.meme-meta-art-enabled #game-overlay .overlay-side {
+  isolation:isolate;
+  background-color:transparent;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  padding:var(--meme-top,36px) var(--meme-right,28px) var(--meme-bottom,28px) var(--meme-left,28px);
+  color:#dce5f3;
+}
+body.meme-meta-art-enabled #game-overlay .overlay-side > .meme-meta-art-canvas { display:none; }
+body.meme-meta-art-enabled #game-overlay .overlay-side .panel-title { color:#aebed5; }
+body.meme-meta-art-enabled #game-overlay .overlay-side .panel-heading { color:#fff; }
+body.meme-meta-art-enabled #game-overlay .overlay-side .panel-close-btn {
+  flex-shrink:0;
+  width:36px;
+  height:36px;
+  border-radius:3px;
+  border-color:#b9a364;
+  background:#0b1224;
+}
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  overflow:visible;
+}
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-header,
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-body { padding:8px 0; }
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-item,
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-active-banner {
+  position:relative;
+  isolation:isolate;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  padding:var(--meme-top,28px) var(--meme-right,20px) var(--meme-bottom,22px) var(--meme-left,20px);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-active-label {
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+}
+body.meme-meta-art-enabled #game-overlay #cm-modifier-panel .cm-mod-item.cm-mod-selected { outline:2px solid #f7c948; outline-offset:-2px; }
+body.meme-meta-art-enabled #game-overlay .panel-close-btn:focus-visible,
+body.meme-meta-art-enabled #game-overlay .cm-mod-item:focus-visible { outline:2px solid #fff; outline-offset:-2px; }
+
 /* Only Meme Swarm's info panel is collapsible; stats continue updating hidden. */
 body.meme-meta-art-enabled #arcade-meta-hud { padding-top:max(58px,var(--meme-top,32px)); }
 body.meme-meta-art-enabled #arcade-meta-hud[hidden],

@@ -17,10 +17,11 @@ export function metaPopupFrame(text, hint = false) {
 export function installMemeMetaArtwork() {
   if (!document.getElementById('invCanvas') || document.body.classList.contains('meme-meta-art-enabled')) return;
   document.body.classList.add('meme-meta-art-enabled');
-  const selector = '.arcade-meta-popup, #arcade-meta-near-miss, #arcade-meta-hud, #game-over-modal .game-over-box, #game-over-modal .game-btn';
+  const selector = '.arcade-meta-popup, #arcade-meta-near-miss, #arcade-meta-hud, #game-over-modal .game-over-box, #game-over-modal .game-btn, #game-overlay .overlay-side, #game-overlay .cm-mod-item, #game-overlay .cm-mod-active-banner';
   const entries = new Map();
   let scheduled = false;
-  const ui = createPopupUI(globalThis.Image, { onLoad: schedule, onAnimate: schedule });
+  let artRevision = 0;
+  const ui = createPopupUI(globalThis.Image, { onLoad: () => { artRevision++; schedule(); }, onAnimate: schedule });
   const resize = new ResizeObserver(schedule);
   const gameCanvas = document.getElementById('invCanvas');
   const sizeToGame = () => {
@@ -80,7 +81,13 @@ export function installMemeMetaArtwork() {
       canvas.setAttribute('aria-hidden','true');
       entry = { canvas }; entries.set(node,entry); resize.observe(node);
     }
-    const frame = node.id === 'arcade-meta-hud' ? 'summary'
+    const frame = node.id === 'overlay-side-left' ? 'start'
+      : node.id === 'overlay-side-right' ? 'summary'
+      : node.id === 'overlay-side-modifiers' ? 'upgrade'
+      : node.id === 'overlay-side-faction' ? 'risk'
+      : node.classList.contains('cm-mod-item') ? 'upgradeCard'
+      : node.classList.contains('cm-mod-active-banner') ? 'combo'
+      : node.id === 'arcade-meta-hud' ? 'summary'
       : node.classList.contains('game-over-box') ? 'gameOver'
       : node.id === 'game-over-play-again' ? 'combo'
       : node.id === 'game-over-exit-btn' ? 'warning'
@@ -99,17 +106,25 @@ export function installMemeMetaArtwork() {
   }
   function paint() {
     scheduled = false;
-    for (const [node,{canvas}] of entries) {
+    for (const [node,entry] of entries) {
+      const {canvas} = entry;
       if (!node.isConnected) { resize.unobserve(node); entries.delete(node); continue; }
       const w = node.offsetWidth, h = node.offsetHeight;
       if (!w || !h) continue;
       const ratio = Math.min(2,window.devicePixelRatio || 1);
+      const drawerKey = `${w}:${h}:${ratio}:${artRevision}:${node.dataset.memeFrame}`;
+      if (node.classList.contains('overlay-side') && entry.drawerKey === drawerKey) continue;
       canvas.width = Math.ceil(w*ratio); canvas.height = Math.ceil(h*ratio);
       const ctx = canvas.getContext('2d');
       if (!ctx) continue;
       ctx.setTransform(ratio,0,0,ratio,0,0);
       if (node.dataset.memeWide === 'true') ui.widePanel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h});
       else ui.panel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h},0.20);
+      if (node.classList.contains('overlay-side')) {
+        // A background stays attached to the drawer viewport while its content scrolls.
+        node.style.backgroundImage = `url("${canvas.toDataURL()}")`;
+        entry.drawerKey = drawerKey;
+      }
     }
   }
   function scan(node) {
