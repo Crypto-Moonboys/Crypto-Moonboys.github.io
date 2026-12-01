@@ -9,9 +9,37 @@ import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-syste
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
+import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
 
 // Boss phase colour palette — shared between drawBoss() and the phase label.
 const BOSS_PHASE_COLORS = ['#ff4444', '#ff8800', '#ff0055'];
+
+// ── Type system ───────────────────────────────────────────────────────────────
+// Meme Swarm 3008 uses the site's retro-16bit pairing:
+//   Press Start 2P  — headings, scores, callouts. Blocky, unmistakably arcade.
+//   Share Tech Mono — small labels, body copy, anything long or numeric, where
+//                     Press Start 2P stops being legible (below ~8px).
+// Both are loaded by the game page; the stacks fall back to Courier New.
+const FONT_DISPLAY = '"Press Start 2P", "Courier New", monospace';
+const FONT_MONO    = '"Share Tech Mono", "Cascadia Code", "Courier New", monospace';
+// A glyph-safe stack for currency/astro symbols the pixel faces do not carry.
+const FONT_SYMBOL  = '"Segoe UI Symbol", "Apple Symbols", system-ui, sans-serif';
+// Upgrade icons are emoji; no pixel face carries them.
+const FONT_EMOJI   = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+
+// Press Start 2P advances a full em per glyph — roughly 1.7x the width of the
+// system-ui sizes this renderer was originally laid out against. Scaling down
+// keeps every existing panel, card and banner measurement intact.
+const PIXEL_SCALE = 0.6;
+
+/** Arcade display face. `px` is the pre-existing system-ui size. */
+function displayFont(px) {
+  return `${Math.max(6, Math.round(px * PIXEL_SCALE))}px ${FONT_DISPLAY}`;
+}
+/** Small-text face. Share Tech Mono is narrow, so sizes carry over unchanged. */
+function monoFont(px, weight) {
+  return `${weight ? weight + ' ' : ''}${px}px ${FONT_MONO}`;
+}
 
 // ── Player-ship sprite loader ─────────────────────────────────────────────────
 // Loads a transparent PNG asset for the player ship.
@@ -66,41 +94,10 @@ const _bitcoinProjectile = (() => {
   return entry;
 })();
 
-// Full Meme Swarm — individual transparent PNGs supplied for Invaders 3008.
-// The order is a stable gameplay contract: an invader's seed deterministically
-// selects one sprite, so its identity never changes between frames.
-const MEME_ENEMY_FILES = [
-  '41810c66-ee60-46d0-8766-6095a9956746.png',
-  'e-bitcoin.png',
-  'invaders-3008-ape-1.png', 'invaders-3008-ape-2.png', 'invaders-3008-ape-3.png',
-  'invaders-3008-catlash-2.png', 'invaders-3008-catlash.png',
-  'invaders-3008-davy.png', 'invaders-3008-frank-1.png', 'invaders-3008-frank-2.png',
-  'invaders-3008-godammm.png', 'invaders-3008-og-bear.png',
-  'invaders-3008-og-bob-bot.png', 'invaders-3008-og-boby-bobber.png',
-  'invaders-3008-og-king-gee.png', 'invaders-3008-ogbull.png',
-  'invaders-3008-pepe.png', 'invaders-3008-pepe2.png',
-  'invaders-3008-shib-1.png', 'invaders-3008-shib-2.png', 'invaders-3008-shib-3.png',
-  'invaders-3008-uni-1.png', 'invaders-3008-uni-2.png', 'invaders-3008-uni-3.png',
-  'invaders-dfrog-1.png',
-];
-const MEME_FX_COLORS = [
-  '#ff3158','#ffd43b','#ff6b2b','#ff2ed1','#ad5cff',
-  '#2ee8ff','#ff4fd1','#ff7849','#9cff31','#f7c948',
-  '#ff173d','#9b7bff','#00e5ff','#ff9f1c','#f72585',
-  '#ff3b30','#42f56c','#18d966','#ff8c42','#f0d44b',
-  '#ff3f81','#bc6cff','#00d9ff','#fc49a3','#65ff45',
-];
-
-const _memeEnemies = MEME_ENEMY_FILES.map((file) => {
-  if (typeof Image === 'undefined') return { status: 'unsupported', image: null, file };
-  const entry = { status: 'loading', image: new Image(), file };
-  entry.image.decoding = 'async';
-  entry.image.onload = () => { entry.status = entry.image.naturalWidth > 0 ? 'ready' : 'error'; };
-  entry.image.onerror = () => { entry.status = 'error'; };
-  entry.image.src = '/art/invaders/generated/' + file + '?v=meme-swarm-png-20260712';
-  return entry;
-});
-
+// Load only sheets actually encountered; failed images retain procedural fallback.
+const frogFleet = createFrogFleetLoader();
+const frogMotionPreference = typeof matchMedia === 'function'
+  ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 // ── BTC bunker sprite loader ──────────────────────────────────────────────────
 const BTC_BUNKER_ASSET_VERSION = 'btc-bunkers-native-20260722';
@@ -149,13 +146,6 @@ function getBunkerVisualState(bunker) {
 /** Exposed for integration tests only — do not use in gameplay code. */
 export const __btcBunkerLoader = BTC_BUNKER_ASSETS;
 
-function memeSpriteIndex(inv) {
-  const seed = Number.isFinite(inv.seed) ? inv.seed : 0;
-  const row = Number.isFinite(inv.row) ? inv.row : 0;
-  return Math.abs(Math.floor(seed * 10007 + row * 97)) % MEME_ENEMY_FILES.length;
-}
-
-
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} W  canvas logical width
@@ -167,6 +157,48 @@ export function createRenderer(ctx, W, H) {
   // ── Internal helpers ────────────────────────────────────────────────────────
 
   function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+  // ── Text utilities ──────────────────────────────────────────────────────
+  // Press Start 2P is a fixed full-em face, so a label that fits in Arial can
+  // be twice as wide here. Rather than hard-coding sizes per string, text that
+  // has to sit inside a box is measured and stepped down until it fits.
+
+  /** Sets ctx.font to the largest size from `build(px)` that fits maxWidth. */
+  function fitFont(text, maxWidth, build, startPx, minPx = 5) {
+    let px = startPx;
+    ctx.font = build(px);
+    while (px > minPx && ctx.measureText(text).width > maxWidth) {
+      px -= 1;
+      ctx.font = build(px);
+    }
+    return px;
+  }
+
+  /** Greedy word wrap. Returns at most `maxLines` lines, last one ellipsised. */
+  function wrapLines(text, maxWidth, maxLines = 2) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const candidate = line ? line + ' ' + word : word;
+      if (ctx.measureText(candidate).width <= maxWidth || !line) {
+        line = candidate;
+      } else {
+        lines.push(line);
+        line = word;
+        if (lines.length === maxLines) break;
+      }
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length === maxLines && line && lines[maxLines - 1] !== line) {
+      let tail = lines[maxLines - 1];
+      while (tail.length > 1 && ctx.measureText(tail + '...').width > maxWidth) {
+        tail = tail.slice(0, -1);
+      }
+      lines[maxLines - 1] = tail + '...';
+    }
+    return lines;
+  }
 
   function drawHitTint(x, y, w, h, hitFrac) {
     if (hitFrac <= 0) return;
@@ -482,9 +514,10 @@ export function createRenderer(ctx, W, H) {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = '#ffaaff';
-    ctx.font = 'bold 12px system-ui';
+    ctx.font = displayFont(12);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = `bold 14px ${FONT_SYMBOL}`;
     ctx.fillText('☠', x + w / 2, y + h / 2);
     ctx.textBaseline = 'alphabetic';
   }
@@ -532,7 +565,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = pulse > .5 ? '#fff42d' : '#ff3b21'; ctx.fillRect(cx - 4, y + h - 3, 8, 6);
     } else if (kind === 'coin' || kind === 'moon') {
       ctx.beginPath(); ctx.arc(cx, cy, h * .46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = dark; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(kind === 'coin' ? '₿' : '☾', cx, cy + 1);
+      ctx.fillStyle = dark; ctx.font = `bold 16px ${FONT_SYMBOL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(kind === 'coin' ? '₿' : '☾', cx, cy + 1);
     } else if (kind === 'poop') {
       ctx.beginPath(); ctx.moveTo(x + 4, y + h - 3); ctx.quadraticCurveTo(cx, y - 8, x + w - 4, y + h - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
       memeEye(cx - 6, cy + 2, 3, true, angry); memeEye(cx + 6, cy + 2, 3, true, angry);
@@ -559,82 +592,62 @@ export function createRenderer(ctx, W, H) {
       if (kind === 'rug') { ctx.strokeStyle='#ffe65c'; for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x+5+i*8,y+h-3);ctx.lineTo(x+3+i*8,y+h+4);ctx.stroke();} }
     }
     ctx.restore();
-    // Animated spawn/build brackets and circulating coin pixels make the
-    // existing primitive style feel intentionally holographic.
-    ctx.save(); ctx.globalAlpha = .38 + pulse * .42; ctx.strokeStyle = inv.mutations?.length ? '#ff42e6' : '#ff3158'; ctx.lineWidth = 1;
-    const pad = 2 + pulse * 2; ctx.strokeRect(x-pad, y-pad, w+pad*2, h+pad*2);
-    ctx.fillStyle = '#ffd43b'; const a = elapsed * 2.4 + inv.seed; ctx.fillRect(cx+Math.cos(a)*22-1,cy+Math.sin(a)*16-1,3,3); ctx.restore();
-    if (hpRatio < 1) { ctx.fillStyle='#160817'; ctx.fillRect(x,y+h+2,w,3); ctx.fillStyle=hpRatio>.5?'#ffd43b':'#ff3158'; ctx.fillRect(x,y+h+2,w*hpRatio,3); }
+    // The pulsing selection brackets and orbiting coin pixel that used to ring
+    // every invader are gone — they boxed each sprite in and read as UI noise
+    // across a 40-strong grid. Damage state is the only overlay left.
+    if (hpRatio < 1) drawEnemyHealthBar(x, y + h + 2, w, hpRatio);
   }
 
-  function drawPngMemeEnemy(inv, hf, hpRatio, elapsed) {
-    const index = memeSpriteIndex(inv);
-    const entry = _memeEnemies[index];
+  function drawFrogEnemy(inv, hf, hpRatio, elapsed) {
+    const entry = frogFleet.get(frogIdentity(inv) % FROG_FLEET.length);
     if (!entry || entry.status !== 'ready') {
       drawMemeEnemy(inv, hf, hpRatio, elapsed);
       return;
     }
-
-    const x = inv.x, y = inv.y, w = inv.w, h = inv.h;
+    const { x, y, w, h } = inv;
     const cx = x + w / 2, cy = y + h / 2;
-    const color = MEME_FX_COLORS[index];
-    const mode = index % 5;
-    const pulse = .5 + .5 * Math.sin(elapsed * (4.5 + mode * .35) + inv.seed);
+    const frame = frogFrame(inv, elapsed, frogMotionPreference?.matches);
+    const source = frogSourceRect(entry.spec, frame);
+    const scale = Math.min(48 / source[2], Math.max(34, h * 1.42) / source[3]);
+    const visualW = source[2] * scale, visualH = source[3] * scale;
+    const target = [cx - visualW / 2, cy - visualH / 2, visualW, visualH];
     const damage = 1 - hpRatio;
-    const visualH = Math.max(34, h * 1.42);
-    const visualW = Math.min(48, visualH * entry.image.naturalWidth / entry.image.naturalHeight);
-    const drawX = cx - visualW / 2;
-    const drawY = cy - visualH / 2;
-
-    ctx.save();
-    // A different live aura language for each fifth of the 25-piece roster.
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1;
-    ctx.globalAlpha = .18 + pulse * .22;
-    ctx.shadowBlur = 9 + pulse * 9; ctx.shadowColor = color;
-    if (mode === 0) {
-      ctx.beginPath(); ctx.arc(cx, cy, 17 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
-    } else if (mode === 1) {
-      ctx.strokeRect(x - 3 - pulse * 2, y - 3 - pulse * 2, w + 6 + pulse * 4, h + 6 + pulse * 4);
-    } else if (mode === 2) {
-      for (let k=0;k<4;k++) { const a=elapsed*2+inv.seed+k*Math.PI/2; ctx.fillRect(cx+Math.cos(a)*21-1,cy+Math.sin(a)*15-1,2,2); }
-    } else if (mode === 3) {
-      ctx.beginPath(); for(let k=0;k<6;k++){const a=k*Math.PI/3; const px=cx+Math.cos(a)*21, py=cy+Math.sin(a)*16; k?ctx.lineTo(px,py):ctx.moveTo(px,py);} ctx.closePath(); ctx.stroke();
-    } else {
-      for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(cx-22,cy+k*7+pulse*2);ctx.lineTo(cx+22,cy+k*7-pulse*2);ctx.stroke();}
-    }
-    ctx.restore();
-
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    // Surviving a hit permanently drains colour and brightness. The immediate
-    // impact also jolts, squashes and white-flashes the art.
-    const hitJolt = hf * Math.sin(elapsed * 95 + inv.seed) * 3;
-    ctx.translate(cx + hitJolt, cy);
-    ctx.rotate(hf * Math.sin(elapsed * 70 + inv.seed) * .12);
-    ctx.scale(1 + hf * .16, 1 - hf * .18);
-    ctx.translate(-cx, -cy);
-    const brightness = Math.max(.42, 1 - damage * .52) + hf * 1.2;
-    const grayscale = Math.min(1, damage * .72 + hf * .8);
-    ctx.filter = `brightness(${brightness}) grayscale(${grayscale}) contrast(${1 + hf * .8}) drop-shadow(0 0 ${5 + hf*9}px ${color})`;
-    ctx.globalAlpha = Math.max(.52, 1 - damage * .28);
-    ctx.drawImage(entry.image, drawX, drawY, visualW, visualH);
-    ctx.restore();
-
-    // Damage cracks and chromatic glitch slices remain procedural and cheap.
-    if (damage > 0 || hf > 0) {
-      ctx.save(); ctx.globalAlpha = .35 + damage * .5; ctx.strokeStyle = hf > 0 ? '#fff' : color; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx-7,drawY+5); ctx.lineTo(cx-2,cy-3); ctx.lineTo(cx-6,cy+4); ctx.lineTo(cx+2,drawY+visualH-3); ctx.stroke();
-      if (hf > 0) { ctx.globalCompositeOperation='screen'; ctx.fillStyle=color; ctx.fillRect(drawX-3,cy-5,visualW+6,2); ctx.fillRect(drawX+3,cy+4,visualW-3,2); }
-      ctx.restore();
+    if (hf > 0) {
+      const squash = 1 + hf * 0.1;
+      ctx.translate(cx, cy);
+      ctx.scale(squash, 2 - squash);
+      ctx.translate(-cx, -cy);
     }
-    if (hpRatio < 1) { ctx.fillStyle='#160817'; ctx.fillRect(x,y+h+3,w,3); ctx.fillStyle=hpRatio>.5?'#ffd43b':'#ff3158'; ctx.fillRect(x,y+h+3,w*hpRatio,3); }
+    if (damage > 0.02) ctx.filter = `saturate(${Math.max(0.35, 1 - damage * 0.65)})`;
+    ctx.drawImage(entry.image, ...source, ...target);
+    // Flash exactly the current cropped frame, never the whole 16-frame sheet.
+    if (hf > 0) {
+      ctx.globalAlpha *= Math.min(0.85, hf);
+      ctx.filter = 'brightness(0) invert(1)';
+      ctx.drawImage(entry.image, ...source, ...target);
+    }
+    ctx.restore();
+    if (hpRatio < 1) drawEnemyHealthBar(x, y + h + 3, w, hpRatio);
+  }
+
+  /** Flat two-tone damage bar. Chunky enough to read at arcade scale. */
+  function drawEnemyHealthBar(x, y, w, hpRatio) {
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(4,8,16,0.9)';
+    ctx.fillRect(x, y, w, 3);
+    ctx.fillStyle = hpRatio > 0.5 ? '#39ff14' : hpRatio > 0.25 ? '#ffd600' : '#ff2d78';
+    ctx.fillRect(x, y, Math.max(0, w * hpRatio), 3);
+    ctx.restore();
   }
 
   function drawInvader(inv, elapsed) {
     const hf      = clamp(inv.hitTimer / 0.12, 0, 1);
     const sf      = inv.maxShieldHp > 0 ? inv.shieldHp / inv.maxShieldHp : 0;
     const hpRatio = clamp(inv.hp / inv.maxHp, 0, 1);
-    drawPngMemeEnemy(inv, hf, hpRatio, elapsed || 0);
+    drawFrogEnemy(inv, hf, hpRatio, elapsed || 0);
     drawHitTint(inv.x, inv.y, inv.w, inv.h, hf);
     if (sf > 0 && inv.type !== 'shield') {
       ctx.save();
@@ -748,12 +761,12 @@ export function createRenderer(ctx, W, H) {
       : ['P1', 'P2', '⚡P3'][(phase || 1) - 1];
     const labelColor = archetype ? archetype.color : phaseColors[(phase || 1) - 1];
     ctx.fillStyle   = labelColor;
-    ctx.font        = 'bold 9px system-ui';
+    ctx.font        = monoFont(9, 'bold');
     ctx.textAlign   = 'center';
     ctx.fillText(bossLabel, b.x + b.w / 2, b.y - 14);
     if (phaseText) {
       ctx.fillStyle = phaseColors[(phase || 1) - 1];
-      ctx.font      = 'bold 8px system-ui';
+      ctx.font      = monoFont(8, 'bold');
       ctx.fillText(phaseText, b.x + b.w / 2, b.y - 23);
     }
   }
@@ -850,7 +863,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillRect(p.x, p.y, p.size, p.size);
       ctx.globalAlpha = 1;
     }
-    ctx.font      = 'bold 16px system-ui';
+    ctx.font      = displayFont(16);
     ctx.textAlign = 'center';
     for (const s of scoreTexts) {
       const a = clamp(s.life / s.maxLife, 0, 1);
@@ -875,7 +888,7 @@ export function createRenderer(ctx, W, H) {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.shadowBlur   = 0;
       ctx.fillStyle    = '#111';
-      ctx.font         = 'bold 8px system-ui';
+      ctx.font         = monoFont(8, 'bold');
       ctx.textAlign    = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(POWERUP_ICONS[p.type] || '?', p.x, p.y);
@@ -900,7 +913,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.fillStyle   = '#111';
-      ctx.font        = 'bold 8px system-ui';
+      ctx.font        = monoFont(8, 'bold');
       ctx.textAlign   = 'left';
       ctx.fillText(POWERUP_ICONS[type] || type, px + 3, py + 10);
       if (data.timer !== Infinity) {
@@ -923,7 +936,7 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle   = '#f7c948';
     ctx.shadowBlur  = 8;
     ctx.shadowColor = '#f7c948';
-    ctx.font        = 'bold 14px system-ui';
+    ctx.font        = displayFont(14);
     ctx.textAlign   = 'right';
     ctx.fillText('COMBO \xd7' + streak, W - 10, 22);
     ctx.shadowBlur  = 0;
@@ -939,7 +952,7 @@ export function createRenderer(ctx, W, H) {
     const label  = isBoss ? 'BOSS WAVE ' + wave : 'WAVE ' + wave;
     const color  = isBoss ? '#ff4444' : '#3fb950';
     ctx.globalAlpha = clamp(fade, 0, 1);
-    ctx.font        = 'bold 36px system-ui';
+    ctx.font        = displayFont(36);
     ctx.textAlign   = 'center';
     ctx.fillStyle   = color;
     ctx.shadowBlur  = 20;
@@ -948,7 +961,7 @@ export function createRenderer(ctx, W, H) {
     ctx.shadowBlur  = 0;
     if (isBoss) {
       ctx.fillStyle = '#ff8888';
-      ctx.font      = '18px system-ui';
+      ctx.font      = displayFont(18);
       ctx.fillText('Incoming threat!', W / 2, H / 2 + 22);
     }
     ctx.globalAlpha = 1;
@@ -1012,48 +1025,35 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.globalCompositeOperation = 'screen';
-    ['#3fb950', '#f7c948', '#2ee8ff', '#ff4fd1'].forEach((color, index) => {
-      const gx = W * (0.22 + index * 0.19 + Math.sin(time * 0.9 + index) * 0.03);
-      const gy = H * (0.22 + Math.cos(time * 0.7 + index * 1.7) * 0.08);
-      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(90, W * 0.28));
-      glow.addColorStop(0, color + '44');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-    });
-    ctx.globalCompositeOperation = 'source-over';
+    // A flat scanline wash replaces the four drifting radial glows that used
+    // to sit here. Static, cheap, and it keeps the cards readable.
+    ctx.globalAlpha = 0.05;
+    ctx.fillStyle = '#39ff14';
+    for (let sy = 0; sy < H; sy += 4) ctx.fillRect(0, sy, W, 1);
+    ctx.globalAlpha = 1;
 
     const panelH = 100;
-    const headerGrad = ctx.createLinearGradient(panelX, panelY, panelX + panelW, panelY + panelH);
-    headerGrad.addColorStop(0, 'rgba(20,255,110,0.15)');
-    headerGrad.addColorStop(0.45, 'rgba(247,201,72,0.12)');
-    headerGrad.addColorStop(1, 'rgba(46,232,255,0.10)');
+    const headerGrad = ctx.createLinearGradient(panelX, panelY, panelX, panelY + panelH);
+    headerGrad.addColorStop(0, 'rgba(57,255,20,0.12)');
+    headerGrad.addColorStop(1, 'rgba(5,7,15,0.9)');
     ctx.fillStyle = headerGrad;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(panelX, panelY, panelW, panelH, 18);
-    else ctx.rect(panelX, panelY, panelW, panelH);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(63,185,80,0.85)';
+    ctx.fillRect(panelX, panelY, panelW, panelH);
+    ctx.fillStyle = '#39ff14';
+    ctx.fillRect(panelX, panelY, panelW, 3);
+    ctx.strokeStyle = 'rgba(57,255,20,0.85)';
     ctx.lineWidth = 2;
-    ctx.shadowBlur = 18 + Math.sin(time * 5) * 6;
-    ctx.shadowColor = '#3fb950';
-    ctx.stroke();
-    ctx.shadowBlur = 0;
+    ctx.strokeRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9cff9f';
-    ctx.font = 'bold 11px system-ui';
+    ctx.font = monoFont(11, 'bold');
     ctx.fillText('PERK DROP UNLOCKED', W / 2, panelY + 22);
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = '#3fb950';
     ctx.fillStyle = '#4dff78';
-    ctx.font = '900 30px system-ui';
-    ctx.fillText('WAVE COMPLETE', W / 2, panelY + 56);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#f7c948';
-    ctx.font = 'bold 14px system-ui';
-    ctx.fillText('Choose a mod · ← / → + Fire · or 1 / 2 / 3', W / 2, panelY + 82);
+    ctx.font = displayFont(30);
+    ctx.fillText('WAVE COMPLETE', W / 2, panelY + 58);
+    ctx.fillStyle = '#f7a600';
+    ctx.font = displayFont(14);
+    ctx.fillText('MOVE TO CHOOSE  -  FIRE TO LOCK IN  -  OR 1 / 2 / 3', W / 2, panelY + 82);
 
     for (let i = 0; i < choices.length; i++) {
       const def = choices[i];
@@ -1064,51 +1064,80 @@ export function createRenderer(ctx, W, H) {
       const atMax = curLevel >= maxLevel;
       const rarity = String(def.rarity || 'common').toUpperCase();
       const accent = atMax ? '#6e7681' : (RARITY_COLORS[def.rarity || 'common'] || col);
-      const cardGrad = ctx.createLinearGradient(x, cardY, x + cardW, cardY + cardH);
-      cardGrad.addColorStop(0, 'rgba(20,24,46,0.98)');
-      cardGrad.addColorStop(0.52, 'rgba(9,13,31,0.99)');
-      cardGrad.addColorStop(1, 'rgba(16,10,30,0.98)');
-      ctx.shadowBlur = atMax ? 0 : 16 + Math.sin(time * 4 + i) * 6;
-      ctx.shadowColor = accent;
+      const selected = i === selectedChoice;
+      const inner = cardW - 18;
+
+      // Chunky pixel card: hard offset shadow, 2px square-ish border, flat
+      // fill. No soft glow — the selected card is marked by a lifted position
+      // and a solid accent bar instead.
+      const lift = selected ? 3 : 0;
+      const top = cardY - lift;
+
+      ctx.save();
+      // Drop shadow as a solid block, the way a sprite would cast one.
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(x + 4, top + 5, cardW, cardH);
+
+      const cardGrad = ctx.createLinearGradient(x, top, x, top + cardH);
+      cardGrad.addColorStop(0, atMax ? '#0e1119' : '#121a2c');
+      cardGrad.addColorStop(1, '#070b14');
       ctx.fillStyle = cardGrad;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x, cardY, cardW, cardH, 16);
-      else ctx.rect(x, cardY, cardW, cardH);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = i === selectedChoice ? '#fff' : accent;
-      ctx.lineWidth = i === selectedChoice ? 4 : 2.5;
-      ctx.stroke();
+      ctx.fillRect(x, top, cardW, cardH);
 
+      // Accent header band carries the rarity colour.
       ctx.fillStyle = accent;
-      ctx.font = '900 9px system-ui';
-      ctx.fillText(atMax ? 'MAXED' : rarity, x + cardW / 2, cardY + 23);
-      ctx.font = '900 20px system-ui';
-      ctx.fillText(String(i + 1), x + cardW - 24, cardY + 31);
-      ctx.fillStyle = atMax ? '#777' : '#fff';
-      ctx.font = '900 36px system-ui';
-      ctx.fillText(def.icon, x + cardW / 2, cardY + 86);
-      ctx.fillStyle = atMax ? '#777' : '#f4f7ff';
-      ctx.font = '900 12px system-ui';
-      ctx.fillText(def.label, x + cardW / 2, cardY + 120);
-      ctx.fillStyle = atMax ? '#555' : '#aeb7c7';
-      ctx.font = '10px system-ui';
-      ctx.fillText(atMax ? 'MAXED OUT' : def.desc, x + cardW / 2, cardY + 139);
+      ctx.globalAlpha = atMax ? 0.35 : 1;
+      ctx.fillRect(x, top, cardW, 4);
+      ctx.globalAlpha = 1;
 
+      ctx.strokeStyle = selected ? '#ffffff' : accent;
+      ctx.lineWidth = selected ? 3 : 2;
+      ctx.strokeRect(x + ctx.lineWidth / 2, top + ctx.lineWidth / 2, cardW - ctx.lineWidth, cardH - ctx.lineWidth);
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+
+      // Rarity + slot number
+      ctx.fillStyle = accent;
+      ctx.font = monoFont(9, 'bold');
+      ctx.fillText(atMax ? 'MAXED' : rarity, x + cardW / 2, top + 24);
+      ctx.fillStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.3)';
+      ctx.font = displayFont(18);
+      ctx.fillText(String(i + 1), x + cardW - 18, top + 30);
+
+      // Icon — emoji, so it needs a colour-emoji stack, not the pixel face.
+      ctx.fillStyle = atMax ? '#777' : '#fff';
+      ctx.font = `30px ${FONT_EMOJI}`;
+      ctx.fillText(def.icon, x + cardW / 2, top + 84);
+
+      // Label, stepped down until it fits the card.
+      ctx.fillStyle = atMax ? '#777' : '#f4f7ff';
+      fitFont(def.label, inner, displayFont, 17, 7);
+      ctx.fillText(def.label, x + cardW / 2, top + 120);
+
+      // Description, wrapped to two lines, deliberately quieter than the label.
+      ctx.fillStyle = atMax ? '#555' : '#8d97a8';
+      ctx.font = monoFont(10);
+      wrapLines(atMax ? 'MAXED OUT' : def.desc, inner, 2).forEach((line, n) => {
+        ctx.fillText(line, x + cardW / 2, top + 142 + n * 12);
+      });
+
+      // Level pips
       const pipTotal = cardW - 32;
       const pipW = Math.max(6, pipTotal / maxLevel - 3);
       for (let lv = 0; lv < maxLevel; lv++) {
         ctx.fillStyle = lv < curLevel ? col : 'rgba(255,255,255,0.09)';
-        ctx.fillRect(x + 16 + lv * (pipTotal / maxLevel), cardY + cardH - 50, pipW, 8);
+        ctx.fillRect(x + 16 + lv * (pipTotal / maxLevel), top + cardH - 50, pipW, 8);
       }
-      ctx.fillStyle = atMax ? '#777' : '#f7c948';
-      ctx.font = 'bold 11px system-ui';
-      ctx.fillText(atMax ? 'MAX' : 'Lv ' + curLevel + ' → ' + (curLevel + 1), x + cardW / 2, cardY + cardH - 22);
+
+      ctx.fillStyle = atMax ? '#777' : '#f7a600';
+      ctx.font = monoFont(11, 'bold');
+      ctx.fillText(atMax ? 'MAX' : 'LV ' + curLevel + ' > ' + (curLevel + 1), x + cardW / 2, top + cardH - 22);
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.46)';
-    ctx.font = 'bold 11px system-ui';
-    ctx.fillText('← / → choose · Fire confirms · Next wave starts instantly.', W / 2, footerY);
+    ctx.font = monoFont(11, 'bold');
+    ctx.fillText('MOVE TO CHOOSE  -  FIRE CONFIRMS  -  NEXT WAVE STARTS AT ONCE', W / 2, footerY);
     ctx.restore();
   }
 
@@ -1122,7 +1151,7 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle   = banner.color || '#ff4444';
     ctx.shadowBlur  = 16;
     ctx.shadowColor = banner.color || '#ff4444';
-    ctx.font        = 'bold 20px system-ui';
+    ctx.font        = displayFont(20);
     ctx.textAlign   = 'center';
     if (banner.factionIcon) window.MOONBOYS_FACTION.drawBannerText(ctx, banner.text, W / 2, 36, banner.factionIcon, 20);
     else ctx.fillText(banner.text, W / 2, 36);
@@ -1141,7 +1170,7 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle   = banner.color || '#f7c948';
     ctx.shadowBlur  = 12;
     ctx.shadowColor = banner.color || '#f7c948';
-    ctx.font        = 'bold 16px system-ui';
+    ctx.font        = displayFont(16);
     ctx.textAlign   = 'center';
     ctx.fillText(banner.text, W / 2, H / 2 + 6);
     ctx.shadowBlur  = 0;
@@ -1245,7 +1274,7 @@ export function createRenderer(ctx, W, H) {
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = 1;
     ctx.fillStyle   = '#2ec5ff';
-    ctx.font        = 'bold 11px system-ui';
+    ctx.font        = monoFont(11, 'bold');
     ctx.textAlign   = 'center';
     ctx.fillText('EMP ACTIVE ' + (empTimer || 0).toFixed(1) + 's', W / 2, H - 44);
     ctx.restore();
@@ -1264,9 +1293,9 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle   = '#ff4444';
     ctx.shadowBlur  = 10;
     ctx.shadowColor = '#ff4444';
-    ctx.font        = 'bold 14px system-ui';
+    ctx.font        = displayFont(14);
     ctx.textAlign   = 'center';
-    ctx.fillText('⚠ PANIC MODE ' + (panicTimer || 0).toFixed(1) + 's ⚠', W / 2, H - 56);
+    ctx.fillText('!! PANIC MODE ' + (panicTimer || 0).toFixed(1) + 's !!', W / 2, H - 56);
     ctx.shadowBlur  = 0;
     ctx.restore();
   }
@@ -1287,9 +1316,9 @@ export function createRenderer(ctx, W, H) {
     ctx.fillStyle   = col;
     ctx.shadowBlur  = 6;
     ctx.shadowColor = col;
-    ctx.font        = 'bold 10px system-ui';
+    ctx.font        = monoFont(10, 'bold');
     ctx.textAlign   = 'center';
-    ctx.fillText('⚡ ' + activeModifier.label, W / 2, 14);
+    ctx.fillText('* ' + activeModifier.label, W / 2, 14);
     ctx.shadowBlur  = 0;
     ctx.restore();
   }
@@ -1304,13 +1333,13 @@ export function createRenderer(ctx, W, H) {
     ctx.shadowBlur  = 14;
     ctx.shadowColor = '#ff4444';
     ctx.fillStyle   = '#ff4444';
-    ctx.font        = 'bold 22px system-ui';
+    ctx.font        = displayFont(22);
     ctx.textAlign   = 'center';
     ctx.fillText('CHOOSE YOUR FATE', W / 2, 70);
     ctx.shadowBlur  = 0;
     ctx.fillStyle   = '#f7c948';
-    ctx.font        = '13px system-ui';
-    ctx.fillText('← / → choose · Fire confirms · or 1 / 2', W / 2, 95);
+    ctx.font        = displayFont(13);
+    ctx.fillText('MOVE TO CHOOSE  -  FIRE CONFIRMS  -  OR 1 / 2', W / 2, 95);
     ctx.restore();
 
     const cardW  = 150;
@@ -1320,58 +1349,51 @@ export function createRenderer(ctx, W, H) {
     const startX = (W - totalW) / 2;
     const cardY  = 118;
 
-    const riskColors = { high: '#ff4444', medium: '#f7c948', none: '#3fb950' };
+    const riskColors = { high: '#ff2d78', medium: '#f7a600', none: '#39ff14' };
     for (let i = 0; i < choices.length; i++) {
       const def  = choices[i];
       const cx   = startX + i * (cardW + gap);
       const col  = riskColors[def.risk] || '#888';
-      ctx.fillStyle = 'rgba(20, 5, 5, 0.96)';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(cx, cardY, cardW, cardH, 10);
-      else               ctx.rect(cx, cardY, cardW, cardH);
-      ctx.fill();
+      const selected = i === selectedChoice;
+      const lift = selected ? 3 : 0;
+      const top  = cardY - lift;
+      const inner = cardW - 18;
+
+      // Same chunky card language as the upgrade screen: solid block shadow,
+      // flat fill, square border, accent band. No blur.
       ctx.save();
-      ctx.strokeStyle = i === selectedChoice ? '#fff' : col;
-      ctx.lineWidth   = i === selectedChoice ? 4 : 2;
-      ctx.shadowBlur  = 8;
-      ctx.shadowColor = col;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(cx, cardY, cardW, cardH, 10);
-      else               ctx.rect(cx, cardY, cardW, cardH);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(cx + 4, top + 5, cardW, cardH);
+      const grad = ctx.createLinearGradient(cx, top, cx, top + cardH);
+      grad.addColorStop(0, '#1a0d14');
+      grad.addColorStop(1, '#09060a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx, top, cardW, cardH);
+      ctx.fillStyle = col;
+      ctx.fillRect(cx, top, cardW, 4);
+      ctx.strokeStyle = selected ? '#ffffff' : col;
+      ctx.lineWidth = selected ? 3 : 2;
+      ctx.strokeRect(cx + ctx.lineWidth / 2, top + ctx.lineWidth / 2, cardW - ctx.lineWidth, cardH - ctx.lineWidth);
       ctx.restore();
 
-      ctx.fillStyle = col;
-      ctx.font      = 'bold 22px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(String(i + 1), cx + cardW / 2, cardY + 30);
+      ctx.fillStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.3)';
+      ctx.font      = displayFont(16);
+      ctx.fillText(String(i + 1), cx + cardW - 18, top + 28);
 
-      ctx.fillStyle = '#eee';
-      ctx.font      = 'bold 12px system-ui';
-      ctx.fillText(def.label, cx + cardW / 2, cardY + 55);
+      ctx.fillStyle = '#ffffff';
+      fitFont(def.label, inner, displayFont, 17, 7);
+      ctx.fillText(def.label, cx + cardW / 2, top + 46);
 
       ctx.fillStyle = '#8b949e';
-      ctx.font      = '10px system-ui';
-      // Wrap description across 2 lines roughly
-      const words = def.desc.split(' ');
-      let line = '';
-      let lineY = cardY + 75;
-      for (const word of words) {
-        const test = line ? line + ' ' + word : word;
-        if (ctx.measureText(test).width > cardW - 16) {
-          ctx.fillText(line, cx + cardW / 2, lineY);
-          line  = word;
-          lineY += 13;
-        } else {
-          line = test;
-        }
-      }
-      if (line) ctx.fillText(line, cx + cardW / 2, lineY);
+      ctx.font      = monoFont(10);
+      wrapLines(def.desc, inner, 3).forEach((line, n) => {
+        ctx.fillText(line, cx + cardW / 2, top + 70 + n * 12);
+      });
 
       ctx.fillStyle = col;
-      ctx.font      = 'bold 9px system-ui';
-      ctx.fillText('RISK: ' + (def.risk || '?').toUpperCase(), cx + cardW / 2, cardY + cardH - 10);
+      ctx.font      = monoFont(9, 'bold');
+      ctx.fillText('RISK: ' + (def.risk || '?').toUpperCase(), cx + cardW / 2, top + cardH - 12);
     }
   }
 
@@ -1431,7 +1453,7 @@ export function createRenderer(ctx, W, H) {
     for (const t of toasts) {
       const alpha = clamp(t.timer / 0.6, 0, 1);
       ctx.globalAlpha = alpha;
-      ctx.font        = 'bold 11px system-ui';
+      ctx.font        = monoFont(11, 'bold');
       ctx.textAlign   = 'center';
       const tw = ctx.measureText(t.text).width + 22;
       ctx.fillStyle = 'rgba(0,0,0,0.75)';
@@ -1463,7 +1485,7 @@ export function createRenderer(ctx, W, H) {
     ctx.shadowBlur  = 20;
     ctx.shadowColor = '#ff4fd1';
     ctx.fillStyle   = '#ff4fd1';
-    ctx.font        = 'bold 30px system-ui';
+    ctx.font        = displayFont(30);
     ctx.fillText('GAME OVER', W / 2, 46);
     ctx.shadowBlur  = 0;
 
@@ -1471,7 +1493,7 @@ export function createRenderer(ctx, W, H) {
     ctx.shadowBlur  = 18;
     ctx.shadowColor = summary.ratingColor;
     ctx.fillStyle   = summary.ratingColor;
-    ctx.font        = 'bold 52px system-ui';
+    ctx.font        = displayFont(52);
     ctx.fillText(summary.rating, W / 2, 108);
     ctx.shadowBlur  = 0;
 
@@ -1491,11 +1513,11 @@ export function createRenderer(ctx, W, H) {
       const [label, val] = stats[idx];
       const sx = idx % 2 === 0 ? col1X : col2X;
       ctx.fillStyle   = '#8b949e';
-      ctx.font        = '10px system-ui';
+      ctx.font        = monoFont(10);
       ctx.textAlign   = 'left';
       ctx.fillText(label, sx, gy);
       ctx.fillStyle   = '#f7c948';
-      ctx.font        = 'bold 13px system-ui';
+      ctx.font        = displayFont(13);
       ctx.fillText(val, sx, gy + 14);
       if (idx % 2 === 1) gy += 30;
     }
@@ -1513,11 +1535,11 @@ export function createRenderer(ctx, W, H) {
     // Personal bests
     ctx.textAlign   = 'center';
     ctx.fillStyle   = '#3fb950';
-    ctx.font        = 'bold 9px system-ui';
+    ctx.font        = monoFont(9, 'bold');
     ctx.fillText('PERSONAL BESTS', W / 2, gy);
     gy += 13;
     ctx.fillStyle = '#8b949e';
-    ctx.font      = '10px system-ui';
+    ctx.font      = monoFont(10);
     ctx.fillText(
       'Score ' + summary.bestScore.toLocaleString() +
       '  ·  Wave ' + summary.bestWave +
@@ -1526,12 +1548,12 @@ export function createRenderer(ctx, W, H) {
     );
     gy += 10;
     ctx.fillStyle = '#555';
-    ctx.font      = '9px system-ui';
+    ctx.font      = monoFont(9);
     ctx.fillText('Run #' + summary.totalRuns, W / 2, gy + 6);
 
     // Restart hint
     ctx.fillStyle = '#555';
-    ctx.font      = '11px system-ui';
+    ctx.font      = monoFont(11);
     ctx.fillText('Press Start to play again', W / 2, H - 14);
 
     ctx.restore();
@@ -1579,7 +1601,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = '#ffd43b';
       ctx.strokeStyle = '#6b3500';
       ctx.lineWidth = 1.5;
-      ctx.font = 'bold 15px system-ui';
+      ctx.font = `bold 15px ${FONT_SYMBOL}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.strokeText('₿', 0, 0);
@@ -1614,7 +1636,7 @@ export function createRenderer(ctx, W, H) {
     if (!s.running && !s.gameOver) {
       drawEffects(s.particles, s.scoreTexts, s.hitFlashes);
       ctx.fillStyle = '#3fb950';
-      ctx.font      = 'bold 28px system-ui';
+      ctx.font      = displayFont(28);
       ctx.textAlign = 'center';
       ctx.fillText('Press Start', W / 2, H / 2);
       ctx.restore();
@@ -1622,7 +1644,7 @@ export function createRenderer(ctx, W, H) {
     }
     if (s.paused) {
       ctx.fillStyle = '#f7c948';
-      ctx.font      = 'bold 32px system-ui';
+      ctx.font      = displayFont(32);
       ctx.textAlign = 'center';
       ctx.fillText('PAUSED', W / 2, H / 2);
       ctx.restore();
@@ -1635,14 +1657,14 @@ export function createRenderer(ctx, W, H) {
         drawMilestoneToasts(s.milestoneToasts || []);
       } else {
         ctx.fillStyle = '#ff4fd1';
-        ctx.font      = 'bold 32px system-ui';
+        ctx.font      = displayFont(32);
         ctx.textAlign = 'center';
         ctx.fillText('GAME OVER', W / 2, H / 2 - 20);
         ctx.fillStyle = '#f7c948';
-        ctx.font      = 'bold 20px system-ui';
+        ctx.font      = displayFont(20);
         ctx.fillText('Score: ' + s.score, W / 2, H / 2 + 20);
         ctx.fillStyle = '#8b949e';
-        ctx.font      = '16px system-ui';
+        ctx.font      = displayFont(16);
         ctx.fillText('Press Start to play again', W / 2, H / 2 + 55);
       }
       ctx.restore();
@@ -1707,13 +1729,13 @@ export function createRenderer(ctx, W, H) {
     if (s.upgrades && s.upgrades.bombShot > 0) {
       const ready = (s.bombCooldown || 0) <= 0;
       ctx.fillStyle = ready ? '#ff6b2b' : '#555';
-      ctx.font      = '12px system-ui';
+      ctx.font      = displayFont(12);
       ctx.textAlign = 'left';
       ctx.fillText(ready ? '[B] BOMB ✓' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 10, H - 8);
     }
 
     ctx.fillStyle = '#2ec5ff';
-    ctx.font      = '16px system-ui';
+    ctx.font      = displayFont(16);
     ctx.textAlign = 'right';
     for (let i = 0; i < s.lives; i++) {
       ctx.fillText('\u25b2', W - 10 - i * 22, H - 8);

@@ -166,12 +166,12 @@ export const RARITY_COLORS = {
 // ── Risk/reward choices ───────────────────────────────────────────────────────
 
 export const RISK_REWARD_DEFS = [
-  { id: 'doubleEnemies', label: 'DOUBLE ENEMIES', desc: '2x enemy density → 2x score this wave', risk: 'medium' },
-  { id: 'noShield',      label: 'NO SHIELD',      desc: 'No shield next wave → guaranteed rare',  risk: 'medium' },
-  { id: 'earlyBoss',     label: 'EARLY BOSS',     desc: 'Boss appears now → epic reward',         risk: 'high'   },
-  { id: 'blackoutWave',  label: 'BLACKOUT',       desc: 'Next wave is blackout → rare reward',    risk: 'medium' },
-  { id: 'oneLife',       label: 'ONE LIFE',       desc: 'One life only → triple score next wave', risk: 'high'   },
-  { id: 'skipWave',      label: 'SKIP WAVE',      desc: 'Skip wave → no reward but stay safe',    risk: 'none'   },
+  { id: 'doubleEnemies', label: 'DOUBLE ENEMIES', desc: '2x enemy density > 2x score this wave', risk: 'medium' },
+  { id: 'noShield',      label: 'NO SHIELD',      desc: 'No shield next wave > guaranteed rare',  risk: 'medium' },
+  { id: 'earlyBoss',     label: 'EARLY BOSS',     desc: 'Boss appears now > epic reward',         risk: 'high'   },
+  { id: 'blackoutWave',  label: 'BLACKOUT',       desc: 'Next wave is blackout > rare reward',    risk: 'medium' },
+  { id: 'oneLife',       label: 'ONE LIFE',       desc: 'One life only > triple score next wave', risk: 'high'   },
+  { id: 'skipWave',      label: 'SKIP WAVE',      desc: 'Skip wave > no reward but stay safe',    risk: 'none'   },
 ];
 
 /** Returns true if a risk/reward screen should be offered this wave. */

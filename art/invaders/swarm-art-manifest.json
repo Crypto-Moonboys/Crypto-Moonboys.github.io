@@ -1,0 +1,429 @@
+{
+  "version": 3,
+  "game": "Meme Swarm 3008",
+  "brief": "User-approved frog spacecraft fleet for Meme Swarm 3008. All 32 supplied/generated sheets are integrated as enemy variants; remaining non-enemy art below is a future brief only.",
+  "generator": {
+    "note": "Enemy sheets supplied and approved in the art session. AutoSprite is not required to load or rebuild this fleet."
+  },
+  "artDirection": {
+    "silhouette": "Front-facing and bilaterally symmetrical. Enemies read as HULLS first, character second: the meme creature is the cockpit, figurehead or fused body of a small attack craft, never a floating head. Fins, thrusters, intakes and underslung guns give every ship a machine edge.",
+    "readability": "Must survive at 34x26 px on a dark field. One dominant hue per ship, a light top edge, a dark underside, a single bright accent. No interior detail smaller than 2 px.",
+    "palette": [
+      "#f7a600 bitcoin amber",
+      "#39ff14 toxic green",
+      "#ff2d78 neon magenta",
+      "#00e5ff cyan",
+      "#be4cf7 purple",
+      "#05070f void"
+    ],
+    "lighting": "Key light from above. Hard pixel shading, max 3 tones per surface, no gradients, no bloom - the renderer no longer draws glow, so contrast must live in the art.",
+    "background": "Fully transparent. No drop shadow, no ground plane, no glow halo baked in."
+  },
+  "slots": [
+    {
+      "group": "enemies",
+      "status": "integrated",
+      "count": 32,
+      "masterPath": "art/invaders/frog-fleet/{id}-master.png",
+      "runtimePath": "/art/invaders/frog-fleet/{id}-runtime.webp",
+      "consumedBy": "js/arcade/games/invaders/frog-fleet.js and render-system.js",
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "runtimeCell": 128,
+        "fps": 8
+      },
+      "entries": [
+        {
+          "id": "beetle-armoured-frog",
+          "crop": [
+            18,
+            18,
+            92,
+            79
+          ]
+        },
+        {
+          "id": "bone-white-frog",
+          "crop": [
+            18,
+            20,
+            92,
+            77
+          ]
+        },
+        {
+          "id": "cosmic-frog",
+          "crop": [
+            18,
+            25,
+            92,
+            72
+          ]
+        },
+        {
+          "id": "crimson-frog",
+          "crop": [
+            18,
+            30,
+            92,
+            67
+          ]
+        },
+        {
+          "id": "crystal-toad",
+          "crop": [
+            18,
+            26,
+            92,
+            71
+          ]
+        },
+        {
+          "id": "cyber-frog",
+          "crop": [
+            18,
+            20,
+            92,
+            77
+          ]
+        },
+        {
+          "id": "dark-green-frog",
+          "crop": [
+            18,
+            36,
+            92,
+            61
+          ]
+        },
+        {
+          "id": "deep-sea-frog",
+          "crop": [
+            18,
+            28,
+            92,
+            69
+          ]
+        },
+        {
+          "id": "desert-toad",
+          "crop": [
+            18,
+            25,
+            92,
+            72
+          ]
+        },
+        {
+          "id": "frost-toad",
+          "crop": [
+            18,
+            21,
+            92,
+            76
+          ]
+        },
+        {
+          "id": "gladiator-frog",
+          "crop": [
+            18,
+            20,
+            92,
+            77
+          ]
+        },
+        {
+          "id": "ice-blue-frog",
+          "crop": [
+            18,
+            30,
+            92,
+            67
+          ]
+        },
+        {
+          "id": "jungle-shaman-frog",
+          "crop": [
+            18,
+            29,
+            92,
+            68
+          ]
+        },
+        {
+          "id": "lava-frog",
+          "crop": [
+            18,
+            28,
+            92,
+            69
+          ]
+        },
+        {
+          "id": "mushroom-toad",
+          "crop": [
+            19,
+            18,
+            90,
+            79
+          ]
+        },
+        {
+          "id": "mutant-frog",
+          "crop": [
+            18,
+            18,
+            92,
+            79
+          ]
+        },
+        {
+          "id": "original-green-frog",
+          "crop": [
+            21,
+            18,
+            86,
+            79
+          ]
+        },
+        {
+          "id": "pirate-frog",
+          "crop": [
+            19,
+            18,
+            90,
+            79
+          ]
+        },
+        {
+          "id": "plague-doctor-frog",
+          "crop": [
+            18,
+            20,
+            92,
+            77
+          ]
+        },
+        {
+          "id": "prison-bruiser",
+          "crop": [
+            18,
+            19,
+            92,
+            78
+          ]
+        },
+        {
+          "id": "purple-battle-toad",
+          "crop": [
+            18,
+            28,
+            92,
+            69
+          ]
+        },
+        {
+          "id": "royal-warlord",
+          "crop": [
+            19,
+            18,
+            90,
+            79
+          ]
+        },
+        {
+          "id": "samurai-frog",
+          "crop": [
+            18,
+            28,
+            92,
+            69
+          ]
+        },
+        {
+          "id": "scrapyard-brute",
+          "crop": [
+            18,
+            27,
+            92,
+            70
+          ]
+        },
+        {
+          "id": "space-miner-toad",
+          "crop": [
+            18,
+            19,
+            92,
+            78
+          ]
+        },
+        {
+          "id": "stealth-assassin-frog",
+          "crop": [
+            18,
+            20,
+            92,
+            77
+          ]
+        },
+        {
+          "id": "storm-frog",
+          "crop": [
+            18,
+            21,
+            92,
+            76
+          ]
+        },
+        {
+          "id": "swamp-brute",
+          "crop": [
+            20,
+            18,
+            88,
+            79
+          ]
+        },
+        {
+          "id": "toxic-scientist-frog",
+          "crop": [
+            21,
+            18,
+            86,
+            79
+          ]
+        },
+        {
+          "id": "toxic-yellow-frog",
+          "crop": [
+            18,
+            28,
+            92,
+            69
+          ]
+        },
+        {
+          "id": "turquoise-frog",
+          "crop": [
+            23,
+            18,
+            82,
+            79
+          ]
+        },
+        {
+          "id": "vampire-toad",
+          "crop": [
+            18,
+            29,
+            92,
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "group": "bosses",
+      "count": 6,
+      "runtimePath": "/art/invaders/generated/swarm-boss-{id}.png",
+      "consumedBy": "boss-archetypes.js BOSS_ARCHETYPE_DEFS",
+      "size": "256x192 source, drawn at ~150x102",
+      "promptTemplate": "16-bit pixel art boss spacecraft, front view, symmetrical, wide and heavy, {DESC}, layered armour plating, visible weapon hardpoints, transparent background, no glow",
+      "entries": [
+        {
+          "id": "theWall",
+          "desc": "a broad armoured barricade ship, a scowling stone-faced golem welded across its front"
+        },
+        {
+          "id": "theSplitter",
+          "desc": "a segmented craft that looks ready to break into three, twin mirrored grinning faces"
+        },
+        {
+          "id": "theSniper",
+          "desc": "a long-barrelled rail cannon ship with a single narrow cyclops eye"
+        },
+        {
+          "id": "theSwarmKing",
+          "desc": "a hive carrier studded with hatches, insect-king face with mandibles and a crown"
+        },
+        {
+          "id": "theGlitchCore",
+          "desc": "a fractured prism core ship, face torn into corrupted scanline shards"
+        },
+        {
+          "id": "theBomber",
+          "desc": "a bloated bomb-bay ship with a fat laughing face and clustered payload doors"
+        }
+      ],
+      "status": "future-brief; existing game art retained"
+    },
+    {
+      "group": "player",
+      "count": 9,
+      "runtimePath": "/art/invaders/generated/invaders-3008-level-{n}-bitcoin-cannon-transparent.png",
+      "consumedBy": "index.html cannonSrc(level), CANNON_LEVEL_COUNT = 9",
+      "size": "160x96 source, drawn at ~36x20 anchored bottom-centre",
+      "promptTemplate": "16-bit pixel art player gun turret spacecraft, front view, symmetrical, bitcoin amber and gunmetal, tier {n} of 9 - each tier visibly heavier than the last: {n} barrels or added armour plates, transparent background, no glow",
+      "note": "Tier 9 is the bitcoin-blaster-tank slug, not bitcoin-cannon. Keep the bottom edge flat so the bottom-centre anchor sits correctly.",
+      "status": "future-brief; existing game art retained"
+    },
+    {
+      "group": "bunkers",
+      "count": 10,
+      "runtimePath": "/art/invaders/generated/invaders-btc-{n}.png",
+      "consumedBy": "render-system.js BTC_BUNKER_ASSETS, stage 1 = pristine, stage 10 = nearly destroyed",
+      "size": "192x104 source, drawn at up to 72 px tall",
+      "promptTemplate": "16-bit pixel art bitcoin base bunker, front view, symmetrical, a giant gold bitcoin coin set into a fortified plinth, damage stage {n} of 10: {DAMAGE}, transparent background, no glow",
+      "damageRamp": "stage 1 pristine and polished; stages 2-4 chipped edges and hairline cracks; stages 5-7 a bitten-out chunk and exposed scorched plinth; stages 8-9 half collapsed, coin face broken; stage 10 a smoking stump.",
+      "status": "future-brief; existing game art retained"
+    },
+    {
+      "group": "projectiles",
+      "runtimePath": "/art/invaders/generated/",
+      "entries": [
+        {
+          "file": "invaders-3008-bitcoin-projectile-transparent.png",
+          "prompt": "16-bit pixel art bitcoin coin bullet, front view, spinning gold coin with a hard white rim, 24x24, transparent background, no glow"
+        },
+        {
+          "file": "invaders-3008-btc-fire.png",
+          "prompt": "16-bit pixel art bomb, round gold bitcoin casing with a lit fuse, transparent background, no glow"
+        },
+        {
+          "file": "invaders-3008-btc-fire-2.png",
+          "prompt": "16-bit pixel art bomb, cracked gold bitcoin casing leaking plasma, transparent background, no glow"
+        },
+        {
+          "file": "invaders-3008-god-bomb.png",
+          "prompt": "16-bit pixel art heavy ordnance bomb, black and magenta casing with warning chevrons, transparent background, no glow"
+        },
+        {
+          "file": "invaders-3008-btc-explosion.png",
+          "prompt": "16-bit pixel art explosion burst, amber and white shards, single frame, transparent background"
+        },
+        {
+          "file": "invaders-3008-punk-explosion.png",
+          "prompt": "16-bit pixel art explosion burst, magenta and cyan shards, single frame, transparent background"
+        }
+      ],
+      "status": "future-brief; existing game art retained"
+    }
+  ],
+  "integration": {
+    "renderSystem": "FROG_FLEET selects a stable variant from the existing invader seed and row. Elapsed gameplay time selects a row-major frame; reduced motion uses frame 0. Fixed per-sheet union crops exclude padding without changing frame placement. All 32 variants have identical selection weight. Gameplay hitboxes, HP, movement, scoring and wave logic are unchanged.",
+    "pipeline": "data/runtime-image-manifest.json builds lossless 512x512 WebP sheets from 2048x2048 PNG masters using nearest-neighbour resizing and preserved alpha. Do not load masters in the browser.",
+    "loading": "Load each sheet once on first encounter. Retain the procedural enemy on loading, error or unexpected image dimensions.",
+    "cacheBusting": "Game page bootstrap and renderer imports, frog module import and runtime sheets use frog-fleet-20261201."
+  }
+}
