@@ -68,6 +68,16 @@ html:has(#swarmsy-wiki-chat[open]) { overflow:hidden; }
 .swarmsy-wiki-answer a { color:var(--color-accent,#f7c65c); text-decoration:underline; overflow-wrap:anywhere; }
 #swarmsy-wiki-reply { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; margin-block:0 1rem; }
 @media (max-width:480px) { .wiki-hero-search .swarmsy-wiki-input { flex-direction:column; } }
+.search-category-browser .cat-icon.moonboy-category-icon {
+  display:block; width:72px; height:72px; flex:none; margin:0 0 .65rem;
+  border:0; border-radius:0; background-color:transparent;
+  background-image:url('/art/search/moonboy-category-icons-runtime.webp');
+  background-repeat:no-repeat; background-size:500% 200%;
+  background-position:var(--moonboy-x) var(--moonboy-y);
+}
+@media (max-width:600px) {
+  .search-category-browser .cat-icon.moonboy-category-icon { width:64px; height:64px; }
+}
 </style>
 </head>
 <body class="page-search page-standard-shell">
@@ -107,36 +117,36 @@ html:has(#swarmsy-wiki-chat[open]) { overflow:hidden; }
       </section>
 <section class="search-category-browser" data-search-browse aria-labelledby="search-categories-title"><h2 id="search-categories-title">Browse by category</h2><p>Choose a subject, or enter a search above to find something specific.</p><p class="search-library-link"><a href="/wiki/graffpunks-reading-library.html">Open the stories and information library</a> · <a href="/categories/index.html">View all categories</a></p>
 <section aria-labelledby="search-category-group-0"><h3 id="search-category-group-0">Read the worlds</h3><div class="category-grid"><a href="/categories/lore.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">⚔️</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:0%;--moonboy-y:0%"></span>
           <div><div class="cat-name">Lore</div><div class="cat-desc">Characters, histories, factions and realms from the Year 3008 saga and its earlier narrative traditions.</div></div>
         </a><a href="/categories/media-publishing.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">📻</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:25%;--moonboy-y:0%"></span>
           <div><div class="cat-name">Media &amp; Publishing</div><div class="cat-desc">GraffPUNKS Radio, podcasts, articles, and community media that carry the Moonboys message.</div></div>
         </a><a href="/categories/community-people.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">👥</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:50%;--moonboy-y:0%"></span>
           <div><div class="cat-name">Community &amp; People</div><div class="cat-desc">The writers — boneidolink, jilliangodsil, iangharrison, iamcharliebuster — real people in the universe.</div></div>
         </a><a href="/categories/gkniftyheads.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">GK</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:75%;--moonboy-y:0%"></span>
           <div><div class="cat-name">GKniftyHEADS</div><div class="cat-desc">The GKniftyHEADS hub, collection index, NFT templates, and related GraffPUNKS context.</div></div>
         </a></div></section>
 <section aria-labelledby="search-category-group-1"><h3 id="search-category-group-1">Explore culture and making</h3><div class="category-grid"><a href="/categories/graffiti-street-art.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">🎨</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:100%;--moonboy-y:0%"></span>
           <div><div class="cat-name">Graffiti &amp; Street Art</div><div class="cat-desc">Street art culture, Graffiti Kings, and the founding philosophy of Crypto Moonboys.</div></div>
         </a><a href="/categories/art-creativity.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">🎭</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:0%;--moonboy-y:100%"></span>
           <div><div class="cat-name">Art &amp; Creativity</div><div class="cat-desc">Visual art, illustration, and the creative forces shaping the Crypto Moonboys aesthetic.</div></div>
         </a><a href="/categories/music.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">🎧</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:25%;--moonboy-y:100%"></span>
           <div><div class="cat-name">Music</div><div class="cat-desc">GraffPUNKS Radio, DJs, pirate radio and underground club culture.</div></div>
         </a>
         <a href="/categories/punk-culture.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">⚡️</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:50%;--moonboy-y:100%"></span>
           <div><div class="cat-name">Punk Culture</div><div class="cat-desc">GraffPUNKS Radio, The Squeaky Pinks, BanksyPunks — punk music, ethos, anti-establishment.</div></div>
         </a><a href="/categories/activism-counter-culture.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">✊</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:75%;--moonboy-y:100%"></span>
           <div><div class="cat-name">Activism &amp; Counter-Culture</div><div class="cat-desc">The rebellious spirit behind the project — challenging norms, institutions, and the status quo.</div></div>
         </a><a href="/categories/guerilla-marketing.html" class="category-card">
-          <span class="cat-icon" aria-hidden="true">🎨</span>
+          <span class="cat-icon moonboy-category-icon" aria-hidden="true" style="--moonboy-x:100%;--moonboy-y:100%"></span>
           <div><div class="cat-name">Guerilla Marketing</div><div class="cat-desc">Street-level promotions, sticker drops, and unconventional tactics used to grow the community.</div></div>
         </a></div></section>
 <section aria-labelledby="search-category-group-2"><h3 id="search-category-group-2">Discover art and play</h3><div class="category-grid"><a href="/categories/nfts-digital-art.html" class="category-card">
