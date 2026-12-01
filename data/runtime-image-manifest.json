@@ -9,34 +9,143 @@
   },
   "assets": [
     {
-      "source": "games/getting-up/getting-up-ground-hazards-atlas-master.png",
-      "output": "games/getting-up/getting-up-ground-hazards-atlas-runtime.webp",
-      "mode": "lossless",
-      "width": 1024,
-      "height": 1024,
+      "source": "art/search/category-activism-counter-culture-master.png",
+      "output": "art/search/category-activism-counter-culture-runtime.webp",
+      "mode": "lossy",
       "preserveAlpha": true,
-      "minSavingsPercent": 5,
-      "resizeKernel": "nearest"
+      "quality": 86
     },
     {
-      "source": "games/getting-up/getting-up-ground-zone-props-a-atlas-master.png",
-      "output": "games/getting-up/getting-up-ground-zone-props-a-atlas-runtime.webp",
-      "mode": "lossless",
-      "width": 1024,
-      "height": 1024,
+      "source": "art/search/category-art-creativity-master.png",
+      "output": "art/search/category-art-creativity-runtime.webp",
+      "mode": "lossy",
       "preserveAlpha": true,
-      "minSavingsPercent": 5,
-      "resizeKernel": "nearest"
+      "quality": 86
     },
     {
-      "source": "games/getting-up/getting-up-hidden-sky-routes-atlas-master.png",
-      "output": "games/getting-up/getting-up-hidden-sky-routes-atlas-runtime.webp",
-      "mode": "lossless",
-      "width": 1024,
-      "height": 1024,
+      "source": "art/search/category-community-people-master.png",
+      "output": "art/search/category-community-people-runtime.webp",
+      "mode": "lossy",
       "preserveAlpha": true,
-      "minSavingsPercent": 5,
-      "resizeKernel": "nearest"
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-concepts-master.png",
+      "output": "art/search/category-concepts-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-cryptocurrencies-master.png",
+      "output": "art/search/category-cryptocurrencies-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-designer-toys-master.png",
+      "output": "art/search/category-designer-toys-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-gaming-master.png",
+      "output": "art/search/category-gaming-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-gkniftyheads-master.png",
+      "output": "art/search/category-gkniftyheads-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-graffiti-street-art-master.png",
+      "output": "art/search/category-graffiti-street-art-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-guerilla-marketing-master.png",
+      "output": "art/search/category-guerilla-marketing-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-lore-master.png",
+      "output": "art/search/category-lore-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-media-publishing-master.png",
+      "output": "art/search/category-media-publishing-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-music-master.png",
+      "output": "art/search/category-music-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-nfts-digital-art-master.png",
+      "output": "art/search/category-nfts-digital-art-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-nfts-master.png",
+      "output": "art/search/category-nfts-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-punk-culture-master.png",
+      "output": "art/search/category-punk-culture-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-technology-master.png",
+      "output": "art/search/category-technology-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-tools-master.png",
+      "output": "art/search/category-tools-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/category-wax-nfts-master.png",
+      "output": "art/search/category-wax-nfts-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/moonboy-category-icons-master.png",
+      "output": "art/search/moonboy-category-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     },
     {
       "source": "games/getting-up/getting-up-ground-enemies-atlas-master.png",
@@ -49,18 +158,8 @@
       "resizeKernel": "nearest"
     },
     {
-      "source": "games/getting-up/getting-up-ground-transitions-atlas-master.png",
-      "output": "games/getting-up/getting-up-ground-transitions-atlas-runtime.webp",
-      "mode": "lossless",
-      "width": 1024,
-      "height": 1024,
-      "preserveAlpha": true,
-      "minSavingsPercent": 5,
-      "resizeKernel": "nearest"
-    },
-    {
-      "source": "games/getting-up/getting-up-ground-zone-props-b-atlas-master.png",
-      "output": "games/getting-up/getting-up-ground-zone-props-b-atlas-runtime.webp",
+      "source": "games/getting-up/getting-up-ground-hazards-atlas-master.png",
+      "output": "games/getting-up/getting-up-ground-hazards-atlas-runtime.webp",
       "mode": "lossless",
       "width": 1024,
       "height": 1024,
@@ -79,10 +178,44 @@
       "resizeKernel": "nearest"
     },
     {
-      "source": "art/search/moonboy-category-icons-master.png",
-      "output": "art/search/moonboy-category-icons-runtime.webp",
+      "source": "games/getting-up/getting-up-ground-transitions-atlas-master.png",
+      "output": "games/getting-up/getting-up-ground-transitions-atlas-runtime.webp",
       "mode": "lossless",
-      "preserveAlpha": true
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true,
+      "minSavingsPercent": 5,
+      "resizeKernel": "nearest"
+    },
+    {
+      "source": "games/getting-up/getting-up-ground-zone-props-a-atlas-master.png",
+      "output": "games/getting-up/getting-up-ground-zone-props-a-atlas-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true,
+      "minSavingsPercent": 5,
+      "resizeKernel": "nearest"
+    },
+    {
+      "source": "games/getting-up/getting-up-ground-zone-props-b-atlas-master.png",
+      "output": "games/getting-up/getting-up-ground-zone-props-b-atlas-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true,
+      "minSavingsPercent": 5,
+      "resizeKernel": "nearest"
+    },
+    {
+      "source": "games/getting-up/getting-up-hidden-sky-routes-atlas-master.png",
+      "output": "games/getting-up/getting-up-hidden-sky-routes-atlas-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true,
+      "minSavingsPercent": 5,
+      "resizeKernel": "nearest"
     }
   ]
 }
