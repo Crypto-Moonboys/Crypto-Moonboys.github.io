@@ -85,6 +85,18 @@
       "height": 1024,
       "savingsPercent": 45.07,
       "psnr": null
+    },
+    "art/search/moonboy-category-icons-runtime.webp": {
+      "source": "art/search/moonboy-category-icons-master.png",
+      "sourceSha256": "8768efa0d9a15f908ad03310e187330aace28002a5afeed2051e7d31f42241c5",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "7b77504e28f55916fb6a48d0e6fcae1d2a67fe7f639e7e2f3d443b259164f27a",
+      "sourceBytes": 2980514,
+      "outputBytes": 2109998,
+      "width": 1983,
+      "height": 793,
+      "savingsPercent": 29.21,
+      "psnr": null
     }
   }
 }

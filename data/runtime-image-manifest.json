@@ -77,6 +77,12 @@
       "preserveAlpha": true,
       "minSavingsPercent": 5,
       "resizeKernel": "nearest"
+    },
+    {
+      "source": "art/search/moonboy-category-icons-master.png",
+      "output": "art/search/moonboy-category-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }
