@@ -67,6 +67,7 @@ const PUBLIC_DIRECTORIES = [
   'brand-canon',
   'categories',
   'css',
+  'creator-studio',
   'data',
   'docs',
   'game',
