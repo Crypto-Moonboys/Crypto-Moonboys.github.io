@@ -1549,6 +1549,18 @@
       "height": 500,
       "savingsPercent": 81.4,
       "psnr": null
+    },
+    "art/invaders/popup-ui/wide-animated-runtime.webp": {
+      "source": "art/invaders/popup-ui/wide-animated-master.png",
+      "sourceSha256": "066dde3a1a0ebf4e0d69b05b5bd1b1cb44d0e99dbb2dfadf43fe67a51eef28d0",
+      "configSha256": "9de9ba9620e7032fce858ab78956a6f4df0d2d5908cfb2d762ccdd825215ca2b",
+      "outputSha256": "7ce2852b04763542cf5e251f052f69cfdcb34d3a7991e90877574879adf066d7",
+      "sourceBytes": 673918,
+      "outputBytes": 388478,
+      "width": 2520,
+      "height": 336,
+      "savingsPercent": 42.36,
+      "psnr": null
     }
   }
 }

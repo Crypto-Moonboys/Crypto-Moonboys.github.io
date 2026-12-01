@@ -14,10 +14,10 @@ const ctx = new Proxy({
 }, { get: (obj,key) => key in obj ? obj[key] : () => {} });
 const renderer = createRenderer(ctx,480,720);
 renderer.draw({running:false,gameOver:false,elapsed:0,wave:1,stars:[],particles:[],scoreTexts:[],hitFlashes:[]});
-const sheet = images.find(image => image.url?.includes('popup-ui/panels-runtime'));
+const sheet = images.find(image => image.url?.includes('popup-ui/wide-animated-runtime'));
 assert.ok(sheet, 'idle screen requests its artwork');
 const before = artworkDraws;
-sheet.naturalWidth = 1254; sheet.naturalHeight = 1254;
+sheet.naturalWidth = 2520; sheet.naturalHeight = 336;
 sheet.onload();
 assert.ok(artworkDraws > before, 'loading artwork repaints idle screen without a game tick');
 console.log('PASS: delayed artwork replaces Press Start fallback without starting gameplay');

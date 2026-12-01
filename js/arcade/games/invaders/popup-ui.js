@@ -1,3 +1,4 @@
+import { createWideFrames, WIDE_TYPES } from './wide-frames.js?v=wide-20261201';
 /** Space-meme frames. Crop and text-safe rectangles are measured in master pixels.
  * Nine-slicing stretches only blank centres; portraits, rims and corners retain
  * their aspect ratio. Runtime never downloads the PNG masters. */
@@ -66,8 +67,9 @@ export function frameContent(id, box, scale = 0.24) {
     w: box.w-i.left-i.right-8, h: box.h-i.top-i.bottom-8 };
 }
 
-export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {} } = {}) {
+export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {}, onAnimate = () => {} } = {}) {
   const images = new Map();
+  const wide = createWideFrames(ImageCtor, onLoad, onAnimate);
   function get(sheet) {
     if (!ImageCtor) return null;
     if (!images.has(sheet)) {
@@ -136,17 +138,18 @@ export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {} 
   }
   function message(ctx,id,value,{ x,y,maxWidth,width,size=12,color='#f4f7ff',scale=0.24,icon=null,padding=16 }={}) {
     ctx.save(); ctx.font = `${size}px "Share Tech Mono", "Courier New", monospace`;
-    const i = frameInsets(id,scale);
+    const useWide = maxWidth >= 300 && scale >= 0.2 && id in WIDE_TYPES;
+    const i = useWide ? {left:24,right:24,top:52,bottom:26} : frameInsets(id,scale);
     // Cached faction images can still be loading or have failed permanently.
     const iconReady = Boolean(icon && icon.complete && icon.naturalWidth > 0 && icon.naturalHeight > 0);
     const iconSpace = iconReady ? 22 : 0;
     const natural = Math.max(...cleanPopupText(value).split('\n').map(t=>ctx.measureText(t).width));
-    const w = Math.min(maxWidth, width || Math.max(130,natural+i.left+i.right+24+iconSpace));
+    const w = useWide ? maxWidth : Math.min(maxWidth, width || Math.max(130,natural+i.left+i.right+24+iconSpace));
     const contentW = w-i.left-i.right-8-iconSpace;
     const lines = wrapPopupText(ctx,value,contentW);
     const h = lines.length*Math.ceil(size*1.25)+i.top+i.bottom+padding;
     const box = { x: x-w/2, y, w, h };
-    const area = panel(ctx,id,box,scale);
+    const area = useWide ? widePanel(ctx,id,box) : panel(ctx,id,box,scale);
     if (iconReady) {
       ctx.drawImage(icon,area.x,area.y+(area.h-18)/2,18,18);
       area.x += iconSpace; area.w -= iconSpace;
@@ -154,5 +157,9 @@ export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {} 
     text(ctx,value,area,{size,minSize:size,color}); ctx.restore();
     return box;
   }
-  return { panel, text, message };
+  function widePanel(ctx,id,box) {
+    if (!wide.draw(ctx,id,box)) { ctx.save();ctx.fillStyle='#080e20';ctx.fillRect(box.x,box.y,box.w,box.h);ctx.restore(); }
+    return {x:box.x+28,y:box.y+56,w:box.w-56,h:box.h-86};
+  }
+  return { panel, text, message, widePanel };
 }
