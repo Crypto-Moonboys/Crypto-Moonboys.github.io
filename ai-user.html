@@ -25,7 +25,7 @@ body.page-ai-user #content{padding-top:0}
 .sparky-start .launch{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:13px 24px;border-radius:8px;background:#f7c948;color:#141414;text-decoration:none;font-weight:900;font-size:1.08rem}
 .sparky-start .launch:hover{background:#ffe19b}
 .sparky-start a:focus-visible{outline:3px solid white;outline-offset:4px}
-.sparky-start .fine{font-size:.94rem;line-height:1.5;color:#c9d8dc;margin-top:18px}
+.sparky-start .studio-entry{margin:26px 0 22px;padding:22px;border:1px solid rgba(247,201,72,.55);border-radius:12px;background:rgba(4,12,17,.7)}.sparky-start .studio-entry h2{font-size:clamp(1.1rem,3vw,1.6rem);margin:0 0 10px;color:#f7c948}.sparky-start .studio-entry p{font-size:1rem}.sparky-start #copy-ai-starter{background:transparent;color:#f7c948;border:2px solid #f7c948;margin-bottom:9px}.sparky-start #copy-ai-starter:hover{background:rgba(247,201,72,.12)}.sparky-start .fine{font-size:.94rem;line-height:1.5;color:#c9d8dc;margin-top:18px}
 .sparky-start .fine a{color:#f7c948}.sparky-start textarea:not([hidden]){display:block;width:100%;min-height:220px;margin-top:12px;background:#101b22;color:#fff;border:1px solid #f7c948;padding:12px}
 @media(max-width:640px){.sparky-start{border-radius:0}.sparky-start .launch{display:flex;width:100%}}
 </style>
@@ -43,6 +43,12 @@ body.page-ai-user #content{padding-top:0}
 <p><strong>Bring or create your own:</strong> keep your IP and build an original Moonboy or Fly Girl in the shared universe. The brief also supports general creator campaigns.</p>
 </div>
 <p>Build your first wiki with AI, publish it on GitHub Pages and open your faction’s X account. Share both links in the community Telegram group for feedback. When you’re ready, ask SPARKY to prepare a proposal for a page on the main Moonboys Wiki.</p>
+<div class="studio-entry">
+<h2>CREATE ART WITH YOUR BROWSER AI</h2>
+<p>Open SPARKY Creator Studio to choose a faction or general creative campaign, copy a tailored prompt for ChatGPT, Grok, Gemini or another browser AI, and download your portable project record and editable GitHub Pages wiki file. No local AI model, AnythingLLM install or API key needed on this site.</p>
+<a class="launch" href="/creator-studio/">OPEN SPARKY CREATOR STUDIO</a>
+<p class="fine">Artwork is generated inside your chosen AI when its image tools are available. This website does not create images, upload project records or publish to X/Telegram automatically.</p>
+</div>
 <button class="launch" id="copy-ai-starter" type="button">Copy starter for any AI</button>
 <p class="fine" id="copy-ai-status" role="status" aria-live="polite">Paste the starter into the browser AI you choose. Attach the brief if it cannot read the link.</p>
 <textarea id="ai-starter-text" readonly hidden aria-label="AI starter prompt">You are SPARKY for my creator project. Read https://cryptomoonboys.com/guides/sparky/creator-campaign.md and https://cryptomoonboys.com/graffiti-kings-creative-guide.html before starting. If you cannot open the brief, ask me to attach it. If you cannot open the creative guide, ask for its text when needed. Be accurate about what you have read.
