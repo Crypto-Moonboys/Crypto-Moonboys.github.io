@@ -188,6 +188,10 @@ function createLegacybootstrapInvaders(root) {
   let bossWarningSounded = false;
 
   let streak           = 0;
+  // Monotonic count of invaders destroyed this run. Read-only signal for the
+  // page audio layer (meme-visual-hotfix.js) so it no longer has to infer
+  // kills from canvas filter state.
+  let deathCount       = 0;
   let streakTimer      = 0;
   let waveIntroTimer   = 0;
 
@@ -1337,6 +1341,7 @@ function createLegacybootstrapInvaders(root) {
             }
             if (inv.hp <= 0) {
               inv.alive = false;
+              deathCount++;
               streak++;
               streakTimer = 1.8;
               const pts = calcInvaderPoints(inv, wave, streak, { STREAK_BONUS_RATE, MAX_STREAK_BONUS })
@@ -1547,7 +1552,7 @@ function createLegacybootstrapInvaders(root) {
   function draw() {
     const bossPhase = boss ? getBossPhase(boss) : 0;
     renderer.draw({
-      running, paused, gameOver, score, lives, wave,
+      running, paused, gameOver, score, lives, wave, deathCount,
       elapsed, streak, streakTimer, waveIntroTimer, WAVE_INTRO_DURATION,
       shakeTime, shakeIntensity,
       player, invaders, boss, bossPhase, bullets, invBullets,

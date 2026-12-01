@@ -7,36 +7,133 @@
   <meta name="description" content="Bitcoin Cannon versus a full meme-coin invasion. Blast frogs, doges, apes, unicorns and cursed coins through spectacular neon waves.">
   <meta name="robots" content="index, follow">
   <link rel="stylesheet" href="/css/wiki.css">
+  <!-- Arcade type: Press Start 2P for display, Share Tech Mono for small copy.
+       Both are also used by the canvas renderer (see render-system.js). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap">
   <link rel="stylesheet" href="/css/game-fullscreen.css?v=radio-autostart-20261124">
 <style>
-    .game-card{background:rgba(255,255,255,.03);border:1px solid var(--color-border,#333);border-radius:16px;padding:18px}
-    /* Use .game-card .hud (specificity 0,2,0) to beat body .hud (0,1,1) from
-       game-fullscreen.css on the normal page, while the fullscreen overlay rule
-       #game-overlay .game-card .hud (1,2,0) in game-fullscreen.css still wins
-       and converts the HUD to its compact flex strip. */
-    .game-card .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
-    .game-card .hud .stat{background:rgba(255,255,255,.04);border:1px solid var(--color-border,#333);border-radius:12px;padding:12px;text-align:center}
-    .game-card .hud .label{font-size:.7rem;color:var(--color-text-muted)}
-    .game-card .hud .value{font-weight:700;font-size:1.15rem}
-    .game-card .hud .value.pulse{animation:scorePulse .18s ease-out}
-    .game-card .hud .value.flash{animation:livesFlash .22s ease-out}
+    /* ═══════════════════════════════════════════════════════════════════
+       MEME SWARM 3008 — arcade cabinet chrome
+       Palette locked to the site's retro-16bit theme:
+         bitcoin amber #f7a600 · toxic green #39ff14 · neon magenta #ff2d78
+         cyan #00e5ff · deep space #05070f
+       ═══════════════════════════════════════════════════════════════════ */
+    .game-card{
+      --ms-amber:#f7a600; --ms-green:#39ff14; --ms-magenta:#ff2d78;
+      --ms-cyan:#00e5ff;  --ms-void:#05070f;  --ms-panel:#0b1120;
+      --ms-pixel:'Press Start 2P','Courier New',monospace;
+      --ms-mono:'Share Tech Mono','Cascadia Code','Courier New',monospace;
+      position:relative;
+      background:
+        linear-gradient(180deg,rgba(247,166,0,.05),transparent 140px),
+        var(--ms-void);
+      border:2px solid rgba(247,166,0,.42);
+      border-radius:4px;
+      padding:20px 18px 22px;
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,.9),
+        0 0 34px rgba(247,166,0,.12),
+        inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    /* Corner rivets — cheap way to read as a cabinet bezel rather than a div */
+    .game-card::before,.game-card::after{
+      content:'';position:absolute;width:6px;height:6px;border-radius:50%;
+      background:rgba(247,166,0,.5);box-shadow:0 0 6px rgba(247,166,0,.6);
+    }
+    .game-card::before{top:8px;left:8px}
+    .game-card::after{top:8px;right:8px}
+
+    /* ── HUD ──────────────────────────────────────────────────────────── */
+    .game-card .hud{
+      display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:6px;margin-bottom:16px;
+    }
+    .game-card .hud .stat{
+      background:linear-gradient(180deg,var(--ms-panel),#070b14);
+      border:1px solid rgba(0,229,255,.22);
+      border-radius:3px;padding:9px 4px 8px;text-align:center;
+      box-shadow:inset 0 0 12px rgba(0,229,255,.06);
+    }
+    .game-card .hud .label{
+      font-family:var(--ms-pixel);font-size:.44rem;line-height:1.5;
+      letter-spacing:.04em;color:#5a98b8;text-transform:uppercase;
+    }
+    .game-card .hud .value{
+      font-family:var(--ms-pixel);font-size:.72rem;line-height:1.6;
+      margin-top:6px;color:#fff;text-shadow:0 0 8px rgba(0,229,255,.55);
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    /* Each readout gets its own accent so the eye can find it mid-fight */
+    .game-card .hud .stat:nth-child(1) .value{color:var(--ms-amber);text-shadow:0 0 9px rgba(247,166,0,.6)}
+    .game-card .hud .stat:nth-child(2) .value{color:#d4f0ff}
+    .game-card .hud .stat:nth-child(3) .value{color:var(--ms-cyan);text-shadow:0 0 9px rgba(0,229,255,.6)}
+    .game-card .hud .stat:nth-child(4) .value{color:var(--ms-magenta);text-shadow:0 0 9px rgba(255,45,120,.6)}
+    .game-card .hud .stat:nth-child(5) .value{color:var(--ms-green);text-shadow:0 0 9px rgba(57,255,20,.6)}
+    .game-card .hud .stat:nth-child(6) .value{color:#be4cf7;text-shadow:0 0 9px rgba(190,76,247,.6)}
+    .game-card .hud .value.pulse{animation:scorePulse .18s steps(3,end)}
+    .game-card .hud .value.flash{animation:livesFlash .22s steps(3,end)}
     @keyframes scorePulse{
-      0%{transform:scale(1);color:#fff}
-      50%{transform:scale(1.18);color:#f7c948}
-      100%{transform:scale(1);color:#fff}
+      0%{transform:scale(1)}
+      50%{transform:scale(1.22);color:#fff}
+      100%{transform:scale(1)}
     }
     @keyframes livesFlash{
-      0%{color:#fff}
-      50%{color:#ff4fd1}
-      100%{color:#fff}
+      0%,100%{opacity:1}
+      50%{opacity:.25;color:#fff}
     }
-    #invCanvas{width:100%;max-width:720px;aspect-ratio:9/11;display:block;margin:0 auto;background:#090c16;border:2px solid #3fb950;border-radius:14px;box-shadow:0 0 30px rgba(63,185,80,.18) inset}
-    .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-    .game-btn{padding:.8rem 1.1rem;border:none;border-radius:12px;background:#f7ab1a;color:#111;font-weight:700;cursor:pointer}
-    .game-btn.alt{background:rgba(255,255,255,.08);color:#fff}
-    .note{margin-top:14px;color:var(--color-text-muted);font-size:.85rem}
-    /* Mobile: 2-column grid so each stat still gets a card box */
-    @media(max-width:720px){.game-card .hud{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+    /* ── Screen ───────────────────────────────────────────────────────── */
+    #invCanvas{
+      width:100%;max-width:720px;aspect-ratio:9/11;display:block;margin:0 auto;
+      background:#05070f;
+      border:2px solid rgba(57,255,20,.5);
+      border-radius:3px;
+      image-rendering:pixelated;
+      box-shadow:
+        0 0 0 4px #04060c,
+        0 0 0 5px rgba(247,166,0,.22),
+        0 0 26px rgba(57,255,20,.14),
+        inset 0 0 44px rgba(0,0,0,.65);
+    }
+
+    /* ── Controls ─────────────────────────────────────────────────────── */
+    .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+    .game-btn{
+      font-family:var(--ms-pixel);font-size:.6rem;letter-spacing:.03em;
+      padding:.85rem 1.25rem;cursor:pointer;
+      color:#1a1200;background:linear-gradient(180deg,#ffc44d,var(--ms-amber));
+      border:2px solid #7a5200;border-radius:2px;
+      /* Hard offset shadow instead of a blur = pressable arcade key */
+      box-shadow:0 4px 0 #6b4800,0 5px 10px rgba(0,0,0,.55);
+      transition:transform .06s steps(2,end),box-shadow .06s steps(2,end);
+    }
+    .game-btn:hover{filter:brightness(1.1)}
+    .game-btn:active{transform:translateY(4px);box-shadow:0 0 0 #6b4800,0 1px 4px rgba(0,0,0,.5)}
+    .game-btn:focus-visible{outline:2px solid var(--ms-cyan);outline-offset:3px}
+    .game-btn.alt{
+      color:#9fe8ff;background:linear-gradient(180deg,#12243a,#0a1422);
+      border-color:rgba(0,229,255,.45);box-shadow:0 4px 0 #04141f,0 5px 10px rgba(0,0,0,.5);
+    }
+    .game-btn.alt:active{box-shadow:0 0 0 #04141f,0 1px 4px rgba(0,0,0,.5)}
+
+    .note{margin-top:16px;color:#5a98b8;font-family:var(--ms-mono);font-size:.88rem}
+
+    /* ── Responsive ───────────────────────────────────────────────────── */
+    @media(max-width:860px){
+      .game-card .hud{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:460px){
+      .game-card{padding:14px 10px 16px}
+      .game-card .hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+      .game-card .hud .label{font-size:.4rem}
+      .game-card .hud .value{font-size:.62rem}
+      .game-btn{font-size:.52rem;padding:.75rem .9rem}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .game-card .hud .value.pulse,.game-card .hud .value.flash{animation:none}
+    }
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
 </head>
@@ -118,8 +215,6 @@
   let lastBombSeenAt = 0;
   let queuedBombSkin = -1;
   let pendingBombArc = null;
-  const backgroundHitPulses = [];
-  let lastBackgroundPulseAt = 0;
   let bombFireSoundCursor = 0;
   let introStartSoundCursor = 0;
   let bossSummarySoundCursor = 0;
@@ -215,35 +310,9 @@
     return null;
   }
 
-  // Perf: shadowBlur is one of the most expensive canvas operations, and every
-  // explosion particle used to draw 3–4 blurred sprites per frame. Bake each
-  // glow variant once into an offscreen canvas and just blit it afterwards.
-  const GLOW_REF_SIZE = 96;
-  const glowSpriteCache = new Map();
-  function getGlowSprite(kind, i, image) {
-    const key = kind + ':' + i;
-    let sprite = glowSpriteCache.get(key);
-    if (sprite) return sprite;
-    if (typeof document === 'undefined') return null;
-    const blur = kind === 'btc' ? 18 + i * 5 : 24 + i * 7;
-    const color = kind === 'btc' ? '#ffd43b' : (i % 2 ? '#2ee8ff' : '#ff2ed1');
-    const ratio = image.naturalWidth / image.naturalHeight;
-    const w = ratio >= 1 ? GLOW_REF_SIZE : GLOW_REF_SIZE * ratio;
-    const h = ratio >= 1 ? GLOW_REF_SIZE / ratio : GLOW_REF_SIZE;
-    const pad = Math.ceil(blur * 1.25) + 2;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(w + pad * 2);
-    canvas.height = Math.ceil(h + pad * 2);
-    const g = canvas.getContext('2d');
-    if (!g) return null;
-    g.imageSmoothingEnabled = false;
-    g.shadowBlur = blur;
-    g.shadowColor = color;
-    originalDrawImage.call(g, image, pad, pad, w, h);
-    sprite = { canvas, w, h, pad };
-    glowSpriteCache.set(key, sprite);
-    return sprite;
-  }
+  // The baked glow-sprite cache (getGlowSprite) lived here. It existed only to
+  // make the stacked blurred explosion copies affordable; with those gone
+  // there is nothing left to pre-blur.
 
   const EXPLOSION_SPRITE_BUDGET = 90;
   let explosionSpritesThisFrame = 0;
@@ -254,101 +323,32 @@
     if (explosionSpritesThisFrame >= EXPLOSION_SPRITE_BUDGET) return;
     explosionSpritesThisFrame += 1;
 
-    const t = performance.now() * 0.001;
+    // One sprite per particle. This used to stack three or four screen-blended
+    // copies per particle, each strobing on its own sine phase and orbiting the
+    // impact point — that is what turned every kill into a white-out.
     const seed = Math.sin((x + 17.3) * 12.9898 + (y + 41.7) * 78.233) * 43758.5453;
     const jitter = seed - Math.floor(seed);
     const cx = x + w / 2;
     const cy = y + h / 2;
-    const base = Math.max(16, Math.min(72, (w + h) * (4.2 + jitter * 5.5)));
-    const flashes = kind === 'btc' ? 3 : 4;
+    const size = Math.max(14, Math.min(46, (w + h) * (3.1 + jitter * 2.4)));
+    const ratio = image.naturalWidth / image.naturalHeight;
+    const visualW = ratio >= 1 ? size : size * ratio;
+    const visualH = ratio >= 1 ? size / ratio : size;
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.globalCompositeOperation = 'screen';
-    for (let i = 0; i < flashes; i++) {
-      const phase = t * (18 + i * 5) + jitter * 9.7 + i * 1.13;
-      const strobe = (Math.sin(phase) + 1) / 2;
-      if (strobe < 0.24 && i > 0) continue;
-      const size = base * (0.72 + i * 0.38 + strobe * 0.42);
-      const ratio = image.naturalWidth / image.naturalHeight;
-      const visualW = ratio >= 1 ? size : size * ratio;
-      const visualH = ratio >= 1 ? size / ratio : size;
-      const angle = Math.sin(phase * 0.71) * 0.35 + i * 0.22;
-      const ox = Math.cos(phase + i) * (3 + i * 2.5);
-      const oy = Math.sin(phase * 1.17 + i) * (3 + i * 2.5);
-      ctx.globalAlpha = Math.min(0.95, (Number(ctx.globalAlpha) || 1) * (0.38 + strobe * 0.46));
-      const glow = getGlowSprite(kind, i, image);
-      ctx.translate(cx + ox, cy + oy);
-      ctx.rotate(angle);
-      if (glow) {
-        const scale = visualW / glow.w;
-        const pad = glow.pad * scale;
-        originalDrawImage.call(ctx, glow.canvas, -visualW / 2 - pad, -visualH / 2 - pad, glow.canvas.width * scale, glow.canvas.height * scale);
-      } else {
-        originalDrawImage.call(ctx, image, -visualW / 2, -visualH / 2, visualW, visualH);
-      }
-      ctx.rotate(-angle);
-      ctx.translate(-(cx + ox), -(cy + oy));
-    }
+    // A fixed per-particle angle, not an animated one: the particle itself is
+    // already short-lived, so spinning it just smears the frame.
+    ctx.translate(cx, cy);
+    ctx.rotate(jitter * Math.PI * 2);
+    originalDrawImage.call(ctx, image, -visualW / 2, -visualH / 2, visualW, visualH);
     ctx.restore();
   }
 
-  function rememberBackgroundHitPulse(x, y, color, strength = 1) {
-    const now = performance.now();
-    if (now - lastBackgroundPulseAt < 18 && backgroundHitPulses.length > 0) return;
-    lastBackgroundPulseAt = now;
-    backgroundHitPulses.push({
-      x,
-      y,
-      color: String(color || '#ff4fd1'),
-      born: now,
-      life: 520 + Math.random() * 220,
-      strength,
-    });
-    while (backgroundHitPulses.length > 28) backgroundHitPulses.shift();
-  }
-
-  function fillGradientBounds(ctx, gx, gy, radius, W, H) {
-    const x0 = Math.max(0, Math.floor(gx - radius));
-    const y0 = Math.max(0, Math.floor(gy - radius));
-    const x1 = Math.min(W, Math.ceil(gx + radius));
-    const y1 = Math.min(H, Math.ceil(gy + radius));
-    if (x1 > x0 && y1 > y0) originalFillRect.call(ctx, x0, y0, x1 - x0, y1 - y0);
-  }
-
-  function drawReactiveBackgroundPulses(ctx, W, H) {
-    const now = performance.now();
-    for (let i = backgroundHitPulses.length - 1; i >= 0; i--) {
-      const pulse = backgroundHitPulses[i];
-      const age = now - pulse.born;
-      const t = age / pulse.life;
-      if (t >= 1) {
-        backgroundHitPulses.splice(i, 1);
-        continue;
-      }
-
-      const ease = Math.pow(1 - t, 1.8);
-      const strobe = 0.55 + Math.sin(now * 0.055 + i * 2.4) * 0.45;
-      const radius = 70 + pulse.strength * 46 + t * 130;
-      const gx = Math.max(0, Math.min(W, pulse.x));
-      const gy = Math.max(0, Math.min(H, pulse.y));
-      const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, radius);
-      grad.addColorStop(0, pulse.color + Math.round(95 * ease * (0.65 + strobe * 0.35)).toString(16).padStart(2, '0'));
-      grad.addColorStop(0.34, pulse.color + Math.round(48 * ease).toString(16).padStart(2, '0'));
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      // Perf: the gradient is transparent beyond its radius, so only fill
-      // its bounding box instead of the whole canvas (same pixels on screen).
-      fillGradientBounds(ctx, gx, gy, radius, W, H);
-
-      if (i % 3 === 0 && strobe > 0.72) {
-        ctx.globalAlpha = 0.08 * ease;
-        ctx.fillStyle = pulse.color;
-        originalFillRect.call(ctx, 0, 0, W, H);
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
+  // rememberBackgroundHitPulse / fillGradientBounds /
+  // drawReactiveBackgroundPulses lived here. They drove the full-canvas
+  // colour strobe that fired on every explosion particle. Removed with the
+  // background blooms.
 
   const bombImages = [
     'invaders-3008-btc-fire.png',
@@ -646,6 +646,15 @@
     });
   }
 
+  // Canvas picks whichever face is resolved at the moment ctx.font is set, so
+  // without this the first second or two of play renders in Courier and then
+  // snaps to the pixel faces. Ask for both up front.
+  if (document.fonts && typeof document.fonts.load === 'function') {
+    ['12px "Press Start 2P"', '12px "Share Tech Mono"'].forEach((spec) => {
+      try { document.fonts.load(spec); } catch (_) {}
+    });
+  }
+
   const ctxProto = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;
   if (!ctxProto) return;
 
@@ -665,8 +674,7 @@
           const bottom = dy + dh;
           this.save();
           this.imageSmoothingEnabled = false;
-          this.shadowBlur = 10 + cannonLevel * 2;
-          this.shadowColor = cannonLevel >= 8 ? '#ff4fd1' : cannonLevel >= 5 ? '#f7c948' : '#2ee8ff';
+          // No shadowBlur halo. The cannon tier reads from its own artwork.
           originalDrawImage.call(this, cannon, cx - targetW / 2, bottom - targetH, targetW, targetH);
           this.restore();
           return;
@@ -698,17 +706,16 @@
       const bomb = bombImages[pendingBombArc.skin % bombImages.length];
       if (bomb && bomb.complete && bomb.naturalWidth > 0) {
         const t = performance.now() * 0.001;
-        const size = pendingBombArc.radius * (3.15 + pendingBombArc.skin * 0.22) * (1 + Math.sin(t * 10) * 0.08);
+        const size = pendingBombArc.radius * (3.15 + pendingBombArc.skin * 0.22);
         const ratio = bomb.naturalWidth / bomb.naturalHeight;
         const visualW = ratio >= 1 ? size : size * ratio;
         const visualH = ratio >= 1 ? size / ratio : size;
         this.save();
         this.translate(pendingBombArc.x, pendingBombArc.y);
-        this.rotate(Math.sin(t * 7 + pendingBombArc.y * 0.03) * 0.18);
+        // A slow tumble reads as a thrown object; the old version also pulsed
+        // its scale and painted a screen-blended halo. Both are gone.
+        this.rotate(t * 1.6);
         this.imageSmoothingEnabled = false;
-        this.globalCompositeOperation = 'screen';
-        this.shadowBlur = 22 + pendingBombArc.skin * 8;
-        this.shadowColor = pendingBombArc.skin === 2 ? '#ff2ed1' : pendingBombArc.skin === 1 ? '#ff6b2b' : '#f7c948';
         originalDrawImage.call(this, bomb, -visualW / 2, -visualH / 2, visualW, visualH);
         this.restore();
         pendingBombArc = null;
@@ -761,7 +768,6 @@
         : null;
     if (explosionKind) {
       drawExplosionSpriteParticle(this, Number(x), Number(y), Number(w), Number(h), explosionKind);
-      rememberBackgroundHitPulse(Number(x), Number(y), this.fillStyle, explosionKind === 'btc' ? 1.35 : 1);
     }
 
     const isInvadersFullBackground =
@@ -777,27 +783,10 @@
     if (!isInvadersFullBackground) return result;
     explosionSpritesThisFrame = 0;
 
-    const time = performance.now() * 0.001;
-    const W = this.canvas.width;
-    const H = this.canvas.height;
-    const colors = ['#ff3158', '#ffd43b', '#2ee8ff', '#ad5cff', '#42f56c', '#ff2ed1'];
-
-    this.save();
-    this.globalCompositeOperation = 'screen';
-    for (let i = 0; i < colors.length; i++) {
-      const t = time * (0.25 + i * 0.08) + i * 1.7;
-      const gx = W * (0.5 + Math.sin(t) * (0.36 - i * 0.018));
-      const gy = H * (0.42 + Math.cos(t * 1.31) * (0.32 - i * 0.012));
-      const radius = 120 + Math.sin(time * (0.47 + i * 0.09) + i) * 28;
-      const grad = this.createRadialGradient(gx, gy, 0, gx, gy, radius);
-      grad.addColorStop(0, colors[i] + '55');
-      grad.addColorStop(0.42, colors[(i + 2) % colors.length] + '20');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      this.fillStyle = grad;
-      fillGradientBounds(this, gx, gy, radius, W, H);
-    }
-    drawReactiveBackgroundPulses(this, W, H);
-    this.restore();
+    // The six drifting radial colour blooms that used to be painted over the
+    // playfield here are gone. They washed out the sprites, flattened contrast
+    // and cost a full-canvas composite every frame. The starfield in
+    // render-system.js drawBackground() is the background now.
     return result;
   };
 })();

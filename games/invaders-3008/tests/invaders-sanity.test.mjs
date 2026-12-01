@@ -143,8 +143,13 @@ assert.equal((renderSysSrc.match(/'[^']+\.png'/g) || []).filter((name) =>
   'meme enemy asset manifest must contain all 25 uploaded PNGs');
 assert.ok(renderSysSrc.includes('drawPngMemeEnemy('),
   'render-system.js must draw individual PNG meme enemies');
-assert.ok(renderSysSrc.includes('grayscale(${grayscale})'),
-  'damaged meme enemies must progressively dim/desaturate');
+// Damage still drains colour from a sprite as its HP falls; it is now a single
+// saturate() pass rather than the old brightness+grayscale+contrast+drop-shadow
+// stack, which existed to drive the removed aura effects.
+assert.ok(/saturate\(\$\{Math\.max\(0\.35, 1 - damage \* 0\.65\)\}\)/.test(renderSysSrc),
+  'damaged meme enemies must progressively desaturate');
+assert.ok(!renderSysSrc.includes('drop-shadow(0 0 '),
+  'meme enemy sprites must not be drawn with glow drop-shadows');
 
 // Drawing primitives present
 for (const fn of ['drawShip', 'drawBoss', 'drawBunkers', 'drawBackground',
