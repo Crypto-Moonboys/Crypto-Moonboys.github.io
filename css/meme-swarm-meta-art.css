@@ -154,3 +154,19 @@ body.meme-meta-art-enabled .meme-info-close { position:absolute; top:14px; right
 body.meme-meta-art-enabled .meme-info-open { position:fixed; top:78px; right:14px; padding:8px 14px; }
 body.meme-meta-art-enabled .meme-info-close:focus-visible,
 body.meme-meta-art-enabled .meme-info-open:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+
+/* Scroll the modifier list inside the artwork, never over its bottom rail. */
+body.meme-meta-art-enabled #game-overlay #overlay-side-modifiers {
+  overflow:hidden;
+}
+body.meme-meta-art-enabled #game-overlay #overlay-side-modifiers > .panel-head {
+  flex-shrink:0;
+}
+body.meme-meta-art-enabled #game-overlay #overlay-modifier-panel-host {
+  flex:0 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
