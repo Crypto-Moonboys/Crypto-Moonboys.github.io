@@ -60,10 +60,12 @@ export function installMemeMetaArtwork() {
     }
     close.addEventListener('click', event => { event.stopPropagation(); setOpen(false); });
     open.addEventListener('click', event => { event.stopPropagation(); setOpen(true); });
-    // Keyboard activation belongs to these controls, not the game beneath them.
+    // Only activation presses belong to the buttons. Always bubble releases
+    // so keys held before focus moved here cannot remain stuck in the engine.
     for (const button of [close,open]) {
-      button.addEventListener('keydown', event => event.stopPropagation());
-      button.addEventListener('keyup', event => event.stopPropagation());
+      button.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+      });
     }
     hud.appendChild(close);
     hud.parentElement.appendChild(open);
