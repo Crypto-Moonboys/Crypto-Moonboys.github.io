@@ -86,9 +86,12 @@
       $("character").value = brief.character;
       $("audience").value = brief.audience;
       $("credits").value = brief.credits;
-      $("art").value = brief.art || imported.assets.find(a =>
+      // In a recognised studio record, empty art is an EXPLICIT deletion.
+      // Fall back to historical assets only for older files without a trailer.
+      const oldHeroArt = imported.assets.find(a =>
         a.label === "Hero art (file not included)" && kit.safeArtName(a.reference.replace(/^assets\//, ""))
       )?.reference.replace(/^assets\//, "") || "";
+      $("art").value = brief.studioContext ? brief.art : (brief.art || oldHeroArt);
       $("visual").value = imported.identity.visual_style || "";
       $("message").value = imported.identity.themes || "";
       $("lore").value = brief.lore;

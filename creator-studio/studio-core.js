@@ -65,18 +65,28 @@
             character: preserveText(meta.character, 280),
             audience: preserveText(meta.audience, 260),
             credits: preserveText(meta.credits, 180),
-            art: safeArtName(meta.art)
+            art: safeArtName(meta.art),
+            studioContext: true // Presence means a blank art field is an intentional removal.
           };
         }
       } catch { /* Invalid/unrecognised trailers remain literal project text. */ }
     }
     // Older v0.2.0 files stored Character: ... | lore in one summary field.
     const legacy = /^Character: ([^\r\n]{1,280}) \| ([\s\S]*)$/.exec(summary);
-    if (legacy) return { character: legacy[1], lore: legacy[2], audience: "", credits: "", art: "" };
-    return { lore: summary, character: "", audience: "", credits: "", art: "" };
+    if (legacy) return { character: legacy[1], lore: legacy[2], audience: "", credits: "", art: "", studioContext: false };
+    return { lore: summary, character: "", audience: "", credits: "", art: "", studioContext: false };
   }
-  function packSummary(d) {
-    const hasMeta = Boolean(d.character || d.audience || d.credits || d.art);
+  function packSummary(d, existing = null) {
+    // Keep an explicit blank-art marker when the creator clears an image.
+    // Otherwise the historical hero art in base.assets may be mistaken for
+    // the current active image on a subsequent import.
+    const previousStudioContext = existing && unpackSummary(existing.project?.summary).studioContext;
+    const historicalHeroArt = Array.isArray(existing?.assets) && existing.assets.some(item =>
+      item.label === "Hero art (file not included)" &&
+      safeArtName(String(item.reference || "").replace(/^assets\//, ""))
+    );
+    const hasMeta = Boolean(d.character || d.audience || d.credits || d.art ||
+      previousStudioContext || historicalHeroArt);
     const meta = hasMeta ? STUDIO_MARKER + JSON.stringify({
       version: 1, character: d.character, audience: d.audience, credits: d.credits, art: d.art
     }) : "";
@@ -319,7 +329,7 @@
     base.project.title = d.title || base.project.title;
     // Preserve older custom activity kinds when staying on the general creative route.
     if (!existing || d.route === "faction" || oldKind === "character-faction-proposal") base.project.kind = newKind;
-    base.project.summary = packSummary(d);
+    base.project.summary = packSummary(d, existing);
     if (!existing) base.project.next_action = d.character
       ? "Draft personal character mark and separate clan/campaign mark"
       : "Choose lead character or original creative identity";
