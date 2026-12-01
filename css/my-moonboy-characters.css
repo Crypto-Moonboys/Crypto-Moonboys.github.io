@@ -74,3 +74,8 @@
 .mm-page a[href^="/moonpet-game.html?screen="]::before { content: ""; display: inline-block; width: 48px; height: 48px; flex: 0 0 auto; vertical-align: middle; margin-right: 8px; background: url("/art/my-moonboy-characters/character-36-icon-runtime.webp") center / contain no-repeat; }
 
 .mm-page a[href="/how-to-play-crypto-moonboy-pets.html"]::before { content: ""; display: inline-block; width: 48px; height: 48px; flex: 0 0 auto; vertical-align: middle; margin-right: 8px; background: url("/art/my-moonboy-characters/character-40-icon-runtime.webp") center / contain no-repeat; }
+
+/* Resource cards use stable IDs rather than their current display order. */
+.mm-page [data-mm-economy-id="community"] > h3::before { content: ""; display: block; width: 96px; height: 96px; margin-bottom: 10px; background: url("/art/my-moonboy-characters/character-27-icon-runtime.webp") center / contain no-repeat; }
+.mm-page [data-mm-economy-id="faction"] > h3::before { content: ""; display: block; width: 96px; height: 96px; margin-bottom: 10px; background: url("/art/my-moonboy-characters/character-26-icon-runtime.webp") center / contain no-repeat; }
+.mm-page [data-mm-economy-id="championship"] > h3::before { content: ""; display: block; width: 96px; height: 96px; margin-bottom: 10px; background: url("/art/my-moonboy-characters/character-33-icon-runtime.webp") center / contain no-repeat; }
