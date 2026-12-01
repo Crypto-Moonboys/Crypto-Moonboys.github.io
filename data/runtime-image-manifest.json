@@ -1059,6 +1059,84 @@
         "columns": 4,
         "rows": 4
       }
+    },
+    {
+      "source": "art/invaders/boss-fleet/cyber-troll-master.png",
+      "output": "art/invaders/boss-fleet/cyber-troll-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/corrupt-ape-master.png",
+      "output": "art/invaders/boss-fleet/corrupt-ape-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/laser-cat-master.png",
+      "output": "art/invaders/boss-fleet/laser-cat-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/shiba-warlord-master.png",
+      "output": "art/invaders/boss-fleet/shiba-warlord-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/glitch-unicorn-master.png",
+      "output": "art/invaders/boss-fleet/glitch-unicorn-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/shiba-doom-rider-master.png",
+      "output": "art/invaders/boss-fleet/shiba-doom-rider-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
     }
   ]
 }

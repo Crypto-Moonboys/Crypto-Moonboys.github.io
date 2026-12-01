@@ -1441,6 +1441,78 @@
       "height": 512,
       "savingsPercent": 91.82,
       "psnr": null
+    },
+    "art/invaders/boss-fleet/cyber-troll-runtime.webp": {
+      "source": "art/invaders/boss-fleet/cyber-troll-master.png",
+      "sourceSha256": "f0c8c5e5d2a6b64a788b39317b70240131d6b2577a45f939f422274c6b5917c8",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "ae526ccefdb55ac583ddf52440baa839064f61254ea4f8fa4e7411c4d6817b89",
+      "sourceBytes": 1590487,
+      "outputBytes": 428748,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 73.04,
+      "psnr": null
+    },
+    "art/invaders/boss-fleet/corrupt-ape-runtime.webp": {
+      "source": "art/invaders/boss-fleet/corrupt-ape-master.png",
+      "sourceSha256": "9154a56051c20ce7500a23f7d8cde32e0a08ce8cba70d7935faa029f39016b3e",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "d481ce28c1e465e2efd3c1f889f4865fbc985c1dd7fd0e13cece0c41ef624d32",
+      "sourceBytes": 1844279,
+      "outputBytes": 408990,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 77.82,
+      "psnr": null
+    },
+    "art/invaders/boss-fleet/laser-cat-runtime.webp": {
+      "source": "art/invaders/boss-fleet/laser-cat-master.png",
+      "sourceSha256": "718ea83ae142b55b979aee34a6b3ec2c80ba74d7f9fa1c49d3e49f5623ee44e1",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "cce4cc4f7fef2a19f0ab8cc6e8ea749d0582aa96e12cb1a71dfe42479a0884d1",
+      "sourceBytes": 1716876,
+      "outputBytes": 440822,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 74.32,
+      "psnr": null
+    },
+    "art/invaders/boss-fleet/shiba-warlord-runtime.webp": {
+      "source": "art/invaders/boss-fleet/shiba-warlord-master.png",
+      "sourceSha256": "740f94e43feba5e7c37ba2c15b98a27da53e365a53a515c5fb5aae00df1611ec",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "0cc376711832a88fa488c8ee5c1872d20893b9eee4851ac383b7f0780874b964",
+      "sourceBytes": 1689847,
+      "outputBytes": 440140,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 73.95,
+      "psnr": null
+    },
+    "art/invaders/boss-fleet/glitch-unicorn-runtime.webp": {
+      "source": "art/invaders/boss-fleet/glitch-unicorn-master.png",
+      "sourceSha256": "9a6ac5bbd03483d9b0539348aff7a24640d7bd7749e7867167dc7aca38c56f7b",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "08f5ecfa9205a73a70e47eaa8a772a6e5c1950ff1d0e9b3816c9588330e03c1f",
+      "sourceBytes": 1461508,
+      "outputBytes": 381672,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 73.89,
+      "psnr": null
+    },
+    "art/invaders/boss-fleet/shiba-doom-rider-runtime.webp": {
+      "source": "art/invaders/boss-fleet/shiba-doom-rider-master.png",
+      "sourceSha256": "a1e0eaa1bc35b9682d6f1497627c982c1be0175d1ac4b9492f99383cbc79af2b",
+      "configSha256": "ccb90297177fb699cdead66645880e872454de1386f30cddfb25c63ca70032e1",
+      "outputSha256": "23b8365851d2f44ead2c36b7af6451348a8a90b96a0c9218632c0287bffe33e2",
+      "sourceBytes": 1566213,
+      "outputBytes": 421424,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 73.09,
+      "psnr": null
     }
   }
 }
