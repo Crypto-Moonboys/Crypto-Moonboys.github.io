@@ -9,7 +9,7 @@ import { bonusSourceRect, createBonusSpriteLoader } from './bonus-sprites.js?v=b
 import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-system.js';
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
-import { createPopupUI } from './popup-ui.js?v=shell-art-20261201';
+import { createPopupUI } from './popup-ui.js?v=wide-20261201';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
 import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
 import { bossSpriteFrame, bossSpriteSourceRect, createBossSpriteLoader } from './boss-sprites.js?v=boss-fleet-20261201';
@@ -160,8 +160,12 @@ export function createRenderer(ctx, W, H) {
   let upgradeScreenEventOpen = false;
   let lastDrawState = null;
   const popupUI = createPopupUI(globalThis.Image, {
+    onAnimate: () => {
+      if (lastDrawState && (!lastDrawState.running || lastDrawState.paused || lastDrawState.gameOver) &&
+          (!ctx.canvas || ctx.canvas.isConnected !== false)) draw(lastDrawState);
+    },
     // Idle/paused screens have no engine tick to replace the loading fallback.
-    onLoad: () => { if (lastDrawState) draw(lastDrawState); },
+    onLoad: () => { if (lastDrawState && (!ctx.canvas || ctx.canvas.isConnected !== false)) draw(lastDrawState); },
   });
 
   // ── Internal helpers ────────────────────────────────────────────────────────
@@ -1231,7 +1235,7 @@ export function createRenderer(ctx, W, H) {
   function drawMilestoneToasts(toasts, summaryScreen = false) {
     if (!toasts || !toasts.length) return;
     ctx.save();
-    let y = summaryScreen ? Math.max(402,H-250) : 145;
+    let y = summaryScreen ? Math.max(418,H-250) : 145;
     for (const t of toasts) {
       ctx.globalAlpha=clamp(t.timer/0.6,0,1);
       const box=popupUI.message(ctx,'milestone',t.text,
@@ -1244,9 +1248,10 @@ export function createRenderer(ctx, W, H) {
   /** Full run-summary screen drawn over the game-over state. */
   function drawRunSummary(summary) {
     ctx.save(); ctx.fillStyle='rgba(5,8,20,0.97)'; ctx.fillRect(0,0,W,H);
-    popupUI.message(ctx,'gameOver','GAME OVER',
+    const header=popupUI.message(ctx,'gameOver','GAME OVER',
       {x:W/2,y:4,maxWidth:W-24,width:W*0.8,size:22,scale:0.22});
-    const area=popupUI.panel(ctx,'summary',{x:18,y:92,w:W-36,h:306},0.24);
+    const summaryY=header.y+header.h+8;
+    const area=popupUI.panel(ctx,'summary',{x:18,y:summaryY,w:W-36,h:408-summaryY},0.24);
     popupUI.text(ctx,summary.rating,{x:area.x,y:area.y,w:area.w,h:32},
       {size:26,color:summary.ratingColor});
     const stats=[['SCORE',summary.score.toLocaleString()],['WAVE',String(summary.wave)],

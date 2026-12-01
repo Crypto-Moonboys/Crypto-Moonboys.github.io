@@ -1,15 +1,15 @@
-import { createPopupUI, frameInsets } from './popup-ui.js?v=meta-art-20261201';
+import { createPopupUI, frameInsets } from './popup-ui.js?v=wide-20261201';
 
 // The shared Arcade overlay is DOM UI, separate from the canvas renderer.
 // This decorator runs only on the two Invaders/Meme Swarm entry pages.
 export function metaPopupFrame(text, hint = false) {
-  if (hint) return /COMBO/i.test(text) ? 'combo' : 'warning';
+  if (hint) return /COMBO/i.test(text) ? 'event' : 'warning';
   if (/CHAOS/i.test(text)) return 'panic';
   if (/INVERT/i.test(text)) return 'modifier';
   if (/SLOW TIME/i.test(text)) return 'emp';
-  if (/QUEST COMPLETE/i.test(text)) return 'combo';
-  if (/QUEST ACTIVE/i.test(text)) return 'upgrade';
-  if (/AUTO-SUBMITTED/i.test(text)) return 'milestone';
+  if (/QUEST COMPLETE/i.test(text)) return 'event';
+  if (/QUEST ACTIVE/i.test(text)) return 'start';
+  if (/AUTO-SUBMITTED/i.test(text)) return 'event';
   if (/BRANCH|RABBIT/i.test(text)) return 'event';
   return 'warning';
 }
@@ -20,8 +20,17 @@ export function installMemeMetaArtwork() {
   const selector = '.arcade-meta-popup, #arcade-meta-near-miss, #arcade-meta-hud, #game-over-modal .game-over-box, #game-over-modal .game-btn';
   const entries = new Map();
   let scheduled = false;
-  const ui = createPopupUI(globalThis.Image, { onLoad: schedule });
+  const ui = createPopupUI(globalThis.Image, { onLoad: schedule, onAnimate: schedule });
   const resize = new ResizeObserver(schedule);
+  const gameCanvas = document.getElementById('invCanvas');
+  const sizeToGame = () => {
+    const width=gameCanvas.getBoundingClientRect().width;
+    if(width>0) document.body.style.setProperty('--meme-canvas-width',`${Math.max(240,width-24)}px`);
+    schedule();
+  };
+  new ResizeObserver(sizeToGame).observe(gameCanvas);
+  sizeToGame();
+  document.addEventListener('visibilitychange',schedule);
   function schedule() {
     if (scheduled) return;
     scheduled = true;
@@ -42,7 +51,9 @@ export function installMemeMetaArtwork() {
       : node.id === 'game-over-exit-btn' ? 'warning'
       : metaPopupFrame(node.textContent,node.id === 'arcade-meta-near-miss');
     node.dataset.memeFrame = frame;
-    const i = frameInsets(frame,0.20);
+    const wide = node.matches('.arcade-meta-popup, #arcade-meta-near-miss');
+    node.dataset.memeWide = String(wide);
+    const i = wide ? {top:52,right:24,bottom:26,left:24} : frameInsets(frame,0.20);
     node.style.setProperty('--meme-top',`${Math.ceil(i.top+12)}px`);
     node.style.setProperty('--meme-right',`${Math.ceil(i.right+16)}px`);
     node.style.setProperty('--meme-bottom',`${Math.ceil(i.bottom+12)}px`);
@@ -62,7 +73,8 @@ export function installMemeMetaArtwork() {
       const ctx = canvas.getContext('2d');
       if (!ctx) continue;
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      ui.panel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h},0.20);
+      if (node.dataset.memeWide === 'true') ui.widePanel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h});
+      else ui.panel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h},0.20);
     }
   }
   function scan(node) {

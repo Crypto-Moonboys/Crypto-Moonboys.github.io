@@ -1162,6 +1162,19 @@
         "columns": 8,
         "rows": 5
       }
+    },
+    {
+      "source": "art/invaders/popup-ui/wide-animated-master.png",
+      "output": "art/invaders/popup-ui/wide-animated-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 9,
+        "rows": 4
+      },
+      "width": 2520,
+      "height": 336,
+      "resizeKernel": "nearest"
     }
   ]
 }
