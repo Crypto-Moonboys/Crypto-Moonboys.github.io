@@ -1,0 +1,85 @@
+import { createPopupUI, frameInsets } from './popup-ui.js?v=meta-art-20261201';
+
+// The shared Arcade overlay is DOM UI, separate from the canvas renderer.
+// This decorator runs only on the two Invaders/Meme Swarm entry pages.
+export function metaPopupFrame(text, hint = false) {
+  if (hint) return /COMBO/i.test(text) ? 'combo' : 'warning';
+  if (/CHAOS/i.test(text)) return 'panic';
+  if (/INVERT/i.test(text)) return 'modifier';
+  if (/SLOW TIME/i.test(text)) return 'emp';
+  if (/QUEST COMPLETE/i.test(text)) return 'combo';
+  if (/QUEST ACTIVE/i.test(text)) return 'upgrade';
+  if (/AUTO-SUBMITTED/i.test(text)) return 'milestone';
+  if (/BRANCH|RABBIT/i.test(text)) return 'event';
+  return 'warning';
+}
+
+export function installMemeMetaArtwork() {
+  if (!document.getElementById('invCanvas') || document.body.classList.contains('meme-meta-art-enabled')) return;
+  document.body.classList.add('meme-meta-art-enabled');
+  const selector = '.arcade-meta-popup, #arcade-meta-near-miss';
+  const entries = new Map();
+  let scheduled = false;
+  const ui = createPopupUI(globalThis.Image, { onLoad: schedule });
+  const resize = new ResizeObserver(schedule);
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(paint);
+  }
+  function decorate(node) {
+    if (!node?.matches?.(selector)) return;
+    let entry = entries.get(node);
+    if (!entry) {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'meme-meta-art-canvas';
+      canvas.setAttribute('aria-hidden','true');
+      entry = { canvas }; entries.set(node,entry); resize.observe(node);
+    }
+    const frame = metaPopupFrame(node.textContent,node.id === 'arcade-meta-near-miss');
+    node.dataset.memeFrame = frame;
+    const i = frameInsets(frame,0.20);
+    node.style.setProperty('--meme-top',`${Math.ceil(i.top+12)}px`);
+    node.style.setProperty('--meme-right',`${Math.ceil(i.right+16)}px`);
+    node.style.setProperty('--meme-bottom',`${Math.ceil(i.bottom+12)}px`);
+    node.style.setProperty('--meme-left',`${Math.ceil(i.left+16)}px`);
+    // showNearMiss replaces textContent each time, which removes its old canvas.
+    if (!node.contains(entry.canvas)) node.appendChild(entry.canvas);
+    schedule();
+  }
+  function paint() {
+    scheduled = false;
+    for (const [node,{canvas}] of entries) {
+      if (!node.isConnected) { resize.unobserve(node); entries.delete(node); continue; }
+      const w = node.offsetWidth, h = node.offsetHeight;
+      if (!w || !h) continue;
+      const ratio = Math.min(2,window.devicePixelRatio || 1);
+      canvas.width = Math.ceil(w*ratio); canvas.height = Math.ceil(h*ratio);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ui.panel(ctx,node.dataset.memeFrame,{x:0,y:0,w,h},0.20);
+    }
+  }
+  function scan(node) {
+    if (node.nodeType === 3) { decorate(node.parentElement?.closest(selector)); return; }
+    if (node.nodeType !== 1 || node.classList.contains('meme-meta-art-canvas')) return;
+    decorate(node.closest(selector));
+    node.querySelectorAll(selector).forEach(decorate);
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'characterData') scan(record.target);
+      else {
+        // Only text replacement inside an existing popup needs its parent scanned.
+        if (record.target.matches?.(selector) &&
+            [...record.addedNodes,...record.removedNodes].some(n=>n.nodeType===3 || !n.classList?.contains('meme-meta-art-canvas'))) decorate(record.target);
+        record.addedNodes.forEach(scan);
+      }
+    }
+    schedule(); // removes expired popup references and ResizeObserver subscriptions
+  });
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  document.querySelectorAll(selector).forEach(decorate);
+  document.fonts?.ready.then(schedule);
+}
