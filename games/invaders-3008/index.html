@@ -37,21 +37,7 @@
     .note{margin-top:14px;color:var(--color-text-muted);font-size:.85rem}
     /* Mobile: 2-column grid so each stat still gets a card box */
     @media(max-width:720px){.game-card .hud{grid-template-columns:repeat(2,minmax(0,1fr));}}
-    /* Large landscape displays use the full stage below the toolbar.
-       Keep the logical game coordinates unchanged for scoring and input. */
-    @media (min-width:1100px) and (orientation:landscape) {
-      body #game-overlay canvas#invCanvas {
-        width:100% !important;
-        height:100% !important;
-        max-width:none !important;
-        max-height:none !important;
-        aspect-ratio:auto !important;
-        min-height:0;
-        box-sizing:border-box;
-        flex:1 1 0;
-        margin:0;
-      }
-    }
+
 
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -823,7 +809,7 @@
 <script type="module">
 import { installMemeMetaArtwork } from '/js/arcade/games/invaders/meta-popup-art.js?v=side-frames-toggle-20261201';
 import { mountGame }         from '/js/arcade/core/game-shell.js?v=meme-mobile-20261014';
-import { bootstrapInvaders } from '/js/arcade/games/invaders/bootstrap.js?v=wide-20261201';
+import { bootstrapInvaders } from '/js/arcade/games/invaders/bootstrap.js?v=real-wide-20261201';
 import { mountModifierPanel } from '/js/arcade/systems/cross-game-modifier-ui.js';
 installMemeMetaArtwork();
 import { mountFactionHud } from '/js/arcade/ui/faction-hud.js';

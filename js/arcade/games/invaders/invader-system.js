@@ -103,7 +103,8 @@ export function typeToShieldHp(type) { return type === 'shield' ? 2 : 0; }
  */
 export function buildGrid(wave, W, rand) {
   const invaders = [];
-  const totalW   = COLS * (INV_W + INV_PAD) - INV_PAD;
+  const columnStep = INV_W + INV_PAD + Math.max(0, W - 540) * 0.8 / (COLS - 1);
+  const totalW   = (COLS - 1) * columnStep + INV_W;
   const offX     = (W - totalW) / 2;
 
   for (let r = 0; r < ROWS; r++) {
@@ -134,7 +135,7 @@ export function buildGrid(wave, W, rand) {
       const hp       = typeToHp(type);
       const shieldHp = typeToShieldHp(type);
       invaders.push({
-        x: offX + c * (INV_W + INV_PAD),
+        x: offX + c * columnStep,
         y: 60  + r * (INV_H + INV_PAD),
         w: INV_W, h: INV_H,
         row: r, type,
