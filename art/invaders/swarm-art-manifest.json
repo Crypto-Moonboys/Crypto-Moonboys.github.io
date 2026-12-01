@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "game": "Meme Swarm 3008",
+  "brief": "100% new art. Crypto-meme character SPACE SHIPS attacking Bitcoin bases below. Original creatures only - no named or trademarked meme characters, no real people, no exchange or token logos.",
+  "generator": { "tool": "AutoSprite", "method": "generate_asset_preview", "pixelArt": true, "style": "pixel", "note": "pixelArt:true forces ultra quality and ignores category/style; 1 credit per call." },
+  "artDirection": {
+    "silhouette": "Front-facing and bilaterally symmetrical. Enemies read as HULLS first, character second: the meme creature is the cockpit, figurehead or fused body of a small attack craft, never a floating head. Fins, thrusters, intakes and underslung guns give every ship a machine edge.",
+    "readability": "Must survive at 34x26 px on a dark field. One dominant hue per ship, a light top edge, a dark underside, a single bright accent. No interior detail smaller than 2 px.",
+    "palette": ["#f7a600 bitcoin amber", "#39ff14 toxic green", "#ff2d78 neon magenta", "#00e5ff cyan", "#be4cf7 purple", "#05070f void"],
+    "lighting": "Key light from above. Hard pixel shading, max 3 tones per surface, no gradients, no bloom - the renderer no longer draws glow, so contrast must live in the art.",
+    "background": "Fully transparent. No drop shadow, no ground plane, no glow halo baked in."
+  },
+  "slots": [
+    {
+      "group": "enemies",
+      "count": 24,
+      "runtimePath": "/art/invaders/generated/swarm-ship-{n}.png",
+      "consumedBy": "render-system.js MEME_ENEMY_FILES",
+      "size": "128x128 source, drawn at ~34x26",
+      "promptTemplate": "16-bit pixel art alien attack ship, front view, symmetrical, {CHARACTER} fused into the hull as its cockpit and face, swept fins, twin underslung cannons, {HUE} armour with hard pixel shading, transparent background, no glow",
+      "characters": [
+        { "n": 1,  "character": "grinning wide-eyed green frog pilot", "hue": "toxic green" },
+        { "n": 2,  "character": "smug shiba-type dog with raised brow", "hue": "amber" },
+        { "n": 3,  "character": "snarling gorilla with gold tooth", "hue": "purple" },
+        { "n": 4,  "character": "laser-eyed tabby cat, pupils glowing", "hue": "magenta" },
+        { "n": 5,  "character": "charging bull skull with chrome horns", "hue": "amber" },
+        { "n": 6,  "character": "scowling bear head, fur spiked back", "hue": "cyan" },
+        { "n": 7,  "character": "crying wojak-style bald face, flat affect", "hue": "pale grey" },
+        { "n": 8,  "character": "grinning skull wearing tiny sunglasses", "hue": "green" },
+        { "n": 9,  "character": "fat space hamster cheeks stuffed with coins", "hue": "amber" },
+        { "n": 10, "character": "one-eyed purple alien squid", "hue": "purple" },
+        { "n": 11, "character": "robot head with glitching CRT face", "hue": "cyan" },
+        { "n": 12, "character": "diamond-faced gem creature, faceted", "hue": "cyan" },
+        { "n": 13, "character": "rocket-nosed clown with spiral eyes", "hue": "magenta" },
+        { "n": 14, "character": "grumpy toad with warty crown", "hue": "green" },
+        { "n": 15, "character": "winking fox with sharp teeth", "hue": "amber" },
+        { "n": 16, "character": "melting candle-wax ghost face", "hue": "pale cyan" },
+        { "n": 17, "character": "angry penguin in a visor helmet", "hue": "cyan" },
+        { "n": 18, "character": "three-eyed mutant rabbit", "hue": "magenta" },
+        { "n": 19, "character": "cigar-chewing bulldog", "hue": "amber" },
+        { "n": 20, "character": "snake coiled into a cockpit ring", "hue": "green" },
+        { "n": 21, "character": "crowned toad king with jewelled brow", "hue": "purple" },
+        { "n": 22, "character": "octopus with mechanical tentacle guns", "hue": "magenta" },
+        { "n": 23, "character": "hooded cultist with a glowing visor slit", "hue": "purple" },
+        { "n": 24, "character": "chrome unicorn head with a drill horn", "hue": "cyan" }
+      ]
+    },
+    {
+      "group": "bosses",
+      "count": 6,
+      "runtimePath": "/art/invaders/generated/swarm-boss-{id}.png",
+      "consumedBy": "boss-archetypes.js BOSS_ARCHETYPE_DEFS",
+      "size": "256x192 source, drawn at ~150x102",
+      "promptTemplate": "16-bit pixel art boss spacecraft, front view, symmetrical, wide and heavy, {DESC}, layered armour plating, visible weapon hardpoints, transparent background, no glow",
+      "entries": [
+        { "id": "theWall",       "desc": "a broad armoured barricade ship, a scowling stone-faced golem welded across its front" },
+        { "id": "theSplitter",   "desc": "a segmented craft that looks ready to break into three, twin mirrored grinning faces" },
+        { "id": "theSniper",     "desc": "a long-barrelled rail cannon ship with a single narrow cyclops eye" },
+        { "id": "theSwarmKing",  "desc": "a hive carrier studded with hatches, insect-king face with mandibles and a crown" },
+        { "id": "theGlitchCore", "desc": "a fractured prism core ship, face torn into corrupted scanline shards" },
+        { "id": "theBomber",     "desc": "a bloated bomb-bay ship with a fat laughing face and clustered payload doors" }
+      ]
+    },
+    {
+      "group": "player",
+      "count": 9,
+      "runtimePath": "/art/invaders/generated/invaders-3008-level-{n}-bitcoin-cannon-transparent.png",
+      "consumedBy": "index.html cannonSrc(level), CANNON_LEVEL_COUNT = 9",
+      "size": "160x96 source, drawn at ~36x20 anchored bottom-centre",
+      "promptTemplate": "16-bit pixel art player gun turret spacecraft, front view, symmetrical, bitcoin amber and gunmetal, tier {n} of 9 - each tier visibly heavier than the last: {n} barrels or added armour plates, transparent background, no glow",
+      "note": "Tier 9 is the bitcoin-blaster-tank slug, not bitcoin-cannon. Keep the bottom edge flat so the bottom-centre anchor sits correctly."
+    },
+    {
+      "group": "bunkers",
+      "count": 10,
+      "runtimePath": "/art/invaders/generated/invaders-btc-{n}.png",
+      "consumedBy": "render-system.js BTC_BUNKER_ASSETS, stage 1 = pristine, stage 10 = nearly destroyed",
+      "size": "192x104 source, drawn at up to 72 px tall",
+      "promptTemplate": "16-bit pixel art bitcoin base bunker, front view, symmetrical, a giant gold bitcoin coin set into a fortified plinth, damage stage {n} of 10: {DAMAGE}, transparent background, no glow",
+      "damageRamp": "stage 1 pristine and polished; stages 2-4 chipped edges and hairline cracks; stages 5-7 a bitten-out chunk and exposed scorched plinth; stages 8-9 half collapsed, coin face broken; stage 10 a smoking stump."
+    },
+    {
+      "group": "projectiles",
+      "runtimePath": "/art/invaders/generated/",
+      "entries": [
+        { "file": "invaders-3008-bitcoin-projectile-transparent.png", "prompt": "16-bit pixel art bitcoin coin bullet, front view, spinning gold coin with a hard white rim, 24x24, transparent background, no glow" },
+        { "file": "invaders-3008-btc-fire.png",   "prompt": "16-bit pixel art bomb, round gold bitcoin casing with a lit fuse, transparent background, no glow" },
+        { "file": "invaders-3008-btc-fire-2.png", "prompt": "16-bit pixel art bomb, cracked gold bitcoin casing leaking plasma, transparent background, no glow" },
+        { "file": "invaders-3008-god-bomb.png",   "prompt": "16-bit pixel art heavy ordnance bomb, black and magenta casing with warning chevrons, transparent background, no glow" },
+        { "file": "invaders-3008-btc-explosion.png",  "prompt": "16-bit pixel art explosion burst, amber and white shards, single frame, transparent background" },
+        { "file": "invaders-3008-punk-explosion.png", "prompt": "16-bit pixel art explosion burst, magenta and cyan shards, single frame, transparent background" }
+      ]
+    }
+  ],
+  "integration": {
+    "renderSystem": "Replace MEME_ENEMY_FILES with the 24 swarm-ship files. invaders-sanity.test.mjs asserts the manifest length - update the expected count from 25 to 24 in the same change.",
+    "atlas": "asset-system.js expects packed sheets at /games/invaders-3008/assets/. Only player-ship.png exists today, so every atlas draw already falls through to the per-file path. Either pack the new art into those sheets and keep the rects in sync, or delete the unused atlas path.",
+    "cacheBusting": "Each consumer appends its own ?v= string. Bump ASSET_VERSION, CANNON_VERSION, BOMB_VERSION, EXPLOSION_VERSION and BTC_BUNKER_ASSET_VERSION when the art lands."
+  }
+}
