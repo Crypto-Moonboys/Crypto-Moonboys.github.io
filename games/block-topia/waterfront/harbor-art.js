@@ -17,7 +17,7 @@ const harborCastle = {
 };
 
 const harborBoulders = { file: "gk-boulders-runtime.webp?v=1" };
-const harborCastleFloor = { file: "gk-castle-floor-runtime.webp?v=1" };
+const harborCastleFloors = [2, 3, 4].map(variant => ({ file: `gk-natural-floor-${variant}-runtime.webp?v=1` }));
 
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
 
@@ -1166,19 +1166,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     // Saved buildings, water and paths keep their original rendering and behavior.
     if (district.natureIsland && ".k".includes(tile) && col >= 1 && col <= 30 && row >= 0 && row <= 7) {
       rect("#585858", x, y, size, size);
+      const harborCastleFloor = harborCastleFloors[waterTileSeed(col, row) % harborCastleFloors.length];
       loadDetailedAtlas(harborCastleFloor, "low", repaintArt);
       if (harborCastleFloor.image) {
         const image = harborCastleFloor.image;
-        const slab = image.naturalWidth / 4;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(image, ((col - 1) % 4) * slab, (row % 4) * slab,
-          slab, slab, x, y, size, size);
+        ctx.drawImage(image, x, y, size, size);
         ctx.restore();
-      } else {
-        rect("#242424", x, y, size, 1);
-        rect("#242424", x, y, 1, size);
       }
       return;
     }

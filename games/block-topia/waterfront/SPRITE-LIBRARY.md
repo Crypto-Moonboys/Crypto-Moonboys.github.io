@@ -99,3 +99,7 @@ The castle sits on the existing upper-left island, centered at column 8.5 with i
 ## Expanded GK island and boulders
 
 GK island now contains exactly 240 land cells (columns 1–30, rows 0–7), five times its former 48. Walkable stone paving connects through the existing dock bridge at column 22, rows 8–9, to the harbor street. The castle lot and 16 rock lots remain blocked. All sixteen supplied boulder styles are drawn from the lossless `gk-boulders-runtime.webp`, preserving the 1254-square master and its 4-by-4 layout. Small clusters retain their smaller silhouettes; objects use depth sorting and load near the viewport. Edited rock lots hide their objects. Save version 10 migrates v9 edits against the previous baseline, retaining actual changes while introducing the expansion. The earlier 48-cell floor description above is superseded by this expansion.
+
+## Natural GK island floor
+
+The three supplied `gk-natural-floor-{2,3,4}-master.jpg` textures replace the grouted paving. Each registered 256-square runtime WebP draws as a full tile. Coordinate-seeded selection distributes all three across the island consistently across frames and reloads. No grid lines are painted, including during loading. Existing floor masters remain preserved; terrain, collision, saves and sea margin are unchanged.
