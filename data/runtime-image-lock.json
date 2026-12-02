@@ -1741,6 +1741,54 @@
       "height": 1254,
       "savingsPercent": 31.66,
       "psnr": null
+    },
+    "games/chain-maze/art/bot-player-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-player-sprite-master.png",
+      "sourceSha256": "6f26a094131c6e53bcc6c0c2e905276683f5b97a5a60dc62d37461bcac694dfe",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "2d0d29b0809cd3bcfd2b1185fafd4cc9f239055e17536986d0623d8458b85fe0",
+      "sourceBytes": 1998163,
+      "outputBytes": 943096,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 52.8,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-red-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-red-sprite-master.png",
+      "sourceSha256": "00a85dac421e72b3bcfa5a2bf933bd5917073a948023a1c4f15db051ea123bb6",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "1795fc39a9c20356ec5ba2591809e1640b1d5fe4d62d42916231fca1eaf08445",
+      "sourceBytes": 2320920,
+      "outputBytes": 1322486,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 43.02,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-green-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-green-sprite-master.png",
+      "sourceSha256": "9cac40946a315d8ac760f588794acd2c2421564021e7dc3c1769e11c6f39a402",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "469ec9b394c41aaf0da28c71592a69acbaef7b5ec0ee3b253caa65a15d617ba7",
+      "sourceBytes": 2363222,
+      "outputBytes": 1418274,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 39.99,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-blue-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-blue-sprite-master.png",
+      "sourceSha256": "feadf377eb96926155a3ec6dbf336ded4fb6133d8d01f9497589a6f01599c68a",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "5a26afd2e65f6a327f1e65b12b9ea5e79355ac61ba0a1f68e8a8777caed02cd4",
+      "sourceBytes": 2300706,
+      "outputBytes": 1681652,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 26.91,
+      "psnr": null
     }
   }
 }

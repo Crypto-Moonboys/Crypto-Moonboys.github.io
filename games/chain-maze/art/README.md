@@ -23,3 +23,21 @@ Collision, scoring, enemy behavior, auth and leaderboard logic are untouched.
 
 Checks: `node --test scripts/chain-maze-terrain.test.mjs`,
 `npm run images:runtime:check`, and the focused runtime image policy tests.
+
+## Bot sprites
+
+Four transparent 1536×1024 sheets replace the player and enemy bodies. Each has
+24 square 256×256 frames: six movement poses per row, facing up/down/left/right.
+The revised yellow sheet is the player. Red covers chasers and elites; green
+covers patrol, splitter and healer; blue covers hunter, ambusher, random and glitch.
+Elite health, mutation labels, player shield and a cyan dashed frightened ring
+remain separate overlays. Animation freezes while paused or stationary.
+
+`bot-sprites.js` loads only the four lossless runtime WebPs. `bot-frames.js`
+records centers measured from each frame's visible alpha bounds, with one scale
+per sheet to avoid generation-induced drift. Original masters remain unchanged.
+Missing/loading sheets retain the existing body rendering. Sprite size follows
+maze cell size without changing collision, speed, scoring or respawn placement.
+
+Checks: `node --test scripts/chain-maze-bots.test.mjs`. All 96 frames are checked
+for square crops, visible subjects and unclipped transparent margins.

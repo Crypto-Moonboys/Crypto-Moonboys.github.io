@@ -1,3 +1,4 @@
+import { createBotSprites, enemyBotKind } from './bot-sprites.js';
 import { relocateGhosts } from './respawn.js';
 import { createMazeTerrain } from './terrain.js';
 import { ArcadeSync } from '/js/arcade-sync.js';
@@ -42,6 +43,7 @@ function createLegacybootstrapPacChain(root) {
   }
 
   const terrain = createMazeTerrain();
+  const botSprites = createBotSprites();
 
   const COLS = 20;
   const ROWS = 20;
@@ -879,14 +881,16 @@ function createLegacybootstrapPacChain(root) {
   }
   function drawPlayer() {
     const c = state.cell, x = state.player.px, y = state.player.py, r = c * 0.42;
-    const facing = Math.atan2(state.player.dy || 0, state.player.dx || 1);
-    const mouth = 0.16 + Math.abs(Math.sin(state.time * 11)) * 0.28;
-    ctx.fillStyle = '#ffe144';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.arc(x, y, r, facing + mouth, facing - mouth + Math.PI * 2);
-    ctx.closePath();
-    ctx.fill();
+    if (!botSprites.draw(ctx, state.player, 'player', c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
+      const facing = Math.atan2(state.player.dy || 0, state.player.dx || 1);
+      const mouth = 0.16 + Math.abs(Math.sin(state.time * 11)) * 0.28;
+      ctx.fillStyle = '#ffe144';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r, facing + mouth, facing - mouth + Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
     if (state.player.shieldCharges > 0) {
       ctx.strokeStyle = 'rgba(120,220,255,0.9)';
       ctx.lineWidth = Math.max(2, c * 0.08);
@@ -897,27 +901,37 @@ function createLegacybootstrapPacChain(root) {
   }
   function drawGhost(ghost) {
     const c = state.cell, x = ghost.px, y = ghost.py, r = c * (ghost.isElite ? 0.48 : 0.39);
-    let color = ghost.color;
-    if (ghost.frightened > 0) color = '#2ec5ff';
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y - r * 0.14, r, Math.PI, 0);
-    ctx.lineTo(x + r, y + r * 0.62);
-    for (let i = 0; i < 4; i += 1) ctx.lineTo(x + r - (i + 0.5) * (r * 0.5), y + (i % 2 === 0 ? r * 0.62 : r * 0.3));
-    ctx.lineTo(x - r, y + r * 0.62);
-    ctx.closePath();
-    ctx.fill();
-    const eyeDx = clamp(state.player.x - ghost.x, -1, 1) * r * 0.14, eyeDy = clamp(state.player.y - ghost.y, -1, 1) * r * 0.14;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(x - r * 0.34, y - r * 0.2, r * 0.24, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.34, y - r * 0.2, r * 0.24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#111';
-    ctx.beginPath();
-    ctx.arc(x - r * 0.34 + eyeDx, y - r * 0.2 + eyeDy, r * 0.11, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.34 + eyeDx, y - r * 0.2 + eyeDy, r * 0.11, 0, Math.PI * 2);
-    ctx.fill();
+    if (!botSprites.draw(ctx, ghost, enemyBotKind(ghost), c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
+      let color = ghost.color;
+      if (ghost.frightened > 0) color = '#2ec5ff';
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y - r * 0.14, r, Math.PI, 0);
+      ctx.lineTo(x + r, y + r * 0.62);
+      for (let i = 0; i < 4; i += 1) ctx.lineTo(x + r - (i + 0.5) * (r * 0.5), y + (i % 2 === 0 ? r * 0.62 : r * 0.3));
+      ctx.lineTo(x - r, y + r * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      const eyeDx = clamp(state.player.x - ghost.x, -1, 1) * r * 0.14, eyeDy = clamp(state.player.y - ghost.y, -1, 1) * r * 0.14;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.34, y - r * 0.2, r * 0.24, 0, Math.PI * 2);
+      ctx.arc(x + r * 0.34, y - r * 0.2, r * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.34 + eyeDx, y - r * 0.2 + eyeDy, r * 0.11, 0, Math.PI * 2);
+      ctx.arc(x + r * 0.34 + eyeDx, y - r * 0.2 + eyeDy, r * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (ghost.frightened > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#7ef9ff';
+      ctx.lineWidth = Math.max(1.5, c * 0.06);
+      ctx.setLineDash([c * 0.12, c * 0.08]);
+      ctx.beginPath(); ctx.arc(x, y, c * 0.46, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (ghost.isElite) {
       const hp = clamp(ghost.eliteHp / ghost.eliteMaxHp, 0, 1), bw = c * 1.1, bh = c * 0.11, bx = x - bw / 2, by = y - r - bh - 4;
       ctx.fillStyle = 'rgba(20,20,30,0.7)'; ctx.fillRect(bx, by, bw, bh);
@@ -1083,6 +1097,7 @@ function createLegacybootstrapPacChain(root) {
   function destroy() {
     stopLoop();
     terrain.destroy();
+    botSprites.destroy();
     stopMusic();
     stopAllSounds();
     unbindEvents();
