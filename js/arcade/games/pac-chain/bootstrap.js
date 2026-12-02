@@ -1,3 +1,5 @@
+import { installChainMazeShellArt } from './shell-art.js';
+import { createGameArt } from './game-art.js';
 import { moveGhostOnGrid } from './ghost-movement.js';
 import { createBotSprites, enemyBotKind } from './bot-sprites.js';
 import { relocateGhosts } from './respawn.js';
@@ -45,6 +47,8 @@ function createLegacybootstrapPacChain(root) {
 
   const terrain = createMazeTerrain();
   const botSprites = createBotSprites();
+  const gameArt = createGameArt();
+  let shellArt = null;
 
   const COLS = 20;
   const ROWS = 20;
@@ -230,6 +234,7 @@ function createLegacybootstrapPacChain(root) {
       bannerEl.prepend(image, ' ');
     }
     bannerEl.className = 'pc-banner show ' + (kind || 'event');
+    gameArt.banner(bannerEl, kind);
   }
   function clearBanner() { if (bannerEl) { bannerEl.className = 'pc-banner'; bannerEl.textContent = ''; } }
 
@@ -300,6 +305,7 @@ function createLegacybootstrapPacChain(root) {
       btn.type = 'button';
       btn.className = 'pc-choice ' + (choice.rarity || 'common');
       btn.innerHTML = '<strong>' + choice.name + '</strong><span>' + choice.desc + '</span>';
+      gameArt.choice(btn, choice.id);
       btn.addEventListener('click', () => { cleanupEsc(); hideModal(); onPick(choice); });
       grid.appendChild(btn);
     });
@@ -638,7 +644,9 @@ function createLegacybootstrapPacChain(root) {
     if (state.pelletsLeft <= 0 && !state.pendingLevelAdvance) { state.pendingLevelAdvance = true; onLevelComplete(); }
   }
   function onPlayerHit() {
+    gameArt.emit('hit', state.player.x, state.player.y);
     if (state.player.shieldCharges > 0) { state.player.shieldCharges -= 1; state.run.shieldCharges = Math.max(0, state.run.shieldCharges - 1); addBanner(state, 'Shield absorbed impact', 'event'); cue('recovery'); return; }
+    gameArt.emit('burst', state.player.x, state.player.y);
     state.lives -= 1;
     playGameSound('hit');
     state.feedback.flash = 0.4;
@@ -672,11 +680,12 @@ function createLegacybootstrapPacChain(root) {
       if (collision) {
         if (state.powerTimer > 0 && !ghost.isElite) {
           if (ghost.shieldHits > 0) { ghost.shieldHits -= 1; addBanner(state, ghost.label + ' shield cracked', 'event'); }
-          else { ghost.dead = true; state.run.stats.ghostsEaten += 1; addScore(180 + state.level * 9, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'ghost'); playGameSound('ghost-eaten'); }
+          else { ghost.dead = true; gameArt.emit('burst', ghost.x, ghost.y); state.run.stats.ghostsEaten += 1; addScore(180 + state.level * 9, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'ghost'); playGameSound('ghost-eaten'); }
         } else if (state.powerTimer > 0 && ghost.isElite) {
+          gameArt.emit('hit', ghost.x, ghost.y);
           ghost.eliteHp -= 18 + state.level * 0.7;
           addScore(120, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'boss-hit');
-          if (ghost.eliteHp <= 0) { ghost.dead = true; state.run.stats.eliteDefeated += 1; addScore(2400 + state.level * 120, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'boss-kill'); addBanner(state, 'Elite defeated', 'event'); cue('legendary'); state.boss = null; }
+          if (ghost.eliteHp <= 0) { ghost.dead = true; gameArt.emit('burst', ghost.x, ghost.y); state.run.stats.eliteDefeated += 1; addScore(2400 + state.level * 120, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'boss-kill'); addBanner(state, 'Elite defeated', 'event'); cue('legendary'); state.boss = null; }
         } else {
           const respawned = onPlayerHit();
           if (state.isGameOver || respawned) return;
@@ -736,6 +745,7 @@ function createLegacybootstrapPacChain(root) {
     state.powerTimer = 0;
     state.fruits.length = 0; state.specialPellets.length = 0; state.traps.length = 0;
     spawnGhostPack();
+    gameArt.reset();
     state.feedback.bossFlash = state.level % 5 === 0 ? 1.2 : 0;
     state.feedback.flash = 0.2;
     state.isPaused = false;
@@ -891,7 +901,7 @@ function createLegacybootstrapPacChain(root) {
     terrain.draw(ctx, state.maze, state.level, c);
     for (let y = 0; y < ROWS; y += 1) for (let x = 0; x < COLS; x += 1) {
       const v = state.maze[y][x], px = x * c, py = y * c;
-      if (v === 1 || v === 2) { ctx.beginPath(); ctx.fillStyle = v === 2 ? '#ffe56f' : '#f7c948'; ctx.arc(px + c / 2, py + c / 2, v === 2 ? c * 0.15 : c * 0.08, 0, Math.PI * 2); ctx.fill(); }
+      if ((v === 1 || v === 2) && !gameArt.draw(ctx, v === 2 ? 'power' : 'chip', px + c / 2, py + c / 2, c * (v === 2 ? 0.42 : 0.22), { glow: v === 2 })) { ctx.beginPath(); ctx.fillStyle = v === 2 ? '#ffe56f' : '#f7c948'; ctx.arc(px + c / 2, py + c / 2, v === 2 ? c * 0.15 : c * 0.08, 0, Math.PI * 2); ctx.fill(); }
     }
   }
   function drawPlayer() {
@@ -906,7 +916,7 @@ function createLegacybootstrapPacChain(root) {
       ctx.closePath();
       ctx.fill();
     }
-    if (state.player.shieldCharges > 0) {
+    if (state.player.shieldCharges > 0 && !gameArt.draw(ctx, 'barrier', x, y, c * 1.05)) {
       ctx.strokeStyle = 'rgba(120,220,255,0.9)';
       ctx.lineWidth = Math.max(2, c * 0.08);
       ctx.beginPath();
@@ -916,7 +926,7 @@ function createLegacybootstrapPacChain(root) {
   }
   function drawGhost(ghost) {
     const c = state.cell, x = ghost.px, y = ghost.py, r = c * (ghost.isElite ? 0.48 : 0.39);
-    if (!botSprites.draw(ctx, ghost, enemyBotKind(ghost), c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
+    if (!botSprites.draw(ctx, ghost, enemyBotKind(ghost, state.level), c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
       let color = ghost.color;
       if (ghost.frightened > 0) color = '#2ec5ff';
       ctx.fillStyle = color;
@@ -939,7 +949,7 @@ function createLegacybootstrapPacChain(root) {
       ctx.arc(x + r * 0.34 + eyeDx, y - r * 0.2 + eyeDy, r * 0.11, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (ghost.frightened > 0) {
+    if (ghost.frightened > 0 && !gameArt.draw(ctx, 'overload', x, y, c)) {
       ctx.save();
       ctx.strokeStyle = '#7ef9ff';
       ctx.lineWidth = Math.max(1.5, c * 0.06);
@@ -948,20 +958,20 @@ function createLegacybootstrapPacChain(root) {
       ctx.restore();
     }
     if (ghost.isElite) {
-      const hp = clamp(ghost.eliteHp / ghost.eliteMaxHp, 0, 1), bw = c * 1.1, bh = c * 0.11, bx = x - bw / 2, by = y - r - bh - 4;
+      const hp = clamp(ghost.eliteHp / ghost.eliteMaxHp, 0, 1), bw = c * 1.1, bh = c * 0.24, bx = x - bw / 2, by = y - r - bh - 4;
       ctx.fillStyle = 'rgba(20,20,30,0.7)'; ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = hp > 0.5 ? '#33d17a' : hp > 0.25 ? '#ffb347' : '#ff5a5a'; ctx.fillRect(bx, by, bw * hp, bh);
-      ctx.strokeStyle = '#ffffff55'; ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = hp > 0.5 ? '#33d17a' : hp > 0.25 ? '#ffb347' : '#ff5a5a'; ctx.fillRect(bx + bw * 0.08, by + bh * 0.35, bw * 0.84 * hp, bh * 0.3);
+      if (!gameArt.frame(ctx, 'boss', bx, by, bw, bh)) { ctx.strokeStyle = '#ffffff55'; ctx.strokeRect(bx, by, bw, bh); }
     }
-    if (ghost.mutation) { ctx.fillStyle = '#ffffffbb'; ctx.font = Math.round(c * 0.24) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText('M', x, y - r - c * 0.08); }
+    if (ghost.mutation && !gameArt.draw(ctx, 'mutation', x, y - r - c * 0.12, c * 0.27)) { ctx.fillStyle = '#ffffffbb'; ctx.font = Math.round(c * 0.24) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText('M', x, y - r - c * 0.08); }
   }
   function drawActors() {
     state.ghosts.forEach(drawGhost);
     drawPlayer();
     const c = state.cell;
-    state.fruits.forEach((fruit) => { const x = tileCenter(fruit.x, c), y = tileCenter(fruit.y, c); ctx.fillStyle = '#ff6f59'; ctx.beginPath(); ctx.arc(x, y, c * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#69db7c'; ctx.fillRect(x - c * 0.03, y - c * 0.26, c * 0.06, c * 0.1); });
-    state.specialPellets.forEach((sp) => { const x = tileCenter(sp.x, c), y = tileCenter(sp.y, c); const pulse = 0.8 + Math.sin(state.time * 8) * 0.2; ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(x, y, c * 0.18 * pulse, 0, Math.PI * 2); ctx.fill(); });
-    state.traps.forEach((trap) => { const x = tileCenter(trap.x, c), y = tileCenter(trap.y, c); ctx.strokeStyle = 'rgba(255,100,140,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - c * 0.2, y - c * 0.2); ctx.lineTo(x + c * 0.2, y + c * 0.2); ctx.moveTo(x + c * 0.2, y - c * 0.2); ctx.lineTo(x - c * 0.2, y + c * 0.2); ctx.stroke(); });
+    state.fruits.forEach((fruit) => { const x = tileCenter(fruit.x, c), y = tileCenter(fruit.y, c); if (gameArt.draw(ctx, 'salvage', x, y, c * 0.54)) return; ctx.fillStyle = '#ff6f59'; ctx.beginPath(); ctx.arc(x, y, c * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#69db7c'; ctx.fillRect(x - c * 0.03, y - c * 0.26, c * 0.06, c * 0.1); });
+    state.specialPellets.forEach((sp) => { const x = tileCenter(sp.x, c), y = tileCenter(sp.y, c); if (gameArt.draw(ctx, 'gold', x, y, c * 0.5)) return; const pulse = 0.8 + Math.sin(state.time * 8) * 0.2; ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(x, y, c * 0.18 * pulse, 0, Math.PI * 2); ctx.fill(); });
+    state.traps.forEach((trap) => { const x = tileCenter(trap.x, c), y = tileCenter(trap.y, c); if (gameArt.draw(ctx, 'mine', x, y, c * 0.58)) return; ctx.strokeStyle = 'rgba(255,100,140,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - c * 0.2, y - c * 0.2); ctx.lineTo(x + c * 0.2, y + c * 0.2); ctx.moveTo(x + c * 0.2, y - c * 0.2); ctx.lineTo(x - c * 0.2, y + c * 0.2); ctx.stroke(); });
   }
   function drawFloatingTexts() {
     ctx.textAlign = 'center';
@@ -991,40 +1001,50 @@ function createLegacybootstrapPacChain(root) {
       ctx.restore();
     }
   }
+  function panelText(text, x, y, maxWidth, size, color = '#eef8ff') {
+    ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.font = 'bold ' + Math.round(size) + 'px system-ui';
+    const measured = ctx.measureText(text).width;
+    if (measured > maxWidth) ctx.font = 'bold ' + Math.max(8, Math.floor(size * maxWidth / measured)) + 'px system-ui';
+    ctx.fillText(text, x, y);
+  }
   function drawHudOverlay() {
-    const intensity = state.director ? Math.round(state.director.intensity) : 0;
-    ctx.fillStyle = 'rgba(8,10,20,0.5)'; ctx.fillRect(8, 8, state.cell * 6.2, state.cell * 1.4);
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.strokeRect(8, 8, state.cell * 6.2, state.cell * 1.4);
-    ctx.fillStyle = '#f0f6ff'; ctx.font = 'bold ' + Math.round(state.cell * 0.27) + 'px system-ui'; ctx.textAlign = 'left'; ctx.fillText('Intensity ' + intensity, 16, 8 + state.cell * 0.46);
-    const barX = 16, barY = 8 + state.cell * 0.66, barW = state.cell * 5.6, barH = state.cell * 0.22;
-    ctx.fillStyle = '#1f2937'; ctx.fillRect(barX, barY, barW, barH);
-    const pct = clamp(intensity / 100, 0, 1);
-    ctx.fillStyle = pct < 0.5 ? '#33d17a' : pct < 0.8 ? '#ffb347' : '#ff6b6b'; ctx.fillRect(barX, barY, barW * pct, barH);
-    ctx.fillStyle = '#c7d2fe'; ctx.fillText('Lives ' + state.lives + '  Shield ' + state.player.shieldCharges, 16, 8 + state.cell * 1.15);
+    const c = state.cell, intensity = state.director ? Math.round(state.director.intensity) : 0;
+    const x = 8, y = 8, w = c * 6.2, h = c * 2.1;
+    ctx.fillStyle = 'rgba(8,10,20,.88)'; ctx.fillRect(x + w * 0.06, y + h * 0.18, w * 0.88, h * 0.65);
+    gameArt.frame(ctx, 'hud', x, y, w, h);
+    panelText('Intensity ' + intensity, x + w / 2, y + h * 0.4, w * 0.8, c * 0.26);
+    ctx.fillStyle = '#273244'; ctx.fillRect(x + w * 0.12, y + h * 0.48, w * 0.76, h * 0.1);
+    ctx.fillStyle = intensity < 50 ? '#33d17a' : intensity < 80 ? '#ffb347' : '#ff6b6b';
+    ctx.fillRect(x + w * 0.12, y + h * 0.48, w * 0.76 * clamp(intensity / 100, 0, 1), h * 0.1);
+    panelText('Lives ' + state.lives + '  Shield ' + state.player.shieldCharges, x + w / 2, y + h * 0.76, w * 0.8, c * 0.25);
+    (state.levelState?.modifiers || []).forEach((modifier, i) => gameArt.draw(ctx, modifier.id, state.width - c * (0.6 + i * 0.85), c * 0.65, c * 0.65, { ui: true }));
   }
   function drawStartOverlay() {
-    const w = state.width, h = state.height;
-    ctx.fillStyle = 'rgba(5,8,16,0.74)'; ctx.fillRect(0, 0, w, h);
-    const pulse = 0.94 + Math.sin(state.introElapsed * 2.6) * 0.08;
-    ctx.save(); ctx.translate(w / 2, h * 0.42); ctx.scale(pulse, pulse); ctx.fillStyle = '#f7c948'; ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.round(state.cell * 0.95) + 'px monospace'; ctx.fillText('PAC-CHAIN ROGUELITE', 0, 0); ctx.restore();
-    ctx.fillStyle = '#d1d9e6'; ctx.font = Math.round(state.cell * 0.42) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Start to begin infinite levels, upgrades, and director events', w / 2, h * 0.53);
+    const w = state.width, h = state.height, x = w * 0.18, y = h * 0.13, pw = w * 0.64, ph = h * 0.7;
+    ctx.fillStyle = 'rgba(5,8,16,.8)'; ctx.fillRect(0, 0, w, h);
+    gameArt.frame(ctx, 'start', x, y, pw, ph);
+    panelText('CHAIN MAZE', w / 2, y + ph * 0.18, pw * 0.48, state.cell * 0.65, '#ffe16b');
+    panelText('Run. Collect. Upgrade.', w / 2, y + ph * 0.4, pw * 0.8, state.cell * 0.48);
+    panelText('Outlast the hunter bots', w / 2, y + ph * 0.51, pw * 0.8, state.cell * 0.38);
+    panelText('Press Start to begin', w / 2, y + ph * 0.64, pw * 0.8, state.cell * 0.38);
+    panelText('READY', w / 2, y + ph * 0.93, pw * 0.33, state.cell * 0.36, '#75edff');
   }
   function drawGameOver() {
-    const w = state.width, h = state.height;
-    ctx.fillStyle = 'rgba(3,4,12,0.78)'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#ff6b6b'; ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.round(state.cell * 1.1) + 'px monospace'; ctx.fillText('GAME OVER', w / 2, h * 0.42);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(state.cell * 0.52) + 'px system-ui';
-    ctx.fillText('Score: ' + state.score + '   Level: ' + state.level, w / 2, h * 0.52);
-    ctx.fillText('Ghosts Eaten: ' + state.run.stats.ghostsEaten + '   Intensity Peak: ' + Math.round(state.run.stats.highestIntensity), w / 2, h * 0.58);
-    ctx.fillText('Run Rating: ' + computeRunRating(), w / 2, h * 0.64);
-    ctx.fillStyle = '#c7d2fe'; ctx.font = Math.round(state.cell * 0.36) + 'px system-ui'; ctx.fillText('Press Start to run it back', w / 2, h * 0.72);
+    const w = state.width, h = state.height, x = w * 0.18, y = h * 0.13, pw = w * 0.64, ph = h * 0.7;
+    ctx.fillStyle = 'rgba(3,4,12,.85)'; ctx.fillRect(0, 0, w, h);
+    gameArt.frame(ctx, 'over', x, y, pw, ph);
+    panelText('GAME OVER', w / 2, y + ph * 0.18, pw * 0.48, state.cell * 0.65, '#ff9272');
+    const lines = ['Score: ' + state.score + '   Level: ' + state.level, 'Bots defeated: ' + state.run.stats.ghostsEaten, 'Intensity peak: ' + Math.round(state.run.stats.highestIntensity), 'Run rating: ' + computeRunRating(), 'Press Start to play again'];
+    lines.forEach((line, i) => panelText(line, w / 2, y + ph * (0.36 + i * 0.09), pw * 0.8, state.cell * 0.37));
+    panelText('RUN ENDED', w / 2, y + ph * 0.93, pw * 0.33, state.cell * 0.3, '#ffb05e');
   }
   function draw() {
     const w = state.width, h = state.height;
     const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#090d1f'); bg.addColorStop(1, '#070a16');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     if (!state.isRunning && !state.isGameOver) { drawMaze(); drawStartOverlay(); return; }
-    drawMaze(); drawActors(); drawFloatingTexts(); drawHudOverlay(); drawFeedback();
+    drawMaze(); drawActors(); gameArt.drawEffects(ctx, state.cell); drawFloatingTexts(); drawHudOverlay(); drawFeedback();
     if (state.isGameOver) drawGameOver();
   }
 
@@ -1034,6 +1054,8 @@ function createLegacybootstrapPacChain(root) {
     const dt = clamp((ts - (state.lastFrameTs || ts)) / 1000, 0, 0.05);
     state.lastFrameTs = ts;
     update(dt);
+    gameArt.tick(dt, state.isRunning && !state.isGameOver, state.isPaused);
+    gameArt.drawUI();
     draw();
     state.rafId = requestAnimationFrame(loop);
   }
@@ -1045,6 +1067,7 @@ function createLegacybootstrapPacChain(root) {
   function handleResize() { applyScale(); draw(); }
 
   function resetRun() {
+    gameArt.reset();
     state.score = 0; state.level = 1; state.lives = BASE_LIVES;
     state.isRunning = false; state.isPaused = false; state.isGameOver = false; state.submitDone = false;
     state.powerTimer = 0; state.bannerQueue.length = 0; state.activeBanner = null; clearBanner();
@@ -1098,6 +1121,8 @@ function createLegacybootstrapPacChain(root) {
 
   function init() {
     createOverlayElements();
+    gameArt.installStyles(ui.card);
+    shellArt = installChainMazeShellArt();
     resetRun();
     syncMusicButton();
     canvas.style.aspectRatio = COLS + ' / ' + ROWS;
@@ -1113,6 +1138,8 @@ function createLegacybootstrapPacChain(root) {
     stopLoop();
     terrain.destroy();
     botSprites.destroy();
+    gameArt.destroy();
+    shellArt?.destroy();
     stopMusic();
     stopAllSounds();
     unbindEvents();

@@ -1322,6 +1322,173 @@
       }
     },
     {
+      "source": "games/chain-maze/art/ui-pickups-master.png",
+      "output": "games/chain-maze/art/ui-pickups-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-effects-master.png",
+      "output": "games/chain-maze/art/ui-effects-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-frames-master.png",
+      "output": "games/chain-maze/art/ui-frames-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-icons-master.png",
+      "output": "games/chain-maze/art/ui-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-speed-master.png",
+      "output": "games/chain-maze/art/ui-speed-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-pelletValue-master.png",
+      "output": "games/chain-maze/art/ui-pelletValue-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-powerDuration-master.png",
+      "output": "games/chain-maze/art/ui-powerDuration-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-shield-master.png",
+      "output": "games/chain-maze/art/ui-shield-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-ghostSlow-master.png",
+      "output": "games/chain-maze/art/ui-ghostSlow-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-chainBonus-master.png",
+      "output": "games/chain-maze/art/ui-chainBonus-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-revive-master.png",
+      "output": "games/chain-maze/art/ui-revive-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
+      "output": "games/chain-maze/art/bot-rainbow-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
+      "output": "games/chain-maze/art/bot-camo-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
+      "output": "games/chain-maze/art/bot-pink-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
+      "output": "games/chain-maze/art/bot-molten-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
+      "output": "games/chain-maze/art/bot-glacier-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-void-sprite-master.png",
+      "output": "games/chain-maze/art/bot-void-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-source-master.png",
+      "output": "games/chain-maze/art/shell-frame-source-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-parts-master.png",
+      "output": "games/chain-maze/art/shell-frame-parts-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 6
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-icons-master.png",
+      "output": "games/chain-maze/art/shell-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
       "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
       "output": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp",
       "mode": "lossless",

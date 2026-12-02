@@ -1,9 +1,8 @@
 import { BOT_FRAMES } from './bot-frames.js';
 export const BOT_URLS = Object.fromEntries(Object.keys(BOT_FRAMES).map(kind => [kind, `/games/chain-maze/art/bot-${kind}-sprite-runtime.webp`]));
-export function enemyBotKind(ghost) {
-  if (ghost.isElite || ['chaser', 'elite'].includes(ghost.archetype)) return 'red';
-  if (['patrol', 'splitter', 'healer'].includes(ghost.archetype)) return 'green';
-  return 'blue';
+export function enemyBotKind(ghost, level = 1) {
+  if (ghost.isElite || ghost.archetype === 'elite') return ['molten', 'glacier', 'void'][Math.max(0, Math.floor(level / 5) - 1) % 3];
+  return { chaser: 'red', hunter: 'blue', patrol: 'camo', splitter: 'pink', healer: 'green', glitch: 'rainbow', ambusher: 'blue', random: 'green' }[ghost.archetype] || 'blue';
 }
 export function directionRow(dx, dy, previous = 1) {
   if (!dx && !dy) return previous;

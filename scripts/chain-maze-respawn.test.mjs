@@ -36,7 +36,7 @@ test('life loss calls relocation and collision processing stops after respawn',(
   const begin=source.indexOf('  function onPlayerHit()');const end=source.indexOf('  function updateGhosts',begin);
   const hit=source.slice(begin,end);
   const state={player:{shieldCharges:0},run:{shieldCharges:0,revives:0},lives:3,feedback:{},ghosts:[{x:10,y:16}],maze:layouts[0],cell:28};
-  const context={state,relocateGhosts,playGameSound(){},addBanner(){},cue(){},onGameOver(){state.isGameOver=true;},spawnPlayer(){state.player={...player,shieldCharges:0};}};
+  const context={state,gameArt:{emit(){}},relocateGhosts,playGameSound(){},addBanner(){},cue(){},onGameOver(){state.isGameOver=true;},spawnPlayer(){state.player={...player,shieldCharges:0};}};
   vm.runInNewContext(hit+'\nonPlayerHit();',context);
   assert.equal(state.lives,2);assert.ok(Math.hypot(state.ghosts[0].x-10,state.ghosts[0].y-16)>=8);
   assert.match(source,/if \(state.isGameOver \|\| respawned\) return;/);
