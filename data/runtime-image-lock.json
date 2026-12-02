@@ -242,6 +242,18 @@
       "savingsPercent": 73.95,
       "psnr": null
     },
+    "art/invaders/effects/effect-atlas-runtime.webp": {
+      "source": "art/invaders/effects/effect-atlas-master.png",
+      "sourceSha256": "838ece2c6d49b6bcb2c0422425c9fa0d9fe24d62dc940b406c16df60094fbf67",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "bf487b094611faeb58aff48e4b0d68315e961f17d13f76ec5f5839465e2cca2f",
+      "sourceBytes": 285989,
+      "outputBytes": 213414,
+      "width": 600,
+      "height": 600,
+      "savingsPercent": 25.38,
+      "psnr": null
+    },
     "art/invaders/frog-fleet/beetle-armoured-frog-runtime.webp": {
       "source": "art/invaders/frog-fleet/beetle-armoured-frog-master.png",
       "sourceSha256": "ea06c46e68aa8b901146ab1ec09c27f8dc21163f82eb2ade95205aa6b3af9d73",

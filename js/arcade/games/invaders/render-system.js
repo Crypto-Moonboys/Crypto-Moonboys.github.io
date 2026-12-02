@@ -1,3 +1,4 @@
+import { createEffectSprites } from './effect-sprites.js?v=20261202';
 import { createHazardSprites } from './hazard-sprites.js?v=20261202';
 /**
  * render-system.js — all canvas drawing for Invaders 3008.
@@ -103,6 +104,7 @@ const frogFleet = createFrogFleetLoader();
 const bossSprites = createBossSpriteLoader();
 const bonusSprites = createBonusSpriteLoader();
 const drawHazard = createHazardSprites();
+const drawWeaponEffect = createEffectSprites();
 const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -620,6 +622,7 @@ export function createRenderer(ctx, W, H) {
   function drawInvader(inv, elapsed) {
     const hf      = clamp(inv.hitTimer / 0.12, 0, 1);
     const sf      = inv.maxShieldHp > 0 ? inv.shieldHp / inv.maxShieldHp : 0;
+    if (inv.shieldHitTimer > 0) drawWeaponEffect(ctx,5,elapsed,inv.x-6,inv.y-6,inv.w+12,inv.h+12);
     const hpRatio = clamp(inv.hp / inv.maxHp, 0, 1);
     drawFrogEnemy(inv, hf, hpRatio, elapsed || 0);
     drawHitTint(inv.x, inv.y, inv.w, inv.h, hf);
@@ -850,6 +853,7 @@ export function createRenderer(ctx, W, H) {
   function drawEffects(particles, scoreTexts, hitFlashes) {
     for (const f of hitFlashes) {
       const a = f.life / f.maxLife;
+      if (drawWeaponEffect(ctx,4,Math.min(5,Math.floor((1-a)*6))/8,f.x-f.r,f.y-f.r,f.r*2,f.r*2)) continue;
       ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.35) + ')';
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r * (1 + (1 - a) * 0.8), 0, Math.PI * 2);
@@ -912,26 +916,24 @@ export function createRenderer(ctx, W, H) {
   function drawActivePowerupOverlay(activePowerups) {
     if (activePowerups.size === 0) return;
     let px     = 12;
-    const py   = H - 26;
+    const py   = H - 60;
+    const sprite = bonusSprites.get();
     for (const [type, data] of activePowerups) {
       const col = POWERUP_COLORS[type] || '#fff';
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle   = col;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, py, 30, 14, 4);
-      else ctx.rect(px, py, 30, 14);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle   = '#111';
-      ctx.font        = monoFont(8, 'bold');
-      ctx.textAlign   = 'left';
-      ctx.fillText(POWERUP_ICONS[type] || type, px + 3, py + 10);
+      const source = bonusSourceRect(type, 0, true);
+      if (sprite.status === 'ready' && source) {
+        ctx.save();ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(sprite.image,...source,px+3,py,24,24);ctx.restore();
+      } else {
+        ctx.fillStyle=col;ctx.font=monoFont(8,'bold');ctx.textAlign='left';
+        ctx.fillText(POWERUP_ICONS[type] || type,px+3,py+16);
+      }
       if (data.timer !== Infinity) {
         const ratio = clamp(data.timer / POWERUP_DURATION, 0, 1);
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(px, py + 11, 30, 3);
+        ctx.fillRect(px, py + 26, 30, 3);
         ctx.fillStyle = col;
-        ctx.fillRect(px, py + 11, 30 * ratio, 3);
+        ctx.fillRect(px, py + 26, 30 * ratio, 3);
       }
       px += 34;
     }
@@ -967,6 +969,7 @@ export function createRenderer(ctx, W, H) {
   function drawDrone(player, droneAngle) {
     const cx = player.x + player.w / 2 + Math.cos(droneAngle) * 44;
     const cy = player.y + player.h / 2 + Math.sin(droneAngle) * 28;
+    if (drawWeaponEffect(ctx,1,droneAngle,cx-12,cy-12,24,24)) return;
     ctx.save();
     ctx.shadowBlur  = 10;
     ctx.shadowColor = '#f7c948';
@@ -1094,6 +1097,10 @@ export function createRenderer(ctx, W, H) {
 
   function drawLaserWarning(laserWarning) {
     if (!laserWarning) return;
+    if (!laserWarning.fired) {
+      drawWeaponEffect(ctx,2,laserWarning.chargeTimer,laserWarning.x-18,H-62,36,36);
+      for (let y=0;y<H;y+=80) drawWeaponEffect(ctx,3,laserWarning.chargeTimer,laserWarning.x-3,y,6,Math.min(80,H-y));
+    }
     const alpha = laserWarning.fired ? 0 : Math.min(1, laserWarning.chargeTimer * 0.8);
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
@@ -1394,6 +1401,7 @@ export function createRenderer(ctx, W, H) {
     }
     for (const b of s.bullets) {
       if (!b.isBomb) continue;
+      if (drawWeaponEffect(ctx,0,s.elapsed,b.x-3,b.y-3,b.w+6,b.h+6)) continue;
       ctx.save();
       ctx.fillStyle   = '#ff6b2b';
       ctx.shadowBlur  = 22;
@@ -1440,14 +1448,23 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = ready ? '#ff6b2b' : '#555';
       ctx.font      = displayFont(12);
       ctx.textAlign = 'left';
-      ctx.fillText(ready ? '[B] BOMB ✓' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 10, H - 8);
+      drawWeaponEffect(ctx,0,s.elapsed,10,H-27,22,22);
+      ctx.fillText(ready ? '[B] READY' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 38, H - 14);
+      ctx.fillStyle='#263044';ctx.fillRect(38,H-9,62,3);
+      ctx.fillStyle=ready ? '#70ef4c' : '#ff9a32';
+      ctx.fillRect(38,H-9,62*clamp(1-(s.bombCooldown || 0)/5,0,1),3);
     }
 
     ctx.fillStyle = '#2ec5ff';
     ctx.font      = displayFont(16);
     ctx.textAlign = 'right';
     for (let i = 0; i < s.lives; i++) {
-      ctx.fillText('\u25b2', W - 10 - i * 22, H - 8);
+      const image=getPlayerShipImage();
+      const x=W-30-i*26;
+      if(image) {
+        const scale=Math.min(22/image.naturalWidth,20/image.naturalHeight);
+        ctx.drawImage(image,x+(22-image.naturalWidth*scale)/2,H-25,image.naturalWidth*scale,image.naturalHeight*scale);
+      } else drawShipPrimitive(x,H-23,20,14);
     }
 
     // Upgrade screen overlay (drawn on top of the frozen game state)
