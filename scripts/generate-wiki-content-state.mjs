@@ -156,7 +156,7 @@ const NFT_SPECIALIST_SLUGS = new Set([
 
 // These are explicitly reviewed human/AI onboarding guides, not fictional canon articles.
 // Allowlist only: arbitrary page metadata must not suppress a lore conflict audit.
-const PUBLIC_CREATOR_GUIDE_SLUGS = new Set(['create-your-moonboy']);
+const PUBLIC_CREATOR_GUIDE_SLUGS = new Set(['create-your-moonboy', 'sparky-creator-knowledge']);
 
 const NON_LORE_REFERENCE_SLUGS = new Set([
   '589-xrpl', '666-xrpl', 'alcor-exchange', 'alien-worlds-tlm', 'altcoins',
@@ -164,7 +164,7 @@ const NON_LORE_REFERENCE_SLUGS = new Set([
   'ethereum', 'ethereum-ecosystem', 'exchanges', 'memecoins', 'paper-hands',
   'solana', 'staking', 'swap-nefty', 'tacoswap', 'tokenomics', 'wallets',
   'wax-blockchain', 'wax-dexs-defi', 'waxp', 'waxp-exchange', 'web3',
-  'xrp-ledger', 'create-your-moonboy',
+  'xrp-ledger', 'create-your-moonboy', 'sparky-creator-knowledge',
 ]);
 
 const HIGH_CONFLICT_SLUGS = new Set([
