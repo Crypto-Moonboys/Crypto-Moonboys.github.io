@@ -15,7 +15,7 @@ body.cmz-shell-art #cm-modifier-panel .cmz-shell-frame {
   color:#e8f3ff;
   box-sizing:border-box;
 }
-body.cmz-shell-art #arcade-meta-hud { padding-top:42px; }
+body.cmz-shell-art #arcade-meta-hud { padding-top:42px; pointer-events:auto; }
 body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame {
   width:216px; min-width:0; max-width:calc(100vw - 28px);
   padding:42px 18px 20px; backdrop-filter:none;
