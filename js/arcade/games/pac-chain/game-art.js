@@ -48,7 +48,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
     if (!tone) return false;
     ctx.save(); ctx.shadowColor = FRAME_COLORS[tone];
     ctx.shadowBlur = 3 * pulseAt(uiTime, reducedMotion());
-    const ready = panels.draw(ctx, tone, x, y, width, height, key === 'boss' ? 4 : key === 'hud' ? 12 : key === 'start' || key === 'over' ? 24 : 18);
+    const ready = panels.draw(ctx, tone, x, y, width, height, key === 'boss' ? 4 : key === 'hud' ? Math.min(12, height * 0.18) : key === 'start' || key === 'over' ? 24 : 18);
     ctx.restore(); return ready;
   }
   function addCanvas(parent, kind, key) {

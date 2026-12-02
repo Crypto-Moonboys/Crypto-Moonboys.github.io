@@ -1,3 +1,4 @@
+import { createHudPlacement, hudPixelRect } from './hud-placement.js';
 import { installChainMazeShellArt } from './shell-art.js';
 import { createGameArt } from './game-art.js';
 import { moveGhostOnGrid } from './ghost-movement.js';
@@ -48,6 +49,7 @@ function createLegacybootstrapPacChain(root) {
   const terrain = createMazeTerrain();
   const botSprites = createBotSprites();
   const gameArt = createGameArt();
+  const hudPlacement = createHudPlacement();
   let shellArt = null;
 
   const COLS = 20;
@@ -163,13 +165,15 @@ function createLegacybootstrapPacChain(root) {
 
   let overlayEl = null;
   let bannerEl = null;
+  let noticeEl = null;
+  let hudFallbackEl = null;
 
   const state = {
     cell: BASE_CELL, width: COLS * BASE_CELL, height: ROWS * BASE_CELL, rafId: 0, loopActive: false,
     isRunning: false, isPaused: false, isGameOver: false, introElapsed: 0, time: 0, dt: 0, score: 0, bestScore: ArcadeSync.getHighScore(GAME_ID),
     level: 1, lives: BASE_LIVES, run: null, maze: [], pelletsLeft: 0, player: null, ghosts: [], fruits: [], traps: [], specialPellets: [], floatingTexts: [],
     powerTimer: 0, submitDone: false, input: { dx: 1, dy: 0 }, bannerQueue: [], bannerTimer: 0, activeBanner: null, screenPulse: 0,
-    feedback: { flash: 0, chaosRecovery: 0, pulseBoost: 0, warningDim: 0, bossFlash: 0 },
+    feedback: { flash: 0, pulseBoost: 0, warningDim: 0, bossFlash: 0 },
     levelState: null, director: null, boss: null, upgradeModal: null, riskModal: null, pendingLevelAdvance: false,
     mutedMusic: false, musicHandles: [], overlayHandlers: { open: null, close: null, resize: null },
   };
@@ -267,7 +271,17 @@ function createLegacybootstrapPacChain(root) {
     bannerEl = document.createElement('div');
     bannerEl.className = 'pc-banner';
     ui.card.appendChild(overlayEl);
-    ui.card.appendChild(bannerEl);
+    noticeEl = document.createElement('div');
+    noticeEl.className = 'pc-notice-slot';
+    hudFallbackEl = document.createElement('div');
+    hudFallbackEl.className = 'pc-hud-fallback';
+    hudFallbackEl.hidden = true;
+    const notices = document.createElement('div');
+    notices.className = 'pc-notices';
+    notices.setAttribute('aria-live', 'polite');
+    notices.appendChild(bannerEl);
+    noticeEl.append(hudFallbackEl, notices);
+    canvas.before(noticeEl);
   }
 
   function showModal(title, subtitle, choices, onPick, onSkip) {
@@ -434,16 +448,19 @@ function createLegacybootstrapPacChain(root) {
     const card = ui.card;
     const hud = card ? card.querySelector('.hud') : null;
     const row = card ? card.querySelector('.row') : null;
+    const noticeHeight = (noticeEl ? noticeEl.offsetHeight || 52 : 0) + 6;
     let availW, availH;
     if (inOverlay && stage) {
       const pad = 24;
-      availW = Math.max(260, stage.clientWidth - pad);
-      availH = Math.max(260, stage.clientHeight - pad - (hud ? hud.offsetHeight : 0) - (row ? row.offsetHeight : 0) - 24);
+      availW = Math.max(COLS * 8, stage.clientWidth - pad);
+      availH = Math.max(ROWS * 8, stage.clientHeight - pad - (hud ? hud.offsetHeight : 0) - (row ? row.offsetHeight : 0) - 24 - noticeHeight);
     } else {
       availW = card ? card.clientWidth - 12 : 560;
-      availH = window.innerHeight * 0.72;
+      availH = window.innerHeight * 0.72 - noticeHeight;
     }
-    const cell = Math.max(16, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+    const cell = Math.max(8, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+    if (noticeEl) noticeEl.style.width = (COLS * cell) + 'px';
+    canvas.style.setProperty('--cmz-board-size', (COLS * cell) + 'px');
     if (cell === state.cell) return;
     const old = state.cell;
     const scale = cell / old;
@@ -708,14 +725,13 @@ function createLegacybootstrapPacChain(root) {
     state.feedback.flash = Math.max(0, state.feedback.flash - dt * 1.8);
     state.feedback.warningDim = Math.max(0, state.feedback.warningDim - dt * 1.4);
     state.feedback.bossFlash = Math.max(0, state.feedback.bossFlash - dt * 0.7);
-    if (state.feedback.chaosRecovery > 0) { state.feedback.chaosRecovery = Math.max(0, state.feedback.chaosRecovery - dt); if (state.feedback.chaosRecovery <= 0) { addBanner(state, 'Recovery window', 'event'); cue('recovery'); } }
     if (state.screenPulse > 0) state.screenPulse = Math.max(0, state.screenPulse - dt * 0.4);
   }
   function updateBanners(dt) {
     if (!state.activeBanner && state.bannerQueue.length) { state.activeBanner = state.bannerQueue.shift(); state.bannerTimer = state.activeBanner.ttl; setBanner(state.activeBanner.text, state.activeBanner.kind, state.activeBanner.faction); }
     if (!state.activeBanner) return;
     state.bannerTimer -= dt;
-    if (state.bannerTimer <= 0) { state.activeBanner = null; clearBanner(); if (!state.bannerQueue.length) state.feedback.chaosRecovery = 1.8; }
+    if (state.bannerTimer <= 0) { state.activeBanner = null; clearBanner(); }
   }
 
   function rollUpgradeChoices(count) {
@@ -1010,15 +1026,38 @@ function createLegacybootstrapPacChain(root) {
   }
   function drawHudOverlay() {
     const c = state.cell, intensity = state.director ? Math.round(state.director.intensity) : 0;
-    const x = 8, y = 8, w = c * 6.2, h = c * 2.1;
-    ctx.fillStyle = 'rgba(8,10,20,.88)'; ctx.fillRect(x + w * 0.06, y + h * 0.18, w * 0.88, h * 0.65);
-    gameArt.frame(ctx, 'hud', x, y, w, h);
-    panelText('Intensity ' + intensity, x + w / 2, y + h * 0.4, w * 0.8, c * 0.26);
-    ctx.fillStyle = '#273244'; ctx.fillRect(x + w * 0.12, y + h * 0.48, w * 0.76, h * 0.1);
-    ctx.fillStyle = intensity < 50 ? '#33d17a' : intensity < 80 ? '#ffb347' : '#ff6b6b';
-    ctx.fillRect(x + w * 0.12, y + h * 0.48, w * 0.76 * clamp(intensity / 100, 0, 1), h * 0.1);
-    panelText('Lives ' + state.lives + '  Shield ' + state.player.shieldCharges, x + w / 2, y + h * 0.76, w * 0.8, c * 0.25);
-    (state.levelState?.modifiers || []).forEach((modifier, i) => gameArt.draw(ctx, modifier.id, state.width - c * (0.6 + i * 0.85), c * 0.65, c * 0.65, { ui: true }));
+    const block = hudPlacement.get(state.maze), candidate = hudPixelRect(block, c);
+    const box = candidate && candidate.width >= 80 && candidate.height >= 14 ? candidate : null;
+    const summary = 'Intensity ' + intensity + '   Lives ' + state.lives + '   Shield ' + state.player.shieldCharges;
+    if (hudFallbackEl) {
+      hudFallbackEl.hidden = !!box;
+      if (!box && hudFallbackEl.textContent !== summary) hudFallbackEl.textContent = summary;
+    }
+    if (box) {
+      const { x, y, width:w, height:h } = box;
+      // Clip the frame, text and its glow to verified wall cells, including
+      // on small screens and when unstable walls open beneath the old HUD.
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.fillStyle = 'rgba(8,10,20,.9)'; ctx.fillRect(x, y, w, h);
+      gameArt.frame(ctx, 'hud', x, y, w, h);
+      const compact = block.height === 1;
+      if (compact) {
+        const text = c < 28 ? 'INT ' + intensity + '  L' + state.lives + '  S' + state.player.shieldCharges : summary;
+        panelText(text, x + w / 2, y + h * 0.48, w * 0.88, Math.max(8, Math.min(14, h * 0.3)));
+      } else {
+        panelText('Intensity ' + intensity, x + w / 2, y + h * 0.36, w * 0.84, Math.max(8, Math.min(14, c * 0.3)));
+        panelText(w < 110 ? 'L' + state.lives + '  S' + state.player.shieldCharges : 'Lives ' + state.lives + '  Shield ' + state.player.shieldCharges, x + w / 2, y + h * 0.77, w * 0.86, Math.max(8, Math.min(12, c * 0.25)));
+      }
+      const barY = y + h * (compact ? 0.65 : 0.47), barH = Math.max(2, h * (compact ? 0.12 : 0.1));
+      ctx.fillStyle = '#273244'; ctx.fillRect(x + w * 0.1, barY, w * 0.8, barH);
+      ctx.fillStyle = intensity < 50 ? '#33d17a' : intensity < 80 ? '#ffb347' : '#ff6b6b';
+      ctx.fillRect(x + w * 0.1, barY, w * 0.8 * clamp(intensity / 100, 0, 1), barH);
+      ctx.restore();
+    }
+    // Modifier badges remain entirely inside the blocked perimeter row.
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, state.width, c); ctx.clip();
+    (state.levelState?.modifiers || []).forEach((modifier, i) => gameArt.draw(ctx, modifier.id, state.width - c * (0.6 + i * 0.85), c * 0.5, c * 0.6, { ui: true }));
+    ctx.restore();
   }
   function drawStartOverlay() {
     const w = state.width, h = state.height, x = w * 0.18, y = h * 0.13, pw = w * 0.64, ph = h * 0.7;
@@ -1068,6 +1107,7 @@ function createLegacybootstrapPacChain(root) {
 
   function resetRun() {
     gameArt.reset();
+    if (hudFallbackEl) hudFallbackEl.hidden = true;
     state.score = 0; state.level = 1; state.lives = BASE_LIVES;
     state.isRunning = false; state.isPaused = false; state.isGameOver = false; state.submitDone = false;
     state.powerTimer = 0; state.bannerQueue.length = 0; state.activeBanner = null; clearBanner();
@@ -1147,6 +1187,7 @@ function createLegacybootstrapPacChain(root) {
     if (bannerEl && bannerEl.parentNode) bannerEl.parentNode.removeChild(bannerEl);
     overlayEl = null;
     bannerEl = null;
+    noticeEl?.remove(); noticeEl = null; hudFallbackEl = null;
   }
   function getScore() { return state.score; }
   return { init, start, pause, resume, reset, destroy, getScore };

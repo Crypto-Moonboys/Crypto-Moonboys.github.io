@@ -3,7 +3,7 @@ import { createModularFrames, FRAME_COLORS, SHELL_ICONS_URL } from './modular-fr
 export const BOOST_ICONS = { score_surge: 0, shielded_start: 1, slow_chaos: 2, risk_bonus: 3, boss_hunter: 4, magnet_luck: 5, recovery_pulse: 6, golden_chance: 7 };
 const CONTROL_ICONS = { 'overlay-btn-info': 8, 'cm-mod-header-btn': 22, 'overlay-btn-data': 9, 'overlay-btn-modifiers': 10, 'overlay-btn-faction': 11, 'overlay-btn-fs': 12, 'overlay-btn-start': 13, 'overlay-btn-pause': 14, 'overlay-btn-reset': 15, 'overlay-btn-exit': 18, 'overlay-btn-radio': 23 };
 const surfaces = '.arcade-meta-popup, #arcade-meta-near-miss, #arcade-meta-hud, #game-over-modal .game-over-box, #game-over-modal .game-btn, #game-overlay .overlay-side, #game-overlay .fs-card, .cm-mod-item, .cm-mod-active-banner, .pc-modal, .pc-choice';
-const controls = '#cm-mod-header-btn, #overlay-ctrl-bar button, .panel-close-btn, .pc-modal-close, .cm-mod-clear-btn';
+const controls = '#cm-mod-header-btn, #overlay-ctrl-bar button, #cmz-stats-close, #cmz-stats-open, .panel-close-btn, .pc-modal-close, .cm-mod-clear-btn';
 
 export function popupTone(text, rarity = '') {
   if (/CHAOS|DANGER|SO CLOSE|WARNING|GAME OVER/i.test(text)) return 'red';
@@ -14,6 +14,8 @@ export function popupTone(text, rarity = '') {
 }
 
 export function controlIcon(node) {
+  if (node.id === 'cmz-stats-close') return 19;
+  if (node.id === 'cmz-stats-open') return 9;
   if (node.id === 'overlay-btn-mute') return /turn on|unmute|sound off/i.test(node.getAttribute('aria-label') || '') ? 17 : 16;
   if (node.id === 'overlay-btn-radio') return /pause|stop/i.test(node.getAttribute('aria-label') || '') ? 23 : 17;
   if (node.id === 'overlay-btn-pause' && node.classList.contains('paused')) return 13;
@@ -26,11 +28,67 @@ export function installChainMazeShellArt({ doc = document, win = window } = {}) 
   doc.body.classList.add('cmz-shell-art');
   let disposed = false, scheduled = 0, revision = 0, iconsReady = false;
   const entries = new Map(), iconNodes = new Set();
+  const docked = new Map();
+  let statsHud = null, statsClose = null, statsOpen = null, originalHudHidden = false;
   const frames = createModularFrames({ createImage: () => new win.Image(), onLoad: () => { revision++; schedule(); } });
   const icons = new win.Image();
   icons.onload = () => { if (!disposed) { iconsReady = true; scan(doc.body); } };
   icons.src = SHELL_ICONS_URL;
   const resize = new win.ResizeObserver(schedule);
+
+  // Shared Arcade UI keeps its existing live values and notification timers.
+  // Only Chain Maze's placement and dismiss controls are changed here.
+  function stopButtonShortcut(event) {
+    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+  }
+  function setStatsClosed(closed, focus = false) {
+    statsHud.hidden = closed;
+    statsOpen.hidden = !closed;
+    statsOpen.setAttribute('aria-expanded', String(!closed));
+    syncLayout();
+    if (focus) (closed ? statsOpen : statsClose).focus({ preventScroll: true });
+    schedule();
+  }
+  function syncLayout() {
+    const hud = doc.getElementById('arcade-meta-hud');
+    if (hud && !statsHud) {
+      statsHud = hud; originalHudHidden = hud.hidden;
+      statsClose = doc.createElement('button');
+      statsClose.id = 'cmz-stats-close'; statsClose.type = 'button';
+      statsClose.setAttribute('aria-label', 'Close stats panel');
+      statsClose.innerHTML = '<span class="btn-icon" aria-hidden="true">\u00d7</span>';
+      statsOpen = doc.createElement('button');
+      statsOpen.id = 'cmz-stats-open'; statsOpen.type = 'button';
+      statsOpen.setAttribute('aria-label', 'Open stats panel'); statsOpen.title = 'Open stats panel';
+      statsOpen.setAttribute('aria-controls', hud.id);
+      statsOpen.setAttribute('aria-expanded', String(!hud.hidden));
+      statsOpen.innerHTML = '<span class="btn-icon" aria-hidden="true">Stats</span>';
+      statsOpen.hidden = !hud.hidden;
+      statsClose.addEventListener('click', () => setStatsClosed(true, true));
+      statsOpen.addEventListener('click', () => setStatsClosed(false, true));
+      [statsClose, statsOpen].forEach(button => button.addEventListener('keydown', stopButtonShortcut));
+      hud.prepend(statsClose);
+    }
+    if (statsOpen) {
+      const toolbar = doc.querySelector('#game-overlay.active #overlay-ctrl-bar');
+      const parent = toolbar || doc.body;
+      if (statsOpen.parentElement !== parent) parent.appendChild(statsOpen);
+    }
+    const notices = doc.querySelector('.pc-notices');
+    if (!notices) return;
+    for (const id of ['arcade-meta-popup-root', 'arcade-meta-near-miss']) {
+      const node = doc.getElementById(id);
+      if (node && node.parentElement !== notices) {
+        if (!docked.has(node)) docked.set(node, { parent: node.parentNode, next: node.nextSibling });
+        notices.appendChild(node);
+      }
+    }
+    const popup = !!notices.querySelector('.arcade-meta-popup');
+    const hint = !!notices.querySelector('#arcade-meta-near-miss.active');
+    for (const [name, enabled] of [['cmz-has-popup', popup], ['cmz-has-notice', popup || hint]]) {
+      if (notices.classList.contains(name) !== enabled) notices.classList.toggle(name, enabled);
+    }
+  }
 
   function schedule() { if (!disposed && !scheduled) scheduled = win.requestAnimationFrame(paint); }
   function addIcon(node, index, kind = 'boost') {
@@ -105,6 +163,7 @@ export function installChainMazeShellArt({ doc = document, win = window } = {}) 
     for (const icon of iconNodes) if (!icon.isConnected) iconNodes.delete(icon);
   }
   const observer = new win.MutationObserver(records => {
+    syncLayout();
     for (const record of records) {
       if (record.type === 'attributes') decorate(record.target);
       else if (record.type === 'characterData') scan(record.target);
@@ -113,7 +172,7 @@ export function installChainMazeShellArt({ doc = document, win = window } = {}) 
     schedule();
   });
   observer.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-label', 'aria-pressed'] });
-  scan(doc.body); doc.fonts?.ready.then(schedule);
+  syncLayout(); scan(doc.body); doc.fonts?.ready.then(schedule);
   win.addEventListener('resize', schedule); doc.addEventListener('visibilitychange', schedule);
   return { destroy() {
     disposed = true; observer.disconnect(); resize.disconnect(); win.cancelAnimationFrame(scheduled);
@@ -124,6 +183,13 @@ export function installChainMazeShellArt({ doc = document, win = window } = {}) 
       node.style.removeProperty('background-size'); node.style.removeProperty('--cmz-glow'); delete node.dataset.cmzLocked;
     }
     for (const icon of iconNodes) { icon.parentElement?.classList.remove('cmz-art-boost', 'cmz-art-control'); icon.remove(); }
+    statsClose?.remove(); statsOpen?.remove();
+    if (statsHud) statsHud.hidden = originalHudHidden;
+    for (const [node, { parent, next }] of docked) {
+      if (parent?.isConnected) parent.insertBefore(node, next?.parentNode === parent ? next : null);
+    }
+    docked.clear();
+    doc.querySelector('.pc-notices')?.classList.remove('cmz-has-popup', 'cmz-has-notice');
     entries.clear(); iconNodes.clear(); doc.body.classList.remove('cmz-shell-art');
   } };
 }
