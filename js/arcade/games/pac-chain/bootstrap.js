@@ -1,3 +1,4 @@
+import { createMazeTerrain } from './terrain.js';
 import { ArcadeSync } from '/js/arcade-sync.js';
 import { submitScore } from '/js/leaderboard-client.js';
 import { PAC_CHAIN_CONFIG } from './config.js';
@@ -38,6 +39,8 @@ function createLegacybootstrapPacChain(root) {
   if (!canvas || !ctx) {
     return { init() {}, start() {}, pause() {}, resume() {}, reset() {}, destroy() {}, getScore() { return 0; } };
   }
+
+  const terrain = createMazeTerrain();
 
   const COLS = 20;
   const ROWS = 20;
@@ -864,10 +867,9 @@ function createLegacybootstrapPacChain(root) {
 
   function drawMaze() {
     const c = state.cell;
+    terrain.draw(ctx, state.maze, state.level, c);
     for (let y = 0; y < ROWS; y += 1) for (let x = 0; x < COLS; x += 1) {
       const v = state.maze[y][x], px = x * c, py = y * c;
-      if (v === 0) { ctx.fillStyle = '#152238'; ctx.fillRect(px, py, c, c); ctx.strokeStyle = 'rgba(64,118,216,0.3)'; ctx.strokeRect(px + 0.5, py + 0.5, c - 1, c - 1); continue; }
-      ctx.fillStyle = '#08101f'; ctx.fillRect(px, py, c, c);
       if (v === 1 || v === 2) { ctx.beginPath(); ctx.fillStyle = v === 2 ? '#ffe56f' : '#f7c948'; ctx.arc(px + c / 2, py + c / 2, v === 2 ? c * 0.15 : c * 0.08, 0, Math.PI * 2); ctx.fill(); }
     }
   }
@@ -1076,6 +1078,7 @@ function createLegacybootstrapPacChain(root) {
   function reset() { onResetClick(); }
   function destroy() {
     stopLoop();
+    terrain.destroy();
     stopMusic();
     stopAllSounds();
     unbindEvents();

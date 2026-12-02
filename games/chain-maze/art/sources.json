@@ -1,0 +1,37 @@
+[
+  {
+    "master": "games/chain-maze/art/tiles-01-master.png",
+    "original": "exec-ca4f7ba7-cad9-47b5-8e42-0de2ce3df023.png",
+    "sha256": "b6df9ddbded0df722190a4fa1590423dac402505ddcc36bcaf909c6abf15aae1"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-02-master.png",
+    "original": "exec-aed10f39-dc4e-4cef-8bbe-cdfc4a2ce74a.png",
+    "sha256": "97e38cb205baef606a1e200916f85376684256affbc5bbec1c7d3f53a7cb56af"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-03-master.png",
+    "original": "exec-6c19a450-fb8a-4060-a8ee-01d9fc544279.png",
+    "sha256": "9e5362aade7fab35839f708f15a0d6371bdac86c4e157ae7ed08e0aeff114e28"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-04-master.png",
+    "original": "exec-c62660aa-dc91-4d0c-86c6-685fe947148c.png",
+    "sha256": "c3b90fe257ccb46ebab813f924666881076e92474a618e7b732f583afca38960"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-05-master.png",
+    "original": "exec-14fae7d7-6a9f-4706-89f6-cde3bf80d530.png",
+    "sha256": "daa856b2ee8a8e1c5a01610f986c955eb5fa2a51048300917eb73edea3fc411f"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-06-master.png",
+    "original": "exec-0a549b66-e94a-45e7-8020-524fce011cbc.png",
+    "sha256": "9fa9af4925e681b3b8644ad7c4097e8b1d3d5584b458deee947ff8482ce66ba0"
+  },
+  {
+    "master": "games/chain-maze/art/tiles-07-master.png",
+    "original": "exec-e5041b35-3a2a-4f5d-8a5d-6b7f46cc5af1.png",
+    "sha256": "13e7c3d8038d0f217480cda72336ecd0fb4b9771f9d494f97f11359a289c1a23"
+  }
+]

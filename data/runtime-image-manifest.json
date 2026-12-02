@@ -1231,6 +1231,55 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 90
+    },
+    {
+      "source": "games/chain-maze/art/tiles-01-master.png",
+      "output": "games/chain-maze/art/tiles-01-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-02-master.png",
+      "output": "games/chain-maze/art/tiles-02-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-03-master.png",
+      "output": "games/chain-maze/art/tiles-03-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-04-master.png",
+      "output": "games/chain-maze/art/tiles-04-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-05-master.png",
+      "output": "games/chain-maze/art/tiles-05-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-06-master.png",
+      "output": "games/chain-maze/art/tiles-06-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-07-master.png",
+      "output": "games/chain-maze/art/tiles-07-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
     }
   ]
 }
