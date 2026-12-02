@@ -1585,6 +1585,66 @@
       "height": 1024,
       "savingsPercent": 49.65,
       "psnr": null
+    },
+    "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-runtime.webp": {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-master.png",
+      "sourceSha256": "c3bad03f5e04d460c9046b6c91252897fed84b0bc893e65570b85df8bfed7398",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "9d18a9fb298008474ba95821c1847142c17969ec748405f417ba68ef48e63f96",
+      "sourceBytes": 3066166,
+      "outputBytes": 574222,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 81.27,
+      "psnr": 35.71
+    },
+    "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-runtime.webp": {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-master.png",
+      "sourceSha256": "c3dd46bb2c354bf334cb389d7c5cf3a6a476465547f5d6dc0d517aab949bc634",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "6dd2b795cfc1011d6599165fd4569d35977e514bcd923e51be33728e52df1e16",
+      "sourceBytes": 3156871,
+      "outputBytes": 625796,
+      "width": 1312,
+      "height": 1199,
+      "savingsPercent": 80.18,
+      "psnr": 34.8
+    },
+    "img/wiki/crypto-moonboys/hodl-warrior-sections-project-runtime.webp": {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-project-master.png",
+      "sourceSha256": "64b9955beb054ead51d1f5953cb00d8a08fc55c2796dd11002c6743cbda89c5c",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "bd9132c985785564d63a4f2e9a37326840c2dcf5559d33d111748eda8fe606e3",
+      "sourceBytes": 3447842,
+      "outputBytes": 707210,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 79.49,
+      "psnr": 34.81
+    },
+    "img/wiki/crypto-moonboys/hodl-warrior-sections-story-runtime.webp": {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-story-master.png",
+      "sourceSha256": "a9b5a2442b5eba3751e0499badf905ff156b937ca420e02b51c0d7e97eb6aabf",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "697b279cdc8bf5a458da2686e517dc9f207ac9d6139391f2e417df589a53c97c",
+      "sourceBytes": 3312432,
+      "outputBytes": 668168,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 79.83,
+      "psnr": 35.23
+    },
+    "img/wiki/crypto-moonboys/hodl-warrior-sections-support-runtime.webp": {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-support-master.png",
+      "sourceSha256": "469e966c865019b3090c114aa035505f55d2497d12d08b3554932bf09d260d4d",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "3fa4a665a7426f2a1189d545fef7d8df3bf7a7bb826e9aebf8fedecb05ef8da1",
+      "sourceBytes": 3324875,
+      "outputBytes": 683074,
+      "width": 1312,
+      "height": 1199,
+      "savingsPercent": 79.46,
+      "psnr": 34.82
     }
   }
 }

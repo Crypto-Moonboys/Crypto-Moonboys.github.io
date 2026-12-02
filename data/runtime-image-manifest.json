@@ -1189,6 +1189,41 @@
       "preserveAlpha": true,
       "minSavingsPercent": 5,
       "resizeKernel": "nearest"
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-project-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-project-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-story-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-story-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-support-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-support-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
     }
   ]
 }
