@@ -1320,6 +1320,66 @@
         "columns": 6,
         "rows": 4
       }
+    },
+    {
+      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
+      "output": "games/chain-maze/art/bot-rainbow-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
+      "output": "games/chain-maze/art/bot-camo-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
+      "output": "games/chain-maze/art/bot-pink-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
+      "output": "games/chain-maze/art/bot-molten-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
+      "output": "games/chain-maze/art/bot-glacier-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-void-sprite-master.png",
+      "output": "games/chain-maze/art/bot-void-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
     }
   ]
 }

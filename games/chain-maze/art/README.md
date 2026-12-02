@@ -41,3 +41,9 @@ maze cell size without changing collision, speed, scoring or respawn placement.
 
 Checks: `node --test scripts/chain-maze-bots.test.mjs`. All 96 frames are checked
 for square crops, visible subjects and unclipped transparent margins.
+
+Six additional sheets: rainbow (glitch), camo (patrol), pink tattoo (splitter),
+molten (elite level 5), glacier (elite level 10), void (elite level 15).
+Elite appearances repeat every three boss encounters. Existing red, green and
+blue bots remain in use. All ten sheets use 24 square frames with measured
+alpha-bound anchors. Boss scale and hitboxes retain their existing values.

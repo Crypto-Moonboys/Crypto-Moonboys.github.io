@@ -916,7 +916,7 @@ function createLegacybootstrapPacChain(root) {
   }
   function drawGhost(ghost) {
     const c = state.cell, x = ghost.px, y = ghost.py, r = c * (ghost.isElite ? 0.48 : 0.39);
-    if (!botSprites.draw(ctx, ghost, enemyBotKind(ghost), c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
+    if (!botSprites.draw(ctx, ghost, enemyBotKind(ghost, state.level), c, state.time, state.isRunning && !state.isPaused && !state.isGameOver)) {
       let color = ghost.color;
       if (ghost.frightened > 0) color = '#2ec5ff';
       ctx.fillStyle = color;

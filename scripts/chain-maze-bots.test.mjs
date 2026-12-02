@@ -7,13 +7,11 @@ import { BOT_URLS, createBotSprites, directionRow, enemyBotKind } from '../js/ar
 test('directions and enemy families cover player and every enemy archetype', () => {
   assert.deepEqual([[0,-1],[0,1],[-1,0],[1,0]].map(([x,y])=>directionRow(x,y)), [0,1,2,3]);
   assert.equal(directionRow(0,0,2),2);
-  for (const archetype of ['chaser','elite']) assert.equal(enemyBotKind({archetype}),'red');
-  for (const archetype of ['patrol','splitter','healer']) assert.equal(enemyBotKind({archetype}),'green');
-  for (const archetype of ['hunter','ambusher','random','glitch']) assert.equal(enemyBotKind({archetype}),'blue');
-  assert.equal(enemyBotKind({archetype:'random',isElite:true}),'red');
+  for (const [archetype,kind] of Object.entries({chaser:'red',hunter:'blue',patrol:'camo',splitter:'pink',healer:'green',glitch:'rainbow',ambusher:'blue',random:'green'})) assert.equal(enemyBotKind({archetype}),kind);
+  assert.deepEqual([5,10,15,20].map(level=>enemyBotKind({isElite:true},level)),['molten','glacier','void','molten']);
 });
 
-test('all 96 frames contain transparent margins and intact visible subjects', async () => {
+test('all 240 frames contain transparent margins and intact visible subjects', async () => {
   for (const [kind,url] of Object.entries(BOT_URLS)) {
     const {data,info}=await sharp(url.slice(1)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     assert.equal(info.width,1536);assert.equal(info.height,1024);
