@@ -1538,6 +1538,13 @@
       "width": 256,
       "height": 256,
       "preserveAlpha": true
+    },
+    {
+      "source": "images/home/spray-paint-artist-master.png",
+      "output": "images/home/spray-paint-artist-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
     }
   ]
 }
