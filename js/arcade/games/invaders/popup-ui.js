@@ -84,6 +84,7 @@ export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {},
     return images.get(sheet).ready ? images.get(sheet).image : null;
   }
   function panel(ctx, id, box, scale = 0.24) {
+    if (box.w > 516) box = {...box, x:box.x+(box.w-516)/2, w:516};
     const [sheet, [x,y,w,h], [sx,sy,sw,sh]] = POPUP_FRAMES[id];
     const i = frameInsets(id, scale);
     const image = get(sheet);
@@ -138,6 +139,7 @@ export function createPopupUI(ImageCtor = globalThis.Image, { onLoad = () => {},
   }
   function message(ctx,id,value,{ x,y,maxWidth,width,size=12,color='#f4f7ff',scale=0.24,icon=null,padding=16 }={}) {
     ctx.save(); ctx.font = `${size}px "Share Tech Mono", "Courier New", monospace`;
+    maxWidth = Math.min(maxWidth, 516);
     const useWide = maxWidth >= 300 && scale >= 0.2 && id in WIDE_TYPES;
     const i = useWide ? {left:24,right:24,top:52,bottom:26} : frameInsets(id,scale);
     // Cached faction images can still be loading or have failed permanently.

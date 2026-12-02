@@ -25,7 +25,8 @@ export function installMemeMetaArtwork() {
   const resize = new ResizeObserver(schedule);
   const gameCanvas = document.getElementById('invCanvas');
   const sizeToGame = () => {
-    const width=gameCanvas.getBoundingClientRect().width;
+    const rect=gameCanvas.getBoundingClientRect();
+    const width=Math.min(rect.width, rect.height * 540 / gameCanvas.height);
     if(width>0) document.body.style.setProperty('--meme-canvas-width',`${Math.max(240,width-24)}px`);
     schedule();
   };
