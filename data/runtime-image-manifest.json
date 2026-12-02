@@ -191,6 +191,13 @@
       }
     },
     {
+      "source": "art/invaders/effects/effect-atlas-master.png",
+      "output": "art/invaders/effects/effect-atlas-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
       "source": "art/invaders/frog-fleet/beetle-armoured-frog-master.png",
       "output": "art/invaders/frog-fleet/beetle-armoured-frog-runtime.webp",
       "mode": "lossless",

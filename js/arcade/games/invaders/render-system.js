@@ -1,3 +1,4 @@
+import { createEffectSprites } from './effect-sprites.js?v=20261202';
 import { createHazardSprites } from './hazard-sprites.js?v=20261202';
 /**
  * render-system.js — all canvas drawing for Invaders 3008.
@@ -103,6 +104,7 @@ const frogFleet = createFrogFleetLoader();
 const bossSprites = createBossSpriteLoader();
 const bonusSprites = createBonusSpriteLoader();
 const drawHazard = createHazardSprites();
+const drawWeaponEffect = createEffectSprites();
 const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -620,6 +622,7 @@ export function createRenderer(ctx, W, H) {
   function drawInvader(inv, elapsed) {
     const hf      = clamp(inv.hitTimer / 0.12, 0, 1);
     const sf      = inv.maxShieldHp > 0 ? inv.shieldHp / inv.maxShieldHp : 0;
+    if (inv.shieldHitTimer > 0) drawWeaponEffect(ctx,5,elapsed,inv.x-6,inv.y-6,inv.w+12,inv.h+12);
     const hpRatio = clamp(inv.hp / inv.maxHp, 0, 1);
     drawFrogEnemy(inv, hf, hpRatio, elapsed || 0);
     drawHitTint(inv.x, inv.y, inv.w, inv.h, hf);
@@ -850,6 +853,7 @@ export function createRenderer(ctx, W, H) {
   function drawEffects(particles, scoreTexts, hitFlashes) {
     for (const f of hitFlashes) {
       const a = f.life / f.maxLife;
+      if (drawWeaponEffect(ctx,4,Math.min(5,Math.floor((1-a)*6))/8,f.x-f.r,f.y-f.r,f.r*2,f.r*2)) continue;
       ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.35) + ')';
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r * (1 + (1 - a) * 0.8), 0, Math.PI * 2);
@@ -967,6 +971,7 @@ export function createRenderer(ctx, W, H) {
   function drawDrone(player, droneAngle) {
     const cx = player.x + player.w / 2 + Math.cos(droneAngle) * 44;
     const cy = player.y + player.h / 2 + Math.sin(droneAngle) * 28;
+    if (drawWeaponEffect(ctx,1,droneAngle,cx-12,cy-12,24,24)) return;
     ctx.save();
     ctx.shadowBlur  = 10;
     ctx.shadowColor = '#f7c948';
@@ -1094,6 +1099,10 @@ export function createRenderer(ctx, W, H) {
 
   function drawLaserWarning(laserWarning) {
     if (!laserWarning) return;
+    if (!laserWarning.fired) {
+      drawWeaponEffect(ctx,2,laserWarning.chargeTimer,laserWarning.x-18,H-62,36,36);
+      for (let y=0;y<H;y+=80) drawWeaponEffect(ctx,3,laserWarning.chargeTimer,laserWarning.x-3,y,6,Math.min(80,H-y));
+    }
     const alpha = laserWarning.fired ? 0 : Math.min(1, laserWarning.chargeTimer * 0.8);
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
@@ -1394,6 +1403,7 @@ export function createRenderer(ctx, W, H) {
     }
     for (const b of s.bullets) {
       if (!b.isBomb) continue;
+      if (drawWeaponEffect(ctx,0,s.elapsed,b.x-3,b.y-3,b.w+6,b.h+6)) continue;
       ctx.save();
       ctx.fillStyle   = '#ff6b2b';
       ctx.shadowBlur  = 22;
