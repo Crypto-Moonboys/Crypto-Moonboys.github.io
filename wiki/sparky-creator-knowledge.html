@@ -46,7 +46,7 @@
 <section class="wiki-section" id="what-sparky-is">
 <h2>What SPARKY is — and what it is not</h2>
 <p><strong>SPARKY is the creative workflow and guidance layer.</strong> It helps turn an actual picture, character, brand, story, cultural idea or project into a recognisable visual identity and a useful first asset. The public version is <strong>AI-platform independent</strong>. It is not itself a hosted image generator, a secret AnythingLLM application or an automatically shared memory service.</p>
-<p>The optional SWARMSY/AnythingLLM desktop implementations are separate software routes. The <a href="/swarmsy.html">website SWARMSY chat</a> is a different service using a website API after Telegram sign-in; it is not proof that a visitor has entered a local AnythingLLM installation. Do not infer which AI model or application an external service runs from a model's self-description.</p>
+<p>The optional SWARMSY/AnythingLLM desktop implementations are separate software routes. The <a href="/swarmsy.html">website SWARMSY chat</a> is a separate Telegram-gated text service. Its published server source uses a dedicated AnythingLLM-based SPARKY backend, <strong>not</strong> an AnythingLLM application installed on the visitor’s device. It is not required for the browser Creator Studio. The actual deployed upstream model and provider should not be assumed from a generated reply.</p>
 <p><strong>Public knowledge is not private workspace data.</strong> This page intentionally links public documentation and source material. It does not publish private workspace conversations, keys, unpublished creator assets, internal editorial records or copyrighted material from other creators.</p>
 </section>
 
@@ -129,5 +129,6 @@
 <script data-cfasync="false" src="/js/components/live-activity-summary.js"></script>
 <script data-cfasync="false" src="/js/faction-alignment.js"></script>
 <script data-cfasync="false" src="/js/wiki.js"></script>
+<script data-cfasync="false" src="/js/bible-loader.js"></script>
 </body>
 </html>
