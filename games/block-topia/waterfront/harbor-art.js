@@ -9,6 +9,13 @@ const harborMiningSites = [
   { id: "wax-bee-node", col: 21, row: 22, atlas: { file: "wax-bee-overhead-runtime.webp?v=1" },
     profile: { name: "WAX Bee Node", role: "Honeycomb circuits online" } },
 ];
+// GK's animated castle occupies the existing northern island, outside harbor routes.
+const harborCastle = {
+  atlas: { file: "gk-dragon-castle-runtime.webp?v=1" },
+  profile: { name: "Graffiti Kings Dragon Castle", role: "Stone dragon guardians" },
+  lot: { left: 6, right: 10, top: 2, bottom: 5 },
+};
+
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
 
 const muralPasses = [
@@ -1796,6 +1803,31 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   loadDetailedAtlas(waterfrontDetailedBots, "low", repaintArt);
   drawFactionWalkers();
   if (district.natureIsland) drawHarborLandfall(ctx, rows, size, time, visible, repaintArt, queue, inspection);
+  // Hide the landmark if a saved edit repurposes any part of its reserved lot.
+  const castleLot = harborCastle.lot;
+  const castleFits = district.natureIsland && Array.from(
+    { length: castleLot.bottom - castleLot.top + 1 }, (_, i) => rows[castleLot.top + i]
+  ).every(row => row?.slice(castleLot.left, castleLot.right + 1) === ".".repeat(castleLot.right - castleLot.left + 1));
+  if (castleFits) {
+    const width = size * 3.5, height = width * 543 / 362;
+    const left = 8.5 * size - width / 2, bottom = 5.9 * size, top = bottom - height;
+    if (!visible || (left + width > visible.left * size && left < visible.right * size &&
+        bottom > visible.top * size && top < visible.bottom * size)) {
+      const { atlas, profile } = harborCastle;
+      loadDetailedAtlas(atlas, "low", repaintArt);
+      if (atlas.image) {
+        const frame = time === null ? 0 : Math.floor(time * 6) % 8;
+        queue(bottom, () => {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          drawHarborCreature(ctx, atlas, frame % 4, Math.floor(frame / 4), 362, 543,
+            left, top, width / 362, inspection, "gk-dragon-castle", profile);
+          ctx.restore();
+        });
+      }
+    }
+  }
   // Open lots keep the mining buildings off streets and paths.
   if (district.natureIsland) for (const { id, col, row, atlas, profile, heightScale = 1 } of harborMiningSites) {
     if (rows[row]?.[col] !== ".") continue;
