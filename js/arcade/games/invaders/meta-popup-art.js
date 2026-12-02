@@ -1,4 +1,4 @@
-import { createPopupUI, frameInsets } from './popup-ui.js?v=wide-20261201';
+import { createPopupUI, frameInsets } from './popup-ui.js?v=compact-popups-20261202';
 
 // The shared Arcade overlay is DOM UI, separate from the canvas renderer.
 // This decorator runs only on the two Invaders/Meme Swarm entry pages.

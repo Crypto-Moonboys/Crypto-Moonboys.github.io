@@ -74,7 +74,7 @@ body.meme-meta-art-enabled #arcade-meta-hud {
 
 body.meme-meta-art-enabled .arcade-meta-popup,
 body.meme-meta-art-enabled #arcade-meta-near-miss {
-  width:var(--meme-canvas-width, min(680px,calc(100vw - 32px)));
+  width:min(680px,var(--meme-canvas-width,calc(100vw - 32px)));
   max-width:calc(100vw - 32px);
 }
 
