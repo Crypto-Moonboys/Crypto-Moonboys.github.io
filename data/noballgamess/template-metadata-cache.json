@@ -1,12 +1,12 @@
 {
   "collection": "noballgamess",
   "source": "AtomicAssets templates API",
-  "generated_at": "2026-11-27T12:37:00.210Z",
+  "generated_at": "2026-12-02T00:55:14.632Z",
   "metadata_fetch_summary": {
-    "batch_attempts": 0,
+    "batch_attempts": 1,
     "batch_fallbacks": 0,
-    "single_template_fallbacks": 0,
-    "cached_confirmed": 21
+    "single_template_fallbacks": 21,
+    "cached_confirmed": 0
   },
   "templates": [
     {
@@ -44,8 +44,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401767",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.064Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:15.456Z"
     },
     {
       "template_id": 401779,
@@ -82,8 +82,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401779",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.260Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:15.768Z"
     },
     {
       "template_id": 401786,
@@ -120,8 +120,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401786",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.419Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:16.101Z"
     },
     {
       "template_id": 401809,
@@ -158,8 +158,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401809",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.613Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:16.396Z"
     },
     {
       "template_id": 401910,
@@ -196,8 +196,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401910",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.734Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:16.691Z"
     },
     {
       "template_id": 401911,
@@ -234,8 +234,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/401911",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:22.892Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:16.991Z"
     },
     {
       "template_id": 412225,
@@ -272,8 +272,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/412225",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.046Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:17.323Z"
     },
     {
       "template_id": 412229,
@@ -310,8 +310,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/412229",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.202Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:17.641Z"
     },
     {
       "template_id": 417407,
@@ -348,8 +348,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/417407",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.354Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:17.970Z"
     },
     {
       "template_id": 431133,
@@ -386,8 +386,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/431133",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.552Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:18.272Z"
     },
     {
       "template_id": 435457,
@@ -424,8 +424,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/435457",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.709Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:18.575Z"
     },
     {
       "template_id": 438902,
@@ -462,8 +462,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/438902",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:23.896Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:18.872Z"
     },
     {
       "template_id": 438904,
@@ -500,8 +500,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/438904",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.003Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:19.178Z"
     },
     {
       "template_id": 441676,
@@ -538,8 +538,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/441676",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.185Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:19.482Z"
     },
     {
       "template_id": 441677,
@@ -576,8 +576,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/441677",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.288Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:19.783Z"
     },
     {
       "template_id": 445272,
@@ -614,8 +614,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/445272",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.442Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:20.095Z"
     },
     {
       "template_id": 449935,
@@ -652,8 +652,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/449935",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.590Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:20.389Z"
     },
     {
       "template_id": 453934,
@@ -690,8 +690,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/453934",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.764Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:20.698Z"
     },
     {
       "template_id": 458168,
@@ -728,8 +728,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/458168",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:24.921Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:21.007Z"
     },
     {
       "template_id": 474614,
@@ -766,8 +766,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/474614",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:25.136Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:21.305Z"
     },
     {
       "template_id": 597818,
@@ -804,8 +804,8 @@
       "atomicassets_url": "https://wax.api.atomicassets.io/atomicassets/v1/templates/noballgamess/597818",
       "exists_on_atomicassets": true,
       "metadata_status": "ok",
-      "metadata_fetch_mode": "cached_confirmed",
-      "last_checked_at": "2026-11-01T10:35:25.290Z"
+      "metadata_fetch_mode": "single_template_fallback",
+      "last_checked_at": "2026-12-02T00:55:21.598Z"
     }
   ],
   "errors": []

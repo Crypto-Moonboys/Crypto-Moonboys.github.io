@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T12:38:06.301Z",
+  "generated_at": "2026-12-02T00:58:09.638Z",
   "feeds": {
     "gkniftyheads_rarity": {
       "feed_id": "gkniftyheads_rarity",
@@ -24,10 +24,10 @@
       "status": "degraded",
       "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-11-27T12:38:00.827Z",
-      "last_successful_check": "2026-11-27T12:38:00.826Z",
-      "last_successful_update": "2026-11-27T12:38:00.406Z",
-      "source_updated_at": "2026-11-27T12:38:00.406Z",
+      "checked_at": "2026-12-02T00:56:28.683Z",
+      "last_successful_check": "2026-12-02T00:56:28.682Z",
+      "last_successful_update": "2026-12-02T00:56:28.386Z",
+      "source_updated_at": "2026-12-02T00:56:28.386Z",
       "source_age_minutes": 0,
       "last_error": "Rarity reconciliation incomplete: 1 mismatched template(s); live minus issued = 3 | Display analytics unavailable: top_users",
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live asset scan is unavailable",
@@ -40,7 +40,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:54.719Z"
+          "checked_at": "2026-12-02T00:56:23.097Z"
         },
         "num_assets": {
           "ok": true,
@@ -49,7 +49,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:55.464Z"
+          "checked_at": "2026-12-02T00:56:23.946Z"
         },
         "marketcap": {
           "ok": true,
@@ -58,7 +58,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:57.991Z"
+          "checked_at": "2026-12-02T00:56:25.902Z"
         },
         "top_users": {
           "ok": false,
@@ -67,7 +67,7 @@
           "error": "https://wax-api.hivebp.io/v3/top-users/30/gkniftyheads failed: HTTP 500",
           "used_previous": true,
           "attempts": 2,
-          "checked_at": "2026-11-27T12:37:58.156Z"
+          "checked_at": "2026-12-02T00:56:26.084Z"
         },
         "top_templates": {
           "ok": true,
@@ -76,7 +76,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:58.814Z"
+          "checked_at": "2026-12-02T00:56:26.770Z"
         },
         "volume": {
           "ok": true,
@@ -85,7 +85,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:59.686Z"
+          "checked_at": "2026-12-02T00:56:27.580Z"
         },
         "sales_volume_graph": {
           "ok": true,
@@ -94,12 +94,12 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-11-27T12:37:59.859Z"
+          "checked_at": "2026-12-02T00:56:27.798Z"
         }
       },
       "notes": [
         "Generated local rarity render: 27 ranked, 97 utility/open mint, 19 unissued.",
-        "Staged cache refresh: 143/143 metadata ok; 143/143 live supply counts ok; 23011 asset-state records across 143 templates.",
+        "Staged cache refresh: 143/143 metadata ok; 143/143 live supply counts ok; 23012 asset-state records across 143 templates.",
         "Rarity reconciliation degraded: 1 mismatched template(s) (782888); live minus issued = 3; fresh live counts = yes.",
         "HiveBP display analytics: degraded; not used for rarity scoring.",
         "AtomicAssets collection stats sanity check available; asset-state cache remains the source for surviving mint ranks and holder/asset leaderboards.",
@@ -138,10 +138,10 @@
       "status": "ok",
       "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-11-27T12:38:06.298Z",
-      "last_successful_check": "2026-11-27T12:38:06.298Z",
-      "last_successful_update": "2026-11-27T12:38:06.298Z",
-      "source_updated_at": "2026-11-27T12:38:06.298Z",
+      "checked_at": "2026-12-02T00:56:33.253Z",
+      "last_successful_check": "2026-12-02T00:56:33.253Z",
+      "last_successful_update": "2026-12-02T00:56:33.253Z",
+      "source_updated_at": "2026-12-02T00:56:33.253Z",
       "source_age_minutes": 0,
       "last_error": null,
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live AtomicAssets counts are unavailable",
@@ -173,20 +173,22 @@
         "data/hodlmoonboys/trait-exposure.csv",
         "wiki/hodlmoonboys-nft-collection.html"
       ],
-      "status": "error",
-      "stale": true,
+      "status": "ok",
+      "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-11-27T12:38:06.301Z",
-      "last_successful_check": null,
-      "last_successful_update": null,
-      "source_updated_at": null,
-      "source_age_minutes": null,
-      "last_error": "Cannot read properties of undefined (reading 'map')",
+      "checked_at": "2026-12-02T00:58:09.638Z",
+      "last_successful_check": "2026-12-02T00:58:09.638Z",
+      "last_successful_update": "2026-12-02T00:56:33.256Z",
+      "source_updated_at": "2026-12-02T00:56:33.256Z",
+      "source_age_minutes": 2,
+      "last_error": null,
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live AtomicAssets counts are unavailable",
       "analytics_status": null,
       "endpoint_status": {},
       "notes": [
-        "Updater threw before completing; previous feed output files were preserved."
+        "AtomicAssets is the source of truth.",
+        "No price, floor, sales, listing, or AtomicHub listing counts are used for rarity math.",
+        "Pre-baseline missing/burned is a current live supply delta, not confirmed historic burn tracking."
       ]
     }
   }

@@ -2,7 +2,7 @@
   "collection": "gkniftyheads",
   "provider": "NFTHive / HiveBP WAX API",
   "api_base": "https://wax-api.hivebp.io",
-  "generated_at": "2026-11-27T12:38:00.043Z",
+  "generated_at": "2026-12-02T00:56:27.981Z",
   "analytics_status": "degraded",
   "status": "degraded",
   "display_only": true,
@@ -26,7 +26,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:54.719Z"
+      "checked_at": "2026-12-02T00:56:23.097Z"
     },
     "num_assets": {
       "ok": true,
@@ -35,7 +35,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:55.464Z"
+      "checked_at": "2026-12-02T00:56:23.946Z"
     },
     "marketcap": {
       "ok": true,
@@ -44,7 +44,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:57.991Z"
+      "checked_at": "2026-12-02T00:56:25.902Z"
     },
     "top_users": {
       "ok": false,
@@ -53,7 +53,7 @@
       "error": "https://wax-api.hivebp.io/v3/top-users/30/gkniftyheads failed: HTTP 500",
       "used_previous": true,
       "attempts": 2,
-      "checked_at": "2026-11-27T12:37:58.156Z"
+      "checked_at": "2026-12-02T00:56:26.084Z"
     },
     "top_templates": {
       "ok": true,
@@ -62,7 +62,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:58.814Z"
+      "checked_at": "2026-12-02T00:56:26.770Z"
     },
     "volume": {
       "ok": true,
@@ -71,7 +71,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:59.686Z"
+      "checked_at": "2026-12-02T00:56:27.580Z"
     },
     "sales_volume_graph": {
       "ok": true,
@@ -80,20 +80,20 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-11-27T12:37:59.859Z"
+      "checked_at": "2026-12-02T00:56:27.798Z"
     }
   },
   "data": {
     "collection_stats": {
-      "numUsers": 116171,
-      "usdMarketCap": 32511.398180657183,
-      "waxMarketCap": 524822.7292572273,
+      "numUsers": 116170,
+      "usdMarketCap": 32511.398180655837,
+      "waxMarketCap": 524822.7292572251,
       "numAssets": 123352
     },
     "num_assets": {
       "numberOfAssets": 123352,
-      "estimatedWaxValue": 524822.7292572164,
-      "estimatedUsdValue": 32511.398180657343
+      "estimatedWaxValue": 524822.7292572258,
+      "estimatedUsdValue": 32511.39818065593
     },
     "marketcap": {
       "waxMarketCap": 458438.5664333417,
@@ -120,13 +120,13 @@
         },
         "stats": {
           "days": "30",
-          "waxVolume": 20316.82291800721,
-          "usdVolume": 1073.9603518039191,
+          "waxVolume": 20323.32291800721,
+          "usdVolume": 1074.1007518039191,
           "waxFloor": 5.5,
           "change": 0,
           "buyers": 120,
-          "sellers": 2254,
-          "sales": 4274,
+          "sellers": 2255,
+          "sales": 4275,
           "rank": 9
         }
       },
@@ -705,40 +705,10 @@
       }
     ],
     "volume": {
-      "waxVolume": 6.5,
-      "usdVolume": 0.1404
+      "waxVolume": 13,
+      "usdVolume": 0.2808
     },
     "sales_volume_graph": [
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-10-29"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-10-30"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-10-31"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-01"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-02"
-      },
       {
         "waxVolume": 0,
         "sales": 0,
@@ -888,6 +858,36 @@
         "sales": 0,
         "usdVolume": 0,
         "date": "2026-11-27"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-11-28"
+      },
+      {
+        "waxVolume": 6.5,
+        "sales": 1,
+        "usdVolume": 0.1404,
+        "date": "2026-11-29"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-11-30"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-01"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-02"
       }
     ]
   },
