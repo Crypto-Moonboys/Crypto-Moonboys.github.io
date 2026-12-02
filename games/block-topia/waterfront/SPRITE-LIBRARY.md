@@ -91,3 +91,11 @@ Ten local WebP atlases use eight 96 × 112 frames in a 4 × 2 grid with a waterl
 `gk-dragon-castle-master.png` preserves GK’s approved eight-frame castle sheet; the registered lossless `gk-dragon-castle-runtime.webp` is loaded by the shared harbor renderer. The 1448 × 1086 atlas has four columns and two rows of 362 × 543 frames, played row-major at 6 fps. Dragons, banners and lights animate; reduced motion uses frame zero.
 
 The castle sits on the existing upper-left island, centered at column 8.5 with its base at row 5.9. Its 112 × 168 map-pixel draw bounds leave the crown inside the map. Ground tiles in columns 6–10, rows 2–5 must remain unedited ground or the castle is hidden. No paths, shoreline, saved layouts or existing landmarks are changed. The atlas loads only when its bounds enter the visible area; selecting it shows its name. The shared Waterfront comparison uses the same placement.
+
+### Castle island stone paving
+
+`gk-castle-floor-master.png` is the 1254 × 1254 square grey flagstone texture. Its registered 1024 × 1024 lossless `gk-castle-floor-runtime.webp` contains four square slabs across and down; each 256 × 256 texture quarter draws into one 32 × 32 ground tile. The neutral stone palette matches the castle. Only existing open-ground cells within columns 2–15 and rows 2–5 receive this floor, replacing grass and ground decoration on that island. Shoreline geometry, saved buildings, paths, water, collision and castle animation are unchanged. A grey grid remains visible while the texture loads or if loading fails.
+
+## Expanded GK island and boulders
+
+GK island now contains exactly 240 land cells (columns 1–30, rows 0–7), five times its former 48. Walkable stone paving connects through the existing dock bridge at column 22, rows 8–9, to the harbor street. The castle lot and 16 rock lots remain blocked. All sixteen supplied boulder styles are drawn from the lossless `gk-boulders-runtime.webp`, preserving the 1254-square master and its 4-by-4 layout. Small clusters retain their smaller silhouettes; objects use depth sorting and load near the viewport. Edited rock lots hide their objects. Save version 10 migrates v9 edits against the previous baseline, retaining actual changes while introducing the expansion. The earlier 48-cell floor description above is superseded by this expansion.

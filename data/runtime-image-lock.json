@@ -1801,6 +1801,30 @@
       "height": 1086,
       "savingsPercent": 33.82,
       "psnr": null
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
+      "sourceSha256": "1a94915ad662c9b4ecf92032668bd4dddda5d25b0812395f1de532282ec613f5",
+      "configSha256": "f319ced1509965a8159e37b189a81723b227373c4114d0398fbd661c3e3f6b68",
+      "outputSha256": "0d53f7e2684e935fa404a253148bdecb1905066352f414f8c2bc9d19410e71e7",
+      "sourceBytes": 3677201,
+      "outputBytes": 1509600,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 58.95,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-boulders-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-boulders-master.png",
+      "sourceSha256": "ea41d10b1bf53df3825c72298c103ca9d7224827411c4f5794cb14620e24cef3",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "86da45f8733bfc7f1b499f57fd7ada973caabebe94dbec6b23b302ba7158b648",
+      "sourceBytes": 1654850,
+      "outputBytes": 1034506,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 37.49,
+      "psnr": null
     }
   }
 }
