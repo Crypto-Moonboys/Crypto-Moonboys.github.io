@@ -9,7 +9,7 @@ import { bonusSourceRect, createBonusSpriteLoader } from './bonus-sprites.js?v=b
 import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-system.js';
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
-import { createPopupUI } from './popup-ui.js?v=wide-20261201';
+import { createPopupUI } from './popup-ui.js?v=compact-popups-20261202';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
 import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
 import { bossSpriteFrame, bossSpriteSourceRect, createBossSpriteLoader } from './boss-sprites.js?v=boss-fleet-20261201';
