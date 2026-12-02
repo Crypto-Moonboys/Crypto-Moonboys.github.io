@@ -117,7 +117,7 @@ function bootMap(district) {
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
       if (!window.waterfrontMapLoaded) await script('map.js?v=25-north-sea');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=15');
+      await import('./leader-dialog.js?lore=16');
     })().catch(error => {
       mapStartup = null;
       throw error;
