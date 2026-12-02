@@ -1280,6 +1280,46 @@
       "mode": "lossless",
       "preserveAlpha": true,
       "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/bot-player-sprite-master.png",
+      "output": "games/chain-maze/art/bot-player-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-red-sprite-master.png",
+      "output": "games/chain-maze/art/bot-red-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-green-sprite-master.png",
+      "output": "games/chain-maze/art/bot-green-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-blue-sprite-master.png",
+      "output": "games/chain-maze/art/bot-blue-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
     }
   ]
 }
