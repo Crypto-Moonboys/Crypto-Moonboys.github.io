@@ -1790,78 +1790,6 @@
       "savingsPercent": 26.91,
       "psnr": null
     },
-    "games/chain-maze/art/bot-rainbow-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
-      "sourceSha256": "132579b805dfc2d18311b84d80439f7aedf25e181a10818e6dca5e8c7f7fbd48",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "0780964847bdc1d1885eee811c1eafa194557727317730da834a630888d11750",
-      "sourceBytes": 2250026,
-      "outputBytes": 1214194,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 46.04,
-      "psnr": null
-    },
-    "games/chain-maze/art/bot-camo-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
-      "sourceSha256": "2c85edbc8e6397b0a15015e7d99c003627e8cc2b4adb6a1b5b7be3dcc2c13d54",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "ce0af9e2f9339ad93172d328dde360ce86238fb7915f7f12697544854c82ef27",
-      "sourceBytes": 2336424,
-      "outputBytes": 1318390,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 43.57,
-      "psnr": null
-    },
-    "games/chain-maze/art/bot-pink-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
-      "sourceSha256": "fd54124cbe9c2f40a47f4a635e3e077fcfdcf2072b3d6e97b6082a7ee6f50fe2",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "f23de12587e1d59d7bc6a443fec0d96b5852ef48bff00c03723bfcd42b97214f",
-      "sourceBytes": 2463636,
-      "outputBytes": 1528408,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 37.96,
-      "psnr": null
-    },
-    "games/chain-maze/art/bot-molten-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
-      "sourceSha256": "595229cb3b191d620b188763c218c2bb586a51ba59c39db90e830eb70b7b572a",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "ff9644d8959dec90729db35c5810bf177beba8b34329b210a1afd08147d17bc8",
-      "sourceBytes": 2897477,
-      "outputBytes": 1747140,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 39.7,
-      "psnr": null
-    },
-    "games/chain-maze/art/bot-glacier-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
-      "sourceSha256": "87c0238a6eaf88c7866880684c8e2c7e98541b9dd0f95535a95a1607a597463b",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "83e9cf4a64887bcb087787cfead2a9035d12672ef01a07c231d2908f9954b7a7",
-      "sourceBytes": 2837240,
-      "outputBytes": 1961802,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 30.86,
-      "psnr": null
-    },
-    "games/chain-maze/art/bot-void-sprite-runtime.webp": {
-      "source": "games/chain-maze/art/bot-void-sprite-master.png",
-      "sourceSha256": "c7c9315e4e94235ada2df363b0c3eebdaf17df0a1f8bd7cfe2f93aca88b67880",
-      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
-      "outputSha256": "1a50376fc474f146b1f9f824e403586612327301aced44ddff6ca6549d9ef5f4",
-      "sourceBytes": 2841312,
-      "outputBytes": 2109888,
-      "width": 1536,
-      "height": 1024,
-      "savingsPercent": 25.74,
-      "psnr": null
-    },
     "games/chain-maze/art/ui-pickups-runtime.webp": {
       "source": "games/chain-maze/art/ui-pickups-master.png",
       "sourceSha256": "737b916ee07d98fbafb6aab516170e8786bfee12b2374249c5359d3b7183584f",
@@ -1992,6 +1920,78 @@
       "width": 1254,
       "height": 1254,
       "savingsPercent": 26.22,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-rainbow-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
+      "sourceSha256": "132579b805dfc2d18311b84d80439f7aedf25e181a10818e6dca5e8c7f7fbd48",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "0780964847bdc1d1885eee811c1eafa194557727317730da834a630888d11750",
+      "sourceBytes": 2250026,
+      "outputBytes": 1214194,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 46.04,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-camo-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
+      "sourceSha256": "2c85edbc8e6397b0a15015e7d99c003627e8cc2b4adb6a1b5b7be3dcc2c13d54",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "ce0af9e2f9339ad93172d328dde360ce86238fb7915f7f12697544854c82ef27",
+      "sourceBytes": 2336424,
+      "outputBytes": 1318390,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 43.57,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-pink-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
+      "sourceSha256": "fd54124cbe9c2f40a47f4a635e3e077fcfdcf2072b3d6e97b6082a7ee6f50fe2",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "f23de12587e1d59d7bc6a443fec0d96b5852ef48bff00c03723bfcd42b97214f",
+      "sourceBytes": 2463636,
+      "outputBytes": 1528408,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 37.96,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-molten-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
+      "sourceSha256": "595229cb3b191d620b188763c218c2bb586a51ba59c39db90e830eb70b7b572a",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "ff9644d8959dec90729db35c5810bf177beba8b34329b210a1afd08147d17bc8",
+      "sourceBytes": 2897477,
+      "outputBytes": 1747140,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 39.7,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-glacier-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
+      "sourceSha256": "87c0238a6eaf88c7866880684c8e2c7e98541b9dd0f95535a95a1607a597463b",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "83e9cf4a64887bcb087787cfead2a9035d12672ef01a07c231d2908f9954b7a7",
+      "sourceBytes": 2837240,
+      "outputBytes": 1961802,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 30.86,
+      "psnr": null
+    },
+    "games/chain-maze/art/bot-void-sprite-runtime.webp": {
+      "source": "games/chain-maze/art/bot-void-sprite-master.png",
+      "sourceSha256": "c7c9315e4e94235ada2df363b0c3eebdaf17df0a1f8bd7cfe2f93aca88b67880",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "1a50376fc474f146b1f9f824e403586612327301aced44ddff6ca6549d9ef5f4",
+      "sourceBytes": 2841312,
+      "outputBytes": 2109888,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 25.74,
       "psnr": null
     }
   }
