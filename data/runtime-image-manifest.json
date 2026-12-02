@@ -1224,6 +1224,13 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
+    },
+    {
+      "source": "art/search/hodl-warrior-search-categories-master.png",
+      "output": "art/search/hodl-warrior-search-categories-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 90
     }
   ]
 }
