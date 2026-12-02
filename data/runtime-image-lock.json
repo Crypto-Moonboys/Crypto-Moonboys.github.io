@@ -1648,15 +1648,15 @@
     },
     "art/search/hodl-warrior-search-categories-runtime.webp": {
       "source": "art/search/hodl-warrior-search-categories-master.png",
-      "sourceSha256": "4c8422c3e3e28bf6641aab6f132b720e41669376d0d8d53955e5ee276392b1cd",
+      "sourceSha256": "07cb846bf6cd9900f180556d90e802c845748c2aa91ec35bee985a9f7b9beb5f",
       "configSha256": "3927058bc3337f67fc307ed40158afe76193997d6ac37e2dac09e19de23cd986",
-      "outputSha256": "97d60168170214c5fe25f5764bf6a89ffbf471cc09402276466cff1925712f0d",
-      "sourceBytes": 4832124,
-      "outputBytes": 1243664,
+      "outputSha256": "18bd73f49e24a588a08d548bdba48e1f30a0e400d0e4fb1c0a327ad5c72dba9a",
+      "sourceBytes": 4812836,
+      "outputBytes": 1238380,
       "width": 2560,
       "height": 2048,
-      "savingsPercent": 74.26,
-      "psnr": 34.15
+      "savingsPercent": 74.27,
+      "psnr": 34.19
     }
   }
 }
