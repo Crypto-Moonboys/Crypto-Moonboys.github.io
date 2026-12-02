@@ -2102,8 +2102,8 @@
       "savingsPercent": 93.94,
       "psnr": 38.76
     },
-    "images/home/spray-paint-artist-runtime.webp": {
-      "source": "images/home/spray-paint-artist-master.png",
+    "img/home/spray-paint-artist-runtime.webp": {
+      "source": "img/home/spray-paint-artist-master.png",
       "sourceSha256": "233c95d5e693f76228f170766f8947a511b53c5c97acf6586583a0a3a73778db",
       "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
       "outputSha256": "dda1765c20d874dff725f52d4e732450fc9f1d65a9db313cf7dc638e98f2313e",
