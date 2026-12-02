@@ -757,8 +757,9 @@ function pedestrianDoors(rows, district) {
   return pedestrianLayout;
 }
 
-function pedestrianPosition(id, route, start, reverse, pace, time, held, { doors, canWalk }) {
+function pedestrianPosition(id, route, start, reverse, pace, time, held, entrances) {
   if (time === null) return patrolPosition(route, 0, start, reverse);
+  const { doors, canWalk } = entrances;
   let motion = pedestrianMotion.get(id);
   if (motion?.route !== route) {
     motion = { route, previous: time, distance: 0, visitAt: Math.ceil((12 + Math.random() * 26) / pace) };

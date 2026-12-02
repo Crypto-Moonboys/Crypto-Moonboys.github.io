@@ -67,6 +67,14 @@ test("held pedestrians pause and map edits discard a visit to a removed building
   assert.equal(pedestrianMotion.has("a"), false);
 });
 
+test("reduced motion draws a static pedestrian without loading entrances", () => {
+  const { route, pedestrianPosition, pedestrianMotion } = scene();
+  const pose = pedestrianPosition("leader:0", route, 1, false, 1.5, null, false, null);
+  assert.equal(pose.x, route[1].x);
+  assert.equal(pose.y, route[1].y);
+  assert.equal(pedestrianMotion.size, 0);
+});
+
 test("vehicles, mechanical roamers and flyers are excluded from pedestrian motion", () => {
   const { isPedestrianRoamer, waterfrontRoamers } = scene();
   const classification = new Map(waterfrontRoamers.map(roamer => [roamer.id, isPedestrianRoamer(roamer)]));
