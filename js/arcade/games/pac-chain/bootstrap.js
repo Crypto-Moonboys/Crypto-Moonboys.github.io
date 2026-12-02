@@ -1,3 +1,4 @@
+import { relocateGhosts } from './respawn.js';
 import { createMazeTerrain } from './terrain.js';
 import { ArcadeSync } from '/js/arcade-sync.js';
 import { submitScore } from '/js/leaderboard-client.js';
@@ -409,6 +410,7 @@ function createLegacybootstrapPacChain(root) {
       const boss = spawnGhost(state, 'elite', true);
       if (boss) { state.boss = boss; state.feedback.bossFlash = 1.2; addBanner(state, 'Elite ghost has entered the maze', 'warning'); cue('boss'); }
     } else state.boss = null;
+    relocateGhosts(state.maze, state.player, state.ghosts, state.cell);
   }
   function buildMazeForLevel() {
     state.maze = cloneMaze(MAZE_POOL[(state.level - 1) % MAZE_POOL.length]);
@@ -629,8 +631,10 @@ function createLegacybootstrapPacChain(root) {
       else { void onGameOver(); return; }
     }
     spawnPlayer();
+    relocateGhosts(state.maze, state.player, state.ghosts, state.cell);
     state.player.chain = 1;
     state.player.ghostChain = 0;
+    return true;
   }
 
   function updateGhosts(dt) {
@@ -657,8 +661,8 @@ function createLegacybootstrapPacChain(root) {
           addScore(120, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'boss-hit');
           if (ghost.eliteHp <= 0) { ghost.dead = true; state.run.stats.eliteDefeated += 1; addScore(2400 + state.level * 120, tileCenter(ghost.x, state.cell), tileCenter(ghost.y, state.cell), 'boss-kill'); addBanner(state, 'Elite defeated', 'event'); cue('legendary'); state.boss = null; }
         } else {
-          onPlayerHit();
-          if (state.isGameOver) return;
+          const respawned = onPlayerHit();
+          if (state.isGameOver || respawned) return;
         }
       }
     }
