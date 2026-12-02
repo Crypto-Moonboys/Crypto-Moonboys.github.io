@@ -1,3 +1,5 @@
+import { createEffectSprites } from './effect-sprites.js?v=20261202';
+import { createHazardSprites } from './hazard-sprites.js?v=20261202';
 /**
  * render-system.js — all canvas drawing for Invaders 3008.
  *
@@ -5,11 +7,14 @@
  * The renderer is pure canvas writes — it never mutates game state.
  */
 
+import { bonusSourceRect, createBonusSpriteLoader } from './bonus-sprites.js?v=bonus-drops-20261201';
 import { POWERUP_COLORS, POWERUP_ICONS, POWERUP_DURATION } from './powerup-system.js';
 import { WAVE_BOSS, BUNKER_BLOCK_W, BUNKER_BLOCK_H } from './invader-system.js';
 import { UPGRADE_DEFS, UPGRADE_COLORS, RARITY_COLORS } from './upgrade-system.js';
+import { createPopupUI } from './popup-ui.js?v=compact-popups-20261202';
 import { BOSS_ARCHETYPE_DEFS } from './boss-archetypes.js';
 import { FROG_FLEET, frogIdentity, frogFrame, frogSourceRect, createFrogFleetLoader } from './frog-fleet.js?v=frog-fleet-20261201';
+import { bossSpriteFrame, bossSpriteSourceRect, createBossSpriteLoader } from './boss-sprites.js?v=boss-fleet-20261201';
 
 // Boss phase colour palette — shared between drawBoss() and the phase label.
 const BOSS_PHASE_COLORS = ['#ff4444', '#ff8800', '#ff0055'];
@@ -96,7 +101,11 @@ const _bitcoinProjectile = (() => {
 
 // Load only sheets actually encountered; failed images retain procedural fallback.
 const frogFleet = createFrogFleetLoader();
-const frogMotionPreference = typeof matchMedia === 'function'
+const bossSprites = createBossSpriteLoader();
+const bonusSprites = createBonusSpriteLoader();
+const drawHazard = createHazardSprites();
+const drawWeaponEffect = createEffectSprites();
+const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 // ── BTC bunker sprite loader ──────────────────────────────────────────────────
@@ -153,52 +162,19 @@ export const __btcBunkerLoader = BTC_BUNKER_ASSETS;
  */
 export function createRenderer(ctx, W, H) {
   let upgradeScreenEventOpen = false;
+  let lastDrawState = null;
+  const popupUI = createPopupUI(globalThis.Image, {
+    onAnimate: () => {
+      if (lastDrawState && (!lastDrawState.running || lastDrawState.paused || lastDrawState.gameOver) &&
+          (!ctx.canvas || ctx.canvas.isConnected !== false)) draw(lastDrawState);
+    },
+    // Idle/paused screens have no engine tick to replace the loading fallback.
+    onLoad: () => { if (lastDrawState && (!ctx.canvas || ctx.canvas.isConnected !== false)) draw(lastDrawState); },
+  });
 
   // ── Internal helpers ────────────────────────────────────────────────────────
 
   function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
-
-  // ── Text utilities ──────────────────────────────────────────────────────
-  // Press Start 2P is a fixed full-em face, so a label that fits in Arial can
-  // be twice as wide here. Rather than hard-coding sizes per string, text that
-  // has to sit inside a box is measured and stepped down until it fits.
-
-  /** Sets ctx.font to the largest size from `build(px)` that fits maxWidth. */
-  function fitFont(text, maxWidth, build, startPx, minPx = 5) {
-    let px = startPx;
-    ctx.font = build(px);
-    while (px > minPx && ctx.measureText(text).width > maxWidth) {
-      px -= 1;
-      ctx.font = build(px);
-    }
-    return px;
-  }
-
-  /** Greedy word wrap. Returns at most `maxLines` lines, last one ellipsised. */
-  function wrapLines(text, maxWidth, maxLines = 2) {
-    const words = String(text || '').split(/\s+/).filter(Boolean);
-    const lines = [];
-    let line = '';
-    for (const word of words) {
-      const candidate = line ? line + ' ' + word : word;
-      if (ctx.measureText(candidate).width <= maxWidth || !line) {
-        line = candidate;
-      } else {
-        lines.push(line);
-        line = word;
-        if (lines.length === maxLines) break;
-      }
-    }
-    if (lines.length < maxLines && line) lines.push(line);
-    if (lines.length === maxLines && line && lines[maxLines - 1] !== line) {
-      let tail = lines[maxLines - 1];
-      while (tail.length > 1 && ctx.measureText(tail + '...').width > maxWidth) {
-        tail = tail.slice(0, -1);
-      }
-      lines[maxLines - 1] = tail + '...';
-    }
-    return lines;
-  }
 
   function drawHitTint(x, y, w, h, hitFrac) {
     if (hitFrac <= 0) return;
@@ -606,7 +582,7 @@ export function createRenderer(ctx, W, H) {
     }
     const { x, y, w, h } = inv;
     const cx = x + w / 2, cy = y + h / 2;
-    const frame = frogFrame(inv, elapsed, frogMotionPreference?.matches);
+    const frame = frogFrame(inv, elapsed, spriteMotionPreference?.matches);
     const source = frogSourceRect(entry.spec, frame);
     const scale = Math.min(48 / source[2], Math.max(34, h * 1.42) / source[3]);
     const visualW = source[2] * scale, visualH = source[3] * scale;
@@ -646,6 +622,7 @@ export function createRenderer(ctx, W, H) {
   function drawInvader(inv, elapsed) {
     const hf      = clamp(inv.hitTimer / 0.12, 0, 1);
     const sf      = inv.maxShieldHp > 0 ? inv.shieldHp / inv.maxShieldHp : 0;
+    if (inv.shieldHitTimer > 0) drawWeaponEffect(ctx,5,elapsed,inv.x-6,inv.y-6,inv.w+12,inv.h+12);
     const hpRatio = clamp(inv.hp / inv.maxHp, 0, 1);
     drawFrogEnemy(inv, hf, hpRatio, elapsed || 0);
     drawHitTint(inv.x, inv.y, inv.w, inv.h, hf);
@@ -676,7 +653,29 @@ export function createRenderer(ctx, W, H) {
 
   // ── Boss ──────────────────────────────────────────────────────────────────────
 
-  function drawBoss(b, phase) {
+  function drawBossSprite(b, elapsed) {
+    const entry = bossSprites.get(b.archetypeId);
+    if (!entry || entry.status !== 'ready') return false;
+    const frame = bossSpriteFrame(elapsed, spriteMotionPreference?.matches);
+    const source = bossSpriteSourceRect(entry.spec, frame);
+    // Fit the artwork inside the existing collision body without stretching it.
+    const scale = Math.min(b.w / source[2], b.h / source[3]);
+    const w = source[2] * scale, h = source[3] * scale;
+    const target = [b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h];
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (b.flashTimer > 0) ctx.filter = 'brightness(1.35)';
+    ctx.drawImage(entry.image, ...source, ...target);
+    if (b.hitTimer > 0) {
+      ctx.globalAlpha *= 0.8 * clamp(b.hitTimer / 0.12, 0, 1);
+      ctx.filter = 'brightness(0) invert(1)';
+      ctx.drawImage(entry.image, ...source, ...target);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  function drawBoss(b, phase, elapsed) {
     const isShooting = b.flashTimer > 0;
     const isHit      = b.hitTimer > 0;
     const cx         = b.x + b.w / 2;
@@ -690,59 +689,62 @@ export function createRenderer(ctx, W, H) {
     const baseColor   = archetype ? archetype.color : phaseColors[(phase || 1) - 1];
     const bodyColor   = isHit ? '#ffd3d3' : isShooting ? '#ff2f2f' : baseColor;
 
-    ctx.save();
-    ctx.shadowBlur  = phase === 3 ? 28 : 18;
-    ctx.shadowColor = baseColor;
-    ctx.fillStyle   = bodyColor;
-
-    // theWall: heavier rectangular shape
-    if (b.archetypeId === 'theWall') {
-      ctx.beginPath();
-      ctx.rect(b.x, b.y, b.w, b.h);
-      ctx.fill();
-      ctx.fillStyle = isHit ? '#ffd3d3' : '#555';
-      ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
-    } else if (b.archetypeId === 'theGlitchCore') {
-      // Glitch: jittery polygon
-      ctx.beginPath();
-      const jitter = () => (Math.random() - 0.5) * 6;
-      ctx.moveTo(cx + jitter(),         b.y + jitter());
-      ctx.lineTo(b.x + b.w + jitter(),  b.y + b.h / 2 + jitter());
-      ctx.lineTo(cx + jitter(),         b.y + b.h + jitter());
-      ctx.lineTo(b.x + jitter(),        b.y + b.h / 2 + jitter());
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      // Default hexagonal body
-      ctx.beginPath();
-      ctx.moveTo(cx - b.w / 2 + cut, b.y);
-      ctx.lineTo(cx + b.w / 2 - cut, b.y);
-      ctx.lineTo(cx + b.w / 2,       b.y + cut);
-      ctx.lineTo(cx + b.w / 2,       b.y + b.h - cut);
-      ctx.lineTo(cx + b.w / 2 - cut, b.y + b.h);
-      ctx.lineTo(cx - b.w / 2 + cut, b.y + b.h);
-      ctx.lineTo(cx - b.w / 2,       b.y + b.h - cut);
-      ctx.lineTo(cx - b.w / 2,       b.y + cut);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-
-    // Eyes
-    ctx.fillStyle  = '#fff';
-    ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle  = archetype ? archetype.color : '#ff0000';
-    ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    drawHitTint(b.x, b.y, b.w, b.h, isHit ? 1 : 0);
-    if (isShooting) {
+    // Preserve the existing procedural boss if its sheet is unavailable.
+    if (!drawBossSprite(b, elapsed)) {
       ctx.save();
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = '#ff2f2f';
-      ctx.fillRect(b.x, b.y - 3, b.w, b.h + 6);
+      ctx.shadowBlur  = phase === 3 ? 28 : 18;
+      ctx.shadowColor = baseColor;
+      ctx.fillStyle   = bodyColor;
+
+      // theWall: heavier rectangular shape
+      if (b.archetypeId === 'theWall') {
+        ctx.beginPath();
+        ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.fill();
+        ctx.fillStyle = isHit ? '#ffd3d3' : '#555';
+        ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
+      } else if (b.archetypeId === 'theGlitchCore') {
+        // Glitch: jittery polygon
+        ctx.beginPath();
+        const jitter = () => (Math.random() - 0.5) * 6;
+        ctx.moveTo(cx + jitter(),         b.y + jitter());
+        ctx.lineTo(b.x + b.w + jitter(),  b.y + b.h / 2 + jitter());
+        ctx.lineTo(cx + jitter(),         b.y + b.h + jitter());
+        ctx.lineTo(b.x + jitter(),        b.y + b.h / 2 + jitter());
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Default hexagonal body
+        ctx.beginPath();
+        ctx.moveTo(cx - b.w / 2 + cut, b.y);
+        ctx.lineTo(cx + b.w / 2 - cut, b.y);
+        ctx.lineTo(cx + b.w / 2,       b.y + cut);
+        ctx.lineTo(cx + b.w / 2,       b.y + b.h - cut);
+        ctx.lineTo(cx + b.w / 2 - cut, b.y + b.h);
+        ctx.lineTo(cx - b.w / 2 + cut, b.y + b.h);
+        ctx.lineTo(cx - b.w / 2,       b.y + b.h - cut);
+        ctx.lineTo(cx - b.w / 2,       b.y + cut);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      // Eyes
+      ctx.fillStyle  = '#fff';
+      ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle  = archetype ? archetype.color : '#ff0000';
+      ctx.beginPath(); ctx.arc(cx - 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 16, b.y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
+      drawHitTint(b.x, b.y, b.w, b.h, isHit ? 1 : 0);
+      if (isShooting) {
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#ff2f2f';
+        ctx.fillRect(b.x, b.y - 3, b.w, b.h + 6);
+        ctx.restore();
+      }
     }
 
     // HP bar
@@ -851,6 +853,7 @@ export function createRenderer(ctx, W, H) {
   function drawEffects(particles, scoreTexts, hitFlashes) {
     for (const f of hitFlashes) {
       const a = f.life / f.maxLife;
+      if (drawWeaponEffect(ctx,4,Math.min(5,Math.floor((1-a)*6))/8,f.x-f.r,f.y-f.r,f.r*2,f.r*2)) continue;
       ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.35) + ')';
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r * (1 + (1 - a) * 0.8), 0, Math.PI * 2);
@@ -869,15 +872,26 @@ export function createRenderer(ctx, W, H) {
       const a = clamp(s.life / s.maxLife, 0, 1);
       ctx.globalAlpha = a;
       ctx.fillStyle   = s.color;
-      ctx.fillText(s.text, s.x, s.y);
+      const boxWidth = Math.min(W-16, Math.max(68,ctx.measureText(s.text).width+24));
+      popupUI.message(ctx,'score',s.text,{x:clamp(s.x,boxWidth/2+4,W-boxWidth/2-4),
+        y:clamp(s.y-14,0,H-40),maxWidth:boxWidth,width:boxWidth,size:10,scale:0.06,color:s.color});
       ctx.globalAlpha = 1;
     }
   }
 
   // ── Powerup items ──────────────────────────────────────────────────────────────
 
-  function drawPowerupItems(powerupItems) {
+  function drawPowerupItems(powerupItems, elapsed) {
+    const sprite = powerupItems.length ? bonusSprites.get() : null;
     for (const p of powerupItems) {
+      const source = bonusSourceRect(p.type,elapsed,spriteMotionPreference?.matches);
+      if (sprite?.status === 'ready' && source) {
+        ctx.save(); ctx.shadowBlur=0; ctx.imageSmoothingEnabled=false;
+        // 24px artwork around the unchanged 20px-diameter pickup hitbox.
+        ctx.drawImage(sprite.image,...source,p.x-12,p.y-12,24,24);
+        ctx.restore();
+        continue;
+      }
       const col = POWERUP_COLORS[p.type] || '#fff';
       ctx.save();
       ctx.fillStyle    = col;
@@ -902,26 +916,24 @@ export function createRenderer(ctx, W, H) {
   function drawActivePowerupOverlay(activePowerups) {
     if (activePowerups.size === 0) return;
     let px     = 12;
-    const py   = H - 26;
+    const py   = H - 60;
+    const sprite = bonusSprites.get();
     for (const [type, data] of activePowerups) {
       const col = POWERUP_COLORS[type] || '#fff';
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle   = col;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, py, 30, 14, 4);
-      else ctx.rect(px, py, 30, 14);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle   = '#111';
-      ctx.font        = monoFont(8, 'bold');
-      ctx.textAlign   = 'left';
-      ctx.fillText(POWERUP_ICONS[type] || type, px + 3, py + 10);
+      const source = bonusSourceRect(type, 0, true);
+      if (sprite.status === 'ready' && source) {
+        ctx.save();ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(sprite.image,...source,px+3,py,24,24);ctx.restore();
+      } else {
+        ctx.fillStyle=col;ctx.font=monoFont(8,'bold');ctx.textAlign='left';
+        ctx.fillText(POWERUP_ICONS[type] || type,px+3,py+16);
+      }
       if (data.timer !== Infinity) {
         const ratio = clamp(data.timer / POWERUP_DURATION, 0, 1);
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(px, py + 11, 30, 3);
+        ctx.fillRect(px, py + 26, 30, 3);
         ctx.fillStyle = col;
-        ctx.fillRect(px, py + 11, 30 * ratio, 3);
+        ctx.fillRect(px, py + 26, 30 * ratio, 3);
       }
       px += 34;
     }
@@ -931,40 +943,25 @@ export function createRenderer(ctx, W, H) {
 
   function drawComboOverlay(streak, streakTimer) {
     if (streak < 3) return;
-    const alpha = Math.min(1, streakTimer / 1.8);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle   = '#f7c948';
-    ctx.shadowBlur  = 8;
-    ctx.shadowColor = '#f7c948';
-    ctx.font        = displayFont(14);
-    ctx.textAlign   = 'right';
-    ctx.fillText('COMBO \xd7' + streak, W - 10, 22);
-    ctx.shadowBlur  = 0;
-    ctx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = Math.min(1, streakTimer / 1.8);
+    popupUI.message(ctx, 'combo', 'COMBO x' + streak, {
+      x: W * 0.82, y: 2, maxWidth: W * 0.34, size: 10, scale: 0.12, color: '#ffe17c',
+    });
+    ctx.restore();
   }
 
   // ── Wave intro ────────────────────────────────────────────────────────────────
 
   function drawWaveIntro(waveIntroTimer, wave, waveDuration) {
     if (waveIntroTimer <= 0) return;
-    const fade  = Math.min(1, waveIntroTimer / 0.4, (waveDuration - waveIntroTimer) / 0.4 + 0.1);
+    const fade = Math.min(1, waveIntroTimer / 0.4, (waveDuration-waveIntroTimer)/0.4+0.1);
     const isBoss = wave % WAVE_BOSS === 0;
-    const label  = isBoss ? 'BOSS WAVE ' + wave : 'WAVE ' + wave;
-    const color  = isBoss ? '#ff4444' : '#3fb950';
-    ctx.globalAlpha = clamp(fade, 0, 1);
-    ctx.font        = displayFont(36);
-    ctx.textAlign   = 'center';
-    ctx.fillStyle   = color;
-    ctx.shadowBlur  = 20;
-    ctx.shadowColor = color;
-    ctx.fillText(label, W / 2, H / 2 - 10);
-    ctx.shadowBlur  = 0;
-    if (isBoss) {
-      ctx.fillStyle = '#ff8888';
-      ctx.font      = displayFont(18);
-      ctx.fillText('Incoming threat!', W / 2, H / 2 + 22);
-    }
-    ctx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = clamp(fade,0,1);
+    popupUI.message(ctx, isBoss ? 'boss' : 'wave',
+      (isBoss ? 'BOSS WAVE ' : 'WAVE ') + wave + (isBoss ? '\nIncoming threat!' : ''),
+      { x: W/2, y: H*0.34, maxWidth: W-24, width: W*0.86, size: 20,
+        color: isBoss ? '#ffb4b4' : '#a6ffad' });
+    ctx.restore();
   }
 
   // ── Drone companion ───────────────────────────────────────────────────────────
@@ -972,6 +969,7 @@ export function createRenderer(ctx, W, H) {
   function drawDrone(player, droneAngle) {
     const cx = player.x + player.w / 2 + Math.cos(droneAngle) * 44;
     const cy = player.y + player.h / 2 + Math.sin(droneAngle) * 28;
+    if (drawWeaponEffect(ctx,1,droneAngle,cx-12,cy-12,24,24)) return;
     ctx.save();
     ctx.shadowBlur  = 10;
     ctx.shadowColor = '#f7c948';
@@ -1000,144 +998,39 @@ export function createRenderer(ctx, W, H) {
   }
 
   function drawUpgradeScreen(choices, upgrades, selectedChoice = 0) {
-    const time = performance.now() * 0.001;
-    const count = Math.max(1, choices.length || 3);
-    const margin = Math.max(14, Math.min(46, W * 0.085));
-    const panelX = margin;
-    const panelY = Math.max(24, Math.min(38, H * 0.06));
-    const panelW = Math.max(0, W - panelX * 2);
-    const cardGap = Math.max(8, Math.min(14, W * 0.022));
-    const availableCardsW = Math.max(0, W - margin * 2 - cardGap * (count - 1));
-    const cardW = Math.max(92, Math.min(150, availableCardsW / count));
-    const cardH = Math.max(172, Math.min(238, H - 222));
-    const totalW = count * cardW + (count - 1) * cardGap;
-    const startX = (W - totalW) / 2;
-    const cardY = Math.max(panelY + 120, Math.min(158, H - cardH - 74));
-    const footerY = Math.min(H - 22, cardY + cardH + 34);
-
-    ctx.save();
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    const backdrop = ctx.createLinearGradient(0, 0, 0, H);
-    backdrop.addColorStop(0, 'rgba(3, 5, 15, 0.96)');
-    backdrop.addColorStop(0.5, 'rgba(6, 10, 28, 0.92)');
-    backdrop.addColorStop(1, 'rgba(3, 5, 15, 0.96)');
-    ctx.fillStyle = backdrop;
-    ctx.fillRect(0, 0, W, H);
-
-    // A flat scanline wash replaces the four drifting radial glows that used
-    // to sit here. Static, cheap, and it keeps the cards readable.
-    ctx.globalAlpha = 0.05;
-    ctx.fillStyle = '#39ff14';
-    for (let sy = 0; sy < H; sy += 4) ctx.fillRect(0, sy, W, 1);
-    ctx.globalAlpha = 1;
-
-    const panelH = 100;
-    const headerGrad = ctx.createLinearGradient(panelX, panelY, panelX, panelY + panelH);
-    headerGrad.addColorStop(0, 'rgba(57,255,20,0.12)');
-    headerGrad.addColorStop(1, 'rgba(5,7,15,0.9)');
-    ctx.fillStyle = headerGrad;
-    ctx.fillRect(panelX, panelY, panelW, panelH);
-    ctx.fillStyle = '#39ff14';
-    ctx.fillRect(panelX, panelY, panelW, 3);
-    ctx.strokeStyle = 'rgba(57,255,20,0.85)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9cff9f';
-    ctx.font = monoFont(11, 'bold');
-    ctx.fillText('PERK DROP UNLOCKED', W / 2, panelY + 22);
-    ctx.fillStyle = '#4dff78';
-    ctx.font = displayFont(30);
-    ctx.fillText('WAVE COMPLETE', W / 2, panelY + 58);
-    ctx.fillStyle = '#f7a600';
-    ctx.font = displayFont(14);
-    ctx.fillText('MOVE TO CHOOSE  -  FIRE TO LOCK IN  -  OR 1 / 2 / 3', W / 2, panelY + 82);
-
-    for (let i = 0; i < choices.length; i++) {
-      const def = choices[i];
-      const x = startX + i * (cardW + cardGap);
-      const col = UPGRADE_COLORS[def.id] || '#888';
-      const curLevel = upgrades[def.id] || 0;
-      const maxLevel = def.maxLevel;
-      const atMax = curLevel >= maxLevel;
-      const rarity = String(def.rarity || 'common').toUpperCase();
-      const accent = atMax ? '#6e7681' : (RARITY_COLORS[def.rarity || 'common'] || col);
-      const selected = i === selectedChoice;
-      const inner = cardW - 18;
-
-      // Chunky pixel card: hard offset shadow, 2px square-ish border, flat
-      // fill. No soft glow — the selected card is marked by a lifted position
-      // and a solid accent bar instead.
-      const lift = selected ? 3 : 0;
-      const top = cardY - lift;
-
-      ctx.save();
-      // Drop shadow as a solid block, the way a sprite would cast one.
-      ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.fillRect(x + 4, top + 5, cardW, cardH);
-
-      const cardGrad = ctx.createLinearGradient(x, top, x, top + cardH);
-      cardGrad.addColorStop(0, atMax ? '#0e1119' : '#121a2c');
-      cardGrad.addColorStop(1, '#070b14');
-      ctx.fillStyle = cardGrad;
-      ctx.fillRect(x, top, cardW, cardH);
-
-      // Accent header band carries the rarity colour.
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = atMax ? 0.35 : 1;
-      ctx.fillRect(x, top, cardW, 4);
-      ctx.globalAlpha = 1;
-
-      ctx.strokeStyle = selected ? '#ffffff' : accent;
-      ctx.lineWidth = selected ? 3 : 2;
-      ctx.strokeRect(x + ctx.lineWidth / 2, top + ctx.lineWidth / 2, cardW - ctx.lineWidth, cardH - ctx.lineWidth);
-      ctx.restore();
-
-      ctx.textAlign = 'center';
-
-      // Rarity + slot number
-      ctx.fillStyle = accent;
-      ctx.font = monoFont(9, 'bold');
-      ctx.fillText(atMax ? 'MAXED' : rarity, x + cardW / 2, top + 24);
-      ctx.fillStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.3)';
-      ctx.font = displayFont(18);
-      ctx.fillText(String(i + 1), x + cardW - 18, top + 30);
-
-      // Icon — emoji, so it needs a colour-emoji stack, not the pixel face.
-      ctx.fillStyle = atMax ? '#777' : '#fff';
-      ctx.font = `30px ${FONT_EMOJI}`;
-      ctx.fillText(def.icon, x + cardW / 2, top + 84);
-
-      // Label, stepped down until it fits the card.
-      ctx.fillStyle = atMax ? '#777' : '#f4f7ff';
-      fitFont(def.label, inner, displayFont, 17, 7);
-      ctx.fillText(def.label, x + cardW / 2, top + 120);
-
-      // Description, wrapped to two lines, deliberately quieter than the label.
-      ctx.fillStyle = atMax ? '#555' : '#8d97a8';
-      ctx.font = monoFont(10);
-      wrapLines(atMax ? 'MAXED OUT' : def.desc, inner, 2).forEach((line, n) => {
-        ctx.fillText(line, x + cardW / 2, top + 142 + n * 12);
-      });
-
-      // Level pips
-      const pipTotal = cardW - 32;
-      const pipW = Math.max(6, pipTotal / maxLevel - 3);
-      for (let lv = 0; lv < maxLevel; lv++) {
-        ctx.fillStyle = lv < curLevel ? col : 'rgba(255,255,255,0.09)';
-        ctx.fillRect(x + 16 + lv * (pipTotal / maxLevel), top + cardH - 50, pipW, 8);
+    ctx.save(); ctx.fillStyle = 'rgba(3,5,15,0.97)'; ctx.fillRect(0,0,W,H);
+    const header = popupUI.panel(ctx,'upgrade',{x:12,y:12,w:W-24,h:118});
+    popupUI.text(ctx,'PERK DROP UNLOCKED\nWAVE COMPLETE\nMOVE TO CHOOSE - FIRE OR 1 / 2 / 3',header,{size:14});
+    const gap = 10, count = Math.max(1,choices.length);
+    const cardW = (W-32-gap*(count-1))/count;
+    const cardH = Math.min(330,H-202), cardY = 146;
+    choices.forEach((def,i) => {
+      const x = 16+i*(cardW+gap), top = cardY-(i===selectedChoice?3:0);
+      const level = upgrades[def.id] || 0, atMax = level >= def.maxLevel;
+      const accent = RARITY_COLORS[def.rarity || 'common'] || '#fff';
+      const box = {x,y:top,w:cardW,h:cardH};
+      const area = popupUI.panel(ctx,'upgradeCard',box,0.20);
+      // Selection and rarity stay explicit, independent of decorative artwork.
+      ctx.strokeStyle = i===selectedChoice ? '#ffffff' : accent;
+      ctx.lineWidth = i===selectedChoice ? 3 : 1;
+      ctx.strokeRect(x+2,top+2,cardW-4,cardH-4);
+      let y = area.y;
+      popupUI.text(ctx,(i+1)+' / '+(atMax?'MAXED':def.rarity.toUpperCase()),
+        {x:area.x,y,w:area.w,h:32},{size:10,color:accent}); y+=34;
+      ctx.font = `26px ${FONT_EMOJI}`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#fff'; ctx.fillText(def.icon,area.x+area.w/2,y+18); y+=42;
+      popupUI.text(ctx,def.label,{x:area.x,y,w:area.w,h:48},{size:14,minSize:11}); y+=50;
+      popupUI.text(ctx,atMax?'MAXED OUT':def.desc,{x:area.x,y,w:area.w,h:76},{size:12,minSize:10,color:'#cbd4e4'});
+      const pipY = area.y+area.h-38, pipStep=area.w/def.maxLevel;
+      for(let lv=0;lv<def.maxLevel;lv++) {
+        ctx.fillStyle=lv<level?accent:'#293449';
+        ctx.fillRect(area.x+lv*pipStep,pipY,Math.max(2,pipStep-3),6);
       }
-
-      ctx.fillStyle = atMax ? '#777' : '#f7a600';
-      ctx.font = monoFont(11, 'bold');
-      ctx.fillText(atMax ? 'MAX' : 'LV ' + curLevel + ' > ' + (curLevel + 1), x + cardW / 2, top + cardH - 22);
-    }
-
-    ctx.fillStyle = 'rgba(255,255,255,0.46)';
-    ctx.font = monoFont(11, 'bold');
-    ctx.fillText('MOVE TO CHOOSE  -  FIRE CONFIRMS  -  NEXT WAVE STARTS AT ONCE', W / 2, footerY);
+      popupUI.text(ctx,atMax?'MAX':'LV '+level+' > '+(level+1),
+        {x:area.x,y:area.y+area.h-24,w:area.w,h:22},{size:11,color:'#ffe17c'});
+    });
+    popupUI.text(ctx,'MOVE TO CHOOSE - FIRE CONFIRMS\nNEXT WAVE STARTS AT ONCE',
+      {x:16,y:H-48,w:W-32,h:38},{size:11,color:'#cbd4e4'});
     ctx.restore();
   }
 
@@ -1145,36 +1038,21 @@ export function createRenderer(ctx, W, H) {
 
   function drawWarningBanner(banner) {
     if (!banner || banner.timer <= 0) return;
-    const alpha = Math.min(1, banner.timer / 0.5, banner.timer);
-    ctx.save();
-    ctx.globalAlpha = clamp(alpha, 0, 1);
-    ctx.fillStyle   = banner.color || '#ff4444';
-    ctx.shadowBlur  = 16;
-    ctx.shadowColor = banner.color || '#ff4444';
-    ctx.font        = displayFont(20);
-    ctx.textAlign   = 'center';
-    if (banner.factionIcon) window.MOONBOYS_FACTION.drawBannerText(ctx, banner.text, W / 2, 36, banner.factionIcon, 20);
-    else ctx.fillText(banner.text, W / 2, 36);
-    ctx.shadowBlur  = 0;
-    ctx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = clamp(Math.min(1,banner.timer/0.5,banner.timer),0,1);
+    const isBoss = Object.values(BOSS_ARCHETYPE_DEFS).some(b => b.warningText === banner.text);
+    popupUI.message(ctx, isBoss ? 'boss' : 'warning', banner.text, {
+      x: W/2, y: 64, maxWidth: W-24, size: 12, color: '#ffffff',
+      icon: banner.factionIcon || null,
+    });
     ctx.restore();
   }
 
   function drawEventBanner(banner) {
     if (!banner || banner.timer <= 0) return;
-    const alpha = Math.min(1, banner.timer / 0.3, banner.timer);
-    ctx.save();
-    ctx.globalAlpha = clamp(alpha, 0, 1) * 0.92;
-    ctx.fillStyle   = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(0, H / 2 - 22, W, 44);
-    ctx.fillStyle   = banner.color || '#f7c948';
-    ctx.shadowBlur  = 12;
-    ctx.shadowColor = banner.color || '#f7c948';
-    ctx.font        = displayFont(16);
-    ctx.textAlign   = 'center';
-    ctx.fillText(banner.text, W / 2, H / 2 + 6);
-    ctx.shadowBlur  = 0;
-    ctx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = clamp(Math.min(1,banner.timer/0.3,banner.timer),0,1);
+    popupUI.message(ctx, 'event', banner.text, {
+      x: W/2, y: H*0.55, maxWidth: W-24, size: 14, color: '#ffe4ff',
+    });
     ctx.restore();
   }
 
@@ -1190,9 +1068,10 @@ export function createRenderer(ctx, W, H) {
 
   // ── Asteroids ──────────────────────────────────────────────────────────────────
 
-  function drawAsteroids(asteroids) {
+  function drawAsteroids(asteroids, elapsed) {
     if (!asteroids || !asteroids.length) return;
-    for (const a of asteroids) {
+    for (const [index,a] of asteroids.entries()) {
+      if (drawHazard(ctx,2+index%2,elapsed,a.x-a.r,a.y-a.r,a.r*2,a.r*2)) continue;
       ctx.save();
       ctx.fillStyle   = '#555566';
       ctx.shadowBlur  = 4;
@@ -1218,6 +1097,10 @@ export function createRenderer(ctx, W, H) {
 
   function drawLaserWarning(laserWarning) {
     if (!laserWarning) return;
+    if (!laserWarning.fired) {
+      drawWeaponEffect(ctx,2,laserWarning.chargeTimer,laserWarning.x-18,H-62,36,36);
+      for (let y=0;y<H;y+=80) drawWeaponEffect(ctx,3,laserWarning.chargeTimer,laserWarning.x-3,y,6,Math.min(80,H-y));
+    }
     const alpha = laserWarning.fired ? 0 : Math.min(1, laserWarning.chargeTimer * 0.8);
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
@@ -1238,9 +1121,10 @@ export function createRenderer(ctx, W, H) {
 
   // ── Mini enemies ───────────────────────────────────────────────────────────────
 
-  function drawMiniEnemies(miniEnemies) {
+  function drawMiniEnemies(miniEnemies, elapsed) {
     if (!miniEnemies || !miniEnemies.length) return;
-    for (const m of miniEnemies) {
+    for (const [index,m] of miniEnemies.entries()) {
+      if (drawHazard(ctx,4+index%2,elapsed,m.x,m.y,m.w,m.h)) continue;
       ctx.save();
       ctx.fillStyle   = m.hitTimer > 0 ? '#ffd0a0' : '#ff8c00';
       ctx.shadowBlur  = 10;
@@ -1267,134 +1151,47 @@ export function createRenderer(ctx, W, H) {
 
   function drawEmpOverlay(empActive, empTimer) {
     if (!empActive) return;
-    const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.008);
-    ctx.save();
-    ctx.globalAlpha = 0.12 * pulse;
-    ctx.fillStyle   = '#2ec5ff';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle   = '#2ec5ff';
-    ctx.font        = monoFont(11, 'bold');
-    ctx.textAlign   = 'center';
-    ctx.fillText('EMP ACTIVE ' + (empTimer || 0).toFixed(1) + 's', W / 2, H - 44);
-    ctx.restore();
+    popupUI.message(ctx, 'emp', 'EMP ACTIVE ' + (empTimer || 0).toFixed(1) + 's',
+      {x: W/2, y: H-166, maxWidth: W-24, size: 11, scale: 0.16, color: '#b5f7ff'});
   }
 
   // ── Panic mode indicator ──────────────────────────────────────────────────────
 
   function drawPanicMode(panicMode, panicTimer, elapsed) {
     if (!panicMode) return;
-    const pulse = 0.6 + 0.4 * Math.sin((elapsed || 0) * 8);
-    ctx.save();
-    ctx.globalAlpha = pulse * 0.18;
-    ctx.fillStyle   = '#ff4444';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle   = '#ff4444';
-    ctx.shadowBlur  = 10;
-    ctx.shadowColor = '#ff4444';
-    ctx.font        = displayFont(14);
-    ctx.textAlign   = 'center';
-    ctx.fillText('!! PANIC MODE ' + (panicTimer || 0).toFixed(1) + 's !!', W / 2, H - 56);
-    ctx.shadowBlur  = 0;
-    ctx.restore();
+    popupUI.message(ctx, 'panic', 'PANIC MODE ' + (panicTimer || 0).toFixed(1) + 's',
+      {x: W/2, y: H-110, maxWidth: W-24, size: 11, scale: 0.16, color: '#ffffff'});
   }
 
   // ── Active modifier pill ──────────────────────────────────────────────────────
 
   function drawActiveModifier(activeModifier) {
     if (!activeModifier) return;
-    const col = activeModifier.color || '#f7c948';
-    ctx.save();
-    ctx.fillStyle   = 'rgba(0,0,0,0.6)';
-    ctx.globalAlpha = 0.88;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(W / 2 - 62, 2, 124, 18, 5);
-    else ctx.rect(W / 2 - 62, 2, 124, 18);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle   = col;
-    ctx.shadowBlur  = 6;
-    ctx.shadowColor = col;
-    ctx.font        = monoFont(10, 'bold');
-    ctx.textAlign   = 'center';
-    ctx.fillText('* ' + activeModifier.label, W / 2, 14);
-    ctx.shadowBlur  = 0;
-    ctx.restore();
+    popupUI.message(ctx, 'modifier', activeModifier.label,
+      {x: W*0.30, y: 2, maxWidth: W*0.56, size: 10, scale: 0.12, color: '#f4dbff'});
   }
 
   // ── Risk/reward screen ────────────────────────────────────────────────────────
 
   function drawRiskRewardScreen(choices, selectedChoice = 0) {
-    ctx.fillStyle = 'rgba(40, 5, 5, 0.94)';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.shadowBlur  = 14;
-    ctx.shadowColor = '#ff4444';
-    ctx.fillStyle   = '#ff4444';
-    ctx.font        = displayFont(22);
-    ctx.textAlign   = 'center';
-    ctx.fillText('CHOOSE YOUR FATE', W / 2, 70);
-    ctx.shadowBlur  = 0;
-    ctx.fillStyle   = '#f7c948';
-    ctx.font        = displayFont(13);
-    ctx.fillText('MOVE TO CHOOSE  -  FIRE CONFIRMS  -  OR 1 / 2', W / 2, 95);
+    ctx.save(); ctx.fillStyle='rgba(20,4,12,0.97)'; ctx.fillRect(0,0,W,H);
+    const header=popupUI.panel(ctx,'risk',{x:12,y:12,w:W-24,h:122});
+    popupUI.text(ctx,'CHOOSE YOUR FATE\nMOVE TO CHOOSE - FIRE OR 1 / 2',header,{size:15});
+    const gap=14, count=Math.max(1,choices.length), cardW=(W-40-gap*(count-1))/count;
+    choices.forEach((def,i)=>{
+      const x=20+i*(cardW+gap), top=153-(i===selectedChoice?3:0);
+      const box={x,y:top,w:cardW,h:Math.min(280,H-210)};
+      const area=popupUI.panel(ctx,'riskCard',box,0.24);
+      const col={high:'#ff849e',medium:'#ffd173',none:'#a1ffb6'}[def.risk] || '#fff';
+      ctx.strokeStyle=i===selectedChoice?'#ffffff':col; ctx.lineWidth=i===selectedChoice?3:1;
+      ctx.strokeRect(x+2,top+2,cardW-4,box.h-4);
+      popupUI.text(ctx,String(i+1),{x:area.x,y:area.y,w:area.w,h:20},{size:12});
+      popupUI.text(ctx,def.label,{x:area.x,y:area.y+24,w:area.w,h:48},{size:16,minSize:12});
+      popupUI.text(ctx,def.desc,{x:area.x,y:area.y+76,w:area.w,h:90},{size:13,minSize:11,color:'#d2dbe9'});
+      popupUI.text(ctx,'RISK: '+(def.risk || '?').toUpperCase(),
+        {x:area.x,y:area.y+area.h-24,w:area.w,h:24},{size:12,color:col});
+    });
     ctx.restore();
-
-    const cardW  = 150;
-    const cardH  = 140;
-    const gap    = 20;
-    const totalW = 2 * cardW + gap;
-    const startX = (W - totalW) / 2;
-    const cardY  = 118;
-
-    const riskColors = { high: '#ff2d78', medium: '#f7a600', none: '#39ff14' };
-    for (let i = 0; i < choices.length; i++) {
-      const def  = choices[i];
-      const cx   = startX + i * (cardW + gap);
-      const col  = riskColors[def.risk] || '#888';
-      const selected = i === selectedChoice;
-      const lift = selected ? 3 : 0;
-      const top  = cardY - lift;
-      const inner = cardW - 18;
-
-      // Same chunky card language as the upgrade screen: solid block shadow,
-      // flat fill, square border, accent band. No blur.
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.fillRect(cx + 4, top + 5, cardW, cardH);
-      const grad = ctx.createLinearGradient(cx, top, cx, top + cardH);
-      grad.addColorStop(0, '#1a0d14');
-      grad.addColorStop(1, '#09060a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(cx, top, cardW, cardH);
-      ctx.fillStyle = col;
-      ctx.fillRect(cx, top, cardW, 4);
-      ctx.strokeStyle = selected ? '#ffffff' : col;
-      ctx.lineWidth = selected ? 3 : 2;
-      ctx.strokeRect(cx + ctx.lineWidth / 2, top + ctx.lineWidth / 2, cardW - ctx.lineWidth, cardH - ctx.lineWidth);
-      ctx.restore();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.3)';
-      ctx.font      = displayFont(16);
-      ctx.fillText(String(i + 1), cx + cardW - 18, top + 28);
-
-      ctx.fillStyle = '#ffffff';
-      fitFont(def.label, inner, displayFont, 17, 7);
-      ctx.fillText(def.label, cx + cardW / 2, top + 46);
-
-      ctx.fillStyle = '#8b949e';
-      ctx.font      = monoFont(10);
-      wrapLines(def.desc, inner, 3).forEach((line, n) => {
-        ctx.fillText(line, cx + cardW / 2, top + 70 + n * 12);
-      });
-
-      ctx.fillStyle = col;
-      ctx.font      = monoFont(9, 'bold');
-      ctx.fillText('RISK: ' + (def.risk || '?').toUpperCase(), cx + cardW / 2, top + cardH - 12);
-    }
   }
 
   // ── Screen flash ──────────────────────────────────────────────────────────────
@@ -1446,116 +1243,41 @@ export function createRenderer(ctx, W, H) {
   }
 
   /** Stack of brief milestone unlock toasts in the top-centre area. */
-  function drawMilestoneToasts(toasts) {
+  function drawMilestoneToasts(toasts, summaryScreen = false) {
     if (!toasts || !toasts.length) return;
     ctx.save();
-    let ty = 56;
+    let y = summaryScreen ? Math.max(418,H-250) : 145;
     for (const t of toasts) {
-      const alpha = clamp(t.timer / 0.6, 0, 1);
-      ctx.globalAlpha = alpha;
-      ctx.font        = monoFont(11, 'bold');
-      ctx.textAlign   = 'center';
-      const tw = ctx.measureText(t.text).width + 22;
-      ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(W / 2 - tw / 2, ty - 13, tw, 18, 4);
-      else               ctx.rect(W / 2 - tw / 2, ty - 13, tw, 18);
-      ctx.fill();
-      ctx.fillStyle   = '#f7c948';
-      ctx.shadowBlur  = 8;
-      ctx.shadowColor = '#f7c948';
-      ctx.fillText(t.text, W / 2, ty);
-      ctx.shadowBlur  = 0;
-      ty += 22;
+      ctx.globalAlpha=clamp(t.timer/0.6,0,1);
+      const box=popupUI.message(ctx,'milestone',t.text,
+        {x:W/2,y,maxWidth:W-32,size:11,scale:0.04,padding:8,color:'#ffe17c'});
+      y+=box.h+3;
     }
-    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
   /** Full run-summary screen drawn over the game-over state. */
   function drawRunSummary(summary) {
-    // Dark backdrop
-    ctx.fillStyle = 'rgba(5, 8, 20, 0.96)';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-
-    // "GAME OVER" header
-    ctx.textAlign   = 'center';
-    ctx.shadowBlur  = 20;
-    ctx.shadowColor = '#ff4fd1';
-    ctx.fillStyle   = '#ff4fd1';
-    ctx.font        = displayFont(30);
-    ctx.fillText('GAME OVER', W / 2, 46);
-    ctx.shadowBlur  = 0;
-
-    // Rating letter
-    ctx.shadowBlur  = 18;
-    ctx.shadowColor = summary.ratingColor;
-    ctx.fillStyle   = summary.ratingColor;
-    ctx.font        = displayFont(52);
-    ctx.fillText(summary.rating, W / 2, 108);
-    ctx.shadowBlur  = 0;
-
-    // Stats grid (2 columns × 3 rows)
-    const stats = [
-      ['SCORE',      summary.score.toLocaleString()],
-      ['WAVE',       String(summary.wave)],
-      ['BOSSES',     String(summary.bossesDefeated)],
-      ['UPGRADES',   String(summary.upgradeCount)],
-      ['MAX CHAOS',  summary.highestIntensity + '%'],
-      ['SURVIVED',   summary.survival + 's'],
-    ];
-    const col1X = W / 2 - 92;
-    const col2X = W / 2 + 8;
-    let gy = 132;
-    for (let idx = 0; idx < stats.length; idx++) {
-      const [label, val] = stats[idx];
-      const sx = idx % 2 === 0 ? col1X : col2X;
-      ctx.fillStyle   = '#8b949e';
-      ctx.font        = monoFont(10);
-      ctx.textAlign   = 'left';
-      ctx.fillText(label, sx, gy);
-      ctx.fillStyle   = '#f7c948';
-      ctx.font        = displayFont(13);
-      ctx.fillText(val, sx, gy + 14);
-      if (idx % 2 === 1) gy += 30;
-    }
-    gy += 26;
-
-    // Divider
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-    ctx.lineWidth   = 1;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.1, gy);
-    ctx.lineTo(W * 0.9, gy);
-    ctx.stroke();
-    gy += 12;
-
-    // Personal bests
-    ctx.textAlign   = 'center';
-    ctx.fillStyle   = '#3fb950';
-    ctx.font        = monoFont(9, 'bold');
-    ctx.fillText('PERSONAL BESTS', W / 2, gy);
-    gy += 13;
-    ctx.fillStyle = '#8b949e';
-    ctx.font      = monoFont(10);
-    ctx.fillText(
-      'Score ' + summary.bestScore.toLocaleString() +
-      '  ·  Wave ' + summary.bestWave +
-      '  ·  ' + summary.bestSurvival + 's',
-      W / 2, gy,
-    );
-    gy += 10;
-    ctx.fillStyle = '#555';
-    ctx.font      = monoFont(9);
-    ctx.fillText('Run #' + summary.totalRuns, W / 2, gy + 6);
-
-    // Restart hint
-    ctx.fillStyle = '#555';
-    ctx.font      = monoFont(11);
-    ctx.fillText('Press Start to play again', W / 2, H - 14);
-
+    ctx.save(); ctx.fillStyle='rgba(5,8,20,0.97)'; ctx.fillRect(0,0,W,H);
+    const header=popupUI.message(ctx,'gameOver','GAME OVER',
+      {x:W/2,y:4,maxWidth:W-24,width:W*0.8,size:22,scale:0.22});
+    const summaryY=header.y+header.h+8;
+    const area=popupUI.panel(ctx,'summary',{x:18,y:summaryY,w:W-36,h:408-summaryY},0.24);
+    popupUI.text(ctx,summary.rating,{x:area.x,y:area.y,w:area.w,h:32},
+      {size:26,color:summary.ratingColor});
+    const stats=[['SCORE',summary.score.toLocaleString()],['WAVE',String(summary.wave)],
+      ['BOSSES',String(summary.bossesDefeated)],['UPGRADES',String(summary.upgradeCount)],
+      ['MAX CHAOS',summary.highestIntensity+'%'],['SURVIVED',summary.survival+'s']];
+    const colW=(area.w-12)/2;
+    stats.forEach(([label,value],i)=> {
+      popupUI.text(ctx,label+'\n'+value,
+        {x:area.x+(i%2)*(colW+12),y:area.y+36+Math.floor(i/2)*42,w:colW,h:40},
+        {size:12,minSize:10,color:'#ffe6a3'});
+    });
+    popupUI.text(ctx,'PERSONAL BESTS\nScore '+summary.bestScore.toLocaleString()+' / Wave '+summary.bestWave+
+      ' / '+summary.bestSurvival+'s\nRun #'+summary.totalRuns,
+      {x:area.x,y:area.y+166,w:area.w,h:area.h-166},{size:11,minSize:10,color:'#cbd4e4'});
+    popupUI.text(ctx,'Press Start to play again',{x:12,y:H-28,w:W-24,h:24},{size:12});
     ctx.restore();
   }
 
@@ -1617,6 +1339,7 @@ export function createRenderer(ctx, W, H) {
    * @param {object} s  full game snapshot (read-only from renderer's perspective)
    */
   function draw(s) {
+    lastDrawState = s;
     // Optional page-level visual/audio layer hook (see meme-visual-hotfix.js).
     // Read-only: it inspects the frame state, never mutates gameplay.
     const frameHook = typeof window !== 'undefined' ? window.__INVADERS_FRAME_HOOK__ : null;
@@ -1638,7 +1361,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = '#3fb950';
       ctx.font      = displayFont(28);
       ctx.textAlign = 'center';
-      ctx.fillText('Press Start', W / 2, H / 2);
+      popupUI.message(ctx,'start','Press Start',{x:W/2,y:H/2-60,maxWidth:W-24,width:W*0.8,size:24});
       ctx.restore();
       return;
     }
@@ -1646,7 +1369,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = '#f7c948';
       ctx.font      = displayFont(32);
       ctx.textAlign = 'center';
-      ctx.fillText('PAUSED', W / 2, H / 2);
+      popupUI.message(ctx,'pause','PAUSED',{x:W/2,y:H/2-60,maxWidth:W-24,width:W*0.8,size:24});
       ctx.restore();
       return;
     }
@@ -1654,18 +1377,10 @@ export function createRenderer(ctx, W, H) {
       drawEffects(s.particles, s.scoreTexts, s.hitFlashes);
       if (s.runSummary) {
         drawRunSummary(s.runSummary);
-        drawMilestoneToasts(s.milestoneToasts || []);
+        drawMilestoneToasts(s.milestoneToasts || [], true);
       } else {
-        ctx.fillStyle = '#ff4fd1';
-        ctx.font      = displayFont(32);
-        ctx.textAlign = 'center';
-        ctx.fillText('GAME OVER', W / 2, H / 2 - 20);
-        ctx.fillStyle = '#f7c948';
-        ctx.font      = displayFont(20);
-        ctx.fillText('Score: ' + s.score, W / 2, H / 2 + 20);
-        ctx.fillStyle = '#8b949e';
-        ctx.font      = displayFont(16);
-        ctx.fillText('Press Start to play again', W / 2, H / 2 + 55);
+        popupUI.message(ctx,'gameOver','GAME OVER\nScore: '+s.score+'\nPress Start to play again',
+          {x:W/2,y:H/2-90,maxWidth:W-24,width:W*0.86,size:18});
       }
       ctx.restore();
       return;
@@ -1675,9 +1390,9 @@ export function createRenderer(ctx, W, H) {
     drawShip(s.player);
     if (s.upgrades && s.upgrades.drone > 0) drawDrone(s.player, s.droneAngle);
     for (const inv of s.invaders) { if (inv.alive) drawInvader(inv, s.elapsed); }
-    if (s.boss) drawBoss(s.boss, s.bossPhase);
-    drawMiniEnemies(s.miniEnemies);
-    drawAsteroids(s.asteroids);
+    if (s.boss) drawBoss(s.boss, s.bossPhase, s.elapsed);
+    drawMiniEnemies(s.miniEnemies, s.elapsed);
+    drawAsteroids(s.asteroids, s.elapsed);
 
     // Player bullets — Bitcoin ₿ projectiles with WTF gold plasma effects.
     for (const b of s.bullets) {
@@ -1686,6 +1401,7 @@ export function createRenderer(ctx, W, H) {
     }
     for (const b of s.bullets) {
       if (!b.isBomb) continue;
+      if (drawWeaponEffect(ctx,0,s.elapsed,b.x-3,b.y-3,b.w+6,b.h+6)) continue;
       ctx.save();
       ctx.fillStyle   = '#ff6b2b';
       ctx.shadowBlur  = 22;
@@ -1700,6 +1416,7 @@ export function createRenderer(ctx, W, H) {
     // Enemy ammunition: toxic animated poop drops. Collision geometry is
     // unchanged; only the visual identity is gloriously less dignified.
     for (const b of s.invBullets) {
+      if (drawHazard(ctx,s.boss ? 1 : 0,s.elapsed,b.x+b.w/2-8,b.y+b.h/2-8,16,16)) continue;
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.sin(s.elapsed*9+b.y*.04)*.16);
       ctx.shadowBlur=10; ctx.shadowColor='#80ff35'; ctx.fillStyle='#8a4b27'; ctx.strokeStyle='#32170c'; ctx.lineWidth=1;
@@ -1707,7 +1424,7 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle='#fff'; ctx.fillRect(-3,-1,2,2); ctx.fillRect(2,-1,2,2); ctx.restore();
     }
 
-    drawPowerupItems(s.powerupItems);
+    drawPowerupItems(s.powerupItems, s.elapsed);
     drawEffects(s.particles, s.scoreTexts, s.hitFlashes);
     drawWaveIntro(s.waveIntroTimer, s.wave, s.WAVE_INTRO_DURATION);
     drawComboOverlay(s.streak, s.streakTimer);
@@ -1731,14 +1448,23 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = ready ? '#ff6b2b' : '#555';
       ctx.font      = displayFont(12);
       ctx.textAlign = 'left';
-      ctx.fillText(ready ? '[B] BOMB ✓' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 10, H - 8);
+      drawWeaponEffect(ctx,0,s.elapsed,10,H-27,22,22);
+      ctx.fillText(ready ? '[B] READY' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 38, H - 14);
+      ctx.fillStyle='#263044';ctx.fillRect(38,H-9,62,3);
+      ctx.fillStyle=ready ? '#70ef4c' : '#ff9a32';
+      ctx.fillRect(38,H-9,62*clamp(1-(s.bombCooldown || 0)/5,0,1),3);
     }
 
     ctx.fillStyle = '#2ec5ff';
     ctx.font      = displayFont(16);
     ctx.textAlign = 'right';
     for (let i = 0; i < s.lives; i++) {
-      ctx.fillText('\u25b2', W - 10 - i * 22, H - 8);
+      const image=getPlayerShipImage();
+      const x=W-30-i*26;
+      if(image) {
+        const scale=Math.min(22/image.naturalWidth,20/image.naturalHeight);
+        ctx.drawImage(image,x+(22-image.naturalWidth*scale)/2,H-25,image.naturalWidth*scale,image.naturalHeight*scale);
+      } else drawShipPrimitive(x,H-23,20,14);
     }
 
     // Upgrade screen overlay (drawn on top of the frozen game state)

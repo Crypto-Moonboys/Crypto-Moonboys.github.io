@@ -1,7 +1,7 @@
 {
-  "version": 3,
+  "version": 4,
   "game": "Meme Swarm 3008",
-  "brief": "User-approved frog spacecraft fleet for Meme Swarm 3008. All 32 supplied/generated sheets are integrated as enemy variants; remaining non-enemy art below is a future brief only.",
+  "brief": "User-approved spacecraft art for Meme Swarm 3008. All 32 frog enemy sheets and six boss sheets are integrated; remaining player, bunker and projectile art below is a future brief only.",
   "generator": {
     "note": "Enemy sheets supplied and approved in the art session. AutoSprite is not required to load or rebuild this fleet."
   },
@@ -335,38 +335,118 @@
     },
     {
       "group": "bosses",
+      "status": "integrated",
       "count": 6,
-      "runtimePath": "/art/invaders/generated/swarm-boss-{id}.png",
-      "consumedBy": "boss-archetypes.js BOSS_ARCHETYPE_DEFS",
-      "size": "256x192 source, drawn at ~150x102",
-      "promptTemplate": "16-bit pixel art boss spacecraft, front view, symmetrical, wide and heavy, {DESC}, layered armour plating, visible weapon hardpoints, transparent background, no glow",
+      "masterPath": "art/invaders/boss-fleet/{id}-master.png",
+      "runtimePath": "/art/invaders/boss-fleet/{id}-runtime.webp",
+      "consumedBy": "js/arcade/games/invaders/boss-sprites.js and render-system.js",
+      "masterSize": [
+        2048,
+        2048
+      ],
+      "runtimeSize": [
+        1024,
+        1024
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "frames": 16,
+        "runtimeCell": 256,
+        "fps": 8
+      },
       "entries": [
         {
-          "id": "theWall",
-          "desc": "a broad armoured barricade ship, a scowling stone-faced golem welded across its front"
+          "id": "cyber-troll",
+          "archetypeId": "theWall",
+          "label": "CYBER TROLL",
+          "crop": [
+            17,
+            77,
+            221,
+            102
+          ],
+          "hitbox": [
+            120,
+            54
+          ]
         },
         {
-          "id": "theSplitter",
-          "desc": "a segmented craft that looks ready to break into three, twin mirrored grinning faces"
+          "id": "corrupt-ape",
+          "archetypeId": "theSplitter",
+          "label": "CORRUPT APE",
+          "crop": [
+            37,
+            72,
+            182,
+            112
+          ],
+          "hitbox": [
+            80,
+            44
+          ]
         },
         {
-          "id": "theSniper",
-          "desc": "a long-barrelled rail cannon ship with a single narrow cyclops eye"
+          "id": "laser-cat",
+          "archetypeId": "theSniper",
+          "label": "LASER CAT",
+          "crop": [
+            27,
+            74,
+            202,
+            108
+          ],
+          "hitbox": [
+            80,
+            44
+          ]
         },
         {
-          "id": "theSwarmKing",
-          "desc": "a hive carrier studded with hatches, insect-king face with mandibles and a crown"
+          "id": "shiba-warlord",
+          "archetypeId": "theSwarmKing",
+          "label": "SHIBA WARLORD",
+          "crop": [
+            27,
+            72,
+            202,
+            112
+          ],
+          "hitbox": [
+            80,
+            44
+          ]
         },
         {
-          "id": "theGlitchCore",
-          "desc": "a fractured prism core ship, face torn into corrupted scanline shards"
+          "id": "glitch-unicorn",
+          "archetypeId": "theGlitchCore",
+          "label": "GLITCH UNICORN",
+          "crop": [
+            27,
+            82,
+            202,
+            92
+          ],
+          "hitbox": [
+            80,
+            44
+          ]
         },
         {
-          "id": "theBomber",
-          "desc": "a bloated bomb-bay ship with a fat laughing face and clustered payload doors"
+          "id": "shiba-doom-rider",
+          "archetypeId": "theBomber",
+          "label": "SHIBA DOOM RIDER",
+          "crop": [
+            27,
+            78,
+            202,
+            99
+          ],
+          "hitbox": [
+            80,
+            44
+          ]
         }
-      ],
-      "status": "future-brief; existing game art retained"
+      ]
     },
     {
       "group": "player",
@@ -422,8 +502,9 @@
   ],
   "integration": {
     "renderSystem": "FROG_FLEET selects a stable variant from the existing invader seed and row. Elapsed gameplay time selects a row-major frame; reduced motion uses frame 0. Fixed per-sheet union crops exclude padding without changing frame placement. All 32 variants have identical selection weight. Gameplay hitboxes, HP, movement, scoring and wave logic are unchanged.",
-    "pipeline": "data/runtime-image-manifest.json builds lossless 512x512 WebP sheets from 2048x2048 PNG masters using nearest-neighbour resizing and preserved alpha. Do not load masters in the browser.",
+    "pipeline": "data/runtime-image-manifest.json builds lossless runtime WebPs from 2048x2048 PNG masters using nearest-neighbour resizing and preserved alpha: 512x512 for frog enemies, 1024x1024 for bosses. Do not load masters in the browser.",
     "loading": "Load each sheet once on first encounter. Retain the procedural enemy on loading, error or unexpected image dimensions.",
-    "cacheBusting": "Game page bootstrap and renderer imports, frog module import and runtime sheets use frog-fleet-20261201."
+    "cacheBusting": "Both game entry pages and the bootstrap renderer import use boss-fleet-20261201. Boss module and image URLs use boss-fleet-20261201; frog module/image URLs retain frog-fleet-20261201.",
+    "bosses": "Archetype IDs map to their matching boss sheet. The renderer crops one frame, fits it proportionally inside the existing boss body, and uses the identical crop for a white impact flash. Boss HP bars, labels and phase text are shared with the procedural fallback. Hitboxes, attacks, selection and all gameplay remain unchanged."
   }
 }

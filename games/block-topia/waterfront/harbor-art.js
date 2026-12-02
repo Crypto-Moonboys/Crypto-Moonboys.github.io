@@ -9,6 +9,16 @@ const harborMiningSites = [
   { id: "wax-bee-node", col: 21, row: 22, atlas: { file: "wax-bee-overhead-runtime.webp?v=1" },
     profile: { name: "WAX Bee Node", role: "Honeycomb circuits online" } },
 ];
+// GK's animated castle occupies the existing northern island, outside harbor routes.
+const harborCastle = {
+  atlas: { file: "gk-dragon-castle-runtime.webp?v=1" },
+  profile: { name: "Graffiti Kings Dragon Castle", role: "Stone dragon guardians" },
+  lot: { left: 6, right: 10, top: 2, bottom: 5 },
+};
+
+const harborBoulders = { file: "gk-boulders-runtime.webp?v=1" };
+const harborCastleFloors = [2, 3, 4].map(variant => ({ file: `gk-natural-floor-${variant}-runtime.webp?v=1` }));
+
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
 
 const muralPasses = [
@@ -152,6 +162,15 @@ const waterfrontRoamers = [
     return [{ atlas, model, id: "roamer:" + id, profile, size, pace, flying }];
   })
 );
+const mechanicalRoamers = new Set([
+  "roamer:police-robot", "roamer:police-car", "roamer:police-bike",
+  "roamer:electric-blue", "roamer:electric-green", "roamer:boombox",
+  "roamer:gregz-robot-chef", "roamer:graffiti-kings-crowned-robot", "roamer:sticker-bot",
+]);
+function isPedestrianRoamer({ atlas, id, flying }) {
+  return !flying && !atlas.file.startsWith("roamers-mechs.") && !mechanicalRoamers.has(id);
+}
+
 const guestRoamers = waterfrontRoamers.filter(({ atlas }) => atlas.guest);
 const residentRoamers = waterfrontRoamers.filter(({ atlas }) => !atlas.guest);
 const factionSpriteSize = 34;
@@ -728,7 +747,75 @@ function waterPattern(ctx, size) {
   return pattern;
 }
 
-const factionMotion = [];
+const pedestrianMotion = new Map();
+const pedestrianPaceMultiplier = 1.5;
+let pedestrianLayout;
+
+function pedestrianDoors(rows, district) {
+  const layout = rows.join("\n");
+  if (pedestrianLayout?.layout !== layout) {
+    const canWalk = (x, y) => Boolean(district.tiles[rows[y]?.[x]]?.walkable);
+    const doors = [];
+    rows.forEach((row, y) => [...row].forEach((tile, x) => {
+      if (tile !== "g" && Object.hasOwn(waterfrontSprites, tile) && canWalk(x, y + 1)) {
+        doors.push({ x, y: y + 1, tile });
+      }
+    }));
+    pedestrianMotion.clear();
+    pedestrianLayout = { layout, doors, canWalk };
+  }
+  return pedestrianLayout;
+}
+
+function pedestrianPosition(id, route, start, reverse, pace, time, held, entrances) {
+  if (time === null) return patrolPosition(route, 0, start, reverse);
+  const { doors, canWalk } = entrances;
+  let motion = pedestrianMotion.get(id);
+  if (motion?.route !== route) {
+    motion = { route, previous: time, distance: 0, visitAt: Math.ceil((12 + Math.random() * 26) / pace) };
+    pedestrianMotion.set(id, motion);
+  }
+  const elapsed = held ? 0 : Math.min(0.2, Math.max(0, time - motion.previous));
+  motion.previous = time;
+  if (!motion.visit) {
+    motion.distance += elapsed / pace;
+    if (motion.distance >= motion.visitAt) {
+      const anchor = patrolPosition(route, motion.visitAt, start, reverse);
+      const distance = door => Math.abs(anchor.x - door.x) + Math.abs(anchor.y - door.y);
+      for (const door of [...doors].sort((a, b) => distance(a) - distance(b))) {
+        const path = findRoute(anchor, door, canWalk);
+        if (!path) continue;
+        motion.distance = motion.visitAt;
+        motion.visit = { path: [anchor, ...path], door, age: 0, stay: 8 + Math.random() * 17 };
+        break;
+      }
+      motion.visitAt = Math.ceil(motion.distance + (24 + Math.random() * 30) / pace);
+    }
+  }
+  const visit = motion.visit;
+  if (!visit) return patrolPosition(route, motion.distance, start, reverse);
+
+  visit.age += elapsed;
+  const arrival = visit.path.length * pace;
+  const departure = arrival + visit.stay;
+  if (visit.age >= arrival && visit.age < departure) return null;
+  if (visit.age >= departure + arrival) {
+    motion.visit = null;
+    return patrolPosition(route, motion.distance, start, reverse);
+  }
+  const entering = visit.age < arrival;
+  const progress = entering ? visit.age / pace : (departure + arrival - visit.age) / pace;
+  const step = Math.min(Math.floor(progress), visit.path.length - 1);
+  const blend = progress - step;
+  const from = visit.path[step];
+  const to = visit.path[step + 1];
+  const direction = entering ? 1 : -1;
+  if (!to) return { x: from.x, y: from.y, dx: 0, dy: -direction, door: visit.door, doorBlend: blend };
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  return { x: from.x + dx * blend, y: from.y + dy * blend, dx: dx * direction, dy: dy * direction };
+}
+
 const roamerMotion = new Map();
 window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null) {
   const { tileSize: size, tiles } = district;
@@ -1071,6 +1158,23 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       for (const post of [3, 25]) {
         rect("#3d2929", x + post, y + 5, 5, 9);
         rect("#e0b37b", x + post, y + 4, 5, 3);
+      }
+      return;
+    }
+
+    // Stone paving only replaces open ground on the castle's northern island.
+    // Saved buildings, water and paths keep their original rendering and behavior.
+    if (district.natureIsland && ".k".includes(tile) && col >= 1 && col <= 30 && row >= 0 && row <= 7) {
+      rect("#585858", x, y, size, size);
+      const harborCastleFloor = harborCastleFloors[waterTileSeed(col, row) % harborCastleFloors.length];
+      loadDetailedAtlas(harborCastleFloor, "low", repaintArt);
+      if (harborCastleFloor.image) {
+        const image = harborCastleFloor.image;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(image, x, y, size, size);
+        ctx.restore();
       }
       return;
     }
@@ -1540,6 +1644,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
 
   const islandLoop = district.natureIsland ? natureRoute(rows, district) : null;
   let nearestFaction;
+  const entrances = time === null ? null : pedestrianDoors(rows, district);
+  function actorFeet({ x, y, door, doorBlend }) {
+    const px = x * size + 16;
+    const py = y * size + 22;
+    if (!door) return { x: Math.round(px), y: Math.round(py) };
+    const target = entranceCenter(door.tile, door.x, buildingBounds(door.tile, door.x, door.y - 1));
+    return { x: Math.round(px + (target - px) * doorBlend), y: Math.round(py - (size - 5) * doorBlend) };
+  }
+
   const factionHits = [];
   const streetHits = [];
   const street = conversations?.street;
@@ -1552,26 +1665,21 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       if (index === selectedAvatar || state?.playingUntil > now) return;
       const route = islandLoop ?? routes[index];
       const paused = state?.pausedUntil > now;
-      const motion = factionMotion[index] ??= { previous: time, elapsed: time ?? 0 };
       const id = "leader:" + index;
       const holding = inspection?.held(id) || conversations?.holds(index) || street?.holds(id);
-      if (!paused && !holding && time !== null && motion.previous !== null) {
-        motion.elapsed += Math.min(0.2, Math.max(0, time - motion.previous));
-      }
-      motion.previous = time;
-      const elapsed = time === null ? 0 : motion.elapsed;
       const startingPoint = islandLoop ? Math.floor(index * route.length / waterfrontCharacterNames.length) : 0;
-      const position = patrolPosition(route, elapsed / (1.05 + index * 0.045), startingPoint,
-        Boolean(islandLoop && index % 2));
-      const { dx, dy } = position;
-      const x = Math.round(position.x * size + 16);
-      const y = Math.round(position.y * size + 22);
+      const position = pedestrianPosition(id, route, startingPoint, Boolean(islandLoop && index % 2),
+        (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding, entrances);
+      if (!position) return;
+      const { dx, dy, door } = position;
+      const { x, y } = actorFeet(position);
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
-      const frame = paused || holding || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 + index) % 3;
+      const frame = paused || holding || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 / pedestrianPaceMultiplier + index) % 3;
       queue(y, () => {
-        markNpc(id, x, y, factionSpriteSize, { index });
+        if (!door) markNpc(id, x, y, factionSpriteSize, { index });
         factionCharacter(index, x, y, facing, frame);
       });
+      if (door) return;
       factionHits.push({ index, x, y, paused, talking: state?.talking });
       const separation = Math.hypot(x - (player.x * size + 16), y - (player.y * size + 22));
       if (separation < size && (!nearestFaction || separation < nearestFaction.separation)) {
@@ -1610,35 +1718,42 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   }
 
   function drawIslandRoamers(roamers) {
-    roamers.forEach(({ atlas, model, id, profile, size: height, pace, flying }, index) => {
+    roamers.forEach((roamer, index) => {
+      const { atlas, model, id, profile, size: height, pace, flying } = roamer;
+      const pedestrian = isPedestrianRoamer(roamer);
+      const held = inspection?.held(id) || street?.holds(id);
       const start = Math.floor(islandLoop.length * (index + 0.5) / roamers.length);
       const clock = inspection?.time(id, time) ?? time ?? 0;
       let patrolClock = clock;
-      if (street && time !== null) {
+      if (!pedestrian && street && time !== null) {
         const motion = roamerMotion.get(id) ?? { previous: clock, stopped: 0 };
         if (street.holds(id)) motion.stopped += Math.max(0, clock - motion.previous);
         motion.previous = clock;
         roamerMotion.set(id, motion);
         patrolClock = clock - motion.stopped;
       }
-      const { x, y, dx, dy } = patrolPosition(islandLoop, patrolClock / (pace ?? 1.05 + index % 5 * 0.09),
-        start, index % 2 === 0);
+      const stepTime = pace ?? 1.05 + index % 5 * 0.09;
+      const position = pedestrian
+        ? pedestrianPosition(id, islandLoop, start, index % 2 === 0,
+          stepTime * pedestrianPaceMultiplier, time, held, entrances)
+        : patrolPosition(islandLoop, patrolClock / stepTime, start, index % 2 === 0);
+      if (!position) return;
+      const { x, y, dx, dy, door } = position;
       const inView = x >= left && x < right && y >= top && y < bottom;
       if (!atlas.image) {
         if (inView) loadDetailedAtlas(atlas, "auto", repaintArt);
         return;
       }
-      const px = Math.round(x * size + 16);
-      const py = Math.round(y * size + 22);
-      if (!atlas.guest) streetHits.push({ id, x: px, y: py, spriteSize: height });
+      const { x: px, y: py } = actorFeet(position);
+      if (!atlas.guest && !door) streetHits.push({ id, x: px, y: py, spriteSize: height });
       if (!inView) return;
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
       const moving = time !== null && (dx || dy) && !inspection?.held(id) && !street?.holds(id);
-      const phase = Math.floor(clock * 7 + index);
+      const phase = Math.floor(clock * 7 / (pedestrian ? pedestrianPaceMultiplier : 1) + index);
       const frame = moving ? (atlas.guest ? phase % 4 : 1 + phase % 3) : 0;
       const lift = flying ? 12 + (moving ? Math.round(Math.sin(clock * 6) * 2) : 0) : 0;
       queue(py, () => {
-        markNpc(id, px, py - lift, height, { profile });
+        if (!door) markNpc(id, px, py - lift, height, { profile });
         rect("#080f1cad", px - height / 4, py - 1, height / 2, 3);
         drawDetailedCharacter(atlas, model, facing, frame, px, py + 1 - lift, height);
       });
@@ -1708,6 +1823,46 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   loadDetailedAtlas(waterfrontDetailedBots, "low", repaintArt);
   drawFactionWalkers();
   if (district.natureIsland) drawHarborLandfall(ctx, rows, size, time, visible, repaintArt, queue, inspection);
+  for (const [col, row, frame] of district.gkBoulders || []) {
+    if (rows[row]?.[col] !== ".") continue;
+    const x = (col + .5) * size, bottom = (row + .9) * size;
+    if (visible && (col + 1 < visible.left || col - 1 >= visible.right || row + 1 < visible.top || row - 1 >= visible.bottom)) continue;
+    loadDetailedAtlas(harborBoulders, "low", repaintArt);
+    if (!harborBoulders.image) continue;
+    queue(bottom, () => {
+      const cell = harborBoulders.image.naturalWidth / 4;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(harborBoulders.image, (frame % 4) * cell, Math.floor(frame / 4) * cell,
+        cell, cell, x - size / 2, bottom - size, size, size);
+      ctx.restore();
+    });
+  }
+  // Hide the landmark if a saved edit repurposes any part of its reserved lot.
+  const castleLot = harborCastle.lot;
+  const castleFits = district.natureIsland && Array.from(
+    { length: castleLot.bottom - castleLot.top + 1 }, (_, i) => rows[castleLot.top + i]
+  ).every(row => row?.slice(castleLot.left, castleLot.right + 1) === ".".repeat(castleLot.right - castleLot.left + 1));
+  if (castleFits) {
+    const width = size * 3.5, height = width * 543 / 362;
+    const left = 8.5 * size - width / 2, bottom = 5.9 * size, top = bottom - height;
+    if (!visible || (left + width > visible.left * size && left < visible.right * size &&
+        bottom > visible.top * size && top < visible.bottom * size)) {
+      const { atlas, profile } = harborCastle;
+      loadDetailedAtlas(atlas, "low", repaintArt);
+      if (atlas.image) {
+        const frame = time === null ? 0 : Math.floor(time * 6) % 8;
+        queue(bottom, () => {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          drawHarborCreature(ctx, atlas, frame % 4, Math.floor(frame / 4), 362, 543,
+            left, top, width / 362, inspection, "gk-dragon-castle", profile);
+          ctx.restore();
+        });
+      }
+    }
+  }
   // Open lots keep the mining buildings off streets and paths.
   if (district.natureIsland) for (const { id, col, row, atlas, profile, heightScale = 1 } of harborMiningSites) {
     if (rows[row]?.[col] !== ".") continue;

@@ -95,7 +95,7 @@ function bootMap(district) {
         { createStreetEncounters },
         { createNpcDialogue, createCrewSpeech },
       ] = await Promise.all([
-        import('./nature-island.mjs?v=4'),
+        import('./nature-island.mjs?v=5'),
         import('./faction-conversations.mjs?v=5'),
         import('./street-encounters.mjs?v=3'),
         import('./npc-dialogue.mjs?v=1'),
@@ -113,11 +113,11 @@ function bootMap(district) {
         };
       };
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=80-park-path-end');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=23-guard-refresh');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=26-guard-refresh');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=15');
+      await import('./leader-dialog.js?lore=16');
     })().catch(error => {
       mapStartup = null;
       throw error;

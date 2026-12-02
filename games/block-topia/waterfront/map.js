@@ -4,9 +4,13 @@ const district = window.waterfrontDistrict;
 const { rows: initial, spawn, tiles, tileSize } = district;
 const columns = initial[0].length;
 const mapWidth = columns * tileSize;
-const mapHeight = initial.length * tileSize;
+// Render-only sea margin: world coordinates and saves stay unchanged.
+const northSeaRows = 6;
+const northSeaHeight = northSeaRows * tileSize;
+const displayRows = initial.length + northSeaRows;
+const mapHeight = displayRows * tileSize;
 const directions = { up: [0,-1], left: [-1,0], down: [0,1], right: [1,0] };
-const storageKey = "block-topia.waterfront.v9";
+const storageKey = "block-topia.waterfront.v10";
 const viewport = document.querySelector(".viewport");
 const mapScroll = document.querySelector(".map-scroll");
 const mapSurface = document.querySelector("#map");
@@ -158,7 +162,7 @@ function updateHover() {
   if (!hoverPoint || mousePan || editing) return;
   const rect = mapSurface.getBoundingClientRect();
   const hit = npcAt((hoverPoint.x - rect.left) * mapWidth / rect.width,
-    (hoverPoint.y - rect.top) * mapHeight / rect.height);
+    (hoverPoint.y - rect.top) * mapHeight / rect.height - northSeaHeight);
   mapSurface.classList.toggle("is-npc", Boolean(hit));
   if (hit?.id === hoveredNpc) return;
   hoveredNpc = hit?.id;
@@ -184,7 +188,7 @@ function paintMap() {
   ctx.clearRect(0, 0, pixelWidth, pixelHeight);
   ctx.setTransform(mapSurface.clientWidth / mapWidth * scaleX, 0, 0,
     mapSurface.clientHeight / mapHeight * scaleY,
-    -mapScroll.scrollLeft * scaleX, -mapScroll.scrollTop * scaleY);
+    -mapScroll.scrollLeft * scaleX, (northSeaHeight * mapSurface.clientHeight / mapHeight - mapScroll.scrollTop) * scaleY);
   ctx.imageSmoothingEnabled = false;
 
   npcHits = [];
@@ -202,7 +206,7 @@ function paintMap() {
   if (editing) {
     ctx.strokeStyle = "#fce5a2";
     ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, mapWidth - 2, mapHeight - 2);
+    ctx.strokeRect(1, 1, mapWidth - 2, initial.length * tileSize - 2);
   }
 }
 
@@ -254,7 +258,7 @@ function walkTo(x, y) {
         player.frame = 0;
         draw();
       }
-    }, 120);
+    }, 180);
   }
   draw();
   advance(0);
@@ -289,7 +293,7 @@ mapSurface.addEventListener("click", event => {
   if (!window.waterfrontAccess.canPlay() || performance.now() < ignoreTapUntil) return;
   const rect = mapSurface.getBoundingClientRect();
   const mapX = (event.clientX - rect.left) * mapWidth / rect.width;
-  const mapY = (event.clientY - rect.top) * mapHeight / rect.height;
+  const mapY = (event.clientY - rect.top) * mapHeight / rect.height - northSeaHeight;
   const x = Math.floor(mapX / tileSize);
   const y = Math.floor(mapY / tileSize);
   if (x < 0 || x >= columns || y < 0 || y >= initial.length) return;
@@ -374,12 +378,12 @@ function applyZoomSize() {
 
 function visibleTiles() {
   const tileWidth = mapSurface.clientWidth / columns;
-  const tileHeight = mapSurface.clientHeight / initial.length;
+  const tileHeight = mapSurface.clientHeight / displayRows;
   return {
     left: Math.max(0, Math.floor(mapScroll.scrollLeft / tileWidth) - 2),
-    top: Math.max(0, Math.floor(mapScroll.scrollTop / tileHeight) - 2),
+    top: Math.max(0, Math.floor(mapScroll.scrollTop / tileHeight) - northSeaRows - 2),
     right: Math.min(columns, Math.ceil((mapScroll.scrollLeft + mapScroll.clientWidth) / tileWidth) + 2),
-    bottom: Math.min(initial.length, Math.ceil((mapScroll.scrollTop + mapScroll.clientHeight) / tileHeight) + 2),
+    bottom: Math.min(initial.length, Math.ceil((mapScroll.scrollTop + mapScroll.clientHeight) / tileHeight) - northSeaRows + 2),
   };
 }
 
@@ -401,7 +405,7 @@ function triggerKaiju(landfall) {
 
 function centerWaterEncounter(location) {
   mapScroll.scrollLeft = location.x * mapSurface.clientWidth / columns - mapScroll.clientWidth / 2;
-  mapScroll.scrollTop = location.y * mapSurface.clientHeight / initial.length - mapScroll.clientHeight / 2;
+  mapScroll.scrollTop = (location.y + northSeaRows) * mapSurface.clientHeight / displayRows - mapScroll.clientHeight / 2;
   requestMapPaint();
 }
 
@@ -574,7 +578,7 @@ window.addEventListener("waterfront:access", () => {
     if (!centered) {
       const spawnCenter = (spawn.x + 0.5) * mapSurface.clientWidth / columns;
       mapScroll.scrollLeft = Math.max(0, spawnCenter - mapScroll.clientWidth / 2);
-      const waterfrontCenter = (spawn.y - 1) * mapSurface.clientHeight / initial.length;
+      const waterfrontCenter = (spawn.y - 1 + northSeaRows) * mapSurface.clientHeight / displayRows;
       mapScroll.scrollTop = Math.max(0, waterfrontCenter - mapScroll.clientHeight / 2);
       centered = true;
     }

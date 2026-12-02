@@ -69,7 +69,7 @@ export async function createScene(mode, canvas, viewport) {
   }
 
   const [{ default: base }, island] = await Promise.all([
-    import('./waterfront-district.mjs'), import(block+'waterfront/nature-island.mjs?v=4'),
+    import('./waterfront-district.mjs'), import(block+'waterfront/nature-island.mjs?v=5'),
   ]);
   const district = island.extendWaterfront(base);
   window.findRoute = findRoute;
@@ -78,7 +78,7 @@ export async function createScene(mode, canvas, viewport) {
   window.waterfrontIslandSeed = island.islandSeed;
   await new Promise((resolve,reject) => {
     const script = document.createElement('script');
-    script.src = block+'waterfront/harbor-art.js?v=80-park-path-end';
+    script.src = block+'waterfront/harbor-art.js?v=85-natural-floor';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);

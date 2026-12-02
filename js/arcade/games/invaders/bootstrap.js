@@ -82,7 +82,7 @@ import {
 } from '/js/arcade/systems/boss-system.js';
 
 import { navigateChoice } from './choice-input.js?v=mobile-choice-20261014';
-import { createRenderer } from './render-system.js?v=frog-fleet-20261201';
+import { createRenderer } from './render-system.js?v=effects-20261202';
 
 const MEME_IMPACT_COLORS = [
   '#ff3158','#ffd43b','#ff6b2b','#ff2ed1','#ad5cff','#2ee8ff','#ff4fd1','#ff7849','#9cff31','#f7c948',
@@ -125,6 +125,15 @@ export function bootstrapInvaders(root) {
 function createLegacybootstrapInvaders(root) {
   const GAME_ID = INVADERS_CONFIG.id;
   const canvas  = document.getElementById('invCanvas');
+  // Choose real world dimensions before systems capture W/H. Keep them stable
+  // during a run; later viewport changes uniformly fit this same world.
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  if (viewportWidth >= 1100 && viewportWidth > viewportHeight) {
+    canvas.width = Math.max(540, Math.round(660 * (viewportWidth - 8) / Math.max(1, viewportHeight - 48)));
+  }
+  canvas.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+  canvas.style.setProperty('--overlay-canvas-aspect', `${canvas.width} / ${canvas.height}`);
   const ctx     = canvas.getContext('2d');
   const W       = canvas.width;
   const H       = canvas.height;

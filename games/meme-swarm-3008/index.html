@@ -98,6 +98,8 @@
         inset 0 0 44px rgba(0,0,0,.65);
     }
 
+
+
     /* ── Controls ─────────────────────────────────────────────────────── */
     .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
     .game-btn{
@@ -136,6 +138,7 @@
     }
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/meme-swarm-meta-art.css?v=compact-popups-20261202">
 </head>
 <body class="page-standalone-tool">
 <header id="site-header" role="banner">
@@ -793,9 +796,11 @@
 </script>
 <script src="/js/arcade/games/invaders/meme-visual-hotfix.js?v=frog-fleet-20261201"></script>
 <script type="module">
+import { installMemeMetaArtwork } from '/js/arcade/games/invaders/meta-popup-art.js?v=compact-popups-20261202';
 import { mountGame }         from '/js/arcade/core/game-shell.js?v=meme-mobile-20261014';
-import { bootstrapInvaders } from '/js/arcade/games/invaders/bootstrap.js?v=frog-fleet-20261201';
+import { bootstrapInvaders } from '/js/arcade/games/invaders/bootstrap.js?v=effects-20261202';
 import { mountModifierPanel } from '/js/arcade/systems/cross-game-modifier-ui.js';
+installMemeMetaArtwork();
 import { mountFactionHud } from '/js/arcade/ui/faction-hud.js';
 mountGame({
   root: document.querySelector('.game-card'),

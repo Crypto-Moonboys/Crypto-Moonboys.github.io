@@ -100,6 +100,552 @@
       "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
     },
     {
+      "source": "art/invaders/bonus-drops/bonus-orbs-master.png",
+      "output": "art/invaders/bonus-drops/bonus-orbs-runtime.webp",
+      "mode": "lossless",
+      "width": 800,
+      "height": 500,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 5
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/corrupt-ape-master.png",
+      "output": "art/invaders/boss-fleet/corrupt-ape-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/cyber-troll-master.png",
+      "output": "art/invaders/boss-fleet/cyber-troll-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/glitch-unicorn-master.png",
+      "output": "art/invaders/boss-fleet/glitch-unicorn-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/laser-cat-master.png",
+      "output": "art/invaders/boss-fleet/laser-cat-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/shiba-doom-rider-master.png",
+      "output": "art/invaders/boss-fleet/shiba-doom-rider-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/boss-fleet/shiba-warlord-master.png",
+      "output": "art/invaders/boss-fleet/shiba-warlord-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/effects/effect-atlas-master.png",
+      "output": "art/invaders/effects/effect-atlas-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/invaders/frog-fleet/beetle-armoured-frog-master.png",
+      "output": "art/invaders/frog-fleet/beetle-armoured-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/bone-white-frog-master.png",
+      "output": "art/invaders/frog-fleet/bone-white-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/cosmic-frog-master.png",
+      "output": "art/invaders/frog-fleet/cosmic-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/crimson-frog-master.png",
+      "output": "art/invaders/frog-fleet/crimson-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/crystal-toad-master.png",
+      "output": "art/invaders/frog-fleet/crystal-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/cyber-frog-master.png",
+      "output": "art/invaders/frog-fleet/cyber-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/dark-green-frog-master.png",
+      "output": "art/invaders/frog-fleet/dark-green-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/deep-sea-frog-master.png",
+      "output": "art/invaders/frog-fleet/deep-sea-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/desert-toad-master.png",
+      "output": "art/invaders/frog-fleet/desert-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/frost-toad-master.png",
+      "output": "art/invaders/frog-fleet/frost-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/gladiator-frog-master.png",
+      "output": "art/invaders/frog-fleet/gladiator-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/ice-blue-frog-master.png",
+      "output": "art/invaders/frog-fleet/ice-blue-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/jungle-shaman-frog-master.png",
+      "output": "art/invaders/frog-fleet/jungle-shaman-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/lava-frog-master.png",
+      "output": "art/invaders/frog-fleet/lava-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/mushroom-toad-master.png",
+      "output": "art/invaders/frog-fleet/mushroom-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/mutant-frog-master.png",
+      "output": "art/invaders/frog-fleet/mutant-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/original-green-frog-master.png",
+      "output": "art/invaders/frog-fleet/original-green-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/pirate-frog-master.png",
+      "output": "art/invaders/frog-fleet/pirate-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/plague-doctor-frog-master.png",
+      "output": "art/invaders/frog-fleet/plague-doctor-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/prison-bruiser-master.png",
+      "output": "art/invaders/frog-fleet/prison-bruiser-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/purple-battle-toad-master.png",
+      "output": "art/invaders/frog-fleet/purple-battle-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/royal-warlord-master.png",
+      "output": "art/invaders/frog-fleet/royal-warlord-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/samurai-frog-master.png",
+      "output": "art/invaders/frog-fleet/samurai-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/scrapyard-brute-master.png",
+      "output": "art/invaders/frog-fleet/scrapyard-brute-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/space-miner-toad-master.png",
+      "output": "art/invaders/frog-fleet/space-miner-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/stealth-assassin-frog-master.png",
+      "output": "art/invaders/frog-fleet/stealth-assassin-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/storm-frog-master.png",
+      "output": "art/invaders/frog-fleet/storm-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/swamp-brute-master.png",
+      "output": "art/invaders/frog-fleet/swamp-brute-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/toxic-scientist-frog-master.png",
+      "output": "art/invaders/frog-fleet/toxic-scientist-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/toxic-yellow-frog-master.png",
+      "output": "art/invaders/frog-fleet/toxic-yellow-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/turquoise-frog-master.png",
+      "output": "art/invaders/frog-fleet/turquoise-frog-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/frog-fleet/vampire-toad-master.png",
+      "output": "art/invaders/frog-fleet/vampire-toad-runtime.webp",
+      "mode": "lossless",
+      "width": 512,
+      "height": 512,
+      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    {
+      "source": "art/invaders/hazards/hazard-atlas-master.png",
+      "output": "art/invaders/hazards/hazard-atlas-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "art/invaders/popup-ui/notifications-master.png",
+      "output": "art/invaders/popup-ui/notifications-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/invaders/popup-ui/panels-master.png",
+      "output": "art/invaders/popup-ui/panels-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/invaders/popup-ui/wide-animated-master.png",
+      "output": "art/invaders/popup-ui/wide-animated-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 9,
+        "rows": 4
+      },
+      "width": 2520,
+      "height": 336,
+      "resizeKernel": "nearest"
+    },
+    {
       "source": "art/my-moonboy-characters/character-01-icon-master.png",
       "output": "art/my-moonboy-characters/character-01-icon-runtime.webp",
       "mode": "lossless",
@@ -645,420 +1191,353 @@
       "resizeKernel": "nearest"
     },
     {
-      "source": "art/invaders/frog-fleet/beetle-armoured-frog-master.png",
-      "output": "art/invaders/frog-fleet/beetle-armoured-frog-runtime.webp",
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-existing-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-project-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-project-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-story-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-story-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-support-master.png",
+      "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-support-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "art/search/hodl-warrior-search-categories-master.png",
+      "output": "art/search/hodl-warrior-search-categories-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 90
+    },
+    {
+      "source": "games/chain-maze/art/tiles-01-master.png",
+      "output": "games/chain-maze/art/tiles-01-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-02-master.png",
+      "output": "games/chain-maze/art/tiles-02-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-03-master.png",
+      "output": "games/chain-maze/art/tiles-03-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-04-master.png",
+      "output": "games/chain-maze/art/tiles-04-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-05-master.png",
+      "output": "games/chain-maze/art/tiles-05-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-06-master.png",
+      "output": "games/chain-maze/art/tiles-06-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-07-master.png",
+      "output": "games/chain-maze/art/tiles-07-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/bot-player-sprite-master.png",
+      "output": "games/chain-maze/art/bot-player-sprite-runtime.webp",
+      "mode": "lossless",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/bone-white-frog-master.png",
-      "output": "art/invaders/frog-fleet/bone-white-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-red-sprite-master.png",
+      "output": "games/chain-maze/art/bot-red-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/cosmic-frog-master.png",
-      "output": "art/invaders/frog-fleet/cosmic-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-green-sprite-master.png",
+      "output": "games/chain-maze/art/bot-green-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/crimson-frog-master.png",
-      "output": "art/invaders/frog-fleet/crimson-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-blue-sprite-master.png",
+      "output": "games/chain-maze/art/bot-blue-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/crystal-toad-master.png",
-      "output": "art/invaders/frog-fleet/crystal-toad-runtime.webp",
+      "source": "games/chain-maze/art/ui-pickups-master.png",
+      "output": "games/chain-maze/art/ui-pickups-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-effects-master.png",
+      "output": "games/chain-maze/art/ui-effects-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-frames-master.png",
+      "output": "games/chain-maze/art/ui-frames-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-icons-master.png",
+      "output": "games/chain-maze/art/ui-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-speed-master.png",
+      "output": "games/chain-maze/art/ui-speed-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-pelletValue-master.png",
+      "output": "games/chain-maze/art/ui-pelletValue-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-powerDuration-master.png",
+      "output": "games/chain-maze/art/ui-powerDuration-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-shield-master.png",
+      "output": "games/chain-maze/art/ui-shield-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-ghostSlow-master.png",
+      "output": "games/chain-maze/art/ui-ghostSlow-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-chainBonus-master.png",
+      "output": "games/chain-maze/art/ui-chainBonus-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-revive-master.png",
+      "output": "games/chain-maze/art/ui-revive-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
+      "output": "games/chain-maze/art/bot-rainbow-sprite-runtime.webp",
+      "mode": "lossless",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/cyber-frog-master.png",
-      "output": "art/invaders/frog-fleet/cyber-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
+      "output": "games/chain-maze/art/bot-camo-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/dark-green-frog-master.png",
-      "output": "art/invaders/frog-fleet/dark-green-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
+      "output": "games/chain-maze/art/bot-pink-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/deep-sea-frog-master.png",
-      "output": "art/invaders/frog-fleet/deep-sea-frog-runtime.webp",
+      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
+      "output": "games/chain-maze/art/bot-molten-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/desert-toad-master.png",
-      "output": "art/invaders/frog-fleet/desert-toad-runtime.webp",
+      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
+      "output": "games/chain-maze/art/bot-glacier-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/frost-toad-master.png",
-      "output": "art/invaders/frog-fleet/frost-toad-runtime.webp",
+      "source": "games/chain-maze/art/bot-void-sprite-master.png",
+      "output": "games/chain-maze/art/bot-void-sprite-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/gladiator-frog-master.png",
-      "output": "art/invaders/frog-fleet/gladiator-frog-runtime.webp",
+      "source": "games/chain-maze/art/shell-frame-source-master.png",
+      "output": "games/chain-maze/art/shell-frame-source-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
-        "columns": 4,
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-parts-master.png",
+      "output": "games/chain-maze/art/shell-frame-parts-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 6
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-icons-master.png",
+      "output": "games/chain-maze/art/shell-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
         "rows": 4
       }
     },
     {
-      "source": "art/invaders/frog-fleet/ice-blue-frog-master.png",
-      "output": "art/invaders/frog-fleet/ice-blue-frog-runtime.webp",
+      "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
       "preserveAlpha": true,
       "sprite": {
         "columns": 4,
-        "rows": 4
+        "rows": 2
       }
     },
     {
-      "source": "art/invaders/frog-fleet/jungle-shaman-frog-master.png",
-      "output": "art/invaders/frog-fleet/jungle-shaman-frog-runtime.webp",
+      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true
     },
     {
-      "source": "art/invaders/frog-fleet/lava-frog-master.png",
-      "output": "art/invaders/frog-fleet/lava-frog-runtime.webp",
+      "source": "games/block-topia/waterfront/assets/atlases/gk-boulders-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-boulders-runtime.webp",
       "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
+      "preserveAlpha": true
     },
     {
-      "source": "art/invaders/frog-fleet/mushroom-toad-master.png",
-      "output": "art/invaders/frog-fleet/mushroom-toad-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
     },
     {
-      "source": "art/invaders/frog-fleet/mutant-frog-master.png",
-      "output": "art/invaders/frog-fleet/mutant-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
     },
     {
-      "source": "art/invaders/frog-fleet/original-green-frog-master.png",
-      "output": "art/invaders/frog-fleet/original-green-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/pirate-frog-master.png",
-      "output": "art/invaders/frog-fleet/pirate-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/plague-doctor-frog-master.png",
-      "output": "art/invaders/frog-fleet/plague-doctor-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/prison-bruiser-master.png",
-      "output": "art/invaders/frog-fleet/prison-bruiser-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/purple-battle-toad-master.png",
-      "output": "art/invaders/frog-fleet/purple-battle-toad-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/royal-warlord-master.png",
-      "output": "art/invaders/frog-fleet/royal-warlord-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/samurai-frog-master.png",
-      "output": "art/invaders/frog-fleet/samurai-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/scrapyard-brute-master.png",
-      "output": "art/invaders/frog-fleet/scrapyard-brute-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/space-miner-toad-master.png",
-      "output": "art/invaders/frog-fleet/space-miner-toad-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/stealth-assassin-frog-master.png",
-      "output": "art/invaders/frog-fleet/stealth-assassin-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/storm-frog-master.png",
-      "output": "art/invaders/frog-fleet/storm-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/swamp-brute-master.png",
-      "output": "art/invaders/frog-fleet/swamp-brute-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/toxic-scientist-frog-master.png",
-      "output": "art/invaders/frog-fleet/toxic-scientist-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/toxic-yellow-frog-master.png",
-      "output": "art/invaders/frog-fleet/toxic-yellow-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/turquoise-frog-master.png",
-      "output": "art/invaders/frog-fleet/turquoise-frog-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
-    },
-    {
-      "source": "art/invaders/frog-fleet/vampire-toad-master.png",
-      "output": "art/invaders/frog-fleet/vampire-toad-runtime.webp",
-      "mode": "lossless",
-      "width": 512,
-      "height": 512,
-      "resizeKernel": "nearest",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 4
-      }
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
     }
   ]
 }

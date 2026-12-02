@@ -10,7 +10,7 @@ Source specification:
 
 Only the selected browser AI performs image generation, if the creator's account supports it. Assets, publishing and approval remain manual; no automated submission.
 
-To update the public studio, copy browser/index.html, studio-core.js, studio-app.js and creator-memory.js together from the source Creator Pack and re-run both repositories' tests. The original public ai-user.html "Copy starter for any AI" button remains available.
+To update the public studio, copy browser/index.html, studio-core.js, studio-app.js and creator-memory.js together from the source Creator Pack and re-run both repositories' tests. The quick-start launcher is served at `/ai-user.html`; `/creator-studio/` redirects there. Keep the advanced editor at `/creator-studio/advanced.html` when updating the mirror.
 
 ## Creator-memory review fixes
 
@@ -25,6 +25,6 @@ No AI API calls or automatic submission/publishing were added. All four runtime 
 
 ## Quick-start user experience (December 2026)
 
-The public `/creator-studio/` page now asks ONLY for a creative route and chosen browser AI, copies an image-first SPARKY prompt, and directs the user to upload their character/PFP in that AI conversation. All detailed project fields, Portable Creator Memory imports/exports and static wiki generator remain at `/creator-studio/advanced.html` as optional power-user features.
+The public `/ai-user.html` page now asks ONLY for a creative route and chosen browser AI, copies an image-first SPARKY prompt, and directs the user to upload their character/PFP in that AI conversation. All detailed project fields, Portable Creator Memory imports/exports and static wiki generator remain at `/creator-studio/advanced.html` as optional power-user features.
 
 This removes the compulsory creator-details form without removing advanced functionality. New `creator-studio/launcher.js` calls the existing tested `studio-core.js`; no third-party requests or project data are sent by the public page.
