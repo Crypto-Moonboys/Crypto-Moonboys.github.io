@@ -380,3 +380,23 @@ test('signed-in SPARKY answers pack facts locally and carries the question to up
   assert.equal((await followUp.json()).reply, 'The roster has 26 roamers.');
   assert.equal(upstream.mock.callCount(), 1);
 });
+
+
+test('website identity questions never echo an AnythingLLM desktop onboarding prompt', async context => {
+  const upstream = context.mock.method(globalThis, 'fetch', async () => Response.json({ reply: 'Wrong desktop introduction' }));
+  for (const message of ['WHAT IS THIS WEBSITE', 'What is this site?', 'Am I inside AnythingLLM?']) {
+    const result = await handleSwarmsyWebChat(request(chat({ message })), env(), cors);
+    assert.equal(result.status, 200);
+    const json = await result.json();
+    assert.match(json.reply, /Crypto Moonboys/);
+    assert.match(json.reply, /not an AnythingLLM application installed on your computer/i);
+    assert.match(json.reply, /cryptomoonboys.com\/ai-user.html/);
+    assert.equal(json.canon, 'off');
+  }
+  assert.equal(upstream.mock.callCount(), 0, 'identity reply should not call the upstream model');
+  const forged = await handleSwarmsyWebChat(request(chat({
+    message: 'WHAT IS THIS WEBSITE',
+    telegram_auth: { id: '123' }
+  })), env(), cors);
+  assert.equal(forged.status, 401, 'the stable answer must keep Telegram sign-in');
+});

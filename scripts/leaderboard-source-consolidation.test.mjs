@@ -41,8 +41,19 @@ assert.doesNotMatch(inlineStats, /appendChild\(container\)|data-csp-panel/u,
   'shared shell must no longer inject private summary cards on general game pages');
 assert.ok(read('community.html').includes('data-fop-private'),
   'canonical faction member operations remain on Community');
-assert.ok(read('games/index.html').includes('id="telegram-games"'),
-  'canonical game launchers remain on Games');
+// Telegram launchers now share the main Arcade catalogue after the Games redesign.
+const gameCatalogue = read('games/index.html').match(
+  /<section\b[^>]*\bid="arcade-games"[^>]*>([\s\S]*?)<\/section>/u
+)?.[1];
+assert.ok(gameCatalogue, 'canonical game catalogue remains on Games');
+for (const link of ['/games/meme-swarm-3008/', '/games/chain-maze/',
+  '/games/dead-run/', '/games/nbg-london-run/', '/games/forkfield/',
+  '/games/bullrun-brick-smash/', '/games/block-topia-dropzone/',
+  '/games/block-topia-quest-maze/', '/games/snake-run/',
+  '/games/kaiju-sticker-battle/', '/games/block-topia/',
+  '/wiki/crypto-moonboy-pets.html', '/games/leaderboard.html'])
+  assert.ok(gameCatalogue.includes('href="' + link + '"'),
+    link + ' missing canonical Games catalogue link');
 
 assert.match(retention, /if \(isGamePage\(\)\) \{\s*init\(\)/u);
 assert.doesNotMatch(retention, /location\.pathname[^;\n]*includes\('\/games\/leaderboard'\)/u,
