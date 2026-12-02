@@ -2065,6 +2065,42 @@
       "height": 1254,
       "savingsPercent": 37.49,
       "psnr": null
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-master.jpg",
+      "sourceSha256": "c239d502846f1830538a16652beeb42f6c01145e145d9ebd3c4a7dccc403ce5a",
+      "configSha256": "22004d6f730ea6215761542a93f4129967c708adc4e9fc91fd1b5b045d66087c",
+      "outputSha256": "763896e42b4b04941d034d71c9945be9ee72a9d55572d2fec9ceee2cc8a2aa16",
+      "sourceBytes": 211327,
+      "outputBytes": 12882,
+      "width": 256,
+      "height": 256,
+      "savingsPercent": 93.9,
+      "psnr": 38.62
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-master.jpg",
+      "sourceSha256": "b0dc501721c79c639515a77dc1cc29c92ef2f72156b9137b02f35a331de1d37d",
+      "configSha256": "22004d6f730ea6215761542a93f4129967c708adc4e9fc91fd1b5b045d66087c",
+      "outputSha256": "e4ad6b1a858ceeabed51b6733afe2bd18ff2eb6da7ef21911c48df7e82fbe77c",
+      "sourceBytes": 178594,
+      "outputBytes": 10096,
+      "width": 256,
+      "height": 256,
+      "savingsPercent": 94.35,
+      "psnr": 39.01
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-master.jpg",
+      "sourceSha256": "c340fa0b8c64dae9660e8637438d7bc06b4d58595a71a897e545628fd47a82ef",
+      "configSha256": "22004d6f730ea6215761542a93f4129967c708adc4e9fc91fd1b5b045d66087c",
+      "outputSha256": "81a66b2d35d65912069092f8d2e1c10ed55891c3bd28f21341fdfd5ae633fd2c",
+      "sourceBytes": 205246,
+      "outputBytes": 12442,
+      "width": 256,
+      "height": 256,
+      "savingsPercent": 93.94,
+      "psnr": 38.76
     }
   }
 }

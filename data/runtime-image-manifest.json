@@ -1511,6 +1511,33 @@
       "output": "games/block-topia/waterfront/assets/atlases/gk-boulders-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
     }
   ]
 }
