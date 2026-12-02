@@ -1,0 +1,100 @@
+/* Chain Maze only. Frame backgrounds are assembled from fixed corners and
+   repeated rails at the element's measured size by shell-art.js. */
+body.cmz-shell-art .cmz-shell-frame,
+body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame,
+body.cmz-shell-art #arcade-meta-near-miss.cmz-shell-frame,
+body.cmz-shell-art #game-overlay .cmz-shell-frame,
+body.cmz-shell-art #game-over-modal .cmz-shell-frame,
+body.cmz-shell-art #cm-modifier-panel .cmz-shell-frame {
+  background-color:rgba(8,13,24,.96);
+  background-repeat:no-repeat;
+  background-origin:border-box;
+  border:0;
+  border-radius:0;
+  box-shadow:0 0 8px color-mix(in srgb,var(--cmz-glow,#36dfff) 18%,transparent);
+  color:#e8f3ff;
+  box-sizing:border-box;
+}
+body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame {
+  width:216px; min-width:0; max-width:calc(100vw - 28px);
+  padding:20px 18px; backdrop-filter:none;
+}
+body.cmz-shell-art #arcade-meta-hud .meta-row { min-width:0; gap:8px; }
+body.cmz-shell-art #arcade-meta-hud .meta-val { overflow-wrap:anywhere; }
+body.cmz-shell-art #arcade-meta-multiplier { color:#ffdc78; text-shadow:0 0 5px #ffc44055; }
+body.cmz-shell-art .arcade-meta-popup.cmz-shell-frame,
+body.cmz-shell-art #arcade-meta-near-miss.cmz-shell-frame {
+  width:max-content; max-width:min(420px,calc(100vw - 28px));
+  padding:20px 24px; text-align:center; overflow-wrap:anywhere;
+}
+body.cmz-shell-art #arcade-meta-near-miss.cmz-shell-frame { padding:14px 22px; }
+body.cmz-shell-art #game-over-modal .game-over-box.cmz-shell-frame {
+  width:90%; max-width:320px; max-height:90dvh; overflow:auto; padding:26px 24px;
+}
+body.cmz-shell-art #game-over-modal .game-over-title { color:#ff8c77; }
+body.cmz-shell-art #game-over-modal .game-btn.cmz-shell-frame { padding:12px 16px; color:#fff; }
+body.cmz-shell-art #game-overlay .overlay-side.cmz-shell-frame {
+  padding:20px; backdrop-filter:none;
+}
+body.cmz-shell-art #game-overlay .fs-card.cmz-shell-frame { padding:14px; }
+body.cmz-shell-art #game-overlay .panel-title { color:#aabdd1; }
+body.cmz-shell-art #game-overlay #overlay-side-modifiers { overflow:hidden; }
+body.cmz-shell-art #overlay-side-modifiers > .panel-head { flex-shrink:0; }
+body.cmz-shell-art #overlay-modifier-panel-host {
+  min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+body.cmz-shell-art #cm-modifier-panel { border:0; border-radius:0; background:transparent; }
+body.cmz-shell-art #cm-modifier-panel .cm-mod-body { padding:8px 0; }
+body.cmz-shell-art #cm-modifier-panel .cm-mod-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+body.cmz-shell-art #cm-modifier-panel .cm-mod-item.cmz-shell-frame {
+  position:relative; min-width:0; padding:14px 12px; gap:4px; overflow-wrap:anywhere;
+}
+body.cmz-shell-art #cm-modifier-panel .cm-mod-active-banner.cmz-shell-frame {
+  min-width:0; padding:16px 12px; flex-wrap:wrap;
+}
+body.cmz-shell-art #cm-modifier-panel .cm-mod-active-label { white-space:normal; overflow:visible; }
+body.cmz-shell-art #cm-modifier-panel .cm-mod-selected { outline:2px solid #ffda76; outline-offset:-3px; }
+body.cmz-shell-art #cm-modifier-panel .cm-mod-item:disabled { opacity:.58; filter:saturate(.3); }
+body.cmz-shell-art .pc-modal.cmz-shell-frame { padding:24px; display:flex; flex-direction:column; overflow:hidden; }
+body.cmz-shell-art .pc-modal > h2,
+body.cmz-shell-art .pc-modal > p { flex-shrink:0; }
+body.cmz-shell-art .pc-modal .pc-choice-grid { min-height:0; overflow:auto; overscroll-behavior:contain; }
+body.cmz-shell-art .pc-choice.cmz-shell-frame { padding:18px; min-width:0; overflow-wrap:anywhere; }
+body.cmz-shell-art .cmz-ui-icon {
+  display:inline-block; flex-shrink:0; width:42px; height:42px;
+  background-image:url('/games/chain-maze/art/shell-icons-runtime.webp');
+  background-size:600% 400%; background-repeat:no-repeat;
+  pointer-events:none; vertical-align:middle;
+}
+body.cmz-shell-art #overlay-ctrl-bar .cmz-art-control,
+body.cmz-shell-art .panel-close-btn.cmz-art-control,
+body.cmz-shell-art .pc-modal-close.cmz-art-control {
+  position:relative; border-radius:4px; background-color:#0b1420;
+}
+body.cmz-shell-art .cmz-art-control > .cmz-ui-icon { width:26px; height:26px; }
+body.cmz-shell-art #overlay-ctrl-bar .cmz-art-control > .btn-icon { display:none; }
+body.cmz-shell-art .panel-close-btn.cmz-art-control,
+body.cmz-shell-art .pc-modal-close.cmz-art-control { font-size:0; }
+body.cmz-shell-art .cm-mod-clear-btn.cmz-art-control > .cmz-ui-icon { width:18px; height:18px; }
+body.cmz-shell-art .cmz-state-icon { position:absolute; top:6px; right:6px; width:18px; height:18px; }
+body.cmz-shell-art .cm-mod-selected > .cmz-ui-icon,
+body.cmz-shell-art .cm-mod-active-banner > .cmz-ui-icon { animation:cmzBoostGlow 2.2s ease-in-out infinite alternate; }
+body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame,
+body.cmz-shell-art .game-over-box.cmz-shell-frame { animation:cmzPanelGlow 3s ease-in-out infinite alternate; }
+body.cmz-shell-art .cmz-art-control:focus-visible,
+body.cmz-shell-art .cmz-shell-frame:focus-visible { outline:2px solid #a9f0ff; outline-offset:2px; }
+@keyframes cmzBoostGlow { from{filter:drop-shadow(0 0 1px #ffd65a44)} to{filter:drop-shadow(0 0 5px #ffd65a99)} }
+@keyframes cmzPanelGlow { from{box-shadow:0 0 3px color-mix(in srgb,var(--cmz-glow) 12%,transparent)} to{box-shadow:0 0 9px color-mix(in srgb,var(--cmz-glow) 28%,transparent)} }
+@media(max-width:480px) {
+  body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame { width:204px; padding:18px 16px; }
+  body.cmz-shell-art .pc-modal.cmz-shell-frame { padding:20px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame,
+  body.cmz-shell-art .game-over-box.cmz-shell-frame,
+  body.cmz-shell-art .cm-mod-selected > .cmz-ui-icon,
+  body.cmz-shell-art .cm-mod-active-banner > .cmz-ui-icon { animation:none; }
+  body.cmz-shell-art .arcade-meta-popup { animation:none; opacity:1; transform:none; }
+  body.cmz-shell-art #arcade-meta-near-miss { transition:none; }
+}

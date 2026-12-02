@@ -1,4 +1,5 @@
-import { ART_ASSETS, ART_SPRITES, ART_FRAMES } from './game-art-data.js';
+import { ART_ASSETS, ART_SPRITES } from './game-art-data.js';
+import { createModularFrames, FRAME_COLORS } from './modular-frames.js';
 export const UPGRADE_ART = ['speed', 'pelletValue', 'powerDuration', 'shield', 'ghostSlow', 'chainBonus', 'revive'];
 export function animationFrame(count, time, fps = 8, reduced = false) {
   return reduced ? 0 : Math.floor(Math.max(0, time) * fps) % count;
@@ -9,6 +10,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
   const motionPreference = reducedMotion ? null : globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   reducedMotion ||= () => motionPreference?.matches || false;
   const assets = new Map(), widgets = new Set(), effects = [];
+  const panels = createModularFrames({ createImage });
   let worldTime = 0, uiTime = 0, effectTime = 0, disposed = false, style = null;
   function getImage(key) {
     if (disposed) return null;
@@ -42,12 +44,12 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
     return true;
   }
   function frame(ctx, key, x, y, width, height) {
-    const image = getImage('frames'), rect = ART_FRAMES[key];
-    if (!image || !rect) return false;
-    ctx.save(); ctx.shadowColor = key === 'over' || key === 'boss' ? '#ff6633' : '#57dcff';
+    const tone = { hud:'cyan', boss:'red', banner:'purple', start:'cyan', over:'red', warning:'red', risk:'gold', event:'cyan' }[key];
+    if (!tone) return false;
+    ctx.save(); ctx.shadowColor = FRAME_COLORS[tone];
     ctx.shadowBlur = 3 * pulseAt(uiTime, reducedMotion());
-    ctx.drawImage(image, ...rect, x, y, width, height); ctx.restore();
-    return true;
+    const ready = panels.draw(ctx, tone, x, y, width, height, key === 'boss' ? 4 : key === 'hud' ? 12 : key === 'start' || key === 'over' ? 24 : 18);
+    ctx.restore(); return ready;
   }
   function addCanvas(parent, kind, key) {
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -80,7 +82,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
       }
     },
     choice(parent, id) { addCanvas(parent, 'choice', UPGRADE_ART.includes(id) ? id : 'risk'); },
-    banner(parent) { addCanvas(parent, 'banner', 'banner'); },
+    banner(parent, kind = 'event') { addCanvas(parent, 'banner', kind); },
     drawUI() {
       for (const widget of widgets) {
         const { canvas, parent, kind, key } = widget;
@@ -91,7 +93,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
           const w = Math.max(1, parent.clientWidth), h = Math.max(1, parent.clientHeight);
           if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
           ctx.clearRect(0, 0, w, h);
-          parent.classList.toggle('pc-art-loaded', frame(ctx, 'banner', 0, 0, w, h));
+          parent.classList.toggle('pc-art-loaded', frame(ctx, key, 0, 0, w, h));
         } else {
           ctx.clearRect(0, 0, 128, 128);
           const selected = parent.matches(':hover, :focus-visible');
@@ -108,7 +110,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
 .pc-modal{max-height:90%;overflow:auto}
 .pc-art-banner{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .pc-banner{isolation:isolate;white-space:normal;text-align:center;width:max-content;max-width:80%;box-sizing:border-box;padding:16px 32px}
-.pc-banner.pc-art-loaded{background:transparent;border-color:transparent;border-radius:0;text-shadow:0 1px 3px #000}
+.pc-banner.pc-art-loaded{background:rgba(7,13,23,.94);border-color:transparent;border-radius:0;text-shadow:0 1px 3px #000}
 @media(max-width:480px){.pc-art-choice{width:46px;height:46px}.pc-banner{font-size:.72rem;padding:14px 25px}}
 @media(prefers-reduced-motion:reduce){.pc-banner{transition:none}.pc-choice{transition:none}}
 `;
@@ -117,6 +119,7 @@ export function createGameArt({ createImage = () => new Image(), reducedMotion }
     reset() { effects.length = 0; worldTime = 0; effectTime = 0; },
     destroy() {
       disposed = true; effects.length = 0;
+      panels.destroy();
       for (const { image } of assets.values()) { image.onload = null; image.onerror = null; }
       assets.clear(); for (const { canvas } of widgets) canvas.remove(); widgets.clear();
       style?.remove();

@@ -1,3 +1,4 @@
+import { installChainMazeShellArt } from './shell-art.js';
 import { createGameArt } from './game-art.js';
 import { moveGhostOnGrid } from './ghost-movement.js';
 import { createBotSprites, enemyBotKind } from './bot-sprites.js';
@@ -47,6 +48,7 @@ function createLegacybootstrapPacChain(root) {
   const terrain = createMazeTerrain();
   const botSprites = createBotSprites();
   const gameArt = createGameArt();
+  let shellArt = null;
 
   const COLS = 20;
   const ROWS = 20;
@@ -232,7 +234,7 @@ function createLegacybootstrapPacChain(root) {
       bannerEl.prepend(image, ' ');
     }
     bannerEl.className = 'pc-banner show ' + (kind || 'event');
-    gameArt.banner(bannerEl);
+    gameArt.banner(bannerEl, kind);
   }
   function clearBanner() { if (bannerEl) { bannerEl.className = 'pc-banner'; bannerEl.textContent = ''; } }
 
@@ -1120,6 +1122,7 @@ function createLegacybootstrapPacChain(root) {
   function init() {
     createOverlayElements();
     gameArt.installStyles(ui.card);
+    shellArt = installChainMazeShellArt();
     resetRun();
     syncMusicButton();
     canvas.style.aspectRatio = COLS + ' / ' + ROWS;
@@ -1136,6 +1139,7 @@ function createLegacybootstrapPacChain(root) {
     terrain.destroy();
     botSprites.destroy();
     gameArt.destroy();
+    shellArt?.destroy();
     stopMusic();
     stopAllSounds();
     unbindEvents();

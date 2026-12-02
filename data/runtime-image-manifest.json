@@ -1457,6 +1457,36 @@
         "columns": 6,
         "rows": 4
       }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-source-master.png",
+      "output": "games/chain-maze/art/shell-frame-source-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-parts-master.png",
+      "output": "games/chain-maze/art/shell-frame-parts-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 6
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-icons-master.png",
+      "output": "games/chain-maze/art/shell-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
     }
   ]
 }

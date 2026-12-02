@@ -1993,6 +1993,42 @@
       "height": 1024,
       "savingsPercent": 25.74,
       "psnr": null
+    },
+    "games/chain-maze/art/shell-frame-source-runtime.webp": {
+      "source": "games/chain-maze/art/shell-frame-source-master.png",
+      "sourceSha256": "8b4d65adf9439baad83edc3cf43723d6e924f9fcb3d55089f2fc2d0c644607b5",
+      "configSha256": "8a3be4e42a185edccadceaabe1e242203a2ca07891ff814d1d60696ebc345d3b",
+      "outputSha256": "33e4fd6cd7258a22507eb6fcbfa55a8a892c9c01de08763409e6a83b548fcc41",
+      "sourceBytes": 2238755,
+      "outputBytes": 1184720,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 47.08,
+      "psnr": null
+    },
+    "games/chain-maze/art/shell-frame-parts-runtime.webp": {
+      "source": "games/chain-maze/art/shell-frame-parts-master.png",
+      "sourceSha256": "04fac6a7095ab4cbeb09714018c605fa4c1a30f676c5160032fae6dac359eab3",
+      "configSha256": "50b0438c16b1cb8a98efe4364f64d8d376fc99c81a8c4a7b3768879d2739a37f",
+      "outputSha256": "c17e6688f6d732676e8ea1bdd9de9065507e36767551d0d3b0bd69d64413aa0f",
+      "sourceBytes": 2837153,
+      "outputBytes": 1178804,
+      "width": 2048,
+      "height": 1536,
+      "savingsPercent": 58.45,
+      "psnr": null
+    },
+    "games/chain-maze/art/shell-icons-runtime.webp": {
+      "source": "games/chain-maze/art/shell-icons-master.png",
+      "sourceSha256": "b8c52b91f195ce5385ca9a7dbf2e0e3abf259d4d5323f74fa4453417a63b412f",
+      "configSha256": "e6bfdbc23c0e8a7ad257f5410bc3b4ae59994135b283d8e7e6cb53885d43e867",
+      "outputSha256": "603ff34da16aa17544af7d58f47809e69030753f02bd89074849c219d0ee9c9e",
+      "sourceBytes": 2568985,
+      "outputBytes": 1400696,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 45.48,
+      "psnr": null
     }
   }
 }

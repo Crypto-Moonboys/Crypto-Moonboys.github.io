@@ -1,0 +1,48 @@
+{
+  "sources": [
+    {
+      "master": "shell-frame-source-master.png",
+      "generatedSource": "exec-55520384-0e05-4548-8ba2-af5c252fc5a9.png",
+      "sha256": "8b4d65adf9439baad83edc3cf43723d6e924f9fcb3d55089f2fc2d0c644607b5",
+      "grid": [
+        3,
+        2
+      ]
+    },
+    {
+      "master": "shell-icons-master.png",
+      "generatedSource": "exec-3eed907d-e4db-4915-b1c4-73e8b455dd74.png",
+      "sha256": "b8c52b91f195ce5385ca9a7dbf2e0e3abf259d4d5323f74fa4453417a63b412f",
+      "grid": [
+        6,
+        4
+      ]
+    }
+  ],
+  "parts": {
+    "master": "shell-frame-parts-master.png",
+    "grid": [
+      8,
+      6
+    ],
+    "packingScript": "scripts/pack-chain-maze-frame-parts.mjs",
+    "order": [
+      "tl",
+      "tr",
+      "bl",
+      "br",
+      "top",
+      "bottom",
+      "left",
+      "right"
+    ],
+    "rows": [
+      "cyan",
+      "gold",
+      "purple",
+      "red",
+      "green",
+      "silver"
+    ]
+  }
+}
