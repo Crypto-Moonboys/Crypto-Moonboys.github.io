@@ -1,3 +1,4 @@
+import { moveGhostOnGrid } from './ghost-movement.js';
 import { createBotSprites, enemyBotKind } from './bot-sprites.js';
 import { relocateGhosts } from './respawn.js';
 import { createMazeTerrain } from './terrain.js';
@@ -531,19 +532,23 @@ function createLegacybootstrapPacChain(root) {
     state.player.ndx = ndx; state.player.ndy = ndy;
   }
 
-  function moveActor(actor, speed, dt, allowPhase) {
+  function moveActor(actor, speed, dt, allowPhase, chooseDirection) {
     const cell = state.cell;
-    const cx = Math.round(actor.x), cy = Math.round(actor.y);
-    const centerX = tileCenter(cx, cell), centerY = tileCenter(cy, cell);
-    const nearCenter = Math.abs(actor.px - centerX) < cell * 0.12 && Math.abs(actor.py - centerY) < cell * 0.12;
-    if (nearCenter && typeof actor.ndx === 'number' && typeof actor.ndy === 'number') {
-      const tx = cx + actor.ndx, ty = cy + actor.ndy;
-      if (!isWall(state, tx, ty, allowPhase)) { actor.dx = actor.ndx; actor.dy = actor.ndy; }
+    if (chooseDirection) {
+      moveGhostOnGrid(actor, speed * dt, cell, (x, y) => isWall(state, x, y, allowPhase), chooseDirection);
+    } else {
+      const cx = Math.round(actor.x), cy = Math.round(actor.y);
+      const centerX = tileCenter(cx, cell), centerY = tileCenter(cy, cell);
+      const nearCenter = Math.abs(actor.px - centerX) < cell * 0.12 && Math.abs(actor.py - centerY) < cell * 0.12;
+      if (nearCenter && typeof actor.ndx === 'number' && typeof actor.ndy === 'number') {
+        const tx = cx + actor.ndx, ty = cy + actor.ndy;
+        if (!isWall(state, tx, ty, allowPhase)) { actor.dx = actor.ndx; actor.dy = actor.ndy; }
+      }
+      const step = speed * cell * dt;
+      const nextX = actor.px + actor.dx * step, nextY = actor.py + actor.dy * step;
+      const targetX = Math.round(nextX / cell - 0.5), targetY = Math.round(nextY / cell - 0.5);
+      if (!isWall(state, targetX, targetY, allowPhase)) { actor.px = nextX; actor.py = nextY; } else { actor.dx = 0; actor.dy = 0; actor.px = centerX; actor.py = centerY; }
     }
-    const step = speed * cell * dt;
-    const nextX = actor.px + actor.dx * step, nextY = actor.py + actor.dy * step;
-    const targetX = Math.round(nextX / cell - 0.5), targetY = Math.round(nextY / cell - 0.5);
-    if (!isWall(state, targetX, targetY, allowPhase)) { actor.px = nextX; actor.py = nextY; } else { actor.dx = 0; actor.dy = 0; actor.px = centerX; actor.py = centerY; }
     actor.x = (actor.px - cell / 2) / cell;
     actor.y = (actor.py - cell / 2) / cell;
     if (Math.round(actor.y) === TUNNEL_ROW) {
@@ -557,11 +562,28 @@ function createLegacybootstrapPacChain(root) {
     }
   }
 
+  function updateGhostAbilities(ghost) {
+    if (ghost.archetype === 'splitter') {
+      ghost.splitCd -= state.dt;
+      if (ghost.splitCd <= 0) { ghost.splitCd = 7 + Math.random() * 5; if (state.ghosts.length < 16) { spawnGhost(state, 'random', false, true, Math.round(ghost.x), Math.round(ghost.y)); addBanner(state, 'Splitter divided', 'event'); } }
+    } else if (ghost.archetype === 'healer') {
+      ghost.healCd -= state.dt;
+      if (ghost.healCd <= 0) { ghost.healCd = 3.5 + Math.random() * 2; state.ghosts.forEach((g) => { if (g !== ghost && !g.dead) { const dx = g.x - ghost.x, dy = g.y - ghost.y; if (dx * dx + dy * dy < 16) g.tempSpeedMult *= 1.1; } }); }
+    } else if (ghost.archetype === 'glitch') {
+      ghost.teleportCd -= state.dt;
+      if (ghost.teleportCd <= 0) { ghost.teleportCd = 4.4 + Math.random() * 3; const jump = randomOpenTile(state, true); if (jump) { ghost.x = jump.x; ghost.y = jump.y; ghost.px = tileCenter(ghost.x, state.cell); ghost.py = tileCenter(ghost.y, state.cell); } }
+    }
+    if (ghost.isElite) {
+      if (ghost.eliteHp <= ghost.eliteMaxHp * 0.33) ghost.tempSpeedMult *= 1.35;
+      else if (ghost.eliteHp <= ghost.eliteMaxHp * 0.66) ghost.tempSpeedMult *= 1.2;
+    }
+  }
+
   function ghostDecision(ghost) {
     const cx = Math.round(ghost.x), cy = Math.round(ghost.y);
     const dirs = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
     const valid = dirs.filter((d) => !isWall(state, cx + d.dx, cy + d.dy, ghost.mutationData.isPhasing));
-    if (!valid.length) return;
+    if (!valid.length) { ghost.dx = 0; ghost.dy = 0; return; }
     const opposite = { dx: -ghost.dx, dy: -ghost.dy };
     const filtered = valid.filter((d) => !(d.dx === opposite.dx && d.dy === opposite.dy));
     const choices = filtered.length ? filtered : valid;
@@ -577,21 +599,14 @@ function createLegacybootstrapPacChain(root) {
       if (Math.random() < 0.24) { const pick = choices[Math.floor(Math.random() * choices.length)]; ghost.dx = pick.dx; ghost.dy = pick.dy; return; }
       target = randomOpenTile(state, false) || target;
     } else if (ghost.archetype === 'hunter') target = { x: state.player.x + state.player.dx * (2 + state.director.intensity / 40), y: state.player.y + state.player.dy * (2 + state.director.intensity / 40) };
-    else if (ghost.archetype === 'splitter') {
-      ghost.splitCd -= state.dt;
-      if (ghost.splitCd <= 0) { ghost.splitCd = 7 + Math.random() * 5; if (state.ghosts.length < 16) { spawnGhost(state, 'random', false, true, Math.round(ghost.x), Math.round(ghost.y)); addBanner(state, 'Splitter divided', 'event'); } }
-    } else if (ghost.archetype === 'healer') {
+    else if (ghost.archetype === 'healer') {
       const ally = state.ghosts.find((g) => g !== ghost && !g.dead && g.frightened <= 0);
       if (ally) target = { x: ally.x, y: ally.y };
-      ghost.healCd -= state.dt;
-      if (ghost.healCd <= 0) { ghost.healCd = 3.5 + Math.random() * 2; state.ghosts.forEach((g) => { if (g !== ghost && !g.dead) { const dx = g.x - ghost.x, dy = g.y - ghost.y; if (dx * dx + dy * dy < 16) g.tempSpeedMult *= 1.1; } }); }
     } else if (ghost.archetype === 'glitch') {
-      ghost.teleportCd -= state.dt;
-      if (ghost.teleportCd <= 0) { ghost.teleportCd = 4.4 + Math.random() * 3; const jump = randomOpenTile(state, true); if (jump) { ghost.x = jump.x; ghost.y = jump.y; ghost.px = tileCenter(ghost.x, state.cell); ghost.py = tileCenter(ghost.y, state.cell); } }
       target = { x: state.player.x + (Math.random() - 0.5) * 4, y: state.player.y + (Math.random() - 0.5) * 4 };
     } else if (ghost.isElite) {
-      if (ghost.eliteHp <= ghost.eliteMaxHp * 0.33) { ghost.elitePhase = 3; target = { x: state.player.x + state.player.dx * 3, y: state.player.y + state.player.dy * 3 }; ghost.tempSpeedMult *= 1.35; }
-      else if (ghost.eliteHp <= ghost.eliteMaxHp * 0.66) { ghost.elitePhase = 2; target = { x: state.player.x + (Math.random() - 0.5) * 2, y: state.player.y + (Math.random() - 0.5) * 2 }; ghost.tempSpeedMult *= 1.2; }
+      if (ghost.eliteHp <= ghost.eliteMaxHp * 0.33) { ghost.elitePhase = 3; target = { x: state.player.x + state.player.dx * 3, y: state.player.y + state.player.dy * 3 }; }
+      else if (ghost.eliteHp <= ghost.eliteMaxHp * 0.66) { ghost.elitePhase = 2; target = { x: state.player.x + (Math.random() - 0.5) * 2, y: state.player.y + (Math.random() - 0.5) * 2 }; }
     }
     let best = choices[0], bestScore = Number.POSITIVE_INFINITY;
     choices.forEach((d) => { const tx = cx + d.dx, ty = cy + d.dy; const dist = (tx - target.x) ** 2 + (ty - target.y) ** 2; const score = ghost.frightened > 0 ? -dist : dist; if (score < bestScore) { bestScore = score; best = d; } });
@@ -647,11 +662,11 @@ function createLegacybootstrapPacChain(root) {
       ghost.tempSpeedMult = 1;
       if (ghost.mutation && ghost.mutation.tick) ghost.mutation.tick(state, ghost, dt);
       if (ghost.frightened > 0) ghost.frightened = Math.max(0, ghost.frightened - dt);
-      ghostDecision(ghost);
+      updateGhostAbilities(ghost);
       const panicBoost = state.levelState.panicTimer > 0 ? 1.3 : 1;
       const frightMult = ghost.frightened > 0 ? powerSlow : 1;
       const speed = ghost.speed * state.levelState.ghostSpeedMult * panicBoost * frightMult * ghost.tempSpeedMult * (1 + state.level * 0.018);
-      moveActor(ghost, speed, dt, !!ghost.mutationData.isPhasing);
+      moveActor(ghost, speed, dt, !!ghost.mutationData.isPhasing, ghostDecision);
       const dx = ghost.x - state.player.x, dy = ghost.y - state.player.y;
       const collision = dx * dx + dy * dy < 0.42;
       if (collision) {
