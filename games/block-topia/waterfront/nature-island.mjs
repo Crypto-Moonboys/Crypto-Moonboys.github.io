@@ -1,3 +1,17 @@
+export const gkBoulders = [[5,4,12],[11,4,15],[6,6,4],[10,6,6],[3,1,0],[16,1,1],[25,1,2],[28,3,3],[2,6,5],[14,5,7],[18,3,8],[26,6,9],[29,6,10],[24,4,11],[13,2,13],[17,6,14]];
+function expandGkIsland(rows) {
+  const result = [...rows];
+  // 240 land tiles: five times the original 48. Existing dock at 22,8 joins the harbor.
+  for (let y = 0; y < 8; y++) {
+    const line = [...result[y]];
+    for (let x = 1; x <= 30; x++) line[x] = "k";
+    for (let x = 6; x <= 10; x++) if (y >= 2 && y <= 5) line[x] = ".";
+    for (const [x, row] of gkBoulders) if (row === y) line[x] = ".";
+    result[y] = line.join("");
+  }
+  return result;
+}
+
 const bridge = { row: 19, west: 46, east: 56 };
 const neighbors = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
@@ -76,8 +90,9 @@ export function extendWaterfront(harbor) {
     harborWidth: harbor.rows[0].length,
     harborHeight: harbor.rows.length,
     originalRows: harbor.rows,
-    rows: joinedRows(harbor, true),
-    tiles: { ...harbor.tiles, ...natureTiles },
+    rows: expandGkIsland(joinedRows(harbor, true)),
+    gkBoulders,
+    tiles: { ...harbor.tiles, ...natureTiles, k: { name: "GK stone paving", color: "#585858", walkable: true } },
   };
 }
 
@@ -91,8 +106,12 @@ export function restoreIslandLayout(storage, district) {
       saved.every((row, i) => typeof row === "string" && row.length === baseline[i].length &&
         [...row].every(tile => version === 6 ? "~.ptf".includes(tile) : Object.hasOwn(tiles, tile))) && (tiles[saved[y]?.[x]]?.walkable || (version === 6 && saved[y]?.[x] === ".")) ? saved : null;
   };
-  const current = load(9, rows, spawn.x, spawn.y);
+  const current = load(10, rows, spawn.x, spawn.y);
   if (current) return current;
+  const oldCompact = joinedRows({ rows: originalRows }, true);
+  const v9 = load(9, oldCompact, spawn.x, spawn.y);
+  if (v9) return rows.map((line, y) => [...line].map((tile, x) =>
+    v9[y][x] === oldCompact[y][x] ? tile : v9[y][x]).join(""));
 
   // Keep older edits at their original coordinates where the compact map still has land.
   const oldJoined = joinedRows({ rows: originalRows }, false);

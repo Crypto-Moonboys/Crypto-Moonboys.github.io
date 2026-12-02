@@ -16,6 +16,7 @@ const harborCastle = {
   lot: { left: 6, right: 10, top: 2, bottom: 5 },
 };
 
+const harborBoulders = { file: "gk-boulders-runtime.webp?v=1" };
 const harborCastleFloor = { file: "gk-castle-floor-runtime.webp?v=1" };
 
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
@@ -1163,7 +1164,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
 
     // Stone paving only replaces open ground on the castle's northern island.
     // Saved buildings, water and paths keep their original rendering and behavior.
-    if (district.natureIsland && tile === "." && col >= 2 && col <= 15 && row >= 2 && row <= 5) {
+    if (district.natureIsland && ".k".includes(tile) && col >= 1 && col <= 30 && row >= 0 && row <= 7) {
       rect("#585858", x, y, size, size);
       loadDetailedAtlas(harborCastleFloor, "low", repaintArt);
       if (harborCastleFloor.image) {
@@ -1172,7 +1173,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(image, ((col - 2) % 4) * slab, ((row - 2) % 4) * slab,
+        ctx.drawImage(image, ((col - 1) % 4) * slab, (row % 4) * slab,
           slab, slab, x, y, size, size);
         ctx.restore();
       } else {
@@ -1826,6 +1827,21 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   loadDetailedAtlas(waterfrontDetailedBots, "low", repaintArt);
   drawFactionWalkers();
   if (district.natureIsland) drawHarborLandfall(ctx, rows, size, time, visible, repaintArt, queue, inspection);
+  for (const [col, row, frame] of district.gkBoulders || []) {
+    if (rows[row]?.[col] !== ".") continue;
+    const x = (col + .5) * size, bottom = (row + .9) * size;
+    if (visible && (col + 1 < visible.left || col - 1 >= visible.right || row + 1 < visible.top || row - 1 >= visible.bottom)) continue;
+    loadDetailedAtlas(harborBoulders, "low", repaintArt);
+    if (!harborBoulders.image) continue;
+    queue(bottom, () => {
+      const cell = harborBoulders.image.naturalWidth / 4;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(harborBoulders.image, (frame % 4) * cell, Math.floor(frame / 4) * cell,
+        cell, cell, x - size / 2, bottom - size, size, size);
+      ctx.restore();
+    });
+  }
   // Hide the landmark if a saved edit repurposes any part of its reserved lot.
   const castleLot = harborCastle.lot;
   const castleFits = district.natureIsland && Array.from(
