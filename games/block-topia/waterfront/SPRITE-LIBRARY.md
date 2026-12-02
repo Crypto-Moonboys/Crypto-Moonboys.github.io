@@ -85,3 +85,9 @@ Ten local WebP atlases use eight 96 × 112 frames in a 4 × 2 grid with a waterl
 | Zipfin | Monogram lionfish |
 | Chaincurl | Quilted seahorse |
 | Buckletail | Trenchcoat stingray |
+
+## Graffiti Kings Dragon Castle
+
+`gk-dragon-castle-master.png` preserves GK’s approved eight-frame castle sheet; the registered lossless `gk-dragon-castle-runtime.webp` is loaded by the shared harbor renderer. The 1448 × 1086 atlas has four columns and two rows of 362 × 543 frames, played row-major at 6 fps. Dragons, banners and lights animate; reduced motion uses frame zero.
+
+The castle sits on the existing upper-left island, centered at column 8.5 with its base at row 5.9. Its 112 × 168 map-pixel draw bounds leave the crown inside the map. Ground tiles in columns 6–10, rows 2–5 must remain unedited ground or the castle is hidden. No paths, shoreline, saved layouts or existing landmarks are changed. The atlas loads only when its bounds enter the visible area; selecting it shows its name. The shared Waterfront comparison uses the same placement.

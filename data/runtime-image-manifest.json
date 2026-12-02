@@ -1487,6 +1487,16 @@
         "columns": 6,
         "rows": 4
       }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 2
+      }
     }
   ]
 }

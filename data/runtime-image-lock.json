@@ -2029,6 +2029,18 @@
       "height": 1024,
       "savingsPercent": 45.48,
       "psnr": null
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
+      "sourceSha256": "fd4de8cc9ff63edba9f81b0d85891b3accb78eb9c99991cb8056220ebdd22859",
+      "configSha256": "03935bdd444e4bd48e32775d6ce9374b888caaf0aa6992b585e72adf684f8a05",
+      "outputSha256": "e1efef56895c636fda5098fbf697c7e1b6d7e66db2b4ac38a87e7e4120a66417",
+      "sourceBytes": 3305289,
+      "outputBytes": 2187412,
+      "width": 1448,
+      "height": 1086,
+      "savingsPercent": 33.82,
+      "psnr": null
     }
   }
 }
