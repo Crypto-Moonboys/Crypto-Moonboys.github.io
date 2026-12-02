@@ -1657,6 +1657,90 @@
       "height": 2048,
       "savingsPercent": 74.27,
       "psnr": 34.19
+    },
+    "games/chain-maze/art/tiles-01-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-01-master.png",
+      "sourceSha256": "b6df9ddbded0df722190a4fa1590423dac402505ddcc36bcaf909c6abf15aae1",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "46c9c9615ba6dbd2fe2704392bd8bf9ec1618039caae38aaba582fdb5b5d53ea",
+      "sourceBytes": 3036622,
+      "outputBytes": 2186644,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 27.99,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-02-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-02-master.png",
+      "sourceSha256": "97e38cb205baef606a1e200916f85376684256affbc5bbec1c7d3f53a7cb56af",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "c5ee1c9bf4e563753b9e7e597db443aacb6b702a3718bbc5efaf35446e2564eb",
+      "sourceBytes": 3139533,
+      "outputBytes": 2262658,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 27.93,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-03-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-03-master.png",
+      "sourceSha256": "9e5362aade7fab35839f708f15a0d6371bdac86c4e157ae7ed08e0aeff114e28",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "e7ce65c6e49b1fc3ccf6394c0a87b2686f913bfb406636764131d4af3d22e27c",
+      "sourceBytes": 3443597,
+      "outputBytes": 2443812,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 29.03,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-04-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-04-master.png",
+      "sourceSha256": "c3b90fe257ccb46ebab813f924666881076e92474a618e7b732f583afca38960",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "3861a3d76ae1e0ca416dadf50e72d03247eab154f0c8469ae9de829ba50f72d9",
+      "sourceBytes": 3339283,
+      "outputBytes": 2364480,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 29.19,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-05-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-05-master.png",
+      "sourceSha256": "daa856b2ee8a8e1c5a01610f986c955eb5fa2a51048300917eb73edea3fc411f",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "18479a48465aec39349f9a0ac28f89be9841a33b5a1e25365056b95f5fce305f",
+      "sourceBytes": 3416369,
+      "outputBytes": 2391548,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 30,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-06-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-06-master.png",
+      "sourceSha256": "9fa9af4925e681b3b8644ad7c4097e8b1d3d5584b458deee947ff8482ce66ba0",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "207cdee3aa8acf5f020978977c075efcdce613fd017fddd73d3aee9afea70bc8",
+      "sourceBytes": 3325317,
+      "outputBytes": 2332520,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 29.86,
+      "psnr": null
+    },
+    "games/chain-maze/art/tiles-07-runtime.webp": {
+      "source": "games/chain-maze/art/tiles-07-master.png",
+      "sourceSha256": "13e7c3d8038d0f217480cda72336ecd0fb4b9771f9d494f97f11359a289c1a23",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "39107322bbf06a6c6300fb1266ff83175147ff82dfd1f671e494a6b2c9614f99",
+      "sourceBytes": 3355522,
+      "outputBytes": 2293220,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 31.66,
+      "psnr": null
     }
   }
 }
