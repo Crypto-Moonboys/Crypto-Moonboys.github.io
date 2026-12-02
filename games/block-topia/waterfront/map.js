@@ -253,7 +253,7 @@ function walkTo(x, y) {
         player.frame = 0;
         draw();
       }
-    }, 120);
+    }, 180);
   }
   draw();
   advance(0);
