@@ -1561,6 +1561,18 @@
       "height": 336,
       "savingsPercent": 42.36,
       "psnr": null
+    },
+    "art/invaders/hazards/hazard-atlas-runtime.webp": {
+      "source": "art/invaders/hazards/hazard-atlas-master.png",
+      "sourceSha256": "8660d6e9b7ba721999e841508571774203bc3edbeb6ce7d91bf08a7c1ca4a543",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "aa1ed65eaf1d7696cde666b84d87c9c51c951ff0ae95fee68333c0d6f576efd6",
+      "sourceBytes": 468345,
+      "outputBytes": 333126,
+      "width": 600,
+      "height": 600,
+      "savingsPercent": 28.87,
+      "psnr": null
     }
   }
 }

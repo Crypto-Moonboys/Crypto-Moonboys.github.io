@@ -1,3 +1,4 @@
+import { createHazardSprites } from './hazard-sprites.js?v=20261202';
 /**
  * render-system.js — all canvas drawing for Invaders 3008.
  *
@@ -101,6 +102,7 @@ const _bitcoinProjectile = (() => {
 const frogFleet = createFrogFleetLoader();
 const bossSprites = createBossSpriteLoader();
 const bonusSprites = createBonusSpriteLoader();
+const drawHazard = createHazardSprites();
 const spriteMotionPreference = typeof matchMedia === 'function'
   ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -1063,9 +1065,10 @@ export function createRenderer(ctx, W, H) {
 
   // ── Asteroids ──────────────────────────────────────────────────────────────────
 
-  function drawAsteroids(asteroids) {
+  function drawAsteroids(asteroids, elapsed) {
     if (!asteroids || !asteroids.length) return;
-    for (const a of asteroids) {
+    for (const [index,a] of asteroids.entries()) {
+      if (drawHazard(ctx,2+index%2,elapsed,a.x-a.r,a.y-a.r,a.r*2,a.r*2)) continue;
       ctx.save();
       ctx.fillStyle   = '#555566';
       ctx.shadowBlur  = 4;
@@ -1111,9 +1114,10 @@ export function createRenderer(ctx, W, H) {
 
   // ── Mini enemies ───────────────────────────────────────────────────────────────
 
-  function drawMiniEnemies(miniEnemies) {
+  function drawMiniEnemies(miniEnemies, elapsed) {
     if (!miniEnemies || !miniEnemies.length) return;
-    for (const m of miniEnemies) {
+    for (const [index,m] of miniEnemies.entries()) {
+      if (drawHazard(ctx,4+index%2,elapsed,m.x,m.y,m.w,m.h)) continue;
       ctx.save();
       ctx.fillStyle   = m.hitTimer > 0 ? '#ffd0a0' : '#ff8c00';
       ctx.shadowBlur  = 10;
@@ -1380,8 +1384,8 @@ export function createRenderer(ctx, W, H) {
     if (s.upgrades && s.upgrades.drone > 0) drawDrone(s.player, s.droneAngle);
     for (const inv of s.invaders) { if (inv.alive) drawInvader(inv, s.elapsed); }
     if (s.boss) drawBoss(s.boss, s.bossPhase, s.elapsed);
-    drawMiniEnemies(s.miniEnemies);
-    drawAsteroids(s.asteroids);
+    drawMiniEnemies(s.miniEnemies, s.elapsed);
+    drawAsteroids(s.asteroids, s.elapsed);
 
     // Player bullets — Bitcoin ₿ projectiles with WTF gold plasma effects.
     for (const b of s.bullets) {
@@ -1404,6 +1408,7 @@ export function createRenderer(ctx, W, H) {
     // Enemy ammunition: toxic animated poop drops. Collision geometry is
     // unchanged; only the visual identity is gloriously less dignified.
     for (const b of s.invBullets) {
+      if (drawHazard(ctx,s.boss ? 1 : 0,s.elapsed,b.x+b.w/2-8,b.y+b.h/2-8,16,16)) continue;
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.sin(s.elapsed*9+b.y*.04)*.16);
       ctx.shadowBlur=10; ctx.shadowColor='#80ff35'; ctx.fillStyle='#8a4b27'; ctx.strokeStyle='#32170c'; ctx.lineWidth=1;
