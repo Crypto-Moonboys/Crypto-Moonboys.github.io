@@ -15,10 +15,70 @@ body.cmz-shell-art #cm-modifier-panel .cmz-shell-frame {
   color:#e8f3ff;
   box-sizing:border-box;
 }
+body.cmz-shell-art #arcade-meta-hud { padding-top:42px; }
 body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame {
   width:216px; min-width:0; max-width:calc(100vw - 28px);
-  padding:20px 18px; backdrop-filter:none;
+  padding:42px 18px 20px; backdrop-filter:none;
+  max-height:calc(100dvh - 92px); overflow:auto;
 }
+body.cmz-shell-art #arcade-meta-hud[hidden],
+body.cmz-shell-art #cmz-stats-open[hidden],
+body.cmz-shell-art .pc-hud-fallback[hidden] { display:none; }
+body.cmz-shell-art #cmz-stats-close,
+body.cmz-shell-art #cmz-stats-open {
+  pointer-events:auto; cursor:pointer; color:#e8f3ff; background:#0b1420;
+  border:1px solid #4a6a80; border-radius:4px; min-width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center; padding:2px 6px;
+}
+body.cmz-shell-art #cmz-stats-close { position:absolute; top:8px; right:10px; }
+body.cmz-shell-art #cmz-stats-close .btn-icon { font-size:24px; line-height:1; }
+body.cmz-shell-art #cmz-stats-close.cmz-art-control .btn-icon,
+body.cmz-shell-art #cmz-stats-open.cmz-art-control .btn-icon { display:none; }
+body.cmz-shell-art > #cmz-stats-open { position:fixed; top:78px; right:14px; z-index:10000; }
+body.cmz-shell-art #cmz-stats-close:focus-visible,
+body.cmz-shell-art #cmz-stats-open:focus-visible { outline:2px solid #a9f0ff; outline-offset:2px; }
+/* Reserve space outside the canvas. All short notices share this slot, so
+   neither their frames nor their entrance animations can cover a path. */
+body.cmz-shell-art .pc-notice-slot {
+  height:52px; margin:0 auto 6px; display:flex; gap:6px; flex-shrink:0;
+  box-sizing:border-box; pointer-events:none;
+}
+body.cmz-shell-art .pc-hud-fallback {
+  flex:0 1 180px; min-width:0; padding:6px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:11px; color:#e8f3ff; background:#0b1420; border:1px solid #4a6a80;
+}
+body.cmz-shell-art .pc-notices { position:relative; flex:1; min-width:0; height:100%; overflow:hidden; }
+/* The shared fullscreen canvas rule otherwise expands the board back into
+   the reserved notice space and also resizes decorative banner canvases. */
+body.cmz-shell-art #game-overlay canvas#pacCanvas {
+  width:var(--cmz-board-size,560px) !important; height:var(--cmz-board-size,560px) !important;
+  max-height:none !important; flex-shrink:0;
+}
+body.cmz-shell-art #game-overlay .pc-notices canvas.pc-art-banner {
+  width:100% !important; height:100% !important; max-height:none !important;
+}
+body.cmz-shell-art .pc-notices .pc-banner {
+  top:0; left:50%; height:100%; max-width:100%; padding:10px 22px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+  line-height:1.2; transform:translateX(-50%); overflow:hidden;
+}
+body.cmz-shell-art .pc-notices #arcade-meta-popup-root { position:absolute; inset:0; }
+body.cmz-shell-art .pc-notices .arcade-meta-popup,
+body.cmz-shell-art .pc-notices .arcade-meta-popup.cmz-shell-frame,
+body.cmz-shell-art .pc-notices #arcade-meta-near-miss.cmz-shell-frame,
+body.cmz-shell-art .pc-notices #arcade-meta-near-miss {
+  box-sizing:border-box; max-width:100%; max-height:100%; padding:10px 18px;
+  font-size:12px; line-height:1.2; text-align:center; overflow:hidden;
+}
+body.cmz-shell-art .pc-notices .arcade-meta-popup .sub { margin-top:2px; font-size:11px; }
+body.cmz-shell-art .pc-notices #arcade-meta-near-miss {
+  position:absolute; top:50%; bottom:auto; left:50%; width:max-content;
+  transform:translate(-50%,-50%);
+}
+body.cmz-shell-art .pc-notices .arcade-meta-popup:not(:last-child),
+body.cmz-shell-art .pc-notices.cmz-has-popup #arcade-meta-near-miss { display:none; }
+body.cmz-shell-art .pc-notices.cmz-has-notice .pc-banner { visibility:hidden; }
 body.cmz-shell-art #arcade-meta-hud .meta-row { min-width:0; gap:8px; }
 body.cmz-shell-art #arcade-meta-hud .meta-val { overflow-wrap:anywhere; }
 body.cmz-shell-art #arcade-meta-multiplier { color:#ffdc78; text-shadow:0 0 5px #ffc44055; }
@@ -87,7 +147,7 @@ body.cmz-shell-art .cmz-shell-frame:focus-visible { outline:2px solid #a9f0ff; o
 @keyframes cmzBoostGlow { from{filter:drop-shadow(0 0 1px #ffd65a44)} to{filter:drop-shadow(0 0 5px #ffd65a99)} }
 @keyframes cmzPanelGlow { from{box-shadow:0 0 3px color-mix(in srgb,var(--cmz-glow) 12%,transparent)} to{box-shadow:0 0 9px color-mix(in srgb,var(--cmz-glow) 28%,transparent)} }
 @media(max-width:480px) {
-  body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame { width:204px; padding:18px 16px; }
+  body.cmz-shell-art #arcade-meta-hud.cmz-shell-frame { width:204px; padding:42px 16px 18px; }
   body.cmz-shell-art .pc-modal.cmz-shell-frame { padding:20px; }
 }
 @media(prefers-reduced-motion:reduce) {
