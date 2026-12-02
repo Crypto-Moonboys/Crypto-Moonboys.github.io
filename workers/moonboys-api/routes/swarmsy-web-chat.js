@@ -5,6 +5,19 @@ import { verifyTelegramAuth } from '../telegram-group-membership.js';
 import { findPublishedTemplateSupply, findPublicSwarmsyKnowledge, isSwarmsyKnowledgeQuestion } from '../shared/clan-leader-lore.js';
 
 const UPSTREAM = 'https://swarmsy.cryptomoonboys.com/api/sparky-web/chat';
+// Stable product identity: the website chat is not the visitor's local AI app.
+// Answering this common question here avoids inherited desktop prompt claims.
+const WEBSITE_IDENTITY_QUERY = /^(?:what (?:is|does) (?:this|the) (?:website|site|page)|what website is this|where am i|is this (?:website |site )?anythingllm|am i (?:in|inside|using) anythingllm)(?:[.!?]+)?$/i;
+const WEBSITE_IDENTITY_REPLY = [
+  "You are on the **Crypto Moonboys** website, using the optional **SWARMSY / SPARKY text chat**.",
+  "",
+  "This is the website's chat service, not an AnythingLLM application installed on your computer. The hosted service has its own server-side AI backend; you do not need local AnythingLLM to use the browser-first creator workflow.",
+  "",
+  "For images, your character/PFP or an original creative project, use **SPARKY Creator Studio**: https://cryptomoonboys.com/ai-user.html. Copy the SPARKY starter into ChatGPT, Grok, Gemini or your preferred AI, then upload your picture directly in that AI chat.",
+  "",
+  "Public creator instructions: https://cryptomoonboys.com/guides/sparky/creator-campaign.md. This text chat cannot take image uploads or publish your artwork and community posts automatically."
+].join("\n");
+
 const MAX_MESSAGE = 2000;
 const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SECRET = /^[A-Za-z0-9_-]{43,128}$/;
@@ -82,6 +95,9 @@ export async function handleSwarmsyWebChat(request, env, cors) {
     if (!permitted) return respond({ error: 'rate_limited' }, 429, { 'Retry-After': '60' });
 
     stage = 'prepare_request';
+    if (WEBSITE_IDENTITY_QUERY.test(message)) {
+      return respond({ reply: WEBSITE_IDENTITY_REPLY, sources: [], canon: 'off' });
+    }
     const supply = await findPublishedTemplateSupply(message, body.template_context);
     if (supply) return respond(supply);
 
