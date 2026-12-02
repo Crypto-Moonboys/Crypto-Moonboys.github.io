@@ -916,26 +916,24 @@ export function createRenderer(ctx, W, H) {
   function drawActivePowerupOverlay(activePowerups) {
     if (activePowerups.size === 0) return;
     let px     = 12;
-    const py   = H - 26;
+    const py   = H - 60;
+    const sprite = bonusSprites.get();
     for (const [type, data] of activePowerups) {
       const col = POWERUP_COLORS[type] || '#fff';
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle   = col;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, py, 30, 14, 4);
-      else ctx.rect(px, py, 30, 14);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle   = '#111';
-      ctx.font        = monoFont(8, 'bold');
-      ctx.textAlign   = 'left';
-      ctx.fillText(POWERUP_ICONS[type] || type, px + 3, py + 10);
+      const source = bonusSourceRect(type, 0, true);
+      if (sprite.status === 'ready' && source) {
+        ctx.save();ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(sprite.image,...source,px+3,py,24,24);ctx.restore();
+      } else {
+        ctx.fillStyle=col;ctx.font=monoFont(8,'bold');ctx.textAlign='left';
+        ctx.fillText(POWERUP_ICONS[type] || type,px+3,py+16);
+      }
       if (data.timer !== Infinity) {
         const ratio = clamp(data.timer / POWERUP_DURATION, 0, 1);
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(px, py + 11, 30, 3);
+        ctx.fillRect(px, py + 26, 30, 3);
         ctx.fillStyle = col;
-        ctx.fillRect(px, py + 11, 30 * ratio, 3);
+        ctx.fillRect(px, py + 26, 30 * ratio, 3);
       }
       px += 34;
     }
@@ -1450,14 +1448,23 @@ export function createRenderer(ctx, W, H) {
       ctx.fillStyle = ready ? '#ff6b2b' : '#555';
       ctx.font      = displayFont(12);
       ctx.textAlign = 'left';
-      ctx.fillText(ready ? '[B] BOMB ✓' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 10, H - 8);
+      drawWeaponEffect(ctx,0,s.elapsed,10,H-27,22,22);
+      ctx.fillText(ready ? '[B] READY' : '[B] ' + (s.bombCooldown || 0).toFixed(1) + 's', 38, H - 14);
+      ctx.fillStyle='#263044';ctx.fillRect(38,H-9,62,3);
+      ctx.fillStyle=ready ? '#70ef4c' : '#ff9a32';
+      ctx.fillRect(38,H-9,62*clamp(1-(s.bombCooldown || 0)/5,0,1),3);
     }
 
     ctx.fillStyle = '#2ec5ff';
     ctx.font      = displayFont(16);
     ctx.textAlign = 'right';
     for (let i = 0; i < s.lives; i++) {
-      ctx.fillText('\u25b2', W - 10 - i * 22, H - 8);
+      const image=getPlayerShipImage();
+      const x=W-30-i*26;
+      if(image) {
+        const scale=Math.min(22/image.naturalWidth,20/image.naturalHeight);
+        ctx.drawImage(image,x+(22-image.naturalWidth*scale)/2,H-25,image.naturalWidth*scale,image.naturalHeight*scale);
+      } else drawShipPrimitive(x,H-23,20,14);
     }
 
     // Upgrade screen overlay (drawn on top of the frozen game state)
