@@ -9,29 +9,36 @@ test("legacy SPARKY public chat is retired without Telegram gate", () => {
   assert.match(html, /window\.location\.replace\('\/ai-user\.html'\)/);
   assert.doesNotMatch(html, /sparky-chat\.js|data-sparky-chat|data-sparky-telegram-login|\/public\/npc-chat/);
 });
-test("SWARMSY PC app is retained, with a public AI Creator Studio action", () => {
+test("SWARMSY hosts the dedicated Telegram-gated website chat", () => {
   const html = read("swarmsy.html");
-  assert.match(html, /https:\/\/github\.com\/Crypto-Moonboys\/SWARMSY-Ai/);
-  assert.match(html, /<a\b(?=[^>]*href="\/ai-user\.html")[^>]*>\s*<strong>Open AI Creator Studio<\/strong>/);
+  assert.match(html, /<section\b[^>]*data-swarmsy-chat\b/);
+  assert.match(html, /data-chat-signin\s+hidden/);
+  assert.match(html, /data-chat-login>Sign in with Telegram<\/button>/);
+  assert.match(html, /data-chat-workspace\s+hidden/);
+  assert.match(html, /data-chat-form/);
+  assert.match(html, /src="\/js\/swarmsy-chat\.js(?:\?[^"]*)?"/);
+  assert.match(html, /src="\/js\/site-shell\.js"/);
   assert.doesNotMatch(html, /href="\/sparky\.html"/);
-  assert.doesNotMatch(html, /Telegram-gated public AI bridge/);
+  assert.doesNotMatch(html, /sparky-chat\.js|data-sparky-chat|\/public\/npc-chat/);
 });
 
 
-test("site entry points offer Creator Studio and the optional SWARMSY PC app", () => {
+test("shared navigation offers Creator Studio and PC installation remains separately documented", () => {
   const home = read("index.html");
   const shell = read("js/site-shell.js");
-  const swarmsy = read("swarmsy.html");
+  const studio = read("ai-user.html");
   const readme = read("README.md");
-  // The redesigned homepage exposes Creator Studio as a structured card.
-  assert.match(home, /<a\b[^>]*href="\/ai-user\.html"[^>]*>\s*<strong>AI Creator Studio<\/strong>/);
-  assert.match(home, /No Moonboy or SWARMSY installation required/);
+  // The streamlined homepage uses the shared navigation instead of legacy cards.
+  assert.match(home, /src="\/js\/site-shell\.js"/);
   assert.doesNotMatch(home, /SWARMSY Ai WILL BLOW YOU UP|SWARMSY helps you name it, shape it, create it and keep YOU moving 24\/7/);
   assert.match(shell, /sparkyAgent\.href = '\/ai-user\.html'/);
   assert.match(shell, /Start a campaign with the SPARKY AI Creator Studio/);
-  assert.match(swarmsy, /optional SWARMSY PC beta/);
-  assert.match(swarmsy, /Copy a starter prompt into your browser AI\./);
-  assert.doesNotMatch(swarmsy, /sparky-chat\.js|data-sparky-chat|\/public\/npc-chat/);
+  assert.match(studio, /No software installation/);
+  assert.match(studio, /id="copy-prompt"/);
+  assert.match(studio, /id="open-provider"[^>]*href="https:\/\/chatgpt\.com\/"/);
+  assert.doesNotMatch(studio, /data-chat-login|data-swarmsy-chat|\/js\/identity-gate\.js/);
+  assert.match(readme, /https:\/\/github\.com\/Crypto-Moonboys\/SWARMSY-Ai/);
+  assert.match(readme, /optional separate installation/);
   assert.match(readme, /Retired website chatbot/);
   assert.match(readme, /no automatic account sync/);
 });
