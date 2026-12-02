@@ -16,6 +16,8 @@ const harborCastle = {
   lot: { left: 6, right: 10, top: 2, bottom: 5 },
 };
 
+const harborCastleFloor = { file: "gk-castle-floor-runtime.webp?v=1" };
+
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
 
 const muralPasses = [
@@ -1155,6 +1157,27 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       for (const post of [3, 25]) {
         rect("#3d2929", x + post, y + 5, 5, 9);
         rect("#e0b37b", x + post, y + 4, 5, 3);
+      }
+      return;
+    }
+
+    // Stone paving only replaces open ground on the castle's northern island.
+    // Saved buildings, water and paths keep their original rendering and behavior.
+    if (district.natureIsland && tile === "." && col >= 2 && col <= 15 && row >= 2 && row <= 5) {
+      rect("#585858", x, y, size, size);
+      loadDetailedAtlas(harborCastleFloor, "low", repaintArt);
+      if (harborCastleFloor.image) {
+        const image = harborCastleFloor.image;
+        const slab = image.naturalWidth / 4;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(image, ((col - 2) % 4) * slab, ((row - 2) % 4) * slab,
+          slab, slab, x, y, size, size);
+        ctx.restore();
+      } else {
+        rect("#242424", x, y, size, 1);
+        rect("#242424", x, y, 1, size);
       }
       return;
     }

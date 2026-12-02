@@ -1330,6 +1330,14 @@
         "columns": 4,
         "rows": 2
       }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true
     }
   ]
 }

@@ -1801,6 +1801,18 @@
       "height": 1086,
       "savingsPercent": 33.82,
       "psnr": null
+    },
+    "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
+      "sourceSha256": "1a94915ad662c9b4ecf92032668bd4dddda5d25b0812395f1de532282ec613f5",
+      "configSha256": "f319ced1509965a8159e37b189a81723b227373c4114d0398fbd661c3e3f6b68",
+      "outputSha256": "0d53f7e2684e935fa404a253148bdecb1905066352f414f8c2bc9d19410e71e7",
+      "sourceBytes": 3677201,
+      "outputBytes": 1509600,
+      "width": 1024,
+      "height": 1024,
+      "savingsPercent": 58.95,
+      "psnr": null
     }
   }
 }

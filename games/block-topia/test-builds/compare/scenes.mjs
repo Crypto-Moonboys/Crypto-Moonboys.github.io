@@ -78,7 +78,7 @@ export async function createScene(mode, canvas, viewport) {
   window.waterfrontIslandSeed = island.islandSeed;
   await new Promise((resolve,reject) => {
     const script = document.createElement('script');
-    script.src = block+'waterfront/harbor-art.js?v=82-gk-dragon-castle';
+    script.src = block+'waterfront/harbor-art.js?v=83-castle-stone-floor';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
