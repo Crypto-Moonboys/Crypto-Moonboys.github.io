@@ -26,20 +26,20 @@ Checks: `node --test scripts/chain-maze-terrain.test.mjs`,
 
 ## Bot sprites
 
-Four transparent 1536×1024 sheets replace the player and enemy bodies. Each has
+Ten transparent 1536×1024 sheets replace the player and enemy bodies. Each has
 24 square 256×256 frames: six movement poses per row, facing up/down/left/right.
 The revised yellow sheet is the player. Red covers chasers and elites; green
 covers patrol, splitter and healer; blue covers hunter, ambusher, random and glitch.
-Elite health, mutation labels, player shield and a cyan dashed frightened ring
-remain separate overlays. Animation freezes while paused or stationary.
+Elite health, mutation badges, player shield and frightened effects remain
+separate overlays. Animation freezes while paused or stationary.
 
-`bot-sprites.js` loads only the four lossless runtime WebPs. `bot-frames.js`
+`bot-sprites.js` loads the lossless runtime WebPs on demand. `bot-frames.js`
 records centers measured from each frame's visible alpha bounds, with one scale
 per sheet to avoid generation-induced drift. Original masters remain unchanged.
 Missing/loading sheets retain the existing body rendering. Sprite size follows
 maze cell size without changing collision, speed, scoring or respawn placement.
 
-Checks: `node --test scripts/chain-maze-bots.test.mjs`. All 96 frames are checked
+Checks: `node --test scripts/chain-maze-bots.test.mjs`. All 240 frames are checked
 for square crops, visible subjects and unclipped transparent margins.
 
 Six additional sheets: rainbow (glitch), camo (patrol), pink tattoo (splitter),
@@ -47,3 +47,24 @@ molten (elite level 5), glacier (elite level 10), void (elite level 15).
 Elite appearances repeat every three boss encounters. Existing red, green and
 blue bots remain in use. All ten sheets use 24 square frames with measured
 alpha-bound anchors. Boss scale and hitboxes retain their existing values.
+
+## Pickups, effects and interface art
+
+Eleven additional masters provide five animated pickups/traps, five effect types,
+five interface frames, sixteen upgrade/modifier icons and seven 16-frame upgrade
+animations. `game-art-data.js` records explicit pixel rectangles for these uneven
+atlases and their visible centres; the renderer preserves source aspect ratios.
+Only lossless runtime WebPs are loaded, lazily as needed. Missing art retains
+playable shapes/text; animated upgrade cards fall back to their static icons.
+
+World pickups/status art pause with the game. Upgrade cards and interface lighting
+continue during selection. Power cells, rare cores, traps and status effects have
+restrained local glow; ordinary chips stay small. Hover/focus highlights cards.
+Reduced-motion preference freezes looping sprite frames and pulsing brightness.
+Hit/death bursts are bounded visual effects; they do not alter damage or scoring.
+All listeners/assets/widgets are disposed with the game. Canvas icons are decorative;
+upgrade names, descriptions and actual buttons stay accessible DOM content.
+
+Rainbow/camo/pink enemies and three rotating bosses are included in this update.
+Checks: `node --test scripts/chain-maze-art.test.mjs` plus existing bot, movement,
+respawn, terrain and arcade protection checks, and runtime image policy validation.

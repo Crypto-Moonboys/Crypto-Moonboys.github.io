@@ -113,9 +113,9 @@ function bootMap(district) {
         };
       };
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=80-park-path-end');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=81-pedestrian-visits');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=22-compact-island');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=23-pedestrian-pace');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=15');
     })().catch(error => {

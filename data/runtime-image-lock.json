@@ -1861,6 +1861,138 @@
       "height": 1024,
       "savingsPercent": 25.74,
       "psnr": null
+    },
+    "games/chain-maze/art/ui-pickups-runtime.webp": {
+      "source": "games/chain-maze/art/ui-pickups-master.png",
+      "sourceSha256": "737b916ee07d98fbafb6aab516170e8786bfee12b2374249c5359d3b7183584f",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "e4d2c258d8a50564fadfec69cd06f944d14c27d59869710d01f51fe1b296aef6",
+      "sourceBytes": 2073529,
+      "outputBytes": 1496448,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 27.83,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-effects-runtime.webp": {
+      "source": "games/chain-maze/art/ui-effects-master.png",
+      "sourceSha256": "b477b506db966bf9da91fe791edaaeeb590eaabdbefe5e5e443629ea07a135d6",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "497a3affea4f99436dfd2e3de90ef7c88b6cfbe0fa318b405a77462e20f96d8f",
+      "sourceBytes": 2179390,
+      "outputBytes": 1382926,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 36.55,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-frames-runtime.webp": {
+      "source": "games/chain-maze/art/ui-frames-master.png",
+      "sourceSha256": "f124cd83fb6abb0a1b9e2c4422215d2398fe0b0c351d10ce0d3ec3820d50ab50",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "4f7fd6f06f6bb0cd2715d83cbef9776189e108fd43fa452a4b80c647272cea44",
+      "sourceBytes": 1359592,
+      "outputBytes": 936800,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 31.1,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-icons-runtime.webp": {
+      "source": "games/chain-maze/art/ui-icons-master.png",
+      "sourceSha256": "d1d07b273c85a8880bff1c1d91619908c2223b01351c5c828488576c8dc2c0f6",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "af3671ede977537cded4ee4a578793f007512c7c4e27815f4ff118bd09e73323",
+      "sourceBytes": 2309636,
+      "outputBytes": 1747942,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 24.32,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-speed-runtime.webp": {
+      "source": "games/chain-maze/art/ui-speed-master.png",
+      "sourceSha256": "1074de715567d4804de082c2da9ff4ac07a74a9d79a3c8bc6cef04b9b74a0860",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "dddfb7b543c55d68e8b4f12b61864fb6f1efd812a747489bc00c801d54345a59",
+      "sourceBytes": 2085224,
+      "outputBytes": 1446602,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 30.63,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-pelletValue-runtime.webp": {
+      "source": "games/chain-maze/art/ui-pelletValue-master.png",
+      "sourceSha256": "a10460332545e28163703de56e28d464eb24500303defd7ab78a5c2f52d81896",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "9d136960a56499f863e164da751b36a367b37b626328244a8533da40b60de261",
+      "sourceBytes": 2104394,
+      "outputBytes": 1522206,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 27.67,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-powerDuration-runtime.webp": {
+      "source": "games/chain-maze/art/ui-powerDuration-master.png",
+      "sourceSha256": "1e771c3dd9365e1c9572e30281d1657a7904642f8e8622e3f4bfe98f10337809",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "92ab6b7545d12bfb82c78cb163bde8c0341014662115472c8bf3bb492a48f0d0",
+      "sourceBytes": 1908225,
+      "outputBytes": 1364356,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 28.5,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-shield-runtime.webp": {
+      "source": "games/chain-maze/art/ui-shield-master.png",
+      "sourceSha256": "89ade5008519a9bd2bc0e4d2836936e51b2f3a89ba85eed253e30817d666885e",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "aca451bc8faf83bebbd2beccff14674fa76477c90ca05f16ef77fd0f6c7b41f4",
+      "sourceBytes": 1797063,
+      "outputBytes": 1300328,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 27.64,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-ghostSlow-runtime.webp": {
+      "source": "games/chain-maze/art/ui-ghostSlow-master.png",
+      "sourceSha256": "7f7e54d8096f7ac9e865a75e2807f42837ffc8e3ea04934fd86cf1623f8a031a",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "0d51094e95e2ca49619bc78f1ea26aa1e711fbb9ee2eebf46de531b9b27bc5a0",
+      "sourceBytes": 2557604,
+      "outputBytes": 1758488,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 31.24,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-chainBonus-runtime.webp": {
+      "source": "games/chain-maze/art/ui-chainBonus-master.png",
+      "sourceSha256": "cadf21aa9a833b4be419eee047ff148526b7a1fab3a94d121f81fbd44bce313a",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "422a98954226113b8bfd0ec5d9325db4f4754c4b7792fa95e3647d131aab4621",
+      "sourceBytes": 2315176,
+      "outputBytes": 1600954,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 30.85,
+      "psnr": null
+    },
+    "games/chain-maze/art/ui-revive-runtime.webp": {
+      "source": "games/chain-maze/art/ui-revive-master.png",
+      "sourceSha256": "34adbc4668c1bef07545eb4c17744290fd475a27efa408dcc9f496ca36eb1ead",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "337b130ca26a4d13b5012cdb0fb03ea8d09f7f457835751532b8a9f63acc9149",
+      "sourceBytes": 2045841,
+      "outputBytes": 1509326,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 26.22,
+      "psnr": null
     }
   }
 }
