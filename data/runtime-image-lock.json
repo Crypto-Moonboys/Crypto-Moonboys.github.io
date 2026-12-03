@@ -2137,6 +2137,18 @@
       "height": 1254,
       "savingsPercent": 45.52,
       "psnr": null
+    },
+    "img/home/queen-pfly-crypto-moongirls-runtime.webp": {
+      "source": "img/home/queen-pfly-crypto-moongirls-master.png",
+      "sourceSha256": "1f3d8187a7e194be1ffafd00e00f1eee2d39a34e2e0d9685e777d7b5a7add7a6",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "e76bee41b699dca23d233b3f87aa9a77262aaba5559e3e55aad18cc9c110e548",
+      "sourceBytes": 1761336,
+      "outputBytes": 1272172,
+      "width": 1254,
+      "height": 641,
+      "savingsPercent": 27.77,
+      "psnr": null
     }
   }
 }
