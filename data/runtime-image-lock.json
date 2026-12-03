@@ -2116,14 +2116,14 @@
     },
     "img/home/crypto-moonboys-cast-runtime.webp": {
       "source": "img/home/crypto-moonboys-cast-master.png",
-      "sourceSha256": "43ca13732378a06ce1124ae6f9a0a469c3511f943195a25ad58e546b64828212",
+      "sourceSha256": "587de65906cca3c86b0c4c73689ff2920a48a8af6970469778007c1c13ec9b50",
       "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
-      "outputSha256": "14ab503a5e0c2bff6f086f06f0189b39c3d1cf1f28dfeb7e9f28340fd1f46a1f",
-      "sourceBytes": 1570323,
-      "outputBytes": 931262,
-      "width": 1072,
-      "height": 1238,
-      "savingsPercent": 40.7,
+      "outputSha256": "d8ffccfd3870910cb137a0db0ae88aabb1e0cc4fdd54fef741831e41d05f83a0",
+      "sourceBytes": 1574977,
+      "outputBytes": 933362,
+      "width": 1200,
+      "height": 1200,
+      "savingsPercent": 40.74,
       "psnr": null
     }
   }
