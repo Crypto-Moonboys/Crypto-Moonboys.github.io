@@ -1551,6 +1551,12 @@
       "output": "img/home/crypto-moonboys-cast-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "img/home/null-bitcoin-x-kid-prophet-master.png",
+      "output": "img/home/null-bitcoin-x-kid-prophet-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }

@@ -2125,6 +2125,18 @@
       "height": 1200,
       "savingsPercent": 40.74,
       "psnr": null
+    },
+    "img/home/null-bitcoin-x-kid-prophet-runtime.webp": {
+      "source": "img/home/null-bitcoin-x-kid-prophet-master.png",
+      "sourceSha256": "e92cd6e11a22b728705ce924b5c43dfc6494acbcfe281e08f093b25964edffce",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "5451d8d08dd31538ee14d9f759ffd5bf6445b6320dcd1747af4fd9efeb569320",
+      "sourceBytes": 1981144,
+      "outputBytes": 1079412,
+      "width": 1254,
+      "height": 1254,
+      "savingsPercent": 45.52,
+      "psnr": null
     }
   }
 }
