@@ -1545,6 +1545,12 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
+    },
+    {
+      "source": "img/home/crypto-moonboys-cast-master.png",
+      "output": "img/home/crypto-moonboys-cast-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }
