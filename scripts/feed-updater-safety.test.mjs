@@ -132,3 +132,35 @@ try {
   rmSync(guardFixture, { recursive: true, force: true });
 }
 console.log('Feed PR guard passed: new review, preserved open review, failed lookup and malformed lookup.');
+
+// Reproduce a page added since the last statistics build, then execute the
+// workflow's refresh command before the audit consumes those statistics.
+const statsFixture = mkdtempSync(path.join(tmpdir(), 'feed-stats-'));
+try {
+  const workflow = fs.readFileSync(full('.github/workflows/update-site-feeds.yml'), 'utf8');
+  const refreshCommand = 'node scripts/generate-site-stats.js';
+  const refreshAt = workflow.indexOf(`run: ${refreshCommand}`);
+  assert.ok(refreshAt > workflow.indexOf('run: node scripts/update-site-feeds.mjs'));
+  assert.ok(refreshAt < workflow.indexOf('node scripts/audit-nft-pages-and-feed-sync.mjs'));
+  const stagedPaths = workflow.split('          add-paths: |\n')[1].split('          commit-message:')[0];
+  for (const output of ['js/site-stats.json', 'index_stats.json']) {
+    assert.ok(stagedPaths.split('\n').some(line => line.trim() === output), `${output} must be included in the feed PR`);
+  }
+  for (const dir of ['scripts', 'wiki', 'categories', 'js']) mkdirSync(path.join(statsFixture, dir));
+  cpSync(full('scripts/generate-site-stats.js'), path.join(statsFixture, 'scripts/generate-site-stats.js'));
+  for (const name of ['wiki-index.json', 'entity-map.json']) writeFileSync(path.join(statsFixture, 'js', name), '[]');
+  const generate = () => execFileSync(process.execPath, refreshCommand.split(' ').slice(1), { cwd: statsFixture, stdio: 'pipe' });
+  generate();
+  writeFileSync(path.join(statsFixture, 'wiki/new-collection.html'), '<body data-page-type="nft_collection"></body>');
+  generate();
+  const stats = JSON.parse(fs.readFileSync(path.join(statsFixture, 'js/site-stats.json'), 'utf8'));
+  const legacy = JSON.parse(fs.readFileSync(path.join(statsFixture, 'index_stats.json'), 'utf8'));
+  assert.equal(stats.total_wiki_pages, 1);
+  assert.equal(stats.nft_collection_pages, 1);
+  assert.equal(legacy.total_wiki_pages, 1);
+  generate();
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(statsFixture, 'js/site-stats.json'), 'utf8')), stats, 'unchanged inputs must preserve the statistics timestamp');
+} finally {
+  rmSync(statsFixture, { recursive: true, force: true });
+}
+console.log('Feed statistics refresh passed: new collection, both outputs, audit ordering and stable regeneration.');

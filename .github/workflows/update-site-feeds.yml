@@ -82,6 +82,9 @@ jobs:
           HODL_SKIP_THUMB_FETCH: '1'
         run: node scripts/update-site-feeds.mjs
 
+      - name: Refresh site statistics after collection updates
+        run: node scripts/generate-site-stats.js
+
       - name: Validate feed registry
         run: node scripts/site-feed-registry.test.mjs
 
@@ -113,6 +116,8 @@ jobs:
             data/noballgamess/
             data/hodlmoonboys/
             data/feed-status.json
+            js/site-stats.json
+            index_stats.json
             wiki/gkniftyheads-nft-collection.html
             wiki/noballgamess-nft-collection.html
             wiki/hodlmoonboys-nft-collection.html
