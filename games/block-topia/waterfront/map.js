@@ -236,9 +236,13 @@ function findRoute(start, goal, canWalk) {
   return null;
 }
 
-function walkTo(x, y) {
+function stopWalking() {
   clearTimeout(walkTimer);
   player.frame = 0;
+}
+
+function walkTo(x, y) {
+  stopWalking();
   const route = findRoute(player, { x, y }, (col, row) => walkable(rows[row]?.[col]));
   if (!route) {
     draw();
@@ -275,7 +279,7 @@ function save() {
 }
 
 function setEditing(enabled) {
-  clearTimeout(walkTimer);
+  stopWalking();
   editing = enabled;
   clearHover();
   tappedNpc = null;
@@ -345,7 +349,7 @@ document.querySelector("#download").addEventListener("click", () => {
 });
 document.querySelector("#reset").addEventListener("click", () => {
   if (!window.confirm("Reset your browser’s map to the original layout?")) return;
-  clearTimeout(walkTimer);
+  stopWalking();
   rows = [...initial];
   player = { ...spawn };
   resetIdleWalk();
@@ -585,7 +589,7 @@ window.addEventListener("waterfront:access", () => {
     draw();
     loadBuildDiscussion();
   } else {
-    clearTimeout(walkTimer);
+    stopWalking();
     clearTimeout(kaijuKeyTimer);
     kaijuKeyTimer = undefined;
     selectedAvatar = null;
