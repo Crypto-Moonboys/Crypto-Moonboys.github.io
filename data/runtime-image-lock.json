@@ -2113,6 +2113,18 @@
       "height": 800,
       "savingsPercent": 83.44,
       "psnr": 37.54
+    },
+    "img/home/crypto-moonboys-cast-runtime.webp": {
+      "source": "img/home/crypto-moonboys-cast-master.png",
+      "sourceSha256": "43ca13732378a06ce1124ae6f9a0a469c3511f943195a25ad58e546b64828212",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "14ab503a5e0c2bff6f086f06f0189b39c3d1cf1f28dfeb7e9f28340fd1f46a1f",
+      "sourceBytes": 1570323,
+      "outputBytes": 931262,
+      "width": 1072,
+      "height": 1238,
+      "savingsPercent": 40.7,
+      "psnr": null
     }
   }
 }
