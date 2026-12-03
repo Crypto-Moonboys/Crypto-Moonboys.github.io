@@ -6,7 +6,7 @@ This is an ownership and rewrite-queue audit only. It does not replace, delete, 
 
 ## Audit contract
 
-- Scope: all 612 top-level `wiki/*.html` pages.
+- Scope: all 613 top-level `wiki/*.html` pages.
 - Absent-stub authorizations: 0. These are explicit repository declarations, not audited pages or links to pages that already exist.
 - Canon hierarchy: published First Witness convergence canon; latest canon/brand vision; W81 condensed digest; current dedicated bibles; Retired W81 archive provenance and migration ledger; existing wiki archive.
 - Tier 4 source gap: the modern dedicated character/faction/HODL WARS bibles referenced by the First Witness register are not separately identifiable in this checkout. Historical `wiki/bibles/*.json` SAM records remain lower-tier public archive inputs and ambiguous mappings stay review items.
@@ -21,9 +21,9 @@ This is an ownership and rewrite-queue audit only. It does not replace, delete, 
 
 | Measure | Count |
 |---|---:|
-| Total pages audited | 612 |
+| Total pages audited | 613 |
 | Absent stub authorizations | 0 |
-| KEEP | 274 |
+| KEEP | 275 |
 | REWRITE_FULL | 0 |
 | RECONCILE | 2 |
 | DEDUPE | 0 |
@@ -46,7 +46,7 @@ This is an ownership and rewrite-queue audit only. It does not replace, delete, 
 | Policy | Pages | Meaning |
 |---|---:|---|
 | canon-locked | 349 | Automated article-body writes are rejected. |
-| metadata-only | 262 | Search, relationship, and metadata maintenance only; article prose is preserved. |
+| metadata-only | 263 | Search, relationship, and metadata maintenance only; article prose is preserved. |
 | replace-sam-block | 0 | A single existing SAM block may be replaced, never appended. |
 | stub-allowed | 1 | A stub may be created only while no real canonical page exists. |
 
@@ -681,6 +681,7 @@ This is an ownership and rewrite-queue audit only. It does not replace, delete, 
 | [SNEAKAR](../wiki/sneakar.html) (`sneakar`) | KEEP | NONE | NONE | Preserve the completed canon revision; automated article prose is locked. | P4 | Existing public/reference source verification |
 | [Solana (SOL)](../wiki/solana.html) (`solana`) | KEEP | NONE | NONE | Preserve the completed canon revision; automated article prose is locked. | P4 | Existing public/reference source verification |
 | [Page moved — Crypto Moonboys](../wiki/solana-sol.html) (`solana-sol`) | GENERATED | NONE | NOT_APPLICABLE | Maintain through its generator or stub/redirect workflow, not lore automation. | P4 | Generated page structure |
+| [SPARKY Creator Knowledge](../wiki/sparky-creator-knowledge.html) (`sparky-creator-knowledge`) | KEEP | NONE | NOT_APPLICABLE | Preserve article prose; allow metadata-only maintenance. | P4 | moonboy-ai-canon-guide.txt (public creator instructions); moonboy-canon-index.json (curated public source directory) |
 | [Page moved — Crypto Moonboys](../wiki/spraycode-writcode.html) (`spraycode-writcode`) | GENERATED | NONE | NOT_APPLICABLE | Maintain through its generator or stub/redirect workflow, not lore automation. | P4 | Generated page structure |
 | [Spraycode & Writcode Mechanics](../wiki/spraycode-writcode-mechanics.html) (`spraycode-writcode-mechanics`) | KEEP | NONE | NONE | Preserve the completed canon revision; automated article prose is locked. | P4 | Specialist archive: spraycode-writcode-mechanics |
 | [STAKE: A Community-Powered Proposal](../wiki/stake-is-a-community-powered-web3.html) (`stake-is-a-community-powered-web3`) | KEEP | NONE | NONE | Preserve the completed canon revision; automated article prose is locked. | P4 | Existing public/reference source verification |

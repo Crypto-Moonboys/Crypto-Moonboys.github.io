@@ -1,5 +1,5 @@
 {
-  "total_wiki_pages": 612,
+  "total_wiki_pages": 613,
   "total_articles": 406,
   "nft_template_pages": 143,
   "nft_collection_pages": 2,
@@ -7,10 +7,10 @@
   "search_index_pages": 551,
   "graph_nodes": 551,
   "sitemap_wiki_urls": 551,
-  "published_pages": 610,
+  "published_pages": 611,
   "total_categories": 19,
-  "article_count": 612,
-  "totalArticles": 612,
+  "article_count": 613,
+  "totalArticles": 613,
   "entity_count": 551,
   "totalEntities": 551,
   "category_count": 19,
@@ -20,5 +20,5 @@
   "excluded_legacy_paths": [
     "/wiki/index.html"
   ],
-  "last_updated": "2026-11-30T23:08:03.474Z"
+  "last_updated": "2026-12-03T02:46:02.776Z"
 }
