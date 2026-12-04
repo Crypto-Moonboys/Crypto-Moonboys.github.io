@@ -2149,6 +2149,18 @@
       "height": 641,
       "savingsPercent": 27.77,
       "psnr": null
+    },
+    "img/home/graffpunks-bitcoin-kid-army-runtime.webp": {
+      "source": "img/home/graffpunks-bitcoin-kid-army-master.png",
+      "sourceSha256": "c6d54e7a0efbdf1480ac530cd4ea6d42c98f89c585c839eed48e343eba6e5a9d",
+      "configSha256": "8f4f4ba2daa0ea6543a3dccd6aa438140ae4446e0cd399cd345c0664e2df6c60",
+      "outputSha256": "05f67e8242881bf9fc8ff349472381ece3780f49848dbca1341e5a13dac3cc0a",
+      "sourceBytes": 1275657,
+      "outputBytes": 786942,
+      "width": 1254,
+      "height": 757,
+      "savingsPercent": 38.31,
+      "psnr": null
     }
   }
 }
