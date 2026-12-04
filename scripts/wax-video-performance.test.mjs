@@ -9,18 +9,20 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const markup = readFileSync(path.join(ROOT, 'join-us-on-the-wax-blockchain.html'), 'utf8');
 const script = readFileSync(path.join(ROOT, 'js/home-media-defer.js'), 'utf8');
 
-test('WAX page keeps six player URLs but does not load any player or MP4 at startup', () => {
+test('WAX page keeps five player URLs but does not load any player or MP4 at startup', () => {
+  assert.match(markup, /<section class="home-neon-cityscape"[^>]*>\s*<img[^>]*src="\/img\/homepage\/Crypto%20Moonboys%20WAXP%20Neon%20Cityscape222\.jpg"[^>]*width="2072"[^>]*height="1166"[^>]*loading="eager"/);
+  assert.doesNotMatch(markup, /pyvZa_USoNc/);
   const frames = [...markup.matchAll(/<iframe\b[^>]*><\/iframe>/gi)].map(m => m[0]);
-  assert.equal(frames.length, 6);
+  assert.equal(frames.length, 5);
   assert.ok(frames.every(frame => /\bdata-src="https:\/\/(?:www\.youtube\.com|rumble\.com)\/embed\//.test(frame)));
   assert.ok(frames.every(frame => /\shidden><\/iframe>$/i.test(frame)));
   assert.ok(frames.every(frame => !/\ssrc="/i.test(frame)), 'data-src is inert until Play');
-  assert.equal((markup.match(/<button\b[^>]*data-media-activate/g)||[]).length, 6);
+  assert.equal((markup.match(/<button\b[^>]*data-media-activate/g)||[]).length, 5);
   assert.equal((markup.match(/<button\b[^>]*data-video-activate/g)||[]).length, 1);
   assert.equal((markup.match(/i\.ytimg\.com\/vi\//g)||[]).length, 0, 'No low-resolution YouTube thumbnails');
   const activeMarkup = markup.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
   const posters = [...activeMarkup.matchAll(/<button\b[^>]*data-media-activate[^>]*><img src="[^"]+"(?: data-section-src="([^"]+)")? width="([0-9]+)" height="([0-9]+)"/g)];
-  assert.equal(posters.length, 6, 'All six embeds have local, high-resolution poster artwork');
+  assert.equal(posters.length, 5, 'All five embeds have local, high-resolution poster artwork');
   for (const poster of posters) {
     const image = poster[1] || /<img src="([^"]+)"/.exec(poster[0])[1];
     assert.ok(image.startsWith('/img/homepage/'));
