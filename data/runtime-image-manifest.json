@@ -1577,6 +1577,14 @@
       "preserveAlpha": true,
       "width": 672,
       "height": 448
+    },
+    {
+      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
+      "output": "img/home/ducky-boys-salvagers-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
     }
   ]
 }

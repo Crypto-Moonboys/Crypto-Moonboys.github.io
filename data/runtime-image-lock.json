@@ -2173,6 +2173,18 @@
       "height": 448,
       "savingsPercent": 10.43,
       "psnr": null
+    },
+    "img/home/ducky-boys-salvagers-comic-runtime.webp": {
+      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
+      "sourceSha256": "96ad671c43cfa4a8bc7e75945b423133330c9167f21d4a9612fd2b5f4eb701cf",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "c0adfe963a8685555514bf7a2d09bb9dd7eec5c93722f62db33b789672ce37d4",
+      "sourceBytes": 765815,
+      "outputBytes": 689532,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 9.96,
+      "psnr": null
     }
   }
 }
