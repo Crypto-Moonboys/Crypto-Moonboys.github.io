@@ -29,6 +29,62 @@
   },
   {
     "speaker": 0,
+    "text": "The page has two refresh timers. One can interrupt map editing."
+  },
+  {
+    "speaker": 0,
+    "text": "Also found a stale walk pose after editing. Keep that fix separate."
+  },
+  {
+    "speaker": 1,
+    "text": "Use one timer that waits for the existing seat release before reload."
+  },
+  {
+    "speaker": 1,
+    "text": "An export click cannot confirm a save. Keep failed edits protected."
+  },
+  {
+    "speaker": 0,
+    "text": "Start the timer in the game and wait for a successful browser save."
+  },
+  {
+    "speaker": 0,
+    "text": "Chromium reproduced the reload and verified saved edits persist."
+  },
+  {
+    "speaker": 0,
+    "text": "Editor, dialog, and drag postponed reload. The seat released once."
+  },
+  {
+    "speaker": 0,
+    "text": "The new north sea and island art changed both script cache keys."
+  },
+  {
+    "speaker": 0,
+    "text": "Considered a stuck walk pose fix. The blocked refresh PR comes first."
+  },
+  {
+    "speaker": 1,
+    "text": "Keep the north sea, new floor, v10 saves and 180 ms walk steps."
+  },
+  {
+    "speaker": 1,
+    "text": "Test clicks with the north sea offset and wait for the seat release."
+  },
+  {
+    "speaker": 0,
+    "text": "Reapply refresh protection on main and bump both script cache keys."
+  },
+  {
+    "speaker": 0,
+    "text": "Chromium loaded the castle and floor. Legacy and new edits survived."
+  },
+  {
+    "speaker": 0,
+    "text": "Mobile export kept failed edits. The timer resumed after a real save."
+  },
+  {
+    "speaker": 0,
     "text": "Southwest Park has a connected path but no planned place to sit."
   },
   {
