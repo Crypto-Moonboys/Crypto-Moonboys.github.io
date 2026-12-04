@@ -1585,6 +1585,14 @@
       "preserveAlpha": true,
       "width": 672,
       "height": 448
+    },
+    {
+      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
+      "output": "img/home/rugpull-miners-moonlords-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
     }
   ]
 }

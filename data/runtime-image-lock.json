@@ -2185,6 +2185,18 @@
       "height": 448,
       "savingsPercent": 9.96,
       "psnr": null
+    },
+    "img/home/rugpull-miners-moonlords-comic-runtime.webp": {
+      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
+      "sourceSha256": "4eda566bece61700bac6ffc7dc42201f8336d3d879ff2286912dc5870b2aabb8",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "68ded592d0ce011679a7972cdd01a46babfba3876754ae92bcd0abdc487efcdd",
+      "sourceBytes": 714275,
+      "outputBytes": 658920,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 7.75,
+      "psnr": null
     }
   }
 }
