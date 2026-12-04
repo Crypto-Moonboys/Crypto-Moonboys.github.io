@@ -1,6 +1,30 @@
 [
   {
     "speaker": 0,
+    "text": "Add the middle dock and seawall mural to the existing guide."
+  },
+  {
+    "speaker": 0,
+    "text": "Or fix narrow-screen overlap between audio and map controls."
+  },
+  {
+    "speaker": 1,
+    "text": "A second control row would need room for Info and event notices."
+  },
+  {
+    "speaker": 1,
+    "text": "Mark the street viewpoint. The painted seawall is not walkable."
+  },
+  {
+    "speaker": 0,
+    "text": "Use the lane north past the lighthouse and the view to the east."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and portrait checks reached both spots and kept saved edits."
+  },
+  {
+    "speaker": 0,
     "text": "Put a short landmark guide in the existing Info panel."
   },
   {
