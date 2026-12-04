@@ -1,6 +1,6 @@
 {
   "collection": "noballgamess",
-  "generated_at": "2026-12-02T00:56:32.859Z",
+  "generated_at": "2026-12-04T04:29:41.826Z",
   "status": "atomicassets live asset count",
   "asset_ranking_formula": {
     "source_of_truth": "AtomicAssets",
@@ -3596,7 +3596,7 @@
     {
       "asset_id": "1099636300489",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -5360,7 +5360,7 @@
     {
       "asset_id": "1099676190597",
       "template_id": 458168,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 4,
       "template_final_score": 73.9872,
       "template_score_component": 44.3923,
@@ -7173,7 +7173,7 @@
     {
       "asset_id": "1099629283848",
       "template_id": 435457,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 10,
       "template_final_score": 63.5784,
       "template_score_component": 38.147,
@@ -14915,7 +14915,7 @@
     {
       "asset_id": "1099636335021",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -24568,7 +24568,7 @@
     {
       "asset_id": "1099651328229",
       "template_id": 445272,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 7,
       "template_final_score": 70.6489,
       "template_score_component": 42.3893,
@@ -24911,7 +24911,7 @@
     {
       "asset_id": "1099651329083",
       "template_id": 445272,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 7,
       "template_final_score": 70.6489,
       "template_score_component": 42.3893,
@@ -55291,7 +55291,7 @@
     {
       "asset_id": "1099636379967",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -57741,7 +57741,7 @@
     {
       "asset_id": "1099636411662",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -60485,7 +60485,7 @@
     {
       "asset_id": "1099665596780",
       "template_id": 449935,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 6,
       "template_final_score": 72.3181,
       "template_score_component": 43.3909,
@@ -61514,7 +61514,7 @@
     {
       "asset_id": "1099668733770",
       "template_id": 453934,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 5,
       "template_final_score": 73.3496,
       "template_score_component": 44.0098,
@@ -63131,7 +63131,7 @@
     {
       "asset_id": "1099665742244",
       "template_id": 449935,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 6,
       "template_final_score": 72.3181,
       "template_score_component": 43.3909,
@@ -64699,7 +64699,7 @@
     {
       "asset_id": "1099680524134",
       "template_id": 453934,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 5,
       "template_final_score": 73.3496,
       "template_score_component": 44.0098,
@@ -67296,7 +67296,7 @@
     {
       "asset_id": "1099636433526",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -83270,7 +83270,7 @@
     {
       "asset_id": "1099636796668",
       "template_id": 438904,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 9,
       "template_final_score": 67.1418,
       "template_score_component": 40.2851,
@@ -215178,7 +215178,7 @@
     {
       "asset_id": "1099852896318",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -216746,7 +216746,7 @@
     {
       "asset_id": "1099931218279",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217236,7 +217236,7 @@
     {
       "asset_id": "1099931218284",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217383,7 +217383,7 @@
     {
       "asset_id": "1099870386138",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217530,7 +217530,7 @@
     {
       "asset_id": "1099931218287",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217628,7 +217628,7 @@
     {
       "asset_id": "1099931218288",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217726,7 +217726,7 @@
     {
       "asset_id": "1099931218289",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -217824,7 +217824,7 @@
     {
       "asset_id": "1099931218290",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -218020,7 +218020,7 @@
     {
       "asset_id": "1099931218292",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -218412,7 +218412,7 @@
     {
       "asset_id": "1099931218296",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -218510,7 +218510,7 @@
     {
       "asset_id": "1099931218297",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -219784,7 +219784,7 @@
     {
       "asset_id": "1099931218310",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -220372,7 +220372,7 @@
     {
       "asset_id": "1099931218316",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -221254,7 +221254,7 @@
     {
       "asset_id": "1099931218325",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -221548,7 +221548,7 @@
     {
       "asset_id": "1099931218328",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -227820,7 +227820,7 @@
     {
       "asset_id": "1099961434881",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229388,7 +229388,7 @@
     {
       "asset_id": "1099970394087",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229486,7 +229486,7 @@
     {
       "asset_id": "1099970394089",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229584,7 +229584,7 @@
     {
       "asset_id": "1099970394092",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229682,7 +229682,7 @@
     {
       "asset_id": "1099970394197",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229780,7 +229780,7 @@
     {
       "asset_id": "1099970394198",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229878,7 +229878,7 @@
     {
       "asset_id": "1099970394199",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -229976,7 +229976,7 @@
     {
       "asset_id": "1099970394200",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230074,7 +230074,7 @@
     {
       "asset_id": "1099970394201",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230172,7 +230172,7 @@
     {
       "asset_id": "1099970394202",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230270,7 +230270,7 @@
     {
       "asset_id": "1099970394203",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230368,7 +230368,7 @@
     {
       "asset_id": "1099970394204",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230466,7 +230466,7 @@
     {
       "asset_id": "1099970394205",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230564,7 +230564,7 @@
     {
       "asset_id": "1099970394206",
       "template_id": 401910,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 11,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -230907,7 +230907,7 @@
     {
       "asset_id": "1099961434893",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231103,7 +231103,7 @@
     {
       "asset_id": "1099961434895",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231201,7 +231201,7 @@
     {
       "asset_id": "1099961434896",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231593,7 +231593,7 @@
     {
       "asset_id": "1099964564202",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231691,7 +231691,7 @@
     {
       "asset_id": "1099970074040",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231789,7 +231789,7 @@
     {
       "asset_id": "1099970074041",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231887,7 +231887,7 @@
     {
       "asset_id": "1099970074042",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -231985,7 +231985,7 @@
     {
       "asset_id": "1099970074043",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232083,7 +232083,7 @@
     {
       "asset_id": "1099970074044",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232181,7 +232181,7 @@
     {
       "asset_id": "1099970074045",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232279,7 +232279,7 @@
     {
       "asset_id": "1099970074046",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232377,7 +232377,7 @@
     {
       "asset_id": "1099970074047",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232475,7 +232475,7 @@
     {
       "asset_id": "1099970074048",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232573,7 +232573,7 @@
     {
       "asset_id": "1099970074049",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232769,7 +232769,7 @@
     {
       "asset_id": "1099970074051",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -232867,7 +232867,7 @@
     {
       "asset_id": "1099970074052",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233063,7 +233063,7 @@
     {
       "asset_id": "1099970074054",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233161,7 +233161,7 @@
     {
       "asset_id": "1099970074055",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233259,7 +233259,7 @@
     {
       "asset_id": "1099970074056",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233357,7 +233357,7 @@
     {
       "asset_id": "1099970074057",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233455,7 +233455,7 @@
     {
       "asset_id": "1099970074058",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
@@ -233553,7 +233553,7 @@
     {
       "asset_id": "1099970074059",
       "template_id": 401911,
-      "owner": "pepperstake",
+      "owner": "kvkb4.wam",
       "template_rank": 12,
       "template_final_score": 0,
       "template_score_component": 0,
