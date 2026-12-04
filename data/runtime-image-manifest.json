@@ -1601,6 +1601,13 @@
       "preserveAlpha": true,
       "width": 672,
       "height": 448
+    },
+    {
+      "source": "img/home/writing-on-walls-leave-your-mark-master.jpg",
+      "output": "img/home/writing-on-walls-leave-your-mark-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
     }
   ]
 }
