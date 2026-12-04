@@ -1557,6 +1557,18 @@
       "output": "img/home/null-bitcoin-x-kid-prophet-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "img/home/queen-pfly-crypto-moongirls-master.png",
+      "output": "img/home/queen-pfly-crypto-moongirls-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/home/graffpunks-bitcoin-kid-army-master.png",
+      "output": "img/home/graffpunks-bitcoin-kid-army-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }
