@@ -2197,6 +2197,18 @@
       "height": 448,
       "savingsPercent": 7.75,
       "psnr": null
+    },
+    "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp": {
+      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
+      "sourceSha256": "4650d79df2f4012e00e0c78a2a01220b25557845a111b58a3f27801dce54c249",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "8fe42ada913bbc9f2b8360f95e4035fe51ad5ac21a82209498a0859b9dd26296",
+      "sourceBytes": 741299,
+      "outputBytes": 661048,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 10.83,
+      "psnr": null
     }
   }
 }

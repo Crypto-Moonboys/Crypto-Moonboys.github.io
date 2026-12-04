@@ -1593,6 +1593,14 @@
       "preserveAlpha": true,
       "width": 672,
       "height": 448
+    },
+    {
+      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
+      "output": "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
     }
   ]
 }
