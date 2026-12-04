@@ -32,10 +32,11 @@ try {
     await page.goto(origin + '/join-us-on-the-wax-blockchain.html', { waitUntil: 'domcontentloaded' });
     await page.locator('#build-moonboy').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    // The featured video is now first; the cityscape hero image was removed.
-    await page.locator('main > .home-video').first().waitFor();
-    assert.equal(await page.locator('main .home-neon-cityscape').count(), 0,
-      'The retired cityscape hero must not return above the approved video');
+    const heroImage = page.locator('main > .home-neon-cityscape img');
+    await heroImage.waitFor();
+    await heroImage.evaluate(image => image.decode());
+    assert.equal(await page.locator('iframe[data-src*="pyvZa_USoNc"]').count(), 0,
+      'The removed featured player must not return');
     // Load lazy artwork through its normal viewport trigger before checking
     // natural dimensions; decode alone does not start an offscreen lazy load.
     for (const image of await page.locator('#home-top-message > img').all()) {
@@ -53,10 +54,11 @@ try {
         // Sample both animations at the same phase without changing their CSS.
         document.querySelectorAll('.hero-pulse-line').forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = 2250; }));
         const styles = section => [section, section.firstElementChild, section.querySelector('h1'), section.querySelector('.hero-secondary-heading'), section.querySelector('p')].map(e => Object.fromEntries(props.map(p => [p, getComputedStyle(e).getPropertyValue(p)])));
-        const video = document.querySelector('main > .home-video');
+        const hero = document.querySelector('main > .home-neon-cityscape');
+        const heroImage = hero.querySelector('img');
         const gallery = document.querySelector('main > .home-art-strip');
         const gallerySets = [...gallery.querySelectorAll('.home-art-strip-set')];
-        const videoRect = video.getBoundingClientRect();
+        const heroRect = heroImage.getBoundingClientRect();
         const artwork = [...duplicate.querySelectorAll(':scope > img')];
         const fontPx = selector => {
           const element = document.querySelector(selector);
@@ -82,14 +84,14 @@ try {
             topPulse: duplicate.firstElementChild.querySelector('p').textContent,
             secondaryHeading: duplicate.firstElementChild.querySelector('.hero-secondary-heading').textContent,
           },
-          first: document.querySelector('main').firstElementChild === video,
-          followsVideo: duplicate.previousElementSibling === video,
-          videoFullWidth: videoRect.width === innerWidth && Math.abs(videoRect.height - videoRect.width * 9 / 16) < 1,
-          videoSource: video.querySelector('iframe').getAttribute('data-src'),
-          videoUnloaded: video.querySelector('iframe').hidden &&
-            !video.querySelector('iframe').hasAttribute('src') &&
-            video.querySelector('button[data-media-activate]') !== null,
-          unloadedPlayers: [...document.querySelectorAll('iframe[data-src]')].length === 6 &&
+          first: document.querySelector('main').firstElementChild === hero,
+          followsHero: duplicate.previousElementSibling === hero,
+          heroFullWidth: heroRect.width === innerWidth && heroImage.naturalWidth > 0 &&
+            Math.abs(heroRect.height - heroRect.width * heroImage.naturalHeight / heroImage.naturalWidth) < 1,
+          heroSource: heroImage.getAttribute('src'),
+          heroStatic: !hero.querySelector('iframe,button,video') &&
+            heroImage.loading === 'eager' && heroImage.getAttribute('fetchpriority') === 'high',
+          unloadedPlayers: [...document.querySelectorAll('iframe[data-src]')].length === 5 &&
             [...document.querySelectorAll('iframe[data-src]')].every(f => f.hidden && !f.hasAttribute('src')),
           nativeMp4Unloaded: document.querySelector('video.history-video[hidden] source[data-src]') !== null &&
             document.querySelector('video.history-video source').getAttribute('src') === null &&
@@ -126,8 +128,8 @@ try {
         topHeading: text(homepageContract.top_heading_html), topPulse: text(homepageContract.top_pulse_html),
         secondaryHeading: text(homepageContract.top_secondary_heading_html),
       }, width + 'px distinct approved messages');
-      for (const key of ['first', 'followsVideo', 'videoFullWidth', 'builderFollowsMissionText', 'builderBeforeAcademy', 'directHomepage', 'noObsoleteCta', 'noRemovedCopy', 'noOverflow', 'galleryLoop', 'artworkNaturalHeight', 'videoUnloaded', 'unloadedPlayers', 'nativeMp4Unloaded', 'videoPlaceholderVisible']) assert.equal(result[key], true, width + 'px ' + key);
-      assert.equal(result.videoSource, 'https://www.youtube.com/embed/pyvZa_USoNc?rel=0');
+      for (const key of ['first', 'followsHero', 'heroFullWidth', 'builderFollowsMissionText', 'builderBeforeAcademy', 'directHomepage', 'noObsoleteCta', 'noRemovedCopy', 'noOverflow', 'galleryLoop', 'artworkNaturalHeight', 'heroStatic', 'unloadedPlayers', 'nativeMp4Unloaded', 'videoPlaceholderVisible']) assert.equal(result[key], true, width + 'px ' + key);
+      assert.equal(result.heroSource, '/img/homepage/Crypto%20Moonboys%20WAXP%20Neon%20Cityscape222.jpg');
       assert.deepEqual(result.artworkSources, ['/art/WAXP%20Pop%20Culture%20vs%20Meme%20Mayhem.jpg', '/img/BUILD%20A%20CRYPTO%20MOONBOY%20ONLINE.jpg']);
       assert.equal(result.inlineStyles, 0);
       assert.equal(result.topStyles[0].background.startsWith('rgba(0, 0, 0, 0)'), true, 'No section panel');
@@ -158,11 +160,12 @@ try {
     }
 
     // Explicit activation is the only path that sets a network video src.
-    const player = page.locator('main > .home-video').first();
+    const button = page.locator('button[data-media-activate]').first();
+    const player = button.locator('..');
     assert.equal(await player.locator('iframe').getAttribute('src'), null, 'No YouTube player request before Play');
     await player.locator('button[data-media-activate]').click();
     await page.waitForFunction(() => {
-      const frame = document.querySelector('main > .home-video iframe');
+      const frame = document.querySelector('iframe[data-src]');
       return frame && frame.src.includes('autoplay=1') && frame.hidden === false;
     });
     assert.equal(await player.locator('button[data-media-activate]').isHidden(), true);
