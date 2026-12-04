@@ -2161,6 +2161,54 @@
       "height": 757,
       "savingsPercent": 38.31,
       "psnr": null
+    },
+    "img/home/aztec-raiders-hodl-warriors-comic-runtime.webp": {
+      "source": "img/home/aztec-raiders-hodl-warriors-comic-master.jpg",
+      "sourceSha256": "8cb548341f74a237523e7161156c9c64f004e074aa69a43d9d23a58b9a7dbac5",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "20bb606fc63d533e7ef3173661a01c28692b6fa0cd9ded3e2b9dfa68f8a965e1",
+      "sourceBytes": 763486,
+      "outputBytes": 683820,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 10.43,
+      "psnr": null
+    },
+    "img/home/ducky-boys-salvagers-comic-runtime.webp": {
+      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
+      "sourceSha256": "96ad671c43cfa4a8bc7e75945b423133330c9167f21d4a9612fd2b5f4eb701cf",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "c0adfe963a8685555514bf7a2d09bb9dd7eec5c93722f62db33b789672ce37d4",
+      "sourceBytes": 765815,
+      "outputBytes": 689532,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 9.96,
+      "psnr": null
+    },
+    "img/home/rugpull-miners-moonlords-comic-runtime.webp": {
+      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
+      "sourceSha256": "4eda566bece61700bac6ffc7dc42201f8336d3d879ff2286912dc5870b2aabb8",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "68ded592d0ce011679a7972cdd01a46babfba3876754ae92bcd0abdc487efcdd",
+      "sourceBytes": 714275,
+      "outputBytes": 658920,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 7.75,
+      "psnr": null
+    },
+    "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp": {
+      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
+      "sourceSha256": "4650d79df2f4012e00e0c78a2a01220b25557845a111b58a3f27801dce54c249",
+      "configSha256": "4b4e8eb0ba4517f4f1872c25f14a4aeee58f56a31b35f729d495dfe73d9e9618",
+      "outputSha256": "8fe42ada913bbc9f2b8360f95e4035fe51ad5ac21a82209498a0859b9dd26296",
+      "sourceBytes": 741299,
+      "outputBytes": 661048,
+      "width": 672,
+      "height": 448,
+      "savingsPercent": 10.83,
+      "psnr": null
     }
   }
 }

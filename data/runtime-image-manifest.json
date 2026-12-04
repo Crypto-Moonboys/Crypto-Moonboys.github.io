@@ -1569,6 +1569,38 @@
       "output": "img/home/graffpunks-bitcoin-kid-army-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "img/home/aztec-raiders-hodl-warriors-comic-master.jpg",
+      "output": "img/home/aztec-raiders-hodl-warriors-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
+      "output": "img/home/ducky-boys-salvagers-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
+      "output": "img/home/rugpull-miners-moonlords-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
+      "output": "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
     }
   ]
 }
