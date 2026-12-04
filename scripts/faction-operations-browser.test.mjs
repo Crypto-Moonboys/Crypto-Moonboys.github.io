@@ -2379,14 +2379,25 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       };
     });
     const previousLand = waterfrontDistrict.rows.join('').replaceAll('~', '').length;
+    const formerGkIslandLand = 48;
+    const gkIslandLand = 30 * 8;
     const { harborChanges, walkableRegions, ...layout } = island;
     assert.deepEqual(layout, {
-      width: 84, height: 60, land: previousLand * 2 + 8, islandTerrainOnly: true,
+      width: 84, height: 60, land: previousLand * 2 + 8 + gkIslandLand - formerGkIslandLand, islandTerrainOnly: true,
       allLandReachable: true, bridgePatrolled: true, allRegionsVisited: true, loopWalkable: true,
       restoredEdit: 'p', spawn: waterfrontDistrict.spawn,
     });
-    assert.ok(harborChanges.length > 0 && harborChanges.every(({ x, y, tile, previous }) =>
-      ('.~'.includes(previous) && 'pd'.includes(tile) && ((y === 19 && x >= 47 && x <= 55) || (y === 24 && x >= 45) || (x === 36 && y >= 29)))));
+    const gkIsland = await page.evaluate(() => ({
+      fullLot: district.rows.slice(0, 8).every(row => /^[.k]{30}$/.test(row.slice(1, 31))),
+      blockedBoulders: district.gkBoulders.every(([x, y]) => district.rows[y][x] === '.' && !walkable(rows[y][x])),
+      dockApproach: district.rows.slice(7, 11).map(row => row[22]).join(''),
+    }));
+    assert.deepEqual(gkIsland, { fullLot: true, blockedBoulders: true, dockApproach: 'kddr' });
+    assert.ok(harborChanges.length > 0 && harborChanges.every(({ x, y, tile, previous }) => {
+      if (x >= 1 && x <= 30 && y < 8) return previous === '~' || previous === '.';
+      return '.~'.includes(previous) && 'pd'.includes(tile) &&
+        ((y === 19 && x >= 47 && x <= 55) || (y === 24 && x >= 45) || (x === 36 && y >= 29));
+    }), 'the expanded island and approved crossings account for all harbor changes');
     const waterArt = await page.evaluate(() => {
       function sample(x, y, time) {
         const size = district.tileSize;
@@ -2405,7 +2416,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         return { colors: [...colors], pixels: Array.from(context.getImageData(0, 0, size, size).data) };
       }
       const openWater = sample(62, 0, 0);
-      const harborWater = sample(6, 0, 0);
+      const harborWater = sample(38, 0, 0);
       // Match the harbor sample's phase in the repeating eight-tile water texture.
       const beyondMap = sample(Math.ceil(district.rows[0].length / 8) * 8 + 6, 0, 0);
       const later = sample(62, 0, 1);
@@ -2417,7 +2428,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         newCoastKeepsWater: coast.colors.some(color => color instanceof CanvasPattern),
         cachedTexture: openWater.colors[0] === coast.colors[0],
         newCoastHasSeawall: coast.colors.includes('#6c667b'),
-        harborHasSeawall: sample(4, 1, 0).colors.includes('#6c667b'),
+        harborHasSeawall: sample(12, 9, 0).colors.includes('#6c667b'),
       };
     });
     assert.deepEqual(waterArt, {
@@ -2486,8 +2497,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         return { hits, frames };
       };
       const idle = sample(null);
-      const walking = sample(20);
-      const held = sample(20, true);
+      const beforeWalk = sample(20);
+      const walking = sample(20.18);
+      const held = sample(20.18, true);
       const harbor = sample(null, false, { left: 0, top: 0, right: district.harborWidth, bottom: district.harborHeight });
       const onPath = walking.hits.every(({ x, y }) => {
         const tileX = Math.floor(x / district.tileSize);
@@ -2501,9 +2513,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         harborActors: harbor.hits.length,
         routeRegions: new Set(route.map(({ x, y }) => Math.floor(x / 8) + ',' + Math.floor(y / 8))).size,
         onPath,
-        advances: walking.hits.every(actor => {
-          const before = idle.hits.find(({ id }) => id === actor.id);
-          return actor.x !== before.x || actor.y !== before.y;
+        advances: walking.hits.length === idle.hits.length && walking.hits.every(actor => {
+          const before = beforeWalk.hits.find(({ id }) => id === actor.id);
+          return before && (actor.x !== before.x || actor.y !== before.y);
         }),
         idleFrames: idle.frames.every(frame => frame === 0),
         heldFrames: held.frames.every(frame => frame === 0),
@@ -2581,9 +2593,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const scroll = document.querySelector('.map-scroll');
       const rect = map.getBoundingClientRect();
       scroll.scrollLeft = hit.x * rect.width / mapWidth - scroll.clientWidth / 2;
-      scroll.scrollTop = (hit.y - 26) * rect.height / mapHeight - scroll.clientHeight / 2;
+      scroll.scrollTop = (hit.y - 26 + northSeaHeight) * rect.height / mapHeight - scroll.clientHeight / 2;
       const shifted = map.getBoundingClientRect();
-      return { x: shifted.left + hit.x * rect.width / mapWidth, y: shifted.top + (hit.y - 26) * rect.height / mapHeight };
+      return { x: shifted.left + hit.x * rect.width / mapWidth, y: shifted.top + (hit.y - 26 + northSeaHeight) * rect.height / mapHeight };
     });
     const details = page.getByRole('region', { name: 'Nine Toes Joe', exact: true });
     await page.mouse.move(position.x, position.y);
@@ -2658,12 +2670,12 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       for (const hit of candidates) {
         const hitY = hit.y - hit.spriteSize / 2;
         scroller.scrollLeft = hit.x * width / mapWidth - scroller.clientWidth / 2;
-        scroller.scrollTop = hitY * height / mapHeight - scroller.clientHeight / 2;
+        scroller.scrollTop = (hitY + northSeaHeight) * height / mapHeight - scroller.clientHeight / 2;
         paintMap();
         if (npcAt(hit.x, hitY)?.id !== hit.id) continue;
         const rect = surface.getBoundingClientRect();
         const x = rect.left + hit.x * width / mapWidth;
-        const y = rect.top + hitY * height / mapHeight;
+        const y = rect.top + (hitY + northSeaHeight) * height / mapHeight;
         if (surface.contains(document.elementFromPoint(x, y))) return { x, y, ...hit.profile };
       }
     });
@@ -2682,9 +2694,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const scroller = document.querySelector('.map-scroll');
       const { width, height } = canvas.getBoundingClientRect();
       scroller.scrollLeft = hit.x * width / mapWidth - scroller.clientWidth / 2;
-      scroller.scrollTop = (hit.y - 20) * height / mapHeight - scroller.clientHeight / 2;
+      scroller.scrollTop = (hit.y - 20 + northSeaHeight) * height / mapHeight - scroller.clientHeight / 2;
       const rect = canvas.getBoundingClientRect();
-      return { x: rect.left + hit.x * width / mapWidth, y: rect.top + (hit.y - 20) * height / mapHeight };
+      return { x: rect.left + hit.x * width / mapWidth, y: rect.top + (hit.y - 20 + northSeaHeight) * height / mapHeight };
     });
     await page.mouse.move(robot.x, robot.y);
     await page.waitForFunction(() => inspection.held('crew:0'));
@@ -2731,7 +2743,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const scroll = document.querySelector('.map-scroll');
       const rect = map.getBoundingClientRect();
       scroll.scrollLeft = (player.x * tileSize + 16) * rect.width / mapWidth - scroll.clientWidth / 2;
-      scroll.scrollTop = (player.y * tileSize + 22) * rect.height / mapHeight - scroll.clientHeight / 2;
+      scroll.scrollTop = (player.y * tileSize + 22 + northSeaHeight) * rect.height / mapHeight - scroll.clientHeight / 2;
     });
     await page.locator('#map-leader-faction').selectOption(target);
     await page.getByRole('button', { name: 'Show details' }).click();
@@ -2765,7 +2777,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const rect = canvas.getBoundingClientRect();
       canvas.dispatchEvent(new MouseEvent('click', {
         clientX: rect.left + (x + 0.5) * rect.width / columns,
-        clientY: rect.top + (y + 0.5) * rect.height / initial.length,
+        clientY: rect.top + (y + 0.5 + northSeaRows) * rect.height / displayRows,
       }));
       const saved = JSON.parse(localStorage.getItem(storageKey));
       return { x, y, tile: saved?.[y]?.[x], width: saved?.[y]?.length };

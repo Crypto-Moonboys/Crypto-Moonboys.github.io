@@ -250,5 +250,33 @@
   {
     "speaker": 0,
     "text": "Nine notices and a kaiju warning left Info usable. Saved tiles held."
+  },
+  {
+    "speaker": 0,
+    "text": "The browser test still expects the old island size. Update its checks."
+  },
+  {
+    "speaker": 0,
+    "text": "I also considered a new bench lot. West Meadow has its streetlight."
+  },
+  {
+    "speaker": 1,
+    "text": "Keep the old crossing checks outside the approved GK island lot."
+  },
+  {
+    "speaker": 1,
+    "text": "Move the seawall sample and include the north sea in click positions."
+  },
+  {
+    "speaker": 0,
+    "text": "Keep the bench on hold. Check the dock, boulders and current map size."
+  },
+  {
+    "speaker": 0,
+    "text": "Sample two moving frames so stateful pedestrians have time to step."
+  },
+  {
+    "speaker": 0,
+    "text": "Chromium now passes from entry through chat and saved edits."
   }
 ]
