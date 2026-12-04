@@ -96,6 +96,34 @@
     "text": "Use the west lots to keep the east lamp. Check saved lots and path."
   },
   {
+    "speaker": 0,
+    "text": "An interrupted walk leaves the avatar frozen mid-stride."
+  },
+  {
+    "speaker": 0,
+    "text": "The old map-size browser fixture also needs a separate update."
+  },
+  {
+    "speaker": 1,
+    "text": "Reset the sprite frame and keep the tile, facing and idle clock."
+  },
+  {
+    "speaker": 1,
+    "text": "Test seat loss and re-entry in the same page so reload cannot mask it."
+  },
+  {
+    "speaker": 0,
+    "text": "Reuse the existing idle frame whenever a walk is cancelled."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and mobile kept the saved map and resumed idle walking."
+  },
+  {
+    "speaker": 0,
+    "text": "The avatar also finished a new walk after reclaiming the same seat."
+  },
+  {
     "speaker": 1,
     "text": "East Common needs a migration because v5 restores whole saved maps."
   },
