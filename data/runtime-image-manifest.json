@@ -1569,6 +1569,14 @@
       "output": "img/home/graffpunks-bitcoin-kid-army-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "img/home/aztec-raiders-hodl-warriors-comic-master.jpg",
+      "output": "img/home/aztec-raiders-hodl-warriors-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
     }
   ]
 }
