@@ -1,10 +1,34 @@
-# Stickman Workshop: Six moves from the wall
+# Stickman Workshop
 
 Start with the mark and the message. A name, character or alter ego can come later. You don’t need any of them to begin.
 
 ## Same base. Your mark.
 
 Choose a [stickman](https://cryptomoonboys.com/img/stickman-workshop/stickman-sheet-runtime.webp) or [stickgirl](https://cryptomoonboys.com/img/stickman-workshop/stickgirl-sheet-runtime.webp) from the reference sheets. Draw one big black shape, leave a smaller white shape for the face, and add simple stick arms and legs. Put your own icon, logo or tag on the chest. Change the expression or pose on your next drawing, but keep your chest mark so people recognise it.
+
+## How to paint a stickman
+
+Try it with a black marker on white paper first. The circle and the letter H do most of the work.
+
+### 1. Paint the circle.
+
+Outline a circle and split it with a curve, like a yin-yang. Paint the top half black for the hair. Leave the bottom white for the face and add two short sideways lines for eyes.
+
+![The top of the circle is black hair. The white face has two horizontal eye marks.](https://cryptomoonboys.com/img/stickman-workshop/paint-01-face.svg)
+
+### 2. Turn an H into the body.
+
+Paint a capital H under the circle. Join both tops of the H to the circle. Fill the space above the crossbar black for the chest. Leave the space below it open: those two strokes are the legs.
+
+![First the open H touches the circle. Then the space above its crossbar is filled in black, leaving two legs.](https://cryptomoonboys.com/img/stickman-workshop/paint-02-letter-h.svg)
+
+### 3. Put the arms where you want.
+
+Add two simple lines for arms. Make them wave, point or hang loose. Put your own icon, logo or tag on the black chest. Change the pose next time and keep your mark.
+
+![Two versions of the same stickman and chest tag: one waves and one points.](https://cryptomoonboys.com/img/stickman-workshop/paint-03-arms.svg)
+
+## Six moves from the wall
 
 ## 1. FIND THE MESSAGE
 

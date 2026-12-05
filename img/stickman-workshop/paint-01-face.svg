@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 226" width="360" height="226" role="img" aria-labelledby="title desc">
+  <title id="title">Paint the circle</title>
+  <desc id="desc">A circle with a flowing split, a black upper half, a white face and two short sideways eyes.</desc>
+  <path fill="#faf5e8" d="M0 0h360v226H0z"/>
+  <g transform="translate(180 15) scale(1.46)"><circle cy="55" r="43" fill="#faf5e8"/><path fill="#171714" d="M-43 55a43 43 0 0 1 86 0c-26-21-60 21-86 0Z"/><circle cy="55" r="43" fill="none" stroke="#171714" stroke-width="4"/><path d="M-25 69h13m24-4h13" fill="none" stroke="#171714" stroke-width="4" stroke-linecap="round"/></g><text x="180" y="212" text-anchor="middle" fill="#171714" font-family="system-ui,sans-serif" font-size="14" font-weight="750">BLACK HAIR · WHITE FACE · TWO EYES</text>
+</svg>
