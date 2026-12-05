@@ -1,8 +1,8 @@
 {
   "collection": "noballgamess",
   "batch_size": 20,
-  "last_template_batch_index": 18,
-  "last_run_at": "2026-12-02T00:56:22.238Z",
+  "last_template_batch_index": 17,
+  "last_run_at": "2026-12-05T12:09:23.825Z",
   "mode": "daily_rotating_backfill",
   "failed_template_ids": []
 }
