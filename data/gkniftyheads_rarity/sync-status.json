@@ -21,10 +21,10 @@
   "status": "degraded",
   "stale": false,
   "stale_after_hours": 30,
-  "checked_at": "2026-12-02T00:56:28.683Z",
-  "last_successful_check": "2026-12-02T00:56:28.682Z",
-  "last_successful_update": "2026-12-02T00:56:28.386Z",
-  "source_updated_at": "2026-12-02T00:56:28.386Z",
+  "checked_at": "2026-12-05T12:09:31.096Z",
+  "last_successful_check": "2026-12-05T12:09:31.096Z",
+  "last_successful_update": "2026-12-05T12:09:30.683Z",
+  "source_updated_at": "2026-12-05T12:09:30.683Z",
   "source_age_minutes": 0,
   "last_error": "Rarity reconciliation incomplete: 1 mismatched template(s); live minus issued = 3 | Display analytics unavailable: top_users",
   "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live asset scan is unavailable",
@@ -37,7 +37,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:23.097Z"
+      "checked_at": "2026-12-05T12:09:24.632Z"
     },
     "num_assets": {
       "ok": true,
@@ -46,7 +46,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:23.946Z"
+      "checked_at": "2026-12-05T12:09:25.506Z"
     },
     "marketcap": {
       "ok": true,
@@ -55,7 +55,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:25.902Z"
+      "checked_at": "2026-12-05T12:09:28.225Z"
     },
     "top_users": {
       "ok": false,
@@ -64,7 +64,7 @@
       "error": "https://wax-api.hivebp.io/v3/top-users/30/gkniftyheads failed: HTTP 500",
       "used_previous": true,
       "attempts": 2,
-      "checked_at": "2026-12-02T00:56:26.084Z"
+      "checked_at": "2026-12-05T12:09:28.402Z"
     },
     "top_templates": {
       "ok": true,
@@ -73,7 +73,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:26.770Z"
+      "checked_at": "2026-12-05T12:09:29.062Z"
     },
     "volume": {
       "ok": true,
@@ -82,7 +82,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:27.580Z"
+      "checked_at": "2026-12-05T12:09:30.054Z"
     },
     "sales_volume_graph": {
       "ok": true,
@@ -91,7 +91,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:27.798Z"
+      "checked_at": "2026-12-05T12:09:30.243Z"
     }
   },
   "notes": [
