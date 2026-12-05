@@ -23,7 +23,7 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-kicker,.page-stickman .work-tag{color:#ffda55}
 .page-stickman #content h1{margin:.22em 0;font:950 clamp(2.55rem,9vw,7rem)/.93 system-ui,sans-serif;letter-spacing:-.07em;color:#f5f0df;text-transform:uppercase;overflow-wrap:break-word}
 .page-stickman #content h1,.page-stickman #content h2{background:none;border:0;padding:0;box-shadow:none;text-shadow:none;animation:none;-webkit-text-fill-color:currentColor}
-.page-stickman #try-it{scroll-margin-top:145px}
+.page-stickman #try-it,.page-stickman #paint-it{scroll-margin-top:145px}
 .page-stickman #content h1 span{display:block;color:#ffda55}
 .page-stickman #content h2{font:850 clamp(1.38rem,4vw,2.25rem)/1.1 system-ui,sans-serif;color:#f5f0df}
 .page-stickman .work-lead{max-width:39ch;font-size:clamp(1.1rem,2.5vw,1.4rem)}
@@ -43,6 +43,13 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-steps{max-width:68ch;padding-left:1.5em}
 .page-stickman .work-steps li{padding:.35rem 0}
 .page-stickman .work-steps strong{color:#ffda55}
+.page-stickman .work-paint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:1rem 0 0;padding:0;list-style:none}
+.page-stickman .work-paint li{min-width:0;margin:0;border:1px solid #696759;background:#20231f}
+.page-stickman .work-paint img{display:block;width:100%;height:auto}
+.page-stickman .work-paint-copy{padding:14px}
+.page-stickman #content .work-paint h3{margin:.3rem 0;color:#f5f0df;font:850 1.15rem/1.2 system-ui,sans-serif}
+.page-stickman .work-paint p{margin:.45rem 0 0;color:#e7e1d2}
+@media(max-width:890px){.page-stickman .work-paint{grid-template-columns:minmax(0,450px)}}
 .page-stickman .work-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;list-style:none;counter-reset:wall}
 .page-stickman .work-wall li{min-width:0;counter-increment:wall;border:1px solid #696759;padding:14px;background:#20231f}
 .page-stickman .work-wall li::before{content:"0" counter(wall);color:#ffda55;font-weight:850}
@@ -63,7 +70,7 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <h1>One stickman.<span>Big issue.</span></h1>
 <p class="work-lead">You don’t need your own character, a PFP, a brand or a wallet. You need something to say.</p>
 <p class="work-sub">Pick a bigger issue. Write one line that makes people look twice. Draw a stickman or stickgirl that makes them see the line differently.</p>
-<a href="#try-it">Make your first one ↓</a>
+<a href="#try-it">Make your first one ↓</a> · <a href="#paint-it">How to paint the base ↓</a>
 </header>
 <section class="work-panel" aria-labelledby="examples-title">
 <p class="work-tag">Three AI wall concepts</p>
@@ -93,6 +100,25 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <figure><a href="/img/stickman-workshop/stickgirl-sheet-runtime.webp"><img src="/img/stickman-workshop/stickgirl-sheet-runtime.webp" width="1303" height="1207" loading="lazy" decoding="async" alt="Open the stickgirl reference sheet full size"></a><figcaption>Stickgirl bases</figcaption></figure>
 </div>
 </section>
+<section class="work-panel" id="paint-it" aria-labelledby="paint-title">
+<p class="work-tag">Three moves. One stickman.</p>
+<h2 id="paint-title">How to paint a stickman.</h2>
+<p class="work-sub">Try it with a black marker on white paper first. The circle and the letter H do most of the work.</p>
+<ol class="work-paint" role="list">
+<li>
+<img src="/img/stickman-workshop/paint-01-face.svg" width="360" height="226" decoding="async" loading="lazy" alt="The top of the circle is black hair. The white face has two horizontal eye marks.">
+<div class="work-paint-copy"><span class="work-tag">Step 1</span><h3>Paint the circle.</h3><p>Outline a circle and split it with a curve, like a yin-yang. Paint the top half black for the hair. Leave the bottom white for the face and add two short sideways lines for eyes.</p></div>
+</li>
+<li>
+<img src="/img/stickman-workshop/paint-02-letter-h.svg" width="360" height="226" decoding="async" loading="lazy" alt="First the open H touches the circle. Then the space above its crossbar is filled in black, leaving two legs.">
+<div class="work-paint-copy"><span class="work-tag">Step 2</span><h3>Turn an H into the body.</h3><p>Paint a capital H under the circle. Join both tops of the H to the circle. Fill the space above the crossbar black for the chest. Leave the space below it open: those two strokes are the legs.</p></div>
+</li>
+<li>
+<img src="/img/stickman-workshop/paint-03-arms.svg" width="360" height="226" decoding="async" loading="lazy" alt="Two versions of the same stickman and chest tag: one waves and one points.">
+<div class="work-paint-copy"><span class="work-tag">Step 3</span><h3>Put the arms where you want.</h3><p>Add two simple lines for arms. Make them wave, point or hang loose. Put your own icon, logo or tag on the black chest. Change the pose next time and keep your mark.</p></div>
+</li>
+</ol>
+</section>
 <section class="work-panel" id="try-it" aria-labelledby="try-title">
 <p class="work-tag">Pen and paper is enough</p>
 <h2 id="try-title">Make someone look twice.</h2>
@@ -115,7 +141,7 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <li><h3>KEEP MOMENTUM</h3><p>Prepare the next move before the first burst of attention fades and the fifteen minutes end.</p></li>
 <li><h3>BUILD WHAT LASTS</h3><p>Convert recognition into community, reputation, ownership, opportunities and a creator world.</p></li>
 </ol>
-<p><a href="/guides/sparky/stickman-workshop.md" download>Download the six moves as Markdown</a></p>
+<p><a href="/guides/sparky/stickman-workshop.md" download>Download the workshop handout as Markdown</a></p>
 </section>
 <section class="work-panel" aria-labelledby="starter-title">
 <p class="work-tag">Optional AI help</p>
