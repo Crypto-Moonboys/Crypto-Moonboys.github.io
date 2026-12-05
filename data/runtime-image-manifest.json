@@ -1643,6 +1643,20 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/stickman-reference-master.jpg",
+      "output": "img/stickman-workshop/stickman-reference-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/stickman-workshop/stickgirl-reference-master.jpg",
+      "output": "img/stickman-workshop/stickgirl-reference-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "preserveAlpha": true
     }
   ]
 }

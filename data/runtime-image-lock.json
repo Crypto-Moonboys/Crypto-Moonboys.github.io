@@ -2281,6 +2281,30 @@
       "height": 1207,
       "savingsPercent": 88.53,
       "psnr": 38.58
+    },
+    "img/stickman-workshop/stickman-reference-runtime.webp": {
+      "source": "img/stickman-workshop/stickman-reference-master.jpg",
+      "sourceSha256": "693a2a1a496d9928dd875e0ec5cf138335db7d89da5bc68564b88b0200668e28",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "3defe98391e53d2b7568666f1d1df6ae4af782ed7456ba4736daae9938629f21",
+      "sourceBytes": 870651,
+      "outputBytes": 441148,
+      "width": 1303,
+      "height": 1207,
+      "savingsPercent": 49.33,
+      "psnr": 38.77
+    },
+    "img/stickman-workshop/stickgirl-reference-runtime.webp": {
+      "source": "img/stickman-workshop/stickgirl-reference-master.jpg",
+      "sourceSha256": "154351df59eb8edc358dda447be638046ca4b455a6c73dd84687b867f6d5cb1a",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "421b3743ea52135fe69608c8493aa20d991899e8448ea8626813c413e7708e60",
+      "sourceBytes": 857815,
+      "outputBytes": 425284,
+      "width": 1303,
+      "height": 1207,
+      "savingsPercent": 50.42,
+      "psnr": 38.73
     }
   }
 }

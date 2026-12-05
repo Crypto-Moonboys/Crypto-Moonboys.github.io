@@ -26,23 +26,15 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman #try-it,.page-stickman #paint-it{scroll-margin-top:145px}
 .page-stickman #content h1 span{display:block;color:#ffda55}
 .page-stickman #content h2{font:850 clamp(1.38rem,4vw,2.25rem)/1.1 system-ui,sans-serif;color:#f5f0df}
-.page-stickman .work-lead{max-width:39ch;font-size:clamp(1.1rem,2.5vw,1.4rem)}
 .page-stickman .work-sub{color:#d1ccbc;max-width:62ch}
 .page-stickman .work-panel{margin-top:clamp(28px,5vw,62px);border-top:2px solid #696759;padding-top:14px}
 .page-stickman .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:16px}
 .page-stickman .work-card{min-width:0;margin:0;background:#f5f0df;color:#141712;border-top:8px solid #ffda55;padding:15px}
-.page-stickman .work-card a,.page-stickman .work-templates a{display:block}
-.page-stickman .work-card img,.page-stickman .work-templates img{display:block;width:100%;height:auto}
+.page-stickman .work-card a{display:block}
+.page-stickman .work-card img{display:block;width:100%;height:auto}
 .page-stickman .work-card figcaption{margin-top:.75rem}
-.page-stickman .work-templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:740px}
-.page-stickman .work-templates figure{margin:0;min-width:0}
-.page-stickman .work-templates figcaption{margin-top:.4rem}
-.page-stickman .work-templates img{background:#e8deca}
 .page-stickman .work-card figcaption strong{display:block;font:950 clamp(1.27rem,2.4vw,2.1rem)/1 system-ui,sans-serif;letter-spacing:-.035em}
 .page-stickman .work-issue{display:block;font-size:.82rem;font-weight:800;margin-bottom:.45rem;color:#42453a}
-.page-stickman .work-steps{max-width:68ch;padding-left:1.5em}
-.page-stickman .work-steps li{padding:.35rem 0}
-.page-stickman .work-steps strong{color:#ffda55}
 .page-stickman .work-paint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:1rem 0 0;padding:0;list-style:none}
 .page-stickman .work-paint li{min-width:0;margin:0;border:1px solid #696759;background:#20231f}
 .page-stickman .work-paint img{display:block;width:100%;height:auto}
@@ -57,24 +49,51 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-wall p{margin:.4rem 0 0;color:#e7e1d2}
 @media(max-width:690px){.page-stickman .work-wall{grid-template-columns:1fr}}
 .page-stickman .work-field{display:block;width:100%;max-width:72ch;min-height:12rem;margin:.4rem 0 1rem;padding:14px;border:1px solid #8e8d7d;border-radius:0;background:#272a25;color:#f5f0df;font:inherit;resize:vertical}
-.page-stickman .work-copy{min-height:44px;padding:10px 16px;border:0;background:#ffda55;color:#151710;font:800 1rem system-ui,sans-serif;cursor:pointer}
-.page-stickman .work-copy[hidden]{display:none}
-.page-stickman .work-status{margin:.55rem 0;color:#ffda55;min-height:1.5em}
 @media(max-width:690px){.page-stickman .work-grid{grid-template-columns:1fr}}
+.page-stickman #content .work-start h1{font-size:clamp(2.1rem,7vw,5rem);letter-spacing:-.055em;line-height:1.02}
+.page-stickman .work-start-intro{max-width:53ch;margin:.8rem 0 1rem}
+.page-stickman .work-actions{display:flex;flex-wrap:wrap;gap:8px}
+.page-stickman .work-copy,.page-stickman #content .work-download{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:44px;padding:9px 12px;font:800 .95rem/1.2 system-ui,sans-serif;text-decoration:none}
+.page-stickman .work-copy{border:1px solid #ffda55;background:#ffda55;color:#151710;cursor:pointer}
+.page-stickman #content .work-download{border:1px solid #8e8d7d;color:#f5f0df}
+.page-stickman #content .work-download:hover{border-color:#ffda55;color:#ffda55}
+.page-stickman .work-copy[hidden]{display:none}
+.page-stickman .work-status{margin:.55rem 0;color:#ffda55}
+.page-stickman .work-status:empty{margin:0}
+.page-stickman .work-prompt{margin-top:.8rem}
+.page-stickman .work-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page-stickman #content summary{width:fit-content;min-height:32px;cursor:pointer;color:#ffda55;font-weight:750}
+.page-stickman .work-optional[open]>summary{margin-bottom:1rem}
+.page-stickman .work-field{max-height:65vh}
+@media(max-width:480px){.page-stickman .work-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}.page-stickman .work-copy{grid-column:1/-1}}
 </style>
 </head>
 <body class="page-stickman page-standard-shell">
 <main id="content">
-<header>
-<p class="work-kicker">Graffiti Kings / SWARMSY Workshop 01</p>
-<h1>One stickman.<span>Big issue.</span></h1>
-<p class="work-lead">You don’t need your own character, a PFP, a brand or a wallet. You need something to say.</p>
-<p class="work-sub">Pick a bigger issue. Write one line that makes people look twice. Draw a stickman or stickgirl that makes them see the line differently.</p>
-<a href="#try-it">Make your first one ↓</a> · <a href="#paint-it">How to paint the base ↓</a>
+<header class="work-start">
+<p class="work-kicker">Graffiti Kings / SWARMSY</p>
+<h1>Stickman Workshop</h1>
+<p class="work-start-intro">Paste the prompt into ChatGPT, Grok or your AI. Attach both JPGs, then type your topic.</p>
+<div class="work-actions">
+<button class="work-copy" id="copy-stickman" type="button" hidden>Copy prompt</button>
+<a class="work-download" href="/img/stickman-workshop/stickman-reference-master.jpg" download="GK-Stickman-Reference.jpg">Stickman JPG <span aria-hidden="true">↓</span></a>
+<a class="work-download" href="/img/stickman-workshop/stickgirl-reference-master.jpg" download="GK-Stickgirl-Reference.jpg">Stickgirl JPG <span aria-hidden="true">↓</span></a>
+</div>
+<p class="work-status" id="stickman-status" role="status"></p>
+<details class="work-prompt" id="work-prompt">
+<summary>View prompt</summary>
+<label class="work-sr-only" for="stickman-starter">SPARKY prompt</label>
+<textarea class="work-field" id="stickman-starter" rows="9" readonly>Act as SPARKY, my street-art coach. If I haven’t given you a topic, ask only: “What issue do you want to put on a wall?” Once I give you a topic, go straight to four concepts. No follow-up questions.
+
+Make four distinct wall-art concepts: two with a stickman and two with a stickgirl. Give each its own short, punchy line and one simple visual twist. Aim the punch at the problem, not the people living through it.
+
+Use the attached sheets as your character reference. Keep the flat black-and-white stencil look: a round head, curved black hairline, white face and two short sideways eyes. Join a capital H to the head, fill above the bar for the chest and leave the lower strokes as legs. Use thin arms in any pose. For the stickgirl, extend the black hair down the sides. Leave the chest blank unless I supply a tag.
+
+Send one concept per message. If you can only send one reply, use four numbered sections. If you can make images, make four separate wall mockups, each with one figure and its exact line painted on the wall. No collage. Otherwise describe each scene in one sentence so I can sketch it.</textarea>
+</details>
 </header>
-<section class="work-panel" aria-labelledby="examples-title">
-<p class="work-tag">Three AI wall concepts</p>
-<h2 id="examples-title">The picture does half the talking.</h2>
+<details class="work-panel work-optional">
+<summary>See three wall examples</summary>
 <div class="work-grid">
 <figure class="work-card">
 <a href="/img/stickman-workshop/hunger-wall-runtime.webp" aria-label="Open the food insecurity mural at full size"><img src="/img/stickman-workshop/hunger-wall-runtime.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="A stickgirl with an asterisk chest tag beside an empty plate."></a>
@@ -89,21 +108,11 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <figcaption><span class="work-issue">Air pollution</span><strong>THE AIR DOESN’T STOP AT THE SCHOOL GATE.</strong></figcaption>
 </figure>
 </div>
-</section>
-<section class="work-panel" aria-labelledby="base-title">
-<p class="work-tag">Use the shared base</p>
-<h2 id="base-title">Same base. Your mark.</h2>
-<p class="work-sub">Pick a stickman or stickgirl from the sheets. Draw one big black shape, leave a smaller white shape for the face, then add simple stick arms and legs. Put your own icon, logo or tag on the chest. That’s the part that makes it yours.</p>
-<p class="work-sub">Keep it simple on the first draw. Next time, try a different expression or pose and keep your chest mark so people recognise it.</p>
-<div class="work-templates">
-<figure><a href="/img/stickman-workshop/stickman-sheet-runtime.webp"><img src="/img/stickman-workshop/stickman-sheet-runtime.webp" width="1303" height="1207" loading="lazy" decoding="async" alt="Open the stickman reference sheet full size"></a><figcaption>Stickman bases</figcaption></figure>
-<figure><a href="/img/stickman-workshop/stickgirl-sheet-runtime.webp"><img src="/img/stickman-workshop/stickgirl-sheet-runtime.webp" width="1303" height="1207" loading="lazy" decoding="async" alt="Open the stickgirl reference sheet full size"></a><figcaption>Stickgirl bases</figcaption></figure>
-</div>
-</section>
+</details>
+<div id="try-it"></div>
 <section class="work-panel" id="paint-it" aria-labelledby="paint-title">
-<p class="work-tag">Three moves. One stickman.</p>
 <h2 id="paint-title">How to paint a stickman.</h2>
-<p class="work-sub">Try it with a black marker on white paper first. The circle and the letter H do most of the work.</p>
+<p class="work-sub">Black marker, white paper. Use the shared base and make the chest tag yours.</p>
 <ol class="work-paint" role="list">
 <li>
 <img src="/img/stickman-workshop/paint-01-face.svg" width="360" height="226" decoding="async" loading="lazy" alt="The top of the circle is black hair. The white face has two horizontal eye marks.">
@@ -118,21 +127,10 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <div class="work-paint-copy"><span class="work-tag">Step 3</span><h3>Put the arms where you want.</h3><p>Add two simple lines for arms. Make them wave, point or hang loose. Put your own icon, logo or tag on the black chest. Change the pose next time and keep your mark.</p></div>
 </li>
 </ol>
+<p class="work-sub">Five-second test: show someone your poster and ask what issue they saw. Only put it up somewhere you have permission to use.</p>
 </section>
-<section class="work-panel" id="try-it" aria-labelledby="try-title">
-<p class="work-tag">Pen and paper is enough</p>
-<h2 id="try-title">Make someone look twice.</h2>
-<ol class="work-steps">
-<li><strong>Pick the issue.</strong> What have people got so used to that they’ve stopped noticing it?</li>
-<li><strong>Write the line.</strong> Flip something familiar, put two truths side by side, or say the quiet part plainly. Make people uncomfortable about the issue, not about who they are.</li>
-<li><strong>Draw the twist.</strong> Use the shared stickman or stickgirl base, put your mark on the chest, and add one unexpected prop. If the drawing only repeats the words, change the prop.</li>
-<li><strong>Test it in five seconds.</strong> Show someone. Ask what the issue was and what stuck. Cut what they didn’t need. If you put it out in the world, start with a spot you have permission to use.</li>
-</ol>
-</section>
-<section class="work-panel" id="six-moves" aria-labelledby="six-moves-title">
-<p class="work-tag">The writing on the wall</p>
-<h2 id="six-moves-title">Six moves from the wall.</h2>
-<p class="work-sub">Start with the mark and the message. A name, character or alter ego can come later. You don’t need any of them to begin.</p>
+<details class="work-panel work-optional" id="six-moves">
+<summary>Six moves from the wall and workshop handout</summary>
 <ol class="work-wall">
 <li><h3>FIND THE MESSAGE</h3><p>Turn frustration, humour, experience, opinion or imagination into a clear creative signal.</p></li>
 <li><h3>BUILD THE IDENTITY</h3><p>Create a memorable name, voice, visual language, tagline, character or public alter ego.</p></li>
@@ -141,25 +139,9 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <li><h3>KEEP MOMENTUM</h3><p>Prepare the next move before the first burst of attention fades and the fifteen minutes end.</p></li>
 <li><h3>BUILD WHAT LASTS</h3><p>Convert recognition into community, reputation, ownership, opportunities and a creator world.</p></li>
 </ol>
-<p><a href="/guides/sparky/stickman-workshop.md" download>Download the workshop handout as Markdown</a></p>
-</section>
-<section class="work-panel" aria-labelledby="starter-title">
-<p class="work-tag">Optional AI help</p>
-<h2 id="starter-title">Stuck on the line? Ask SPARKY.</h2>
-<p class="work-sub">Copy this starter into your chosen AI or your own SWARMSY workspace. This page doesn’t send your work to an AI or publish it. You choose the line and draw the mark.</p>
-<label for="stickman-starter"><strong>Stickman workshop starter</strong></label>
-<textarea class="work-field" id="stickman-starter" rows="9" readonly>Act as SPARKY, my street-art workshop coach. I’m starting with the workshop’s shared stickman or stickgirl base, not a PFP, existing brand or fictional world. Ask me one question at a time: what bigger issue bothers me, who needs to notice it, and what do I want them to see differently?
-
-Then give me six original shock taglines of roughly 3–9 words. Try two reversals, two sharp contrasts and two plain truths. Use ordinary words. Aim the punch at the problem, not the people living through it. Don’t invent facts, statistics or quotes.
-
-Pick the strongest line and explain why in one sentence. Give me two stickman sketches I can draw with a pen. Use the shared base: one big black shape, a smaller white face and thin stick arms and legs. Leave space on the chest for my own simple icon, logo or tag. Use one figure and one unexpected prop. Don’t use someone else’s logo, character or artwork. Let the image add a second meaning, not just repeat the words.
-
-End with one way to test it: show the sketch to someone for five seconds, then ask what issue they saw and which line they remember. I make the final call.</textarea>
-<button class="work-copy" id="copy-stickman" type="button" hidden>Copy SPARKY starter</button>
-<p class="work-status" id="stickman-status" role="status"></p>
-</section>
+<p><a href="/guides/sparky/stickman-workshop.md" download>Download the workshop handout</a></p>
+</details>
 <footer class="work-panel">
-<p><strong>The world is your canvas.</strong> A stickman is enough to start.</p>
 <p><a href="/ai-user.html">Back to Creator Studio</a> · <a href="/graffiti-kings-creative-guide.html">Graffiti Kings creative guide</a> · <a href="https://github.com/Crypto-Moonboys/SWARMSY-Ai">SWARMSY AI</a> · <a href="https://github.com/Crypto-Moonboys/SWARMSY-Creator-Pack">Creator Pack</a></p>
 </footer>
 </main>
@@ -168,12 +150,14 @@ End with one way to test it: show the sketch to someone for five seconds, then a
   const button = document.getElementById('copy-stickman');
   const starter = document.getElementById('stickman-starter');
   const status = document.getElementById('stickman-status');
+  const promptDetails = document.getElementById('work-prompt');
   button.hidden = false;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(starter.value);
-      status.textContent = 'Starter copied. Paste it into your AI.';
+      status.textContent = 'Copied. Paste it into your AI.';
     } catch {
+      promptDetails.open = true;
       starter.focus();
       starter.select();
       status.textContent = 'Starter selected. Copy it using your device’s copy command.';

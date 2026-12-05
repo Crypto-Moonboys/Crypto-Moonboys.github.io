@@ -54,4 +54,18 @@ Prepare the next move before the first burst of attention fades and the fifteen 
 
 Convert recognition into community, reputation, ownership, opportunities and a creator world.
 
+## SPARKY starter: One topic. Four wall concepts.
+
+Paste this into ChatGPT, Grok or your AI. Attach the [Stickman JPG](https://cryptomoonboys.com/img/stickman-workshop/stickman-reference-master.jpg) and [Stickgirl JPG](https://cryptomoonboys.com/img/stickman-workshop/stickgirl-reference-master.jpg), then type your topic.
+
+```text
+Act as SPARKY, my street-art coach. If I haven’t given you a topic, ask only: “What issue do you want to put on a wall?” Once I give you a topic, go straight to four concepts. No follow-up questions.
+
+Make four distinct wall-art concepts: two with a stickman and two with a stickgirl. Give each its own short, punchy line and one simple visual twist. Aim the punch at the problem, not the people living through it.
+
+Use the attached sheets as your character reference. Keep the flat black-and-white stencil look: a round head, curved black hairline, white face and two short sideways eyes. Join a capital H to the head, fill above the bar for the chest and leave the lower strokes as legs. Use thin arms in any pose. For the stickgirl, extend the black hair down the sides. Leave the chest blank unless I supply a tag.
+
+Send one concept per message. If you can only send one reply, use four numbered sections. If you can make images, make four separate wall mockups, each with one figure and its exact line painted on the wall. No collage. Otherwise describe each scene in one sentence so I can sketch it.
+```
+
 [Practise the first move in the Stickman Workshop](https://cryptomoonboys.com/stickman-workshop.html).
