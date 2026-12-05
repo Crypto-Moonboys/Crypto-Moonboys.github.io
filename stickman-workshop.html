@@ -37,6 +37,12 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-steps{max-width:68ch;padding-left:1.5em}
 .page-stickman .work-steps li{padding:.35rem 0}
 .page-stickman .work-steps strong{color:#ffda55}
+.page-stickman .work-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;list-style:none;counter-reset:wall}
+.page-stickman .work-wall li{min-width:0;counter-increment:wall;border:1px solid #696759;padding:14px;background:#20231f}
+.page-stickman .work-wall li::before{content:"0" counter(wall);color:#ffda55;font-weight:850}
+.page-stickman #content .work-wall h3{margin:.3rem 0;color:#f5f0df;font:850 1rem/1.2 system-ui,sans-serif}
+.page-stickman .work-wall p{margin:.4rem 0 0;color:#e7e1d2}
+@media(max-width:690px){.page-stickman .work-wall{grid-template-columns:1fr}}
 .page-stickman .work-field{display:block;width:100%;max-width:72ch;min-height:12rem;margin:.4rem 0 1rem;padding:14px;border:1px solid #8e8d7d;border-radius:0;background:#272a25;color:#f5f0df;font:inherit;resize:vertical}
 .page-stickman .work-copy{min-height:44px;padding:10px 16px;border:0;background:#ffda55;color:#151710;font:800 1rem system-ui,sans-serif;cursor:pointer}
 .page-stickman .work-copy[hidden]{display:none}
@@ -71,6 +77,20 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <li><strong>Draw the twist.</strong> One stickman, one unexpected prop. If the drawing only repeats the words, change the prop.</li>
 <li><strong>Test it in five seconds.</strong> Show someone. Ask what the issue was and what stuck. Cut what they didn’t need. If you put it out in the world, start with a spot you have permission to use.</li>
 </ol>
+</section>
+<section class="work-panel" id="six-moves" aria-labelledby="six-moves-title">
+<p class="work-tag">The writing on the wall</p>
+<h2 id="six-moves-title">Six moves from the wall.</h2>
+<p class="work-sub">Start with the mark and the message. A name, character or alter ego can come later. You don’t need any of them to begin.</p>
+<ol class="work-wall">
+<li><h3>FIND THE MESSAGE</h3><p>Turn frustration, humour, experience, opinion or imagination into a clear creative signal.</p></li>
+<li><h3>BUILD THE IDENTITY</h3><p>Create a memorable name, voice, visual language, tagline, character or public alter ego.</p></li>
+<li><h3>CREATE THE ASSETS</h3><p>Develop posters, campaigns, stories, products, content and symbols people can recognise instantly.</p></li>
+<li><h3>PLAN THE INTERVENTION</h3><p>Choose the right format, place, timing, audience and release sequence before the idea goes public.</p></li>
+<li><h3>KEEP MOMENTUM</h3><p>Prepare the next move before the first burst of attention fades and the fifteen minutes end.</p></li>
+<li><h3>BUILD WHAT LASTS</h3><p>Convert recognition into community, reputation, ownership, opportunities and a creator world.</p></li>
+</ol>
+<p><a href="/guides/sparky/stickman-workshop.md" download>Download the six moves as Markdown</a></p>
 </section>
 <section class="work-panel" aria-labelledby="starter-title">
 <p class="work-tag">Optional AI help</p>
