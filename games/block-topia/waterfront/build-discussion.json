@@ -278,5 +278,33 @@
   {
     "speaker": 0,
     "text": "Chromium now passes from entry through chat and saved edits."
+  },
+  {
+    "speaker": 0,
+    "text": "Info lists the middle dock but has no directions to Dragon Castle."
+  },
+  {
+    "speaker": 0,
+    "text": "A recenter control could help after panning, but changes the toolbar."
+  },
+  {
+    "speaker": 1,
+    "text": "Use 9, 7 as a viewpoint. The castle footprint itself is blocked."
+  },
+  {
+    "speaker": 1,
+    "text": "Check the route via the middle dock and keep the layout caveat."
+  },
+  {
+    "speaker": 0,
+    "text": "Add one guide entry via the southern paving and reuse the castle art."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and mobile reached 9, 7 and loaded the existing castle atlas."
+  },
+  {
+    "speaker": 0,
+    "text": "The saved edit survived. Camera recentering can be reviewed separately."
   }
 ]
