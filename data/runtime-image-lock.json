@@ -2221,6 +2221,66 @@
       "height": 1081,
       "savingsPercent": 17.6,
       "psnr": 38.05
+    },
+    "img/stickman-workshop/air-wall-runtime.webp": {
+      "source": "img/stickman-workshop/air-wall-master.png",
+      "sourceSha256": "261cd3b10317f08d85a3a12dca5d43d7f5d7dac4473465098adda1cfae071716",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "89cc6b93bfc1ea5955e5b847b133ae60d15c9ec510ac119a074391d3b2fae8bf",
+      "sourceBytes": 3879089,
+      "outputBytes": 500762,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 87.09,
+      "psnr": 37.5
+    },
+    "img/stickman-workshop/hunger-wall-runtime.webp": {
+      "source": "img/stickman-workshop/hunger-wall-master.png",
+      "sourceSha256": "50d7e9b5827f128dbf8aa82ff1a4e44fc77e5a655ca9b4ab15982999f863b5d5",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "43bdda96f8e8a7458ebc21928b0fc5255d558497c046842b99d8ac374fb80f7b",
+      "sourceBytes": 3849201,
+      "outputBytes": 506094,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 86.85,
+      "psnr": 37.44
+    },
+    "img/stickman-workshop/rent-wall-runtime.webp": {
+      "source": "img/stickman-workshop/rent-wall-master.png",
+      "sourceSha256": "e991645774e20596691cd7ea0c8a79fcb3f631e5ef9aaa289db108104d4ce3aa",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "2f6694af235ab607f6b055f64a33c629834e8c407c93bc65836656a4926227a6",
+      "sourceBytes": 3996376,
+      "outputBytes": 543290,
+      "width": 1536,
+      "height": 1024,
+      "savingsPercent": 86.41,
+      "psnr": 37.39
+    },
+    "img/stickman-workshop/stickgirl-sheet-runtime.webp": {
+      "source": "img/stickman-workshop/stickgirl-sheet-master.png",
+      "sourceSha256": "868f42fd798daee94ee8b93956711d1a44011d100c083ffe851fe74b947717cd",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "3ba35cf7fac93f78514468d05de7f24b9453c0e82f322693d6bca61edce6d2f8",
+      "sourceBytes": 3742340,
+      "outputBytes": 417790,
+      "width": 1303,
+      "height": 1207,
+      "savingsPercent": 88.84,
+      "psnr": 38.54
+    },
+    "img/stickman-workshop/stickman-sheet-runtime.webp": {
+      "source": "img/stickman-workshop/stickman-sheet-master.png",
+      "sourceSha256": "0c9a49c60da59dd1e0ef5227c48f7fef6a2fcf332e1dd7159bce56a31f4d5766",
+      "configSha256": "9bc211271e70663ab37340165608f3d4bf754245452b28503930c8c013c0b353",
+      "outputSha256": "aa6ca5d8017eb2ca4de049cf564a50d0ac8e60c30a989ff48a9fbd6028a589cc",
+      "sourceBytes": 3764282,
+      "outputBytes": 431674,
+      "width": 1303,
+      "height": 1207,
+      "savingsPercent": 88.53,
+      "psnr": 38.58
     }
   }
 }

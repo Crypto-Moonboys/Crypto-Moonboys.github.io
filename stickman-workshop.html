@@ -31,7 +31,13 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-panel{margin-top:clamp(28px,5vw,62px);border-top:2px solid #696759;padding-top:14px}
 .page-stickman .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:16px}
 .page-stickman .work-card{min-width:0;margin:0;background:#f5f0df;color:#141712;border-top:8px solid #ffda55;padding:15px}
-.page-stickman .work-card svg{width:100%;height:auto;display:block}
+.page-stickman .work-card a,.page-stickman .work-templates a{display:block}
+.page-stickman .work-card img,.page-stickman .work-templates img{display:block;width:100%;height:auto}
+.page-stickman .work-card figcaption{margin-top:.75rem}
+.page-stickman .work-templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:740px}
+.page-stickman .work-templates figure{margin:0;min-width:0}
+.page-stickman .work-templates figcaption{margin-top:.4rem}
+.page-stickman .work-templates img{background:#e8deca}
 .page-stickman .work-card figcaption strong{display:block;font:950 clamp(1.27rem,2.4vw,2.1rem)/1 system-ui,sans-serif;letter-spacing:-.035em}
 .page-stickman .work-issue{display:block;font-size:.82rem;font-weight:800;margin-bottom:.45rem;color:#42453a}
 .page-stickman .work-steps{max-width:68ch;padding-left:1.5em}
@@ -47,7 +53,7 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 .page-stickman .work-copy{min-height:44px;padding:10px 16px;border:0;background:#ffda55;color:#151710;font:800 1rem system-ui,sans-serif;cursor:pointer}
 .page-stickman .work-copy[hidden]{display:none}
 .page-stickman .work-status{margin:.55rem 0;color:#ffda55;min-height:1.5em}
-@media(max-width:690px){.page-stickman .work-grid{grid-template-columns:1fr}.page-stickman .work-card svg{max-height:180px}}
+@media(max-width:690px){.page-stickman .work-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="page-stickman page-standard-shell">
@@ -55,17 +61,36 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <header>
 <p class="work-kicker">Graffiti Kings / SWARMSY Workshop 01</p>
 <h1>One stickman.<span>Big issue.</span></h1>
-<p class="work-lead">You don’t need a character, a PFP, a brand or a wallet. You need something to say.</p>
-<p class="work-sub">Pick a bigger issue. Write one line that makes people look twice. Draw one stickman that makes them see the line differently.</p>
+<p class="work-lead">You don’t need your own character, a PFP, a brand or a wallet. You need something to say.</p>
+<p class="work-sub">Pick a bigger issue. Write one line that makes people look twice. Draw a stickman or stickgirl that makes them see the line differently.</p>
 <a href="#try-it">Make your first one ↓</a>
 </header>
 <section class="work-panel" aria-labelledby="examples-title">
-<p class="work-tag">Three original sketches</p>
+<p class="work-tag">Three AI wall concepts</p>
 <h2 id="examples-title">The picture does half the talking.</h2>
 <div class="work-grid">
-<figure class="work-card"><svg viewBox="0 0 240 150" role="img" aria-label="A stick figure holds an empty lunch tray beside a calendar with Saturday and Sunday circled." fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="70" cy="49" r="10"/><path d="M70 59v38m0 0-17 26m17-26 17 26m-17-51 25 22h21"/><path d="M94 89h51l-6 10h-39z"/><rect x="155" y="39" width="65" height="57" rx="2"/><path d="M155 55h65m-51-22v12m36-12v12"/><circle cx="186" cy="75" r="6"/><circle cx="206" cy="75" r="6"/></svg><figcaption><span class="work-issue">Food insecurity</span><strong>HUNGER DOESN’T TAKE WEEKENDS OFF.</strong></figcaption></figure>
-<figure class="work-card"><svg viewBox="0 0 240 150" role="img" aria-label="A stick figure points to an upward price arrow on a tag tied to a tent." fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="53" cy="45" r="10"/><path d="M53 55v39m0 0-17 28m17-28 17 28M53 72q22 5 43-22m-43 22-15 13m59-46 17-15h38v39h-39L97 50z"/><path d="M130 54V34m-8 8 8-8 8 8m14 9q35-13 34 22m-36 49 36-49 36 49zm36-49v49"/></svg><figcaption><span class="work-issue">Housing costs</span><strong>THE RENT WENT UP. SO DID THE TENT.</strong></figcaption></figure>
-<figure class="work-card"><svg viewBox="0 0 240 150" role="img" aria-label="A stick figure in school uniform steps through a gate while a ribbon of smoke flows through with them." fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 43h28v62H28zm151 0h27v62h-27M56 62h24v43H56m94-43h29v43h-29m-81-43v43m95-43v43"/><circle cx="108" cy="54" r="9"/><path d="M108 63l5 34m0 0-19 22m19-22 13 20m-16-44-19 12m19-11 15 5m-17-12-2 14"/><path stroke="#555" d="M16 31q26-19 48 2t46 0 48 0 67-4"/></svg><figcaption><span class="work-issue">Air pollution</span><strong>THE AIR DOESN’T STOP AT THE SCHOOL GATE.</strong></figcaption></figure>
+<figure class="work-card">
+<a href="/img/stickman-workshop/hunger-wall-runtime.webp" aria-label="Open the food insecurity mural at full size"><img src="/img/stickman-workshop/hunger-wall-runtime.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="A stickgirl with an asterisk chest tag beside an empty plate."></a>
+<figcaption><span class="work-issue">Food insecurity</span><strong>HUNGER DOESN’T TAKE WEEKENDS OFF.</strong></figcaption>
+</figure>
+<figure class="work-card">
+<a href="/img/stickman-workshop/rent-wall-runtime.webp" aria-label="Open the housing costs mural at full size"><img src="/img/stickman-workshop/rent-wall-runtime.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="A stickman with a zigzag chest tag beside a tent with an upward arrow."></a>
+<figcaption><span class="work-issue">Housing costs</span><strong>THE RENT WENT UP. SO DID THE TENT.</strong></figcaption>
+</figure>
+<figure class="work-card">
+<a href="/img/stickman-workshop/air-wall-runtime.webp" aria-label="Open the air pollution mural at full size"><img src="/img/stickman-workshop/air-wall-runtime.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="A stickgirl with a dotted-ring chest tag watches smoke cross the school gate."></a>
+<figcaption><span class="work-issue">Air pollution</span><strong>THE AIR DOESN’T STOP AT THE SCHOOL GATE.</strong></figcaption>
+</figure>
+</div>
+</section>
+<section class="work-panel" aria-labelledby="base-title">
+<p class="work-tag">Use the shared base</p>
+<h2 id="base-title">Same base. Your mark.</h2>
+<p class="work-sub">Pick a stickman or stickgirl from the sheets. Draw one big black shape, leave a smaller white shape for the face, then add simple stick arms and legs. Put your own icon, logo or tag on the chest. That’s the part that makes it yours.</p>
+<p class="work-sub">Keep it simple on the first draw. Next time, try a different expression or pose and keep your chest mark so people recognise it.</p>
+<div class="work-templates">
+<figure><a href="/img/stickman-workshop/stickman-sheet-runtime.webp"><img src="/img/stickman-workshop/stickman-sheet-runtime.webp" width="1303" height="1207" loading="lazy" decoding="async" alt="Open the stickman reference sheet full size"></a><figcaption>Stickman bases</figcaption></figure>
+<figure><a href="/img/stickman-workshop/stickgirl-sheet-runtime.webp"><img src="/img/stickman-workshop/stickgirl-sheet-runtime.webp" width="1303" height="1207" loading="lazy" decoding="async" alt="Open the stickgirl reference sheet full size"></a><figcaption>Stickgirl bases</figcaption></figure>
 </div>
 </section>
 <section class="work-panel" id="try-it" aria-labelledby="try-title">
@@ -74,7 +99,7 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <ol class="work-steps">
 <li><strong>Pick the issue.</strong> What have people got so used to that they’ve stopped noticing it?</li>
 <li><strong>Write the line.</strong> Flip something familiar, put two truths side by side, or say the quiet part plainly. Make people uncomfortable about the issue, not about who they are.</li>
-<li><strong>Draw the twist.</strong> One stickman, one unexpected prop. If the drawing only repeats the words, change the prop.</li>
+<li><strong>Draw the twist.</strong> Use the shared stickman or stickgirl base, put your mark on the chest, and add one unexpected prop. If the drawing only repeats the words, change the prop.</li>
 <li><strong>Test it in five seconds.</strong> Show someone. Ask what the issue was and what stuck. Cut what they didn’t need. If you put it out in the world, start with a spot you have permission to use.</li>
 </ol>
 </section>
@@ -97,11 +122,11 @@ body.page-stickman{margin:0;background:#111312;color:#f5f0df}
 <h2 id="starter-title">Stuck on the line? Ask SPARKY.</h2>
 <p class="work-sub">Copy this starter into your chosen AI or your own SWARMSY workspace. This page doesn’t send your work to an AI or publish it. You choose the line and draw the mark.</p>
 <label for="stickman-starter"><strong>Stickman workshop starter</strong></label>
-<textarea class="work-field" id="stickman-starter" rows="9" readonly>Act as SPARKY, my street-art workshop coach. I’m starting with a stickman, not a PFP, mascot, existing brand or fictional world. Ask me one question at a time: what bigger issue bothers me, who needs to notice it, and what do I want them to see differently?
+<textarea class="work-field" id="stickman-starter" rows="9" readonly>Act as SPARKY, my street-art workshop coach. I’m starting with the workshop’s shared stickman or stickgirl base, not a PFP, existing brand or fictional world. Ask me one question at a time: what bigger issue bothers me, who needs to notice it, and what do I want them to see differently?
 
 Then give me six original shock taglines of roughly 3–9 words. Try two reversals, two sharp contrasts and two plain truths. Use ordinary words. Aim the punch at the problem, not the people living through it. Don’t invent facts, statistics or quotes.
 
-Pick the strongest line and explain why in one sentence. Give me two stickman sketches I can draw with a pen. Use one figure and one unexpected prop, with no logos, borrowed characters or copy of an existing artwork. Let the image add a second meaning, not just repeat the words.
+Pick the strongest line and explain why in one sentence. Give me two stickman sketches I can draw with a pen. Use the shared base: one big black shape, a smaller white face and thin stick arms and legs. Leave space on the chest for my own simple icon, logo or tag. Use one figure and one unexpected prop. Don’t use someone else’s logo, character or artwork. Let the image add a second meaning, not just repeat the words.
 
 End with one way to test it: show the sketch to someone for five seconds, then ask what issue they saw and which line they remember. I make the final call.</textarea>
 <button class="work-copy" id="copy-stickman" type="button" hidden>Copy SPARKY starter</button>

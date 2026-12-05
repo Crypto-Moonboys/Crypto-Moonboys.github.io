@@ -1608,6 +1608,41 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/air-wall-master.png",
+      "output": "img/stickman-workshop/air-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/hunger-wall-master.png",
+      "output": "img/stickman-workshop/hunger-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/rent-wall-master.png",
+      "output": "img/stickman-workshop/rent-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/stickgirl-sheet-master.png",
+      "output": "img/stickman-workshop/stickgirl-sheet-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/stickman-sheet-master.png",
+      "output": "img/stickman-workshop/stickman-sheet-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
     }
   ]
 }

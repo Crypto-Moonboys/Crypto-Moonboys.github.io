@@ -2,6 +2,10 @@
 
 Start with the mark and the message. A name, character or alter ego can come later. You don’t need any of them to begin.
 
+## Same base. Your mark.
+
+Choose a [stickman](https://cryptomoonboys.com/img/stickman-workshop/stickman-sheet-runtime.webp) or [stickgirl](https://cryptomoonboys.com/img/stickman-workshop/stickgirl-sheet-runtime.webp) from the reference sheets. Draw one big black shape, leave a smaller white shape for the face, and add simple stick arms and legs. Put your own icon, logo or tag on the chest. Change the expression or pose on your next drawing, but keep your chest mark so people recognise it.
+
 ## 1. FIND THE MESSAGE
 
 Turn frustration, humour, experience, opinion or imagination into a clear creative signal.
