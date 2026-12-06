@@ -139,7 +139,7 @@ test('Worker pins only private /start and /games and retains group safe buttons'
   const welcome = source.slice(source.indexOf('async function cmdGkStart'),
     source.indexOf('async function cmdGkHelp'));
   assert.match(welcome, /await pinGamesForPrivateChat\(tok, chatId, chatType\)/);
-  assert.match(source, /case 'start':[^\n]*cmdGkStart\(db, tok, chatId, telegramId, fromUser, chatType\)/);
+  assert.match(source, /case 'start':[^\n]*cmdGkStart\(db, tok, chatId, telegramId, fromUser, chatType, env\.TELEGRAM_GAME_SIGNALS_PAUSED === 'true'\)/);
   assert.match(source, /case 'games':[^\n]*cmdGamesLauncher\(tok, chatId, chatType\)/);
   assert.match(source, /function telegramGamesChatButton\(chatType = 'private'\)/);
 });

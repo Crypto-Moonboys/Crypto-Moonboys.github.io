@@ -1509,9 +1509,9 @@ assert.doesNotMatch(startSource, /reply_markup:/,
   '/start must not include an obsolete inline keyboard');
 assert.match(helpSource, /const replyMarkup = buildGkHelpReplyMarkup\(chatType\)/,
   '/help must select a chat-type-aware inline keyboard');
-assert.match(worker, /case 'start':[^\n]*cmdGkStart\(db, tok, chatId, telegramId, fromUser, chatType\)/,
+assert.match(worker, /case 'start':[^\n]*cmdGkStart\(db, tok, chatId, telegramId, fromUser, chatType, env\.TELEGRAM_GAME_SIGNALS_PAUSED === 'true'\)/,
   '/start dispatch must pass the real Telegram chat type');
-assert.match(worker, /case 'help':[^\n]*cmdGkHelp\(tok, chatId, chatType\)/,
+assert.match(worker, /case 'help':[^\n]*cmdGkHelp\(tok, chatId, chatType, env\.MOONPET_PAUSED === 'true'\)/,
   '/help dispatch must pass the real Telegram chat type');
 const builderSource = worker.slice(
   worker.indexOf('function telegramGamesChatButton('),
