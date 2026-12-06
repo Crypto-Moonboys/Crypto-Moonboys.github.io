@@ -389,7 +389,7 @@ window.__HUD_CONSOLIDATED__ = true;
     if (content.parentElement !== mainWrapper) mainWrapper.insertBefore(content, mainWrapper.firstChild);
 
     ensureFooter(mainWrapper);
-    ensureMarketTicker(header);
+    if (!document.body.hasAttribute('data-hide-market-ticker')) ensureMarketTicker(header);
     return { layout, mainWrapper, content };
   }
 
