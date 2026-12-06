@@ -44,6 +44,8 @@ TAG_RUN_V2_TIP_ACCOUNT = "isthatajoint"
 ANTI_CHEAT_WORKER_URL = "https://moonboys-anti-cheat.sercullen.workers.dev"
 LEADERBOARD_API_URL = "https://moonboys-leaderboard.sercullen.workers.dev"
 PET_MINI_APP_ENABLED = "true"
+MOONPET_PAUSED = "true"
+TELEGRAM_GAME_SIGNALS_PAUSED = "true"
 # Enable only after migration 090, BotFather registration and both Worker releases.
 TELEGRAM_WEBSITE_LOGIN_ENABLED = "true"
 TELEGRAM_WEBSITE_AUTH_ORIGIN = "https://api.cryptomoonboys.com"

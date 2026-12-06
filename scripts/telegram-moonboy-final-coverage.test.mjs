@@ -213,3 +213,69 @@ test('production preserves approved group delivery with the Images binding', () 
   assert.match(wrangler, /TELEGRAM_MOONBOY_MESSAGE_KINDS = "daily-digest,group-announcement,pet-notification"/);
   assert.match(wrangler, /\[images\][\s\S]*?binding\s*=\s*"IMAGES"/);
 });
+
+test('production pause blocks Moonpet entry, actions and bot messages without changing player state', async t => {
+  const { default: deployedWorker } = await import('../workers/moonboys-api/worker-phase5-final.js');
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    return Response.json({ ok: true });
+  });
+  const secret = 'fixture_telegram_webhook_secret_12345678';
+  const env = {
+    MOONPET_PAUSED: 'true',
+    PET_MINI_APP_ENABLED: 'true',
+    TELEGRAM_WEBHOOK_SECRET: secret,
+    TELEGRAM_BOT_TOKEN: token,
+    DB: { prepare(sql) {
+      assert.match(sql, /INSERT INTO telegram_users/);
+      return { bind: () => ({ run: async () => ({ success: true }) }) };
+    } },
+  };
+  for (const [path, method] of [['/telegram-pets/app/state', 'POST'], ['/telegram-pets/app/action', 'POST'],
+    ['/telegram-pets/action', 'POST'], ['/telegram-pets/state', 'GET']]) {
+    const response = await deployedWorker.fetch(new Request(`https://fixture.test${path}`, {
+      method, ...(method === 'POST' ? { body: '{"action":"train"}' } : {}),
+    }), env);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal((await response.json()).error, 'moonpet_paused');
+  }
+
+  const submit = update => deployedWorker.fetch(new Request('https://fixture.test/telegram/webhook', {
+    method: 'POST',
+    headers: { 'X-Telegram-Bot-Api-Secret-Token': secret },
+    body: JSON.stringify(update),
+  }), env);
+  const from = { id: 1234, first_name: 'Fixture' };
+  for (const chat of [{ id: 1234, type: 'private' }, { id: -100123, type: 'supergroup' }]) {
+    for (const text of ['/pet', '/start moonpet_home', '/petgear', '/feed']) {
+      assert.equal((await submit({ message: { message_id: 1, from, chat, text } })).status, 200);
+    }
+    assert.equal((await submit({ callback_query: {
+      id: 'pet-button', from, data: 'pet:run', message: { chat },
+    } })).status, 200);
+  }
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(call => call.url.endsWith('/answerCallbackQuery') && call.body.text === ''));
+});
+
+test('manual signal sends cannot override the production pause', async t => {
+  t.mock.method(globalThis, 'fetch', async () => assert.fail('paused signals must not be sent'));
+  const env = {
+    TELEGRAM_GAME_SIGNALS_PAUSED: 'true',
+    ADMIN_SECRET: 'fixture-admin',
+    DB: { prepare() { assert.fail('paused signals must not reserve delivery slots'); } },
+  };
+  for (const [path, count] of [['daily-digest', 'sent'], ['group-announcements', 'sent_count']]) {
+    const response = await worker.fetch(new Request(`https://fixture.test/telegram/${path}/run`, {
+      method: 'POST',
+      headers: { 'x-admin-secret': env.ADMIN_SECRET },
+      body: JSON.stringify({ force: true, force_retry: true }),
+    }), env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.paused, true);
+    assert.equal(body[count], 0);
+  }
+});
