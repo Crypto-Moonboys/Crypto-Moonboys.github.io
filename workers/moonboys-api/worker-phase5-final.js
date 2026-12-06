@@ -445,8 +445,9 @@ export default {
       return deadRunResponse;
     }
 
-    const isPetAction = url.pathname === '/telegram-pets/action' && request.method === 'POST';
-    const isMiniAppPetAction = path === '/telegram-pets/app/action' && request.method === 'POST';
+    const moonpetPaused = env.MOONPET_PAUSED === 'true';
+    const isPetAction = !moonpetPaused && url.pathname === '/telegram-pets/action' && request.method === 'POST';
+    const isMiniAppPetAction = !moonpetPaused && path === '/telegram-pets/app/action' && request.method === 'POST';
     const body = (isPetAction || isMiniAppPetAction || isTelegramWebhook) ? await readJsonSafe(request) : null;
 
     if (isTelegramWebhook && body) {
@@ -532,7 +533,7 @@ export default {
             String(error?.message || error))));
       }
     }
-    if (isTelegramWebhook && body) {
+    if (isTelegramWebhook && body && !moonpetPaused) {
       await preparePetGearRead(env, body);
     }
 
@@ -556,7 +557,7 @@ export default {
     if (isPetAction && body) {
       await handlePetApiPostProcessing(env, body, response);
     }
-    if (isTelegramWebhook && body && response.ok) {
+    if (isTelegramWebhook && body && response.ok && !moonpetPaused) {
       await repairTelegramRunRuntimeAward(env, body);
     }
     // Clout is an optional, non-economic projection. Do not hold up the
@@ -565,7 +566,8 @@ export default {
     // the response via waitUntil; a missing execution context fails closed.
     if (response.ok && env?.CHAMPIONSHIP_CLOUT_PILOT_ENABLED === 'true' &&
         typeof ctx?.waitUntil === 'function') {
-      if (isTelegramWebhook && body) {
+      if (isTelegramWebhook && body &&
+          (!moonpetPaused || telegramCommandFromUpdate(body) === 'daily')) {
         ctx.waitUntil(projectCloutForAuthenticatedWebhook(env, body, response));
       } else if (isMiniAppPetAction && body) {
         ctx.waitUntil(projectCloutForAuthenticatedMiniApp(env, body, response)
@@ -580,7 +582,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     const tasks = phase5CronTasks(event, env);
-    if (event?.cron === "*/30 * * * *") {
+    if (event?.cron === "*/30 * * * *" && env.MOONPET_PAUSED !== 'true') {
       ctx.waitUntil(runCareShadowTick(event, env));
     }
     // Do not run cleanup on every unrelated cron. The 5-minute base tick

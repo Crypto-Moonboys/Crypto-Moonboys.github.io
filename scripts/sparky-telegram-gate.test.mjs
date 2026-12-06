@@ -36,7 +36,8 @@ test("shared navigation offers Creator Studio and PC installation remains separa
   assert.match(studio, /No software installation/);
   assert.match(studio, /id="copy-prompt"/);
   assert.match(studio, /id="open-provider"[^>]*href="https:\/\/chatgpt\.com\/"/);
-  assert.doesNotMatch(studio, /data-chat-login|data-swarmsy-chat|\/js\/identity-gate\.js/);
+  assert.match(studio, /src="\/js\/site-shell\.js"/);
+  assert.doesNotMatch(studio, /data-chat-signin|data-chat-login|data-chat-workspace|data-chat-form|data-swarmsy-chat|\/js\/swarmsy-chat\.js/);
   assert.match(readme, /https:\/\/github\.com\/Crypto-Moonboys\/SWARMSY-Ai/);
   assert.match(readme, /optional separate installation/);
   assert.match(readme, /Retired website chatbot/);

@@ -9721,6 +9721,7 @@ async function sendDailyDigestMessage(db, env, telegramId, utcDay) {
 }
 
 async function runTelegramDailyDigest(env, options = {}) {
+  if (env.TELEGRAM_GAME_SIGNALS_PAUSED === 'true') return { ok: true, paused: true, sent: 0 };
   const db = env.DB;
   const utcDay = options.utcDay || getTodayUtcDate();
   const targetTelegramId = options.targetTelegramId ? String(options.targetTelegramId) : null;
@@ -12021,6 +12022,7 @@ async function sendTelegramGroupAnnouncement(env, candidate) {
 }
 
 async function runTelegramGroupAnnouncements(env, options = {}) {
+  if (env.TELEGRAM_GAME_SIGNALS_PAUSED === 'true') return { ok: true, paused: true, sent_count: 0 };
   const nowMs = Number.isFinite(Date.parse(options.now || '')) ? Date.parse(options.now) : Date.now();
   const type = options.type || TELEGRAM_GROUP_ANNOUNCEMENT_TYPES.ALL;
   const dryRun = options.dry_run === true || options.dryRun === true;
@@ -12506,6 +12508,12 @@ export default {
     // ── Crypto Moonboys Pets Mini App API ─────────────────────────────────
     // Auth is accepted only in the POST body. Telegram Mini App initData is
     // verified against the bot token on every request and never echoed back.
+    if (env.MOONPET_PAUSED === 'true' && (path === '/telegram-pets' || path.startsWith('/telegram-pets/'))) {
+      return Response.json({ ok: false, error: 'moonpet_paused', message: 'Moonpet is temporarily paused.' }, {
+        status: 503,
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+      });
+    }
     if (path === '/telegram-pets/app/state' && request.method === 'POST') {
       const timings = createPetStateTimings({ env, colo: request.cf?.colo });
       let outcome = 'failed';
@@ -15604,9 +15612,9 @@ export default {
   },
   async scheduled(event, env, _ctx) {
     const cron = String(event?.cron || '');
-    const shouldRunDigest = !cron || cron === '0 9 * * *';
-    const shouldRunDailySummary = !cron || cron === '0 9 * * *';
-    const shouldRunPetNotifications = !cron || cron === '*/5 * * * *';
+    const gameSignalsEnabled = env.TELEGRAM_GAME_SIGNALS_PAUSED !== 'true';
+    const shouldRunDigest = gameSignalsEnabled && (!cron || cron === '0 9 * * *');
+    const shouldRunPetNotifications = env.MOONPET_PAUSED !== 'true' && (!cron || cron === '*/5 * * * *');
     const shouldRunChatMenuCleanup = !cron || cron === '*/5 * * * *';
     const shouldRunTimedEvents = !cron || cron === '*/5 * * * *';
     const scheduledResults = [];
@@ -15735,10 +15743,10 @@ export default {
       else if(radio.sent) logApiEvent('moonpet_radio_group_delivery_complete',{sent:radio.sent});
     }
 
-    const groupType = shouldRunDailySummary && shouldRunTimedEvents
+    const groupType = shouldRunDigest && shouldRunTimedEvents
       ? 'all'
-      : (shouldRunDailySummary ? 'daily_summary' : (shouldRunTimedEvents ? 'timed_events' : null));
-    if (groupType) {
+      : (shouldRunDigest ? 'daily_summary' : (shouldRunTimedEvents ? 'timed_events' : null));
+    if (gameSignalsEnabled && groupType) {
       const groupSummary = await runTelegramGroupAnnouncements(env, {
         trigger: 'scheduled_cron',
         type: groupType,
@@ -16892,6 +16900,10 @@ async function handleTelegramUpdate(update, env) {
     const telegramId = String(query.from?.id || '');
     const chatId = String(query.message?.chat?.id || '');
     if (data.startsWith('pet:') && telegramId && chatId) {
+      if (env.MOONPET_PAUSED === 'true') {
+        await answerTelegramCallback(tok, query.id);
+        return;
+      }
       if (resolvePetCallbackRoute(data, env.PET_MINI_APP_ENABLED) === 'mini_app') {
         await answerTelegramCallback(tok, query.id, 'Opening Moonpet OS');
         await cmdPetMiniAppLauncher(tok, chatId, telegramId, String(query.message?.chat?.type || 'private'), petMiniAppDestinationForCallback(data), petMiniAppFocusForCallback(data));
@@ -17127,13 +17139,15 @@ async function handleTelegramUpdate(update, env) {
   const rawCmd   = spaceIdx === -1 ? text.slice(1) : text.slice(1, spaceIdx);
   const cmdBase  = rawCmd.split('@')[0].toLowerCase(); // strip @botname suffix
   const argStr   = spaceIdx === -1 ? '' : text.slice(spaceIdx + 1).trim();
+  const isMoonpetCommand = isPetMiniAppCommand(cmdBase) || (cmdBase === 'start' && isPetMiniAppStartArgument(argStr));
+  if (env.MOONPET_PAUSED === 'true' && isMoonpetCommand) return;
   const stableEventKey = buildTelegramMessagePetEventKey(msg, telegramId, cmdBase, argStr);
 
   if (String(chatType) === 'private' && telegramId) {
     await clearTelegramGamesChatMenuButton(tok, telegramId);
   }
 
-  if (env.PET_MINI_APP_ENABLED === 'true' && (isPetMiniAppCommand(cmdBase) || (cmdBase === 'start' && isPetMiniAppStartArgument(argStr)))) {
+  if (env.PET_MINI_APP_ENABLED === 'true' && isMoonpetCommand) {
     await cmdPetMiniAppLauncher(tok, chatId, telegramId, chatType, petMiniAppDestinationForCommand(cmdBase, argStr), petMiniAppFocusForCommand(cmdBase, argStr));
     return;
   }
@@ -17155,9 +17169,9 @@ async function handleTelegramUpdate(update, env) {
   switch (cmdBase) {
     // ── GK command set ────────────────────────────────────────────────────
     case 'gkstart':
-    case 'start':        await cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType); break;
+    case 'start':        await cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType, env.TELEGRAM_GAME_SIGNALS_PAUSED === 'true'); break;
     case 'gkhelp':
-    case 'help':         await cmdGkHelp(tok, chatId, chatType);                      break;
+    case 'help':         await cmdGkHelp(tok, chatId, chatType, env.MOONPET_PAUSED === 'true');                      break;
     case 'gkgames':
     case 'games':        await cmdGamesLauncher(tok, chatId, chatType);               break;
     case 'gklink':
@@ -17438,7 +17452,7 @@ async function cmdPetMiniAppLauncher(botToken, chatId, telegramId, chatType = 'p
 
 // ── GK command implementations ────────────────────────────────────────────────
 
-async function cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType = 'private') {
+async function cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType = 'private', signalsPaused = false) {
   let xpMsg = '';
   try {
     const award = await awardXp(db, telegramId, XP_FIRST_START, 'first_start');
@@ -17463,7 +17477,7 @@ async function cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType = 'pri
     `🚀 <b>Welcome to Crypto Moonboys Universe, ${name} 🤘</b>\n\n` +
     `You've entered the GK Battle Chamber. ⚡️⚡️⚡️\n\n` +
     `🎮 <a href="${TELEGRAM_GAMES_MENU_URL}">OPEN GAMES</a>\n\n` +
-    `🐝 Join <a href="https://t.me/gkniftyheads">GKniftyHEADS</a> for daily NEWS &amp; WTF Signals!\n\n` +
+    `🐝 Join <a href="https://t.me/gkniftyheads">GKniftyHEADS</a> for daily ${signalsPaused ? 'news' : 'NEWS &amp; WTF Signals'}!\n\n` +
     `🎯 Join a <a href="https://cryptomoonboys.com/battle-chamber/factions/index.html">GK Faction</a>\n\n` +
     `⚡ Play games. Grind XP &amp; Clout. Earn rewards.\n\n` +
     `🔗 Login problems? Try /gklink or /gkunlink.${xpMsg}`
@@ -17471,7 +17485,7 @@ async function cmdGkStart(db, tok, chatId, telegramId, fromUser, chatType = 'pri
   await pinGamesForPrivateChat(tok, chatId, chatType);
 }
 
-async function cmdGkHelp(tok, chatId, chatType = 'private') {
+async function cmdGkHelp(tok, chatId, chatType = 'private', moonpetPaused = false) {
   const replyMarkup = buildGkHelpReplyMarkup(chatType);
   await sendTelegramMessage(tok, chatId,
     `📖 <b>Moonboys GK Commands</b>\n\n` +
@@ -17482,8 +17496,8 @@ async function cmdGkHelp(tok, chatId, chatType = 'private') {
     `/gkseason — Current season info\n` +
     `/gkleaderboard — Community XP leaderboard\n` +
     `/gkquests — Active missions\n` +
-    `/pet — Open Moonpet OS for daily care. Missed care after hatching can reduce future Pet XP awards by 10–25%.\n` +
-    `• Pet care, progression, jobs, economy, runs, bosses, alerts and leaderboards run inside Moonpet OS. Arena and Kaiju unlock only after you complete a Season pet and your active Moonpet has hatched; locked players see future panels and stale-state cleanup only.\n` +
+    (moonpetPaused ? '' : `/pet — Open Moonpet OS for daily care. Missed care after hatching can reduce future Pet XP awards by 10–25%.\n` +
+    `• Pet care, progression, jobs, economy, runs, bosses, alerts and leaderboards run inside Moonpet OS. Arena and Kaiju unlock only after you complete a Season pet and your active Moonpet has hatched; locked players see future panels and stale-state cleanup only.\n`) +
     `/gkfaction — View faction status or choose in Battle Chamber\n` +
     `/gkunlink — Invalidate legacy link tokens\n` +
     `/daily — Claim daily XP\n` +
@@ -20340,22 +20354,22 @@ function formatDailyLoopReadout(loop) {
 
 async function cmdGkStatus(env, tok, chatId, telegramId, fromUser) {
   const loop = await buildTelegramCommandDailyLoopState(env, telegramId, fromUser);
+  const includeSignals = env.TELEGRAM_GAME_SIGNALS_PAUSED !== 'true';
   await sendTelegramMessage(tok, chatId,
     `<b>GK Status</b>\n\n` +
     `${formatIdentityLine(loop)}\n` +
     `SAM: ${escapeHtml(loop.sam_status?.message || 'SAM status unavailable')}\n` +
     `Faction: ${escapeHtml(getLoopFactionLabel(loop))}\n` +
     `${formatBattleActivityLine(loop)}\n` +
-    `${formatDailyWtfLine(loop)}\n` +
-    `Signal checklist: ${SITE_URL}/my-moonboy.html#mm-battle-history\n` +
-    `${formatDigestLine(loop)}\n` +
+    (includeSignals
+      ? `${formatDailyWtfLine(loop)}\nSignal checklist: ${SITE_URL}/my-moonboy.html#mm-battle-history\n${formatDigestLine(loop)}\n`
+      : '') +
     `${formatLoopResetLine(loop)}\n` +
     `${formatDailyLoopSourceSummary(loop, [
       'identity',
       'faction_state',
       'battle_chamber_activity',
-      'daily_wtf_status',
-      'telegram_digest_group_status',
+      ...(includeSignals ? ['daily_wtf_status', 'telegram_digest_group_status'] : []),
     ])}`
   );
 }
@@ -20495,7 +20509,9 @@ async function cmdDaily(env, tok, chatId, telegramId, fromUser) {
   const db = env.DB;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
-  const loop = await buildTelegramCommandDailyLoopState(env, telegramId, fromUser);
+  const loop = env.TELEGRAM_GAME_SIGNALS_PAUSED === 'true'
+    ? null
+    : await buildTelegramCommandDailyLoopState(env, telegramId, fromUser);
 
   let award;
   try {
@@ -20524,8 +20540,8 @@ async function cmdDaily(env, tok, chatId, telegramId, fromUser) {
 
   if (award.duplicate) {
     await sendTelegramMessage(tok, chatId,
-      `You already claimed your daily Community XP today (UTC: ${escapeHtml(today)}).\nCome back tomorrow!\n\n` +
-      formatDailyLoopReadout(loop)
+      `You already claimed your daily Community XP today (UTC: ${escapeHtml(today)}).\nCome back tomorrow!` +
+      (loop ? `\n\n${formatDailyLoopReadout(loop)}` : '')
     );
     return;
   }
@@ -20539,8 +20555,8 @@ async function cmdDaily(env, tok, chatId, telegramId, fromUser) {
   });
 
   await sendTelegramMessage(tok, chatId,
-    `Daily XP claimed! +${award.xp_awarded} Community XP\n\n` +
-    formatDailyLoopReadout(loop)
+    `Daily XP claimed! +${award.xp_awarded} Community XP` +
+    (loop ? `\n\n${formatDailyLoopReadout(loop)}` : '')
   );
 }
 /**
