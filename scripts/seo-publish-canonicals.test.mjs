@@ -80,13 +80,13 @@ test('a conflicting page blocks the full artifact operation before any writes', 
   }
 });
 
-test('lightweight homepage has one H1 and links to the moved WAX experience', () => {
+test('lightweight homepage introduces Year 3008 and the forty Moonboy factions', () => {
   const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.equal([...html.matchAll(/<h1\b/gi)].length, 1);
-  assert.match(html, /<h1\b[^>]*>STOP SWIPING\. GET UP\. START CREATING\.<\/h1>/);
-  assert.match(html, /<h2\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
-  assert.match(html, /href="\/join-us-on-the-wax-blockchain\.html"/);
-  assert.doesNotMatch(html, /<iframe\b|<video\b|id="build-moonboy"|home-art-strip/);
+  assert.match(html, /<h1\b[^>]*>CRYPTO MOONBOYS: YEAR 3008<\/h1>/);
+  assert.match(html, /<h2\b[^>]*>THE 40 MOONBOY FACTIONS<\/h2>/);
+  assert.match(html, /<body\b[^>]*\bdata-hide-market-ticker\b/);
+  assert.doesNotMatch(html, /graffiti|gk[-_ ]?nifty|<iframe\b|<video\b|id="build-moonboy"|home-art-strip/i);
 });
 
 test('moved WAX experience keeps one H1 and all three original supporting slogans', () => {
