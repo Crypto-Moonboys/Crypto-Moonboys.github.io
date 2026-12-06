@@ -1,6 +1,34 @@
 [
   {
     "speaker": 0,
+    "text": "Panning can leave the player offscreen. Add a way to find them."
+  },
+  {
+    "speaker": 0,
+    "text": "Clickable landmarks are another option, but saved edits change routes."
+  },
+  {
+    "speaker": 1,
+    "text": "Reuse the camera projection, including the north sea offset."
+  },
+  {
+    "speaker": 1,
+    "text": "Close Info, return focus and keep the encounter targets unchanged."
+  },
+  {
+    "speaker": 0,
+    "text": "Place Center on player in Info to keep the narrow toolbar clear."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and mobile found the player at both tested zoom levels."
+  },
+  {
+    "speaker": 0,
+    "text": "Map edits and the player's tile were preserved while centering."
+  },
+  {
+    "speaker": 0,
     "text": "Add the middle dock and seawall mural to the existing guide."
   },
   {

@@ -404,10 +404,10 @@ function triggerKaiju(landfall) {
   if (!window.waterfrontAccess.canPlay() || editing || viewport.querySelector("dialog[open]")) return;
   const location = landfall ? window.summonHarborLandfall(rows) : window.summonHarborKaiju(rows);
   if (!location) return;
-  centerWaterEncounter(location);
+  centerMapOnTile(location);
 }
 
-function centerWaterEncounter(location) {
+function centerMapOnTile(location) {
   mapScroll.scrollLeft = location.x * mapSurface.clientWidth / columns - mapScroll.clientWidth / 2;
   mapScroll.scrollTop = (location.y + northSeaRows) * mapSurface.clientHeight / displayRows - mapScroll.clientHeight / 2;
   requestMapPaint();
@@ -423,7 +423,7 @@ window.addEventListener("keydown", event => {
   event.preventDefault();
   if (key === "l") {
     const location = window.summonHarborNessie(rows, performance.now() / 1000);
-    if (location) centerWaterEncounter(location);
+    if (location) centerMapOnTile(location);
     return;
   }
   if (kaijuKeyTimer !== undefined) {
@@ -453,15 +453,22 @@ function zoomMap(scale, fromX, fromY, toX = fromX, toY = fromY) {
 
 const infoButton = document.querySelector("#map-info");
 const infoPanel = document.querySelector("#map-tools");
-infoButton.addEventListener("click", () => {
-  infoPanel.hidden = !infoPanel.hidden;
-  infoButton.setAttribute("aria-expanded", String(!infoPanel.hidden));
-});
+function setInfoOpen(open) {
+  infoPanel.hidden = !open;
+  infoButton.setAttribute("aria-expanded", String(open));
+}
+function closeInfo() {
+  setInfoOpen(false);
+  infoButton.focus({ preventScroll: true });
+}
+infoButton.addEventListener("click", () => setInfoOpen(infoPanel.hidden));
 infoPanel.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    infoButton.click();
-    infoButton.focus();
-  }
+  if (event.key === "Escape") closeInfo();
+});
+document.querySelector("#map-center-player").addEventListener("click", () => {
+  if (!window.waterfrontAccess.canPlay()) return;
+  centerMapOnTile({ x: player.x + 0.5, y: player.y + 0.5 });
+  closeInfo();
 });
 
 viewport.addEventListener("wheel", event => {
