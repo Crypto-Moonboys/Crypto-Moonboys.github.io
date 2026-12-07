@@ -253,6 +253,34 @@
   },
   {
     "speaker": 0,
+    "text": "A failed browser save can lose its warning when the editor toggles."
+  },
+  {
+    "speaker": 0,
+    "text": "I also considered pausing refresh while players browse Info."
+  },
+  {
+    "speaker": 1,
+    "text": "Keep the save warning outside the editor so collapse can't hide it."
+  },
+  {
+    "speaker": 1,
+    "text": "Keep routine validation separate. Clear the warning after a real save."
+  },
+  {
+    "speaker": 0,
+    "text": "Keep refresh timing. Give the warning its own status above Map editor."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and mobile kept the warning after a rejection and an export."
+  },
+  {
+    "speaker": 0,
+    "text": "A real save cleared the warning and let the deferred refresh run."
+  },
+  {
+    "speaker": 0,
     "text": "The browser test still expects the old island size. Update its checks."
   },
   {

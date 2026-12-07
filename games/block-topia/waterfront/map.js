@@ -19,6 +19,7 @@ const ctx = mapView.getContext("2d");
 const edit = document.querySelector("#edit");
 const select = document.querySelector("#tile");
 const status = document.querySelector("#status");
+const saveWarning = document.querySelector("#map-save-warning");
 const kaijuWarning = document.querySelector("#kaiju-warning");
 const locationLabel = document.querySelector("#location");
 let rows = [...initial];
@@ -272,10 +273,14 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(rows));
     hasUnsavedMapEdits = false;
+    saveWarning.textContent = "";
     status.textContent = "Saved in this browser.";
   } catch {
+    if (!hasUnsavedMapEdits) {
+      saveWarning.textContent = "Browser storage is unavailable. Download the map to keep your edits.";
+    }
     hasUnsavedMapEdits = true;
-    status.textContent = "Browser storage is unavailable. Download the map to keep your edits.";
+    status.textContent = "";
   }
 }
 

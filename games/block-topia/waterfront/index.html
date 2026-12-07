@@ -58,6 +58,8 @@ a{color:#91efe3}
 }
 .tools .movement{margin-block:.8rem}
 .movement p,#status{margin:0;font-size:.85rem;color:#c1d4cc}
+#map-save-warning{margin:0;font-size:.85rem;color:#ffdd90}
+#map-save-warning:not(:empty){margin-block:.65rem}
 button,select{font:inherit;min-height:44px;padding:.45rem .65rem;background:#1b2d33;color:inherit;border:1px solid #658782;border-radius:.25rem}
 button,summary{cursor:pointer}button[aria-pressed=true]{background:#356858}
 button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #ffdd90;outline-offset:3px}
@@ -140,6 +142,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <ol id="recorded-build-lines"></ol>
 </div>
 </details>
+<p id="map-save-warning" role="status"></p>
 <details id="editor">
 <summary>Map editor</summary>
 <fieldset aria-label="Edit your map">
@@ -158,7 +161,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </main>
 <script data-cfasync="false" src="/js/api-config.js"></script>
 <script data-cfasync="false" src="/js/identity-gate.js"></script>
-<script data-cfasync="false" type="module" src="entry.js?v=64-walk-idle"></script>
+<script data-cfasync="false" type="module" src="entry.js?v=65-save-warning"></script>
 <script type="module" src="/js/arcade/core/radio.js?v=arcade-audio-20261125"></script>
 </body>
 </html>
