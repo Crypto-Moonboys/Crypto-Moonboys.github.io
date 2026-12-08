@@ -53,6 +53,38 @@
   },
   {
     "speaker": 0,
+    "text": "The city brief still gives the former 112 × 85 grid. Update it."
+  },
+  {
+    "speaker": 0,
+    "text": "I also considered labeling the location badge with its coordinate base."
+  },
+  {
+    "speaker": 1,
+    "text": "Info already explains the badge. Keep future zones separate from routes."
+  },
+  {
+    "speaker": 1,
+    "text": "Check the castle and boulder lots. Saved edits can change the routes."
+  },
+  {
+    "speaker": 1,
+    "text": "The VPS planner uses zone data. It fetches the brief separately."
+  },
+  {
+    "speaker": 0,
+    "text": "Update the brief and handover. Keep the current zone rules."
+  },
+  {
+    "speaker": 0,
+    "text": "All four crossings were reachable. V9 edits carried into v10."
+  },
+  {
+    "speaker": 0,
+    "text": "Atlas checks passed. Current zone rules leave zero eligible lots."
+  },
+  {
+    "speaker": 0,
     "text": "The page has two refresh timers. One can interrupt map editing."
   },
   {

@@ -10,11 +10,24 @@ For a single VPS sprite-library placement, identify the player benefit first. A 
 
 The [founder issue](https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/issues/1921#luminas-waterfront--living-district-brief) holds the expanded district goals. The build crew’s authored map briefings rotate by UTC weekday. Recorded builder and reviewer turns are published separately when they are available.
 
+## Current production map
+
+Read the [restored harbor baseline](README.md#preserve-the-restored-harbor) before selecting lots or editing the renderer. The [Worker district](../../../workers/moonboys-api/blocktopia/waterfront-district.js) supplies the 56 × 34 harbor. The [browser extension](nature-island.mjs) produces an 84 × 60 grid at 32 map pixels per tile. The six extra sea rows in the [map view](map.js) are display-only. The former 112 × 85 grid is used to recover older saves.
+
+All coordinates here are inclusive and zero-based. The player’s location badge shows column and row starting at 1. On the unedited layout, each crossing below is reachable from spawn at (22, 14). Keep those routes clear.
+
+| Crossing | Walkable route |
+| --- | --- |
+| East Common bridge | Row 19, columns 44–56 |
+| East Shore crossing | Row 24, columns 44–60 |
+| South Point crossing | Column 36, rows 24–37 |
+| GK island dock | Column 22, rows 7–10, from the harbor street to island paving |
+
+The compact nature extension is for trails, groves and wildflowers. The northern GK island spans columns 1–30 and rows 0–7. Its castle footprint at columns 6–10, rows 2–5 and its 16 boulder lots are blocked. The island sits outside the five automated placement zones. Other offshore islands need a separate traversal proposal before adding access.
+
 ## Districts and landmarks
 
-Read the [restored harbor baseline](README.md#preserve-the-restored-harbor) before selecting lots or editing renderer code. The original harbor is the existing build. The nature extension is for paths, trees and flowers. Building ideas below are future design proposals that require separate approval.
-
-These are design targets for future PRs. Check `workers/moonboys-api/blocktopia/waterfront-district.js` and the current renderer before choosing lots. Coordinates below are inclusive, zero-based world coordinates. The original harbor grid is 56 × 34. The full walkable district uses a 112 × 85 world grid with 32 map pixels per tile.
+These design targets guide future PRs. Building ideas require separate approval. Check the current terrain and renderer before choosing a lot.
 
 | Area | Build direction |
 | --- | --- |
@@ -24,7 +37,6 @@ These are design targets for future PRs. Check `workers/moonboys-api/blocktopia/
 | South Point (25–40, 25–29) | Build a lookout and shore promenade with paths to the water’s edge. Put a small shelter or beacon on land and preserve the coastline. |
 | East Common (38–43, 15–22) | Build an outdoor market square with stalls, a clear walking loop and places for visitors to pause. |
 | East Shore (45–47, 11–26) | Develop a narrow shoreline service strip. Use a few small utility buildings, lit landings and dockside props. |
-| Offshore islands | Keep them visible across the water. Add access only as a separately scoped traversal feature. |
 
 ## Scale and movement
 
@@ -69,7 +81,7 @@ The VPS runs the [Block Topia build queue](../../../scripts/block-topia-build-qu
 2. Add `<!-- waterfront-production -->` to the issue body and apply both `block-topia-approved` and `block-topia-iterate`.
 3. Keep the issue open while the worker should continue. Closing it or removing `block-topia-approved` stops further work on that issue. Existing founder-preview issues use the original workflow.
 
-The worker reads the district, renderer, city brief and [sprite library](SPRITE-LIBRARY.md) from the latest `main` commit. Local Ollama proposes one registered flower or furniture sprite per round. The runner validates the sprite and coordinates, checks the modified renderer's JavaScript syntax, and places the prop on open ground beside a street or footpath outside the original harbor core. The renderer hides it if a saved map edit changes the lot or adjoining route. The production workflow leaves map geometry and routes intact.
+The worker loads the district, renderer, zone plan, city brief and [sprite library](SPRITE-LIBRARY.md) from the latest `main` commit. Local Ollama can propose one registered flower, piece of furniture or tree per round. The runner validates the sprite and coordinates, checks the modified renderer's JavaScript syntax, and places the prop on eligible open ground beside a street or footpath. The renderer hides it if a saved map edit changes the lot or adjoining route. The production workflow leaves map geometry and routes intact.
 
 Each production candidate gets a PR targeting `main` and a Codex review request. Review findings feed the next attempt. The runner may squash-merge only the exact tested head after Codex clears that same commit, the issue still carries both approval labels, the issue brief is unchanged, and `main` has not advanced. If `main` moves, the runner rebuilds and retests the scoped proposal against the new head instead of merging stale work. Founder-preview rounds remain isolated on `block-topia/integration`. Pages deployment then publishes the merged production change. Production PRs still need the worker's Chromium visual check.
 
@@ -81,7 +93,7 @@ From the VPS, the `mooncity` user can inspect the schedule with `systemctl --use
 
 The autonomous production worker reads [BUILD-ZONES.json](BUILD-ZONES.json) as its machine-readable contract. That file defines zone bounds, priorities, asset-class targets, maximum placement counts, spacing, repetition limits, spawn clearance and the finite stopping rule. Update the JSON and this brief together when GK changes the city plan.
 
-The worker sends Ollama the complete issue mission, city brief and sprite library as structured Markdown sections. It does not use prefix slices and does not use Hermes. Ollama proposes a bounded zone, purpose, player benefit, coordinate and allow-listed asset; deterministic code remains responsible for applying the change.
+The worker builds Ollama’s placement prompt from the issue number and title, the active zone and its limits, the zone ledger, eligible lots, registered assets and review feedback. The zone JSON carries the placement rules. The brief and sprite library guide maintainers. Deterministic code validates and applies the placement.
 
 Production currently enables guarded existing-library flowers, furniture and single-tree placements. Broader buildings, paths, markets, lighting, animation, NPC behaviour, gameplay changes and new art require their own allow-listed action type, deterministic validator and tests before they may enter the automatic loop.
 
