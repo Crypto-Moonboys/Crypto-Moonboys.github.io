@@ -165,6 +165,38 @@
   },
   {
     "speaker": 0,
+    "text": "The placement tests assume the live map always has a free lot."
+  },
+  {
+    "speaker": 0,
+    "text": "I also checked for leader notices that lag between polls."
+  },
+  {
+    "speaker": 1,
+    "text": "Two zones are below capacity, but zero production lots qualify."
+  },
+  {
+    "speaker": 1,
+    "text": "Use a real east dock lot in a test-only zone and check mobile too."
+  },
+  {
+    "speaker": 1,
+    "text": "Drive the current refresh timer with fake time and a failed save."
+  },
+  {
+    "speaker": 0,
+    "text": "Use the existing tree atlas for the preview. Keep the live zone rules."
+  },
+  {
+    "speaker": 0,
+    "text": "Chromium captured the preview at desktop and portrait sizes."
+  },
+  {
+    "speaker": 0,
+    "text": "The timer held after the failed save and reloaded once a save worked."
+  },
+  {
+    "speaker": 0,
     "text": "Promote the South Point planter from the VPS preview onto main."
   },
   {

@@ -24,6 +24,23 @@ function liveAtlasAssets(root) {
   return Object.fromEntries(names.map(name => [name, fs.readFileSync(path.join(root, "assets", "atlases", name))]));
 }
 
+function previewPlacementFixture(district, renderer, productionPlan) {
+  // Use real streets and artwork with a preview-only zone east of the harbor core.
+  // The production zones can fill up independently of this test.
+  const zone = {
+    id: "preview-east-dock", bounds: [38, 13, 40, 13], priority: 1, maxPlacements: 2,
+    targets: { tree: 1, flowers: 1 }, allowedClasses: ["tree", "flowers"]
+  };
+  const plan = { ...productionPlan, zones: [zone] };
+  const { candidates, ledger } = productionCandidates(district, renderer, plan);
+  const treeLot = candidates.find(item => item.allowedClasses.includes("tree"));
+  assert.ok(treeLot, "the east dock fixture needs a legal tree lot");
+  const proposal = enforceProductionCandidate({ ...treeLot, asset: "tree-3" }, candidates, plan, ledger, 0);
+  assert.equal(proposal.asset, "tree-3");
+  const updated = productionPlacement(renderer, district, proposal);
+  return { zone, plan, candidates, updated, proposal };
+}
+
 test("Waterfront queue has no Hermes research dependency", () => {
   const source = fs.readFileSync(runnerPath, "utf8");
   const installer = fs.readFileSync(path.join(__dirname, "block-topia-build-queue-install.sh"), "utf8");
@@ -198,16 +215,18 @@ test("zone plan enforces finite density, spacing, variety, and tree support", as
   assert.equal(ledger.zones["east-common"].complete, true);
   assert.equal(zoneForLot(plan, 15, 22).id, "west-meadow");
   const { candidates } = productionCandidates(district, renderer, plan);
-  assert.ok(candidates.length > 0);
-  assert.ok(candidates.every(candidate => !["east-shore", "east-common"].includes(candidate.zone)));
-  for (const candidate of candidates) {
-    assert.ok(ledger.placements.every(item =>
-      Math.max(Math.abs(candidate.x - item.x), Math.abs(candidate.y - item.y)) > plan.rules.minChebyshevSpacing));
-  }
-  const treeLot = candidates.find(candidate => candidate.allowedClasses.includes("tree"));
-  assert.ok(treeLot);
-  const selected = enforceProductionCandidate({ ...treeLot, asset: "tree-3" }, candidates, plan, ledger, 0);
-  assert.match(productionPlacement(renderer, district, selected), /tree\(x, y, 3, 0\.82\)/);
+  assert.ok(candidates.every(candidate => !ledger.zones[candidate.zone].complete));
+
+  const preview = previewPlacementFixture(district, renderer, plan);
+  assert.ok(preview.candidates.length > 1, "there must be neighboring lots before the tree goes in");
+  assert.match(preview.updated, /tree\(x, y, 3, 0\.82\)/);
+  const after = productionCandidates(district, preview.updated, preview.plan);
+  const state = after.ledger.zones[preview.zone.id];
+  assert.equal(state.classes.tree, 1);
+  assert.equal(state.complete, false, "another asset is still in the zone budget");
+  assert.deepEqual(after.candidates, [], "spacing rules exclude the remaining lots");
+  const cappedPlan = { ...preview.plan, zones: [{ ...preview.zone, maxPlacements: 1 }] };
+  assert.equal(productionLedger(preview.updated, cappedPlan, district).complete, true);
 });
 
 test("production performs rendered desktop and mobile Chromium validation", () => {
@@ -262,19 +281,14 @@ test("available Chromium renders the real proposed Waterfront at both viewports"
   const plan = JSON.parse(fs.readFileSync(path.join(root, "BUILD-ZONES.json"), "utf8"));
   const renderer = fs.readFileSync(path.join(root, "harbor-art.js"), "utf8");
   const district = await liveWaterfrontDistrict(root);
-  const { candidates, ledger } = productionCandidates(district, renderer, plan);
-  const candidate = candidates.find(item => item.allowedClasses.includes("tree")) ?? candidates[0];
-  assert.ok(candidate);
-  const asset = candidate.allowedClasses.includes("tree") ? "tree-3"
-    : candidate.allowedClasses.includes("furniture") ? "furniture-2" : "flowers-2";
-  const proposal = enforceProductionCandidate({ ...candidate, asset }, candidates, plan, ledger, 0);
-  const updated = productionPlacement(renderer, district, proposal);
+  const { updated, proposal } = previewPlacementFixture(district, renderer, plan);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "waterfront-visual-"));
   try {
     const natureSource = fs.readFileSync(path.join(root, "nature-island.mjs"), "utf8");
     const visual = await productionVisualCheck(dir, renderer, updated, district, proposal, liveAtlasAssets(root), natureSource);
     assert.equal(visual.status, "passed");
     assert.notEqual(visual.baselineChecksum, visual.desktopChecksum);
+    assert.notEqual(visual.baselineChecksum, visual.mobileChecksum);
     assert.equal(visual.screenshots.length, 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -304,10 +318,65 @@ test("the live Waterfront reloads after twenty minutes without discarding unsave
   const root = path.join(__dirname, "..", "games", "block-topia", "waterfront");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const map = fs.readFileSync(path.join(root, "map.js"), "utf8");
-  assert.match(html, /20 \* 60_000/);
-  assert.match(html, /waterfrontReloadSafe !== false/);
-  assert.match(html, /setTimeout\(refreshWaterfrontWhenSafe, 60_000\)/);
-  assert.doesNotMatch(html, /http-equiv="refresh"/);
-  assert.match(map, /waterfrontReloadSafe = false/);
-  assert.match(map, /waterfrontReloadSafe = true/);
+  const start = map.indexOf("const refreshInterval");
+  const end = map.indexOf('window.addEventListener("pageshow", refreshWaterfront);');
+  assert.ok(start >= 0 && end > start, "find the map scheduler and its pageshow listener");
+  assert.doesNotMatch(html, /http-equiv="refresh"|refreshWaterfrontWhenSafe/);
+
+  const saveStart = map.indexOf("function save() {");
+  const saveEnd = map.indexOf("function setEditing(", saveStart);
+  assert.ok(saveStart >= 0 && saveEnd > saveStart, "find the map save handler");
+
+  let now = 0;
+  let timerId = 0;
+  let reloads = 0;
+  const timers = new Map();
+  const listeners = new Map();
+  const status = { textContent: "" };
+  let storageFull = true;
+  const saved = new Map();
+  const context = vm.createContext({
+    Date: { now: () => now },
+    hasUnsavedMapEdits: false, editing: false, mapTouchActive: false, mousePan: null,
+    rows: ["rp"], storageKey: "test-waterfront-layout", status,
+    localStorage: {
+      setItem: (key, value) => {
+        if (storageFull) throw new Error("Storage full");
+        saved.set(key, value);
+      }
+    },
+    viewport: { querySelector: () => null, hasAttribute: () => false },
+    window: {
+      waterfrontAccess: { canPlay: () => true, reload: () => reloads++ },
+      addEventListener: (name, handler) => listeners.set(name, handler)
+    },
+    setTimeout: (handler, delay) => {
+      timers.set(++timerId, { handler, deadline: now + delay });
+      return timerId;
+    },
+    clearTimeout: id => timers.delete(id)
+  });
+  vm.runInContext(map.slice(start, map.indexOf("\n", end)), context);
+  const nextTimer = () => {
+    assert.equal(timers.size, 1);
+    return timers.values().next().value;
+  };
+  assert.equal(nextTimer().deadline, 1_200_000);
+  const save = vm.runInContext(map.slice(saveStart, saveEnd) + "\nsave", context);
+  save();
+  assert.match(status.textContent, /Browser storage is unavailable/);
+  now = 1_140_000;
+  listeners.get("pageshow")();
+  assert.equal(nextTimer().deadline, 1_200_000);
+  now = 1_200_000;
+  nextTimer().handler();
+  assert.equal(reloads, 0);
+  assert.equal(nextTimer().deadline, 1_260_000);
+  storageFull = false;
+  save();
+  assert.equal(saved.get("test-waterfront-layout"), '["rp"]');
+  now = 1_260_000;
+  nextTimer().handler();
+  assert.equal(reloads, 1);
+  assert.equal(timers.size, 0);
 });
