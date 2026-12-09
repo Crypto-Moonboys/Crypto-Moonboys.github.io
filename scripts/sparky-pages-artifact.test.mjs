@@ -84,3 +84,18 @@ test('deployed discovery finds Moonboy creator route and restricted sources stay
     assert.equal(existsSync(artifactFile(restricted)), false,'Private/forbidden path published: '+restricted);
   }
 });
+
+test('Pages publishes avatar builder assets without the source trait library', () => {
+  const sourceTraits = 'img/CRYPTO-MOONBOYS-OG-TRAITS';
+  assert.ok(existsSync(path.join(source, sourceTraits)), 'Source traits must remain in the repository');
+  assert.equal(existsSync(artifactFile(sourceTraits)), false, 'Source traits must stay out of Pages');
+
+  const manifest = JSON.parse(requirePublic('data/avatar-builder-web-manifest.json'));
+  for (const trait of manifest.traits) {
+    for (const url of [trait.layer, trait.thumbnail].filter(Boolean)) {
+      const relative = url.replace(/^\//, '');
+      assert.ok(relative.startsWith('img/avatar-builder/'), 'Invalid runtime trait path: ' + url);
+      assert.ok(statSync(artifactFile(relative)).size > 0, 'Missing runtime trait: ' + url);
+    }
+  }
+});
