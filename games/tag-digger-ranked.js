@@ -1,83 +1,96 @@
 import { ArcadeSync } from '/js/arcade-sync.js';
 
+const waxp = 'https://waxpblockchain.com';
+const leaderboard = waxp + '/games/tag-digger/leaderboard.html';
 const game = 'tag-digger';
-const frame = document.querySelector('#tag-digger');
-const source = new URL(frame.src).origin;
-const post = document.querySelector('#post-score');
-const status = document.querySelector('#score-status');
-const board = document.querySelector('#scores');
-const boardStatus = document.querySelector('#board-status');
-let score = null;
-let posting = false;
+const query = new URLSearchParams(location.search);
 
 function endpoint(mode) {
   const config = window.MOONBOYS_API;
-  const info = config?.getLeaderboardApiInfo?.({ mode });
-  const url = info?.url || config?.LEADERBOARD_URL;
+  const url = config?.getLeaderboardApiInfo
+    ? config.getLeaderboardApiInfo({ mode })?.url
+    : config?.LEADERBOARD_URL;
   if (!url) throw new Error('Leaderboard endpoint unavailable');
   return new URL(url, location.origin);
 }
 
-async function refreshBoard() {
+async function sendPublicBoard() {
+  let entries = null;
   try {
     const url = endpoint('read');
     url.searchParams.set('game', game);
     url.searchParams.set('mode', 'raw');
     const response = await fetch(url);
-    if (!response.ok) throw new Error('Leaderboard request failed');
-    const entries = await response.json();
-    if (!Array.isArray(entries)) throw new Error('Unexpected leaderboard response');
-    board.replaceChildren(...entries.slice(0, 20).map(entry => {
-      const item = document.createElement('li');
-      item.textContent = entry.player + ' · ' + Number(entry.score).toLocaleString();
-      return item;
-    }));
-    boardStatus.textContent = entries.length ? '' : 'No posted scores yet.';
+    if (!response.ok) throw new Error('Leaderboard unavailable');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Invalid leaderboard response');
+    entries = rows.filter(row => typeof row?.player === 'string' && Number.isSafeInteger(row.score))
+      .slice(0, 20).map(({ player, score }) => ({ player, score }));
   } catch {
-    boardStatus.textContent = 'Leaderboard unavailable. Refresh to try again.';
+    // Null tells WAXP to show a retry message.
   }
+  window.parent.postMessage({ type: 'tag-digger:board', entries }, waxp);
 }
 
-window.addEventListener('message', event => {
-  if (event.origin !== source || event.source !== frame.contentWindow) return;
-  if (event.data?.type !== 'tag-digger:finished') return;
-  const result = event.data.score;
-  if (!Number.isSafeInteger(result) || result <= 0 || result > 1_000_000_000) return;
-  score = result;
-  post.disabled = posting;
-  status.textContent = 'Last run: ' + score.toLocaleString() + ' points.';
-});
+async function connect() {
+  const status = document.getElementById('status');
+  const login = document.getElementById('login-options');
+  const post = document.getElementById('post-score');
+  const score = Number(query.get('score'));
+  const hasScore = Number.isSafeInteger(score) && score > 0 && score <= 1_000_000_000;
 
-post.addEventListener('click', async () => {
-  if (posting || score === null) return;
-  const submitted = score;
-  posting = true;
-  post.disabled = true;
   try {
     const auth = await ArcadeSync.getTelegramAuth();
     if (!auth?.hash || !auth?.auth_date) {
-      status.textContent = 'Log in with Telegram, then finish a run to post.';
+      status.textContent = 'Log in with Telegram to post a Tag Digger score.';
+      login.hidden = false;
       return;
     }
-    const response = await fetch(endpoint('write'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ game, score: submitted, telegram_auth: auth })
-    });
-    if (response.status === 401 || response.status === 403) {
-      status.textContent = 'Score rejected. Check your Telegram sign-in.';
-      return;
-    }
-    if (!response.ok || !(await response.json()).accepted) throw new Error('Score rejected');
-    if (score === submitted) score = null;
-    status.textContent = 'Score posted. Your best run counts.';
-    await refreshBoard();
   } catch {
-    status.textContent = 'Score could not be posted. Try again.';
-  } finally {
-    posting = false;
-    post.disabled = score === null;
+    status.textContent = 'Telegram sign-in could not be checked. Try logging in again.';
+    login.hidden = false;
+    return;
   }
-});
 
-void refreshBoard();
+  status.textContent = hasScore
+    ? 'Post ' + score.toLocaleString() + ' points to the WAXP leaderboard?'
+    : 'Telegram is connected. Return to your WAXP tab to play or post a score.';
+  if (!hasScore) return;
+  post.hidden = false;
+  post.addEventListener('click', async () => {
+    post.disabled = true;
+    try {
+      const auth = await ArcadeSync.getTelegramAuth();
+      if (!auth?.hash || !auth?.auth_date) {
+        status.textContent = 'Your Telegram session expired. Log in again.';
+        login.hidden = false;
+        return;
+      }
+      const response = await fetch(endpoint('write'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game, score, telegram_auth: auth })
+      });
+      if ([401, 403].includes(response.status)) {
+        status.textContent = 'The leaderboard could not verify this submission. Check your Telegram account.';
+        login.hidden = false;
+        return;
+      }
+      if (!response.ok || !(await response.json()).accepted) throw new Error('Score rejected');
+      status.textContent = 'Score posted. Return to your WAXP tab to see the leaderboard.';
+      post.hidden = true;
+    } catch {
+      status.textContent = 'Score could not be posted. Try again.';
+    } finally {
+      post.disabled = false;
+    }
+  });
+}
+
+if (window.parent !== window) {
+  if (query.has('board')) void sendPublicBoard();
+} else if (query.has('connect') || query.has('score')) {
+  void connect();
+} else {
+  location.replace(leaderboard);
+}

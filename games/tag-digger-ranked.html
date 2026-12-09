@@ -1,31 +1,27 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tag Digger Leaderboard | Crypto Moonboys</title>
-<style>
-  body { color-scheme: dark; margin: 0 auto; padding: 1rem; max-width: 65rem;
-    background: #171023; color: #fff0dd; font: 1rem/1.5 system-ui, sans-serif; }
-  h1 { color: #fff35d; margin: 0; }
-  a { color: #55fff4; }
-  button { font: inherit; min-height: 44px; }
-  iframe { display: block; width: 100%; height: min(82svh, 56rem); min-height: 29rem;
-    border: 1px solid #885b9b; margin-block: 1rem; }
-  li { padding-block: .25rem; }
-</style>
-<main>
-  <h1>Tag Digger Leaderboard</h1>
-  <p>Play any route. Each Telegram account’s best score counts.</p>
-  <p><a href="/gkniftyheads-incubator.html" data-telegram-login>Log in with Telegram</a></p>
-  <iframe id="tag-digger" title="Tag Digger game"
-    src="https://waxpblockchain.com/games/tag-digger/"></iframe>
-  <button id="post-score" type="button" disabled>Post last run</button>
-  <p id="score-status" role="status">Finish a run to post a score.</p>
-  <h2>Top scores</h2>
-  <p id="board-status" role="status">Loading scores…</p>
-  <ol id="scores"></ol>
-</main>
-<script src="/js/api-config.js"></script>
-<script src="/js/identity-gate.js"></script>
-<script type="module" src="/games/tag-digger-ranked.js"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tag Digger Telegram Sign-in</title>
+  <style>
+    body { color-scheme: dark; max-width: 32rem; margin: 2rem auto; padding: 1rem;
+      font: 1rem/1.5 system-ui, sans-serif; color: #fff0dd; background: #171023; }
+    a { color: #54f7ef; }
+    button { font: inherit; min-height: 44px; }
+  </style>
+  <script src="/js/api-config.js" defer></script>
+  <script src="/js/identity-gate.js" defer></script>
+  <script type="module" src="/games/tag-digger-ranked.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Tag Digger Telegram Sign-in</h1>
+    <p id="status" role="status">Checking Telegram sign-in…</p>
+    <p id="login-options" hidden><a href="/gkniftyheads-incubator.html" data-telegram-login>Log in with Telegram</a></p>
+    <button id="post-score" type="button" hidden>Confirm score</button>
+    <p><a href="https://waxpblockchain.com/games/tag-digger/leaderboard.html">Return to the WAXP leaderboard</a></p>
+  </main>
+</body>
 </html>
