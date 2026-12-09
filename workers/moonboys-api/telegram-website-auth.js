@@ -50,6 +50,34 @@ function reply(headers, data, status = 200) {
   headers.set('Content-Type', 'application/json');
   return new Response(JSON.stringify(data), { status, headers });
 }
+const TAG_DIGGER_BOARD = 'https://waxpblockchain.com/games/tag-digger/leaderboard.html';
+
+function tagDiggerScore(value) {
+  return /^[1-9][0-9]{0,9}$/.test(value || '') && Number(value) <= 1_000_000_000
+    ? Number(value) : null;
+}
+
+function tagDiggerRedirect(headers, result) {
+  const destination = new URL(TAG_DIGGER_BOARD);
+  destination.searchParams.set('telegram', result);
+  headers.set('Location', destination.href);
+  return new Response(null, { status: 303, headers });
+}
+
+function tagDiggerConfirmation(headers, score, csrf) {
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Content-Security-Policy', "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirm Tag Digger score</title><main><h1>Post your Tag Digger score?</h1>
+    <p>${score.toLocaleString('en-GB')} points will be submitted to the WAXP leaderboard.</p>
+    <form method="post" action="${PREFIX}tag-digger-score">
+      <input type="hidden" name="score" value="${score}">
+      <input type="hidden" name="csrf" value="${csrf}">
+      <button type="submit">Confirm score</button>
+    </form><p><a href="${TAG_DIGGER_BOARD}">Return to WAXP</a></p></main></html>`, { headers });
+}
+
 const failureCategory = Symbol('authFailureCategory');
 function fail(code, status = 401, category = code) { throw Object.assign(new Error(code), { status, [failureCategory]: category }); }
 // Classify locally; never emit exception text, SQL, provider bodies or identity data.
@@ -169,6 +197,7 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
   const requestId = diagnostic ? crypto.randomUUID() : null;
   let stage = 'configuration';
   let providerStatus;
+  let tagDiggerFlow = false;
   const event = (outcome, category = null) => {
     if (diagnostic) console.info(JSON.stringify({ event: 'telegram_website_auth', request_id: requestId,
       action, stage, outcome, ...(category ? { category } : {}),
@@ -185,6 +214,34 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
       return reply(headers, { ok: true, enabled: cfg.enabled });
     }
     if ((!cfg.enabled && !logoutRequest) || !env.DB) { event('failed', 'website_login_not_configured'); return reply(headers, { error: 'website_login_not_configured' }, 503); }
+    if (action === 'tag-digger-score' && request.method === 'POST') {
+      if (request.headers.get('Origin') !== cfg.origin) fail('website_origin_required', 403);
+      if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') fail('invalid_request', 400);
+      tagDiggerFlow = true;
+      const session = await readSession(request, env);
+      if (!session) fail('website_session_expired');
+      if (Number(request.headers.get('Content-Length') || 0) > 1024) fail('invalid_request', 400);
+      const body = await request.text();
+      if (body.length > 1024) fail('invalid_request', 400);
+      const form = new URLSearchParams(body);
+      const score = tagDiggerScore(form.get('score'));
+      const csrf = form.get('csrf');
+      if (!score || !csrf || await authDigest(csrf) !== session.csrf_hash) fail('csrf_verification_failed', 403);
+      const ac = await env.DB.prepare('SELECT is_blocked FROM telegram_anticheat_state WHERE telegram_id = ?').bind(session.telegram_id).first();
+      if (Number(ac?.is_blocked) === 1) fail('account_blocked', 403);
+
+      const credential = await (await issueCredential(env, session, csrf, new Headers())).json();
+      const result = await fetchImpl('https://moonboys-leaderboard.sercullen.workers.dev', {
+        method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: 'tag-digger', score, telegram_auth: credential.telegram_auth }),
+      });
+      if (result.status >= 300 && result.status < 400) fail('tag_digger_score_failed', 502);
+      const payload = await result.json();
+      if (payload?.error === 'account_blocked') fail('account_blocked', 403);
+      if (!result.ok || payload?.accepted !== true) fail('tag_digger_score_failed', 502);
+      return tagDiggerRedirect(headers, 'score_posted');
+    }
     if (action === 'mini-app-session' && request.method === 'POST') {
       if (!cfg.origins.includes(request.headers.get('Origin'))) fail('website_origin_required', 403);
       if (!env.TELEGRAM_BOT_TOKEN) fail('website_login_not_configured', 503);
@@ -302,9 +359,19 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
     if (action === 'start' && request.method === 'GET') {
       stage = 'return_url_validation';
       let returnUrl;
-      try { returnUrl = new URL(url.searchParams.get('return_to') || cfg.origins[0] + '/gkniftyheads-incubator.html'); }
-      catch { fail('invalid_return_url', 400); }
-      if (!cfg.origins.includes(returnUrl.origin) || returnUrl.username || returnUrl.password) fail('invalid_return_url', 400);
+      if (url.searchParams.get('tag_digger') === '1') {
+        tagDiggerFlow = true;
+        returnUrl = new URL(TAG_DIGGER_BOARD);
+        const score = url.searchParams.get('score');
+        if (score !== null) {
+          if (!tagDiggerScore(score)) fail('invalid_request', 400);
+          returnUrl.searchParams.set('score', score);
+        }
+      } else {
+        try { returnUrl = new URL(url.searchParams.get('return_to') || cfg.origins[0] + '/gkniftyheads-incubator.html'); }
+        catch { fail('invalid_return_url', 400); }
+        if (!cfg.origins.includes(returnUrl.origin) || returnUrl.username || returnUrl.password) fail('invalid_return_url', 400);
+      }
       // Never carry browser credentials into the stored return URL.
       returnUrl.hash = '';
       ['code', 'state', 'token', 'telegram_auth', 'auth_evidence'].forEach(key => returnUrl.searchParams.delete(key));
@@ -344,6 +411,8 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
         WHERE state_hash = ? AND browser_hash = ? AND expires_at > ? RETURNING *`)
         .bind(await authDigest(state), await authDigest(browser), nowSeconds()).first();
       if (!tx) fail('login_expired_or_replayed');
+      const returnTo = new URL(tx.return_url);
+      tagDiggerFlow = returnTo.origin + returnTo.pathname === TAG_DIGGER_BOARD;
       event('completed');
       stage = 'provider_exchange';
       // Workers fetch rejects redirect: 'error'; manual redirects fail the response.ok check.
@@ -399,8 +468,12 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
       event('completed');
       stage = 'session_redirect';
       headers.append('Set-Cookie', setCookie(SESSION_COOKIE, secret, WEBSITE_SESSION_SECONDS));
-      headers.set('Location', tx.return_url);
       event('completed');
+      if (tagDiggerFlow) {
+        const score = tagDiggerScore(returnTo.searchParams.get('score'));
+        return score ? tagDiggerConfirmation(headers, score, csrf) : tagDiggerRedirect(headers, 'signed_in');
+      }
+      headers.set('Location', tx.return_url);
       return new Response(null, { status: 303, headers });
     }
     if (!cfg.origins.includes(request.headers.get('Origin'))) fail('website_origin_required', 403);
@@ -440,6 +513,12 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
   } catch (error) {
     event('failed', diagnosticCategory(error, stage));
     // Never emit provider tokens, authorization codes, cookie values or SQL errors.
+    if (tagDiggerFlow) {
+      const result = error.message === 'account_blocked' ? 'account_blocked'
+        : error.message === 'website_session_expired' ? 'session_expired'
+        : action === 'tag-digger-score' ? 'score_failed' : 'sign_in_failed';
+      return tagDiggerRedirect(headers, result);
+    }
     return reply(headers, { error: error.status ? error.message : 'website_login_unavailable' }, error.status || 503);
   }
 }
