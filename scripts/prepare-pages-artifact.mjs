@@ -82,7 +82,12 @@ const PUBLIC_DIRECTORIES = [
   'wiki',
 ];
 
+// Original avatar layers are build inputs. The site reads the generated
+// layers and thumbnails under img/avatar-builder.
+const AVATAR_SOURCE_PATH = path.join('img', 'CRYPTO-MOONBOYS-OG-TRAITS');
+
 const FORBIDDEN_ARTIFACT_PATHS = [
+  AVATAR_SOURCE_PATH,
   'workers',
   'server',
   'scripts',
@@ -113,6 +118,7 @@ function shouldCopyIntoArtifact(sourcePath) {
   // Keep its indexable robots default in source for generated real pages.
   if (relativeSourcePath === '_article-template.html') return false;
   if (isEditorialOnlyPath(relativeSourcePath)) return false;
+  if (isPathInside(AVATAR_SOURCE_PATH, relativeSourcePath)) return false;
   if (relativeSourcePath.startsWith('..') || path.isAbsolute(relativeSourcePath)) {
     return false;
   }
