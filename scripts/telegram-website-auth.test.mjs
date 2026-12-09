@@ -62,6 +62,40 @@ test('verified website credential is accepted by the existing leaderboard withou
   assert.equal(sqlite.prepare('SELECT arcade_xp_total FROM arcade_progression_state').get().arcade_xp_total, 6300);
 });
 
+test('Tag Digger posts with manual redirects and rejects a redirected score request', async () => {
+  const { env } = fixture();
+  const { cookie, data } = await loggedIn(env);
+  const submit = () => new Request(API + '/telegram/website/tag-digger-score', {
+    method: 'POST', headers: { Cookie: cookie, Origin: API },
+    body: new URLSearchParams({ csrf: data.csrf_token, score: '500' }),
+  });
+  const received = [];
+  let redirectBodyRead = false;
+  const redirect = await handleTelegramWebsiteAuth(submit(), env, async (url, options) => {
+    received.push({ url, options });
+    return { status: 302, json() { redirectBodyRead = true; } };
+  });
+  const success = await handleTelegramWebsiteAuth(submit(), env, async (url, options) => {
+    received.push({ url, options });
+    return Response.json({ accepted: true });
+  });
+
+  for (const { url, options } of received) {
+    assert.equal(url, 'https://moonboys-leaderboard.sercullen.workers.dev');
+    assert.equal(options.redirect, 'manual');
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.game, 'tag-digger');
+    assert.equal(payload.score, 500);
+    assert.match(payload.telegram_auth.hash, /^s1_/);
+  }
+  assert.equal(received.length, 2);
+  assert.equal(redirectBodyRead, false);
+  assert.equal(redirect.status, 303);
+  assert.equal(new URL(redirect.headers.get('location')).searchParams.get('telegram'), 'score_failed');
+  assert.equal(success.status, 303);
+  assert.equal(new URL(success.headers.get('location')).searchParams.get('telegram'), 'score_posted');
+});
+
 test('faction status accepts website POST proof and preserves existing faction progression', async () => {
   const { env, sqlite } = fixture();
   const { data } = await loggedIn(env);

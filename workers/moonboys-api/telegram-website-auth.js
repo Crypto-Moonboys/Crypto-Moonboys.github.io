@@ -232,10 +232,11 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
 
       const credential = await (await issueCredential(env, session, csrf, new Headers())).json();
       const result = await fetchImpl('https://moonboys-leaderboard.sercullen.workers.dev', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+        method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ game: 'tag-digger', score, telegram_auth: credential.telegram_auth }),
       });
+      if (result.status >= 300 && result.status < 400) fail('tag_digger_score_failed', 502);
       const payload = await result.json();
       if (payload?.error === 'account_blocked') fail('account_blocked', 403);
       if (!result.ok || payload?.accepted !== true) fail('tag_digger_score_failed', 502);
