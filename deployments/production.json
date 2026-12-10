@@ -46,6 +46,15 @@
       ],
       "notes": "Daily PFP Roll is enabled. The public deployment, health and Clan Operations endpoints passed. The production smoke test did not use a signed Telegram account or award XP."
     },
+    "workers/moonboys-site": {
+      "readiness": "live-deployable",
+      "deployment_status": "unverified",
+      "deployed_commit": null,
+      "deployed_at": null,
+      "verification_urls": [],
+      "evidence": [],
+      "notes": "The site access Worker uses the protected Pages release job. Production deployment and Telegram access checks remain unverified."
+    },
     "workers/anti-cheat": {
       "readiness": "live-deployable",
       "deployment_status": "verified-live",
