@@ -1100,6 +1100,10 @@ async function completed(dir) {
 }
 
 async function runQueue() {
+  if (process.env.BLOCK_TOPIA_BUILD_ENABLED !== "1") {
+    console.log("Waterfront VPS builder is paused.");
+    return;
+  }
   if (!process.env.GH_TOKEN) throw new Error("Missing repository-scoped GH_TOKEN.");
   if (spawnSync(process.env.BLOCK_TOPIA_CHROMIUM || "chromium", ["--version"], { env: withoutPublishCredentials() }).status !== 0) {
     throw new Error("Install Chromium or set BLOCK_TOPIA_CHROMIUM before starting the queue.");

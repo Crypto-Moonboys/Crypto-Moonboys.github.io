@@ -42,5 +42,6 @@ Persistent=true
 WantedBy=timers.target
 UNIT
 systemctl --user daemon-reload
-systemctl --user enable --now block-topia-build.timer
-systemctl --user list-timers block-topia-build.timer --no-pager
+systemctl --user disable --now block-topia-build.timer
+systemctl --user stop block-topia-build.service
+echo 'Waterfront runner installed with its service and timer stopped.'
