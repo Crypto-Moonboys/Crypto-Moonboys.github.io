@@ -179,9 +179,11 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     }
     const { results } = await db.prepare(`
       SELECT r.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, ''), 'Telegram player') AS player,
-             MAX(r.score) AS score
+             MAX(r.score) AS score, c.name AS crewName
       FROM tag_digger_runs r JOIN telegram_users u USING (telegram_id)
       LEFT JOIN telegram_anticheat_state a USING (telegram_id)
+      LEFT JOIN tag_digger_crew_choices choice ON choice.telegram_id = r.telegram_id
+      LEFT JOIN tag_digger_crews c ON c.id = choice.crew_id
       WHERE r.submitted_at >= ? AND COALESCE(a.is_blocked, 0) = 0
       GROUP BY r.telegram_id ORDER BY score DESC, r.telegram_id LIMIT 20
     `).bind(start).all();
@@ -195,22 +197,27 @@ export async function handleTagDigger(request, env, action, now, digest, headers
         const ids = entries.map(row => String(row.telegram_id));
         const { results: players } = await db.prepare(`
           WITH legacy_ids(telegram_id) AS (VALUES ${ids.map(() => '(?)').join(',')})
-          SELECT legacy_ids.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, '')) AS player
+          SELECT legacy_ids.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, '')) AS player, c.name AS crewName
           FROM legacy_ids LEFT JOIN telegram_users u USING (telegram_id)
           LEFT JOIN telegram_anticheat_state a USING (telegram_id)
+          LEFT JOIN tag_digger_crew_choices choice ON choice.telegram_id = legacy_ids.telegram_id
+          LEFT JOIN tag_digger_crews c ON c.id = choice.crew_id
           WHERE COALESCE(a.is_blocked, 0) = 0
         `).bind(...ids).all();
-        const names = new Map(players.map(row => [row.telegram_id, row.player]));
+        const profiles = new Map(players.map(row => [row.telegram_id, row]));
         for (const row of entries) {
           const id = String(row.telegram_id);
           const historicalName = typeof row.player === 'string' ? row.player.trim().slice(0, 128) : '';
-          const player = names.get(id) || historicalName || 'Telegram player';
-          if (names.has(id) && row.score > (best.get(id)?.score ?? 0)) best.set(id, { player, score: row.score });
+          const profile = profiles.get(id);
+          if (profile && row.score > (best.get(id)?.score ?? 0)) {
+            const player = profile.player || historicalName || 'Telegram player';
+            best.set(id, { player, score: row.score, crewName: profile.crewName });
+          }
         }
       }
     }
     const entries = [...best.values()].sort((a, b) => b.score - a.score || a.player.localeCompare(b.player))
-      .slice(0, 20).map(({ player, score }) => ({ player, score }));
+      .slice(0, 20).map(({ player, score, crewName }) => ({ player, score, crewName }));
     return json({ period, entries });
   }
 
