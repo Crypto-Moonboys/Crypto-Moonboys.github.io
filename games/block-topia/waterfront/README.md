@@ -116,6 +116,11 @@ Follow the [production conflict-recovery rule](CITY-BRIEF.md) if an open Waterfr
 
 ## November 2026 builder update
 
+The VPS queue is paused by default. It exits before contacting GitHub unless its
+environment explicitly sets `BLOCK_TOPIA_BUILD_ENABLED=1`. The installer stops
+the service and disables its timer. The local `--starter-preview` command remains
+available while the queue is paused.
+
 - The production builder now receives structured zone targets and bounded active-zone context instead of truncated brief excerpts.
 - Density, spacing, sprite variety, tree support, protected tiles, doors and spawn clearance are enforced before a proposal can proceed.
 - Local Ollama is an optional bounded planner only. A deterministic fallback keeps builds moving when the model is unavailable or too slow. Hermes is disconnected from Waterfront.

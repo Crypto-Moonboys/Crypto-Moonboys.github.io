@@ -32,6 +32,22 @@ test("Waterfront queue has no Hermes research dependency", () => {
   assert.equal(fs.existsSync(path.join(__dirname, "block-topia-research.sh")), false);
 });
 
+test("the VPS queue exits before contacting GitHub unless explicitly enabled", () => {
+  const noFetch = "data:text/javascript," + encodeURIComponent(
+    'globalThis.fetch = () => { throw new Error("The paused queue attempted a network request."); };'
+  );
+  const env = { ...process.env, GH_TOKEN: "fixture", BLOCK_TOPIA_CHROMIUM: "/missing-waterfront-chromium" };
+  delete env.BLOCK_TOPIA_BUILD_ENABLED;
+  for (const settings of [env, { ...env, BLOCK_TOPIA_BUILD_ENABLED: "0" }]) {
+    const result = spawnSync(process.execPath, ["--import", noFetch, runnerPath], {
+      env: settings, encoding: "utf8", timeout: 5_000
+    });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.equal(result.stdout.trim(), "Waterfront VPS builder is paused.");
+    assert.equal(result.stderr, "");
+  }
+});
+
 test("Ollama selection uses an installed preferred model and supports an explicit override", () => {
   assert.equal(selectOllamaModel(["nomic-embed-text:latest", "qwen2.5:7b"], undefined), "qwen2.5:7b");
   assert.equal(selectOllamaModel(["llama3.2:latest", "qwen2.5:7b"], "llama3.2:latest"), "llama3.2:latest");
