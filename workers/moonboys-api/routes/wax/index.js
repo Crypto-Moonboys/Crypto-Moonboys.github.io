@@ -1,3 +1,4 @@
+import { publishedSiteFetch } from '../../shared/published-site-fetch.mjs';
 import { collectWaxImageFields, normalizeWaxImage } from './image-normalizer.js';
 
 const API_PREFIX = '/api/wax';
@@ -266,10 +267,11 @@ async function getWalletAssets(account, collection, deps, options = {}) {
 
 async function fetchStaticCollectionData(collection, env, deps) {
   const files = staticCollectionFiles(collection);
+  const fetchImpl = publishedSiteFetch(env, deps.fetchImpl);
   const results = await Promise.all(files.map(async (file) => {
     const sourceUrl = staticSourceUrl(file, env);
     try {
-      return { file, source_url: sourceUrl, ok: true, data: await fetchJson(sourceUrl, deps) };
+      return { file, source_url: sourceUrl, ok: true, data: await fetchJson(sourceUrl, { ...deps, fetchImpl }) };
     } catch (error) {
       return { file, source_url: sourceUrl, ok: false, error: error.message || String(error) };
     }

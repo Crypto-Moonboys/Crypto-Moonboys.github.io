@@ -17,10 +17,12 @@ const publicFiles = new Set([
   '/js/components/live-activity-summary.js', '/js/wax-market-caps.js', '/js/player-action-sync.js',
   '/js/site-icons.js', '/js/nbg-roamer.js', '/game/assets/asset-manifest.json',
   '/game/assets/player/nbg-runner-animation-manifest.json',
+  '/img/Neon%20GKNIFTYHEADS%20Tag-Run%20Launch.jpg',
 ]);
 
 // Restrict the public asset prefixes to simple paths and the formats used on the homepage.
 const homeMedia = /^\/(?:img\/home|art\/icons|game\/assets)\/(?:[\w-]+\/)*[\w.-]+\.(?:png|webp|jpg|jpeg|gif|avif|svg|ogg|mp3|wav)$/i;
+const petBotMedia = /^\/img\/pets\/CRYPTO%20MOONBOYS%20(?:PET%20)?[A-Z]+(?:%20[A-Z]+)*\.jpg$/;
 const proofFormat = /^s1_[A-Za-z0-9_-]{43}$/;
 const cookieFormat = /^g1_[A-Za-z0-9_-]{43}$/;
 const exactServerInputs = new Set([
@@ -37,6 +39,7 @@ function canReadServerInput(request, env, pathname) {
   if (!timingSafeEqual(encode.encode(secret), encode.encode(supplied))) return false;
   return exactServerInputs.has(pathname) || publicDocument(pathname) ||
     /^\/brain-feed\/records\/[a-f0-9]{64}\.json$/.test(pathname) ||
+    /^\/data\/[a-z0-9.]+\/(?:template-rarity|template-stats|live-template-supply|trait-exposure|holder-leaderboard|asset-rarity-leaderboard|live-asset-rarity|sync-status|market-analytics)\.json$/.test(pathname) ||
     /^\/img\/avatar-builder\/layers\/(?:[\w-]+\/)*[\w.-]+\.webp$/.test(pathname);
 }
 
@@ -147,7 +150,9 @@ export default {
         siteRequest.headers.delete('X-Moonboys-Site-Reader');
         return lockCache(await env.ASSETS.fetch(assetRequest(siteRequest, url)), false);
       }
-      if (!homepage && (publicFiles.has(url.pathname) || homeMedia.test(url.pathname))) return env.ASSETS.fetch(request);
+      if (!homepage && (publicFiles.has(url.pathname) || homeMedia.test(url.pathname) || petBotMedia.test(url.pathname))) {
+        return env.ASSETS.fetch(request);
+      }
       if (url.pathname === '/robots.txt') {
         return new Response(request.method === 'GET' ? 'User-agent: *\nDisallow: /\nAllow: /$\n' : null,
           { headers: headers('text/plain; charset=utf-8') });

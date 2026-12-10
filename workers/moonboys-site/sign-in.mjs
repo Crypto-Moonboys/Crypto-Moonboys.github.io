@@ -41,8 +41,12 @@ export const signInScript = `
   }
   async function finishSignIn() {
     try {
-      const response = await fetch('https://api.cryptomoonboys.com/telegram/website/session', {
-        credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000)
+      const initData = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+      const action = initData ? 'mini-app-session' : 'session';
+      const response = await fetch('https://api.cryptomoonboys.com/telegram/website/' + action, {
+        credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000),
+        ...(initData ? { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ init_data: initData }) } : {}),
       });
       if (response.status === 401 || response.status === 403) return;
       if (!response.ok) throw new Error();
