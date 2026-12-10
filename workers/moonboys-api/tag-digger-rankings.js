@@ -1,3 +1,4 @@
+import { verifyTelegramMiniAppInitData } from './pets/mini-app-auth.js';
 import { handleCrewAction, readCrewBoard } from './tag-digger-crews.js';
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -33,7 +34,7 @@ export function periodStart(period, now) {
   return null;
 }
 
-async function readBody(request) {
+async function readBody(request, maxBytes = 1024) {
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json' || !request.body) return null;
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
@@ -44,7 +45,7 @@ async function readBody(request) {
       const { value, done } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > 1024) {
+      if (length > maxBytes) {
         await reader.cancel();
         return null;
       }
@@ -68,10 +69,76 @@ async function getSession(request, db, now, digest) {
   `).bind(hash, now).first();
 }
 
+async function miniAppSignIn(request, env, now, digest, json) {
+  const botToken = env.TAG_DIGGER_CREW_BOT_TOKEN?.trim();
+  if (!botToken) return json({ error: 'mini_app_unavailable' }, 503);
+  const data = await readBody(request, 10000);
+  if (typeof data?.init_data !== 'string' || !data.init_data || data.init_data.length > 8192) {
+    return json({ error: 'mini_app_auth_required' }, 400);
+  }
+  const db = env.DB;
+  const current = await getSession(request, db, now, digest);
+  const verified = await verifyTelegramMiniAppInitData(data.init_data, botToken, {
+    now_ms: now * 1000,
+    max_age_seconds: current ? SESSION_SECONDS : 300,
+  });
+  if (!verified.ok) return json({ error: verified.reason }, 401);
+  if (current && String(current.telegram_id) !== verified.telegramId) {
+    return json({ error: 'mini_app_account_conflict' }, 409);
+  }
+  const blocked = await db.prepare('SELECT is_blocked FROM telegram_anticheat_state WHERE telegram_id = ?')
+    .bind(verified.telegramId).first();
+  if (Number(blocked?.is_blocked) === 1) return json({ error: 'account_blocked' }, 403);
+
+  const hash = new URLSearchParams(data.init_data).get('hash').toLowerCase();
+  const replay = await digest('tag-digger-mini-app:' + hash);
+  const expiresAt = verified.authDate + 301;
+  if (current) {
+    // An already authenticated launch can reload without rotating its score queue.
+    // If the proof is still fresh, retire it for new sessions as well.
+    if (expiresAt > now) {
+      const result = await db.prepare('INSERT OR IGNORE INTO telegram_mini_app_login_replay (proof_hash, expires_at) VALUES (?, ?)')
+        .bind(replay, expiresAt).run();
+      if (!result.success) throw new Error('Tag Digger replay record unavailable');
+    }
+    return json({ reused: true });
+  }
+
+  const key = token();
+  const user = verified.user;
+  try {
+    const writes = await db.batch([
+      db.prepare('DELETE FROM telegram_mini_app_login_replay WHERE expires_at <= ?').bind(now),
+      db.prepare('DELETE FROM tag_digger_tokens WHERE expires_at <= ?').bind(now),
+      db.prepare('INSERT INTO telegram_mini_app_login_replay (proof_hash, expires_at) VALUES (?, ?)').bind(replay, expiresAt),
+      db.prepare(`
+        INSERT INTO telegram_users (telegram_id, username, first_name, last_name) VALUES (?, ?, ?, ?)
+        ON CONFLICT(telegram_id) DO UPDATE SET username = excluded.username, first_name = excluded.first_name,
+          last_name = excluded.last_name, updated_at = CURRENT_TIMESTAMP
+      `).bind(verified.telegramId, user.username, user.first_name, user.last_name),
+      db.prepare(`
+        INSERT INTO tag_digger_tokens (token_hash, telegram_id, challenge, expires_at)
+        SELECT ?, ?, NULL, ? WHERE NOT EXISTS (
+          SELECT 1 FROM telegram_anticheat_state WHERE telegram_id = ? AND is_blocked = 1
+        )
+      `).bind(await digest(key), verified.telegramId, now + SESSION_SECONDS, verified.telegramId),
+    ]);
+    if (writes.length !== 5 || writes.some(write => !write.success)) throw new Error('Tag Digger Mini App session unavailable');
+    if (writes[4].meta.changes !== 1) return json({ error: 'account_blocked' }, 403);
+  } catch (error) {
+    const used = await db.prepare('SELECT 1 AS used FROM telegram_mini_app_login_replay WHERE proof_hash = ? AND expires_at > ?')
+      .bind(replay, now).first();
+    if (used) return json({ error: 'mini_app_auth_replayed' }, 409);
+    throw error;
+  }
+  return json({ token: key, expiresIn: SESSION_SECONDS });
+}
+
 export async function handleTagDigger(request, env, action, now, digest, headers) {
   const db = env.DB;
   headers.set('Content-Type', 'application/json; charset=utf-8');
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
+  if (action === 'mini-app' && request.method === 'POST') return await miniAppSignIn(request, env, now, digest, json);
   if (action === 'exchange' && request.method === 'POST') {
     const data = await readBody(request);
     if (!tagDiggerChallenge(data?.code) || !tagDiggerChallenge(data?.verifier)) return json({ error: 'invalid_login' }, 400);
