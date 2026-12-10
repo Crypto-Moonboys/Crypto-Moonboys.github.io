@@ -587,3 +587,58 @@ test('every authentication batch must report success before redirecting or issui
     assert.deepEqual(await response.json(), { error: 'website_login_unavailable' });
   }
 });
+
+test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own session', async () => {
+  const { env, sqlite } = fixture();
+  sqlite.exec(readFileSync('workers/moonboys-api/migrations/142_tag_digger_rankings.sql', 'utf8'));
+  env.TAG_DIGGER_LEGACY_BOARD = { get: async () => [
+    { telegram_id: ID, player: 'old display name', score: 430 },
+    { telegram_id: '999888777', player: 'Legacy Tagger', score: 350 },
+  ] };
+  const request = (path, options) => new Request(API + '/telegram/website/' + path, options);
+  const verifier = 'v'.repeat(43);
+  const authorize = await handleTelegramWebsiteAuth(
+    request('start?tag_digger=1&waxp_challenge=' + await authDigest(verifier)), env
+  );
+  assert.equal(authorize.status, 302);
+  const authorization = new URL(authorize.headers.get('Location'));
+  const loginCookie = authorize.headers.getSetCookie().find(value => value.startsWith('__Host-moonboys_login=')).split(';')[0];
+  const completed = await callback(env, { authorization, cookie: loginCookie });
+  assert.equal(completed.status, 303);
+  const finish = new URL(completed.headers.get('Location'));
+  assert.equal(finish.origin + finish.pathname, 'https://waxpblockchain.com/games/tag-digger/api/finish');
+  const code = finish.searchParams.get('code');
+  const exchange = verifier => handleTelegramWebsiteAuth(request('tag-digger/exchange', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, verifier }),
+  }), env);
+  assert.equal((await exchange('w'.repeat(43))).status, 401);
+  const exchanged = await exchange(verifier);
+  assert.equal(exchanged.status, 200);
+  const { token } = await exchanged.json();
+  assert.equal((await exchange(verifier)).status, 401);
+  assert.equal(await verifyWebsiteCredential({ hash: token, id: ID }, env), null);
+
+  const submit = (runId, score, auth = token) => handleTelegramWebsiteAuth(request('tag-digger/score', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth },
+    body: JSON.stringify({ score, runId }),
+  }), env);
+  const board = period => handleTelegramWebsiteAuth(request('tag-digger/board?period=' + period), env).then(result => result.json());
+  const runId = crypto.randomUUID();
+  assert.equal((await submit(runId, 300, 'x'.repeat(43))).status, 401);
+  assert.equal((await submit(runId, 300)).status, 200);
+  assert.equal((await submit(runId, 300)).status, 200);
+  assert.equal((await submit(runId, 999)).status, 409);
+  assert.equal((await submit(crypto.randomUUID(), 200)).status, 200);
+
+  for (const period of ['day', 'week', 'month']) {
+    assert.deepEqual((await board(period)).entries, [{ player: 'renamed', score: 300 }]);
+  }
+  assert.deepEqual((await board('global')).entries, [
+    { player: 'renamed', score: 430 },
+    { player: 'Legacy Tagger', score: 350 },
+  ]);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM tag_digger_runs').get().n, 2);
+  sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
+  assert.equal((await submit(crypto.randomUUID(), 700)).status, 403);
+  assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350 }]);
+});
