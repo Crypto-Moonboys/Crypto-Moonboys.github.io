@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { generateKeyPair, SignJWT } from 'jose';
@@ -760,4 +761,56 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   assert.deepEqual((await request('crew-board?period=global', undefined, false)).entries, [
     { ...crew, score: 600, players: 1 },
   ]);
+});
+
+test('Tag Digger Mini App signs in through the crew bot with replay and account protection', async () => {
+  const { env, sqlite } = fixture();
+  for (const migration of ['142_tag_digger_rankings', '143_tag_digger_crews']) {
+    sqlite.exec(readFileSync('workers/moonboys-api/migrations/' + migration + '.sql', 'utf8'));
+  }
+  env.TAG_DIGGER_CREW_BOT_TOKEN = '7:tag-digger-test-token';
+  const issueLaunch = ({ id = ID, query = 'mini-launch', authDate = now(), bot = env.TAG_DIGGER_CREW_BOT_TOKEN } = {}) => {
+    const fields = new URLSearchParams({
+      auth_date: authDate, query_id: query,
+      user: JSON.stringify({ id: Number(id), first_name: 'Mini App player' }),
+    });
+    const check = [...fields].map(([key, value]) => key + '=' + value).sort().join('\n');
+    const key = createHmac('sha256', 'WebAppData').update(bot).digest();
+    fields.set('hash', createHmac('sha256', key).update(check).digest('hex'));
+    return fields.toString();
+  };
+  const call = (action, body, credential) => {
+    const headers = new Headers();
+    if (body !== undefined) headers.set('Content-Type', 'application/json');
+    if (credential) headers.set('Authorization', 'Bearer ' + credential);
+    return handleTelegramWebsiteAuth(new Request(API + '/telegram/website/tag-digger/' + action, {
+      method: body === undefined ? 'GET' : 'POST', headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }), env);
+  };
+  const login = (init_data, credential) => call('mini-app', { init_data }, credential);
+
+  assert.equal((await login(issueLaunch({ bot: BOT_TOKEN }))).status, 401);
+  assert.equal((await login(issueLaunch({ authDate: now() - 301 }))).status, 401);
+  assert.equal((await login('x'.repeat(10020))).status, 400);
+  const proof = issueLaunch();
+  const created = await login(proof);
+  assert.equal(created.status, 200);
+  const { token } = await created.json();
+  assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal((await login(proof)).status, 409);
+  const restored = await login(proof, token);
+  assert.equal(restored.status, 200);
+  assert.deepEqual(await restored.json(), { reused: true });
+  const other = issueLaunch({ id: '999', query: 'another-account' });
+  const conflict = await login(other, token);
+  assert.equal(conflict.status, 409);
+  assert.deepEqual(await conflict.json(), { error: 'mini_app_account_conflict' });
+  const score = await call('score', { runId: crypto.randomUUID(), score: 100 }, token);
+  assert.equal(score.status, 200);
+  assert.deepEqual(await score.json(), { accepted: true });
+  assert.equal(sqlite.prepare('SELECT telegram_id FROM tag_digger_runs').get().telegram_id, ID);
+  assert.equal(sqlite.prepare('SELECT xp FROM telegram_users WHERE telegram_id = ?').get(ID).xp, 420);
+  sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
+  assert.equal((await login(issueLaunch({ query: 'blocked' }))).status, 403);
 });
