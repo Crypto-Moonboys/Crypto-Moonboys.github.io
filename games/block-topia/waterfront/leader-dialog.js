@@ -70,7 +70,7 @@ let selected;
 let asking;
 let reply;
 let sequence = 0;
-let returnTimer;
+let presenceTimer;
 
 function lookup(key) {
   return board?.crews.find(crew => crew.faction_id === key);
@@ -180,6 +180,18 @@ function updatePresenceNotices(now) {
   }
 }
 
+function syncPresence() {
+  clearTimeout(presenceTimer);
+  if (!window.waterfrontAccess.canPlay()) return;
+  const now = Date.now();
+  updatePresenceNotices(now);
+  if (selected) showDetails(selected);
+  paintMap();
+
+  const ends = leaderStates.flatMap(state => [state.playingUntil, state.pausedUntil]).filter(time => time > now);
+  if (ends.length) presenceTimer = setTimeout(syncPresence, Math.min(...ends) - now + 30);
+}
+
 async function refresh() {
   if (!window.waterfrontAccess.canPlay()) return;
   try {
@@ -195,17 +207,7 @@ async function refresh() {
         sceneTime: leaderStates[index]?.pausedUntil === pausedUntil ? leaderStates[index].sceneTime : sceneTime,
       };
     });
-    clearTimeout(returnTimer);
-    const now = Date.now();
-    updatePresenceNotices(now);
-    const ends = leaderStates.flatMap(state => [state.playingUntil, state.pausedUntil]).filter(time => time > now);
-    if (ends.length) returnTimer = setTimeout(() => {
-      updatePresenceNotices(Date.now());
-      if (selected) showDetails(selected);
-      paintMap();
-    }, Math.min(...ends) - now + 30);
-    if (selected) showDetails(selected);
-    paintMap();
+    syncPresence();
   } catch {
     // Keep the last verified board through a temporary connection failure.
   }
@@ -266,7 +268,7 @@ window.addEventListener('waterfront:access', () => {
   if (window.waterfrontAccess.canPlay()) {
     refresh();
   } else {
-    clearTimeout(returnTimer);
+    clearTimeout(presenceTimer);
     lastPlaying.clear();
     activeNotices.clear();
     presenceNotices.replaceChildren();

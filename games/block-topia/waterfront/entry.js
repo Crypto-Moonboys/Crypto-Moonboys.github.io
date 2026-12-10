@@ -117,7 +117,7 @@ function bootMap(district) {
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
       if (!window.waterfrontMapLoaded) await script('map.js?v=27-walk-idle');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=16');
+      await import('./leader-dialog.js?lore=17');
     })().catch(error => {
       mapStartup = null;
       throw error;

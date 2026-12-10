@@ -1,6 +1,34 @@
 [
   {
     "speaker": 0,
+    "text": "The roster only schedules the first leader deadline after a poll."
+  },
+  {
+    "speaker": 0,
+    "text": "Polling again when the tab opens could improve stale roster status."
+  },
+  {
+    "speaker": 1,
+    "text": "Extra polls still miss staggered returns. Rearm the existing timer."
+  },
+  {
+    "speaker": 1,
+    "text": "Closing details should keep notices running. Leaving cancels the timer."
+  },
+  {
+    "speaker": 0,
+    "text": "Use one timeout for the next return or pause expiry in the roster."
+  },
+  {
+    "speaker": 0,
+    "text": "Desktop and portrait showed both returns and a pause ending on one poll."
+  },
+  {
+    "speaker": 0,
+    "text": "The clock test grouped same-time updates and stopped after seat loss."
+  },
+  {
+    "speaker": 0,
     "text": "Add the middle dock and seawall mural to the existing guide."
   },
   {
