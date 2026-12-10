@@ -52,8 +52,8 @@ jobs:
         if: vars.MOONBOYS_SITE_GATE_LIVE == 'true'
         run: |
           mkdir github-origin
-          cp workers/moonboys-site/holding.html github-origin/index.html
-          cp workers/moonboys-site/holding.html github-origin/404.html
+          cp workers/moonboys-site/holding.html.template github-origin/index.html
+          cp workers/moonboys-site/holding.html.template github-origin/404.html
           cp public-site/CNAME github-origin/
 
       - name: Upload Pages artifact
