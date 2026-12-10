@@ -76,9 +76,11 @@ export async function readCrewBoard(db, start, crewId) {
     if (!crew) return null;
     const { results } = await db.prepare(`
       SELECT COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, ''), 'Telegram player') AS player,
-             MAX(r.score) AS score
+             MAX(r.score) AS score, c.name AS crewName
       FROM tag_digger_runs r JOIN telegram_users u USING (telegram_id)
       LEFT JOIN telegram_anticheat_state a USING (telegram_id)
+      LEFT JOIN tag_digger_crew_choices choice ON choice.telegram_id = r.telegram_id
+      LEFT JOIN tag_digger_crews c ON c.id = choice.crew_id
       WHERE r.crew_id = ? AND r.submitted_at >= ? AND COALESCE(a.is_blocked, 0) = 0
       GROUP BY r.telegram_id ORDER BY score DESC, r.telegram_id LIMIT 20
     `).bind(crewId, start).all();

@@ -633,16 +633,20 @@ test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own sess
   assert.equal((await submit(crypto.randomUUID(), 200)).status, 200);
 
   for (const period of ['day', 'week', 'month']) {
-    assert.deepEqual((await board(period)).entries, [{ player: 'renamed', score: 300 }]);
+    assert.deepEqual((await board(period)).entries, [{ player: 'renamed', score: 300, crewName: null }]);
   }
+  sqlite.prepare('INSERT INTO tag_digger_crews (id, telegram_chat_id, name) VALUES (?, ?, ?)')
+    .run('legacy-crew', '-123', 'Legacy Crew');
+  sqlite.prepare('INSERT INTO tag_digger_crew_choices (telegram_id, crew_id, chosen_at) VALUES (?, ?, ?)')
+    .run(ID, 'legacy-crew', now());
   assert.deepEqual((await board('global')).entries, [
-    { player: 'renamed', score: 430 },
-    { player: 'Legacy Tagger', score: 350 },
+    { player: 'renamed', score: 430, crewName: 'Legacy Crew' },
+    { player: 'Legacy Tagger', score: 350, crewName: null },
   ]);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM tag_digger_runs').get().n, 2);
   sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
   assert.equal((await submit(crypto.randomUUID(), 700)).status, 403);
-  assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350 }]);
+  assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350, crewName: null }]);
 });
 
 test('Telegram admins self-register a crew and its leaderboard counts each member’s best credited run', async t => {
@@ -745,7 +749,7 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   sqlite.prepare('UPDATE tag_digger_crew_choices SET chosen_at = 1').run();
   assert.equal((await request('crew-join', { crewId: other.id })).error, 'crew_locked');
   assert.deepEqual((await request('board?period=global', undefined, false)).entries, [
-    { player: 'original', score: 900 },
+    { player: 'original', score: 900, crewName: crew.name },
   ]);
   for (const period of ['day', 'week', 'month', 'global']) {
     assert.deepEqual((await request('crew-board?period=' + period, undefined, false)).entries, [
@@ -753,10 +757,13 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
     ]);
   }
   assert.deepEqual((await request('crew-board?crew=' + crew.id, undefined, false)).entries, [
-    { player: 'original', score: 600 },
+    { player: 'original', score: 600, crewName: crew.name },
   ]);
   sqlite.prepare('UPDATE tag_digger_runs SET submitted_at = 1').run();
   assert.deepEqual((await request('crew-join', { crewId: other.id })).crew, other);
+  assert.deepEqual((await request('crew-board?crew=' + crew.id, undefined, false)).entries, [
+    { player: 'original', score: 600, crewName: other.name },
+  ]);
   assert.equal((await submit(430, runId)).accepted, true);
   assert.deepEqual((await request('crew-board?period=global', undefined, false)).entries, [
     { ...crew, score: 600, players: 1 },
