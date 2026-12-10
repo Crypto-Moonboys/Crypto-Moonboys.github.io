@@ -591,6 +591,7 @@ test('every authentication batch must report success before redirecting or issui
 test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own session', async () => {
   const { env, sqlite } = fixture();
   sqlite.exec(readFileSync('workers/moonboys-api/migrations/142_tag_digger_rankings.sql', 'utf8'));
+  sqlite.exec(readFileSync('workers/moonboys-api/migrations/143_tag_digger_crews.sql', 'utf8'));
   env.TAG_DIGGER_LEGACY_BOARD = { get: async () => [
     { telegram_id: ID, player: 'old display name', score: 430 },
     { telegram_id: '999888777', player: 'Legacy Tagger', score: 350 },
@@ -641,4 +642,83 @@ test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own sess
   sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
   assert.equal((await submit(crypto.randomUUID(), 700)).status, 403);
   assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350 }]);
+});
+
+test('Telegram admins self-register a crew and its leaderboard counts each member’s best credited run', async t => {
+  const { env, sqlite } = fixture();
+  for (const migration of ['142_tag_digger_rankings', '143_tag_digger_crews']) {
+    sqlite.exec(readFileSync('workers/moonboys-api/migrations/' + migration + '.sql', 'utf8'));
+  }
+  const credential = 'p'.repeat(43);
+  sqlite.prepare('INSERT INTO tag_digger_tokens VALUES (?, ?, NULL, ?)')
+    .run(await authDigest(credential), ID, Math.floor(Date.now() / 1000) + 3600);
+  env.TAG_DIGGER_CREW_BOT_TOKEN = 'test-only';
+  let playerStatus = 'member';
+  let botStatus = 'member';
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const { chat_id: chatId, user_id: userId } = JSON.parse(options.body);
+    const result = {
+      getMe: () => ({ id: 7, username: 'DiggerCrewBot' }),
+      getChat: () => ({
+        id: chatId === '@secondcrew' ? -1001234567891 : -1001234567890,
+        type: 'supergroup',
+        title: chatId === '@secondcrew' ? 'Second Crew' : 'Archway Crew',
+      }),
+      getChatMember: () => ({ status: userId === 7 ? botStatus : playerStatus }),
+    }[new URL(url).pathname.split('/').at(-1)]();
+    return Response.json({ ok: true, result });
+  });
+  const request = async (path, body, auth = true) => {
+    const headers = new Headers();
+    if (auth) headers.set('Authorization', 'Bearer ' + credential);
+    if (body !== undefined) headers.set('Content-Type', 'application/json');
+    const response = await handleTelegramWebsiteAuth(new Request(API + '/telegram/website/tag-digger/' + path, {
+      method: body === undefined ? 'GET' : 'POST', headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }), env);
+    return { status: response.status, ...(await response.json()) };
+  };
+
+  assert.equal((await request('crew-register', { group: '@archwaycrew' }, false)).status, 401);
+  assert.equal((await request('crew-register', { group: '@archwaycrew' })).error, 'crew_bot_not_admin');
+  botStatus = 'administrator';
+  assert.equal((await request('crew-register', { group: '@archwaycrew' })).error, 'crew_admin_required');
+  playerStatus = 'creator';
+  const { crew } = await request('crew-register', { group: 'https://t.me/c/1234567890/7' });
+  assert.equal(crew.name, 'Archway Crew');
+  assert.deepEqual((await request('crew-register', { group: '@archwaycrew' })).crew, crew);
+  const other = (await request('crew-register', { group: '@secondcrew' })).crew;
+  assert.deepEqual((await request('crew-directory?search=archway', undefined, false)).entries, [crew]);
+
+  playerStatus = 'left';
+  assert.equal((await request('crew-join', { crewId: crew.id })).error, 'crew_membership_required');
+  playerStatus = 'member';
+  const submit = (score, runId = crypto.randomUUID()) => request('score', { score, runId });
+  assert.equal((await submit(900)).accepted, true);
+  assert.deepEqual((await request('crew-join', { crewId: crew.id })).crew, crew);
+  assert.deepEqual((await request('session')).crew, crew);
+  assert.equal((await request('crew-join', { crewId: other.id })).error, 'crew_locked');
+  const runId = crypto.randomUUID();
+  assert.equal((await submit(430, runId)).accepted, true);
+  assert.equal((await submit(600)).accepted, true);
+  assert.equal((await submit(430, runId)).accepted, true);
+  sqlite.prepare('UPDATE tag_digger_crew_choices SET chosen_at = 1').run();
+  assert.equal((await request('crew-join', { crewId: other.id })).error, 'crew_locked');
+  assert.deepEqual((await request('board?period=global', undefined, false)).entries, [
+    { player: 'original', score: 900 },
+  ]);
+  for (const period of ['day', 'week', 'month', 'global']) {
+    assert.deepEqual((await request('crew-board?period=' + period, undefined, false)).entries, [
+      { ...crew, score: 600, players: 1 },
+    ]);
+  }
+  assert.deepEqual((await request('crew-board?crew=' + crew.id, undefined, false)).entries, [
+    { player: 'original', score: 600 },
+  ]);
+  sqlite.prepare('UPDATE tag_digger_runs SET submitted_at = 1').run();
+  assert.deepEqual((await request('crew-join', { crewId: other.id })).crew, other);
+  assert.equal((await submit(430, runId)).accepted, true);
+  assert.deepEqual((await request('crew-board?period=global', undefined, false)).entries, [
+    { ...crew, score: 600, players: 1 },
+  ]);
 });
