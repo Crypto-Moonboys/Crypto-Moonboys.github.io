@@ -51,6 +51,8 @@ TELEGRAM_WEBSITE_LOGIN_ENABLED = "true"
 TELEGRAM_WEBSITE_AUTH_ORIGIN = "https://api.cryptomoonboys.com"
 TELEGRAM_WEBSITE_ORIGINS = "https://cryptomoonboys.com,https://www.cryptomoonboys.com"
 # Secrets: TELEGRAM_OIDC_CLIENT_ID and TELEGRAM_OIDC_CLIENT_SECRET (not the bot token).
+# Before enabling the site gate, add the matching MOONBOYS_SITE_READER_TOKEN
+# as a Worker secret per docs/telegram-site-access.md.
 # Dead Run remains fail-closed until migration 075 is applied and verified remotely.
 DEAD_RUN_ENABLED = "false"
 DEAD_RUN_RANKED_ENABLED = "false"
