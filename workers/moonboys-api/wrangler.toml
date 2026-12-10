@@ -144,3 +144,8 @@ simple = { limit = 40, period = 60 }
 
 [ai]
 binding = "SWARMSY_SEARCH_AI"
+
+# Preserve the pre-automatic Tag Digger all-time leaderboard during the transition.
+[[kv_namespaces]]
+binding = "TAG_DIGGER_LEGACY_BOARD"
+id = "a621c334d9ac439ebaf5f35dd31dddd5"

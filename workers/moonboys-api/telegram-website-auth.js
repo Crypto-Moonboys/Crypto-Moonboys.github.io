@@ -1,3 +1,4 @@
+import { handleTagDigger, issueTagDiggerHandoff, tagDiggerChallenge } from './tag-digger-rankings.js';
 import { createRemoteJWKSet, customFetch, jwtVerify } from 'jose';
 import { verifyTelegramMiniAppInitData } from './pets/mini-app-auth.js';
 
@@ -214,6 +215,9 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
       return reply(headers, { ok: true, enabled: cfg.enabled });
     }
     if ((!cfg.enabled && !logoutRequest) || !env.DB) { event('failed', 'website_login_not_configured'); return reply(headers, { error: 'website_login_not_configured' }, 503); }
+    if (action.startsWith('tag-digger/')) {
+      return await handleTagDigger(request, env, action.slice('tag-digger/'.length), nowSeconds(), authDigest, headers);
+    }
     if (action === 'tag-digger-score' && request.method === 'POST') {
       if (request.headers.get('Origin') !== cfg.origin) fail('website_origin_required', 403);
       if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') fail('invalid_request', 400);
@@ -362,6 +366,11 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
       if (url.searchParams.get('tag_digger') === '1') {
         tagDiggerFlow = true;
         returnUrl = new URL(TAG_DIGGER_BOARD);
+        const challenge = url.searchParams.get('waxp_challenge');
+        if (challenge !== null) {
+          if (!tagDiggerChallenge(challenge)) fail('invalid_request', 400);
+          returnUrl.searchParams.set('waxp_challenge', challenge);
+        }
         const score = url.searchParams.get('score');
         if (score !== null) {
           if (!tagDiggerScore(score)) fail('invalid_request', 400);
@@ -470,6 +479,14 @@ export async function handleTelegramWebsiteAuth(request, env, fetchImpl = fetch)
       headers.append('Set-Cookie', setCookie(SESSION_COOKIE, secret, WEBSITE_SESSION_SECONDS));
       event('completed');
       if (tagDiggerFlow) {
+        const challenge = returnTo.searchParams.get('waxp_challenge');
+        if (tagDiggerChallenge(challenge)) {
+          const handoff = await issueTagDiggerHandoff(env.DB, identity.id, challenge, now, authDigest);
+          const destination = new URL('/games/tag-digger/api/finish', TAG_DIGGER_BOARD);
+          destination.searchParams.set('code', handoff);
+          headers.set('Location', destination.href);
+          return new Response(null, { status: 303, headers });
+        }
         const score = tagDiggerScore(returnTo.searchParams.get('score'));
         return score ? tagDiggerConfirmation(headers, score, csrf) : tagDiggerRedirect(headers, 'signed_in');
       }
