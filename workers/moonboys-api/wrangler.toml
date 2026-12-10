@@ -142,6 +142,12 @@ name = "SWARMSY_SITE_LIMIT"
 namespace_id = "26112602"
 simple = { limit = 40, period = 60 }
 
+# Separate Telegram bot for crew membership checks. Set TAG_DIGGER_CREW_BOT_TOKEN as a Worker secret.
+[[ratelimits]]
+name = "TAG_DIGGER_CREW_LIMIT"
+namespace_id = "26121001"
+simple = { limit = 10, period = 60 }
+
 [ai]
 binding = "SWARMSY_SEARCH_AI"
 

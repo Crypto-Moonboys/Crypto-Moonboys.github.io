@@ -1,3 +1,5 @@
+import { handleCrewAction, readCrewBoard } from './tag-digger-crews.js';
+
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const RUN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DAY = 86400;
@@ -89,10 +91,25 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ token: key, expiresIn: SESSION_SECONDS });
   }
 
-  if (action === 'board' && request.method === 'GET') {
+  if (action === 'crew-directory' && request.method === 'GET') {
+    const search = (new URL(request.url).searchParams.get('search') || '').trim().slice(0, 128);
+    const { results } = await db.prepare(`
+      SELECT id, name FROM tag_digger_crews
+      WHERE ? = '' OR instr(lower(name), lower(?)) > 0
+      ORDER BY name COLLATE NOCASE, id LIMIT 21
+    `).bind(search, search).all();
+    return json({ entries: results.slice(0, 20), more: results.length > 20 });
+  }
+
+  if (['board', 'crew-board'].includes(action) && request.method === 'GET') {
     const period = new URL(request.url).searchParams.get('period') || 'global';
     const start = periodStart(period, now);
     if (start === null) return json({ error: 'invalid_period' }, 400);
+    if (action === 'crew-board') {
+      const crewId = new URL(request.url).searchParams.get('crew');
+      const board = await readCrewBoard(db, start, crewId);
+      return board ? json({ period, ...board }) : json({ error: 'crew_not_found' }, 404);
+    }
     const { results } = await db.prepare(`
       SELECT r.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, ''), 'Telegram player') AS player,
              MAX(r.score) AS score
@@ -130,7 +147,8 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ period, entries });
   }
 
-  const method = { session: 'GET', logout: 'POST', score: 'POST' }[action];
+  const method = { session: 'GET', logout: 'POST', score: 'POST',
+    'crew-setup': 'GET', 'crew-register': 'POST', 'crew-join': 'POST' }[action];
   if (!method || request.method !== method) return json({ error: 'not_found' }, 404);
   const session = await getSession(request, db, now, digest);
   if (!session) return json({ error: 'sign_in_required' }, 401);
@@ -139,14 +157,26 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ ok: true });
   }
   if (Number(session.blocked)) return json({ error: 'account_blocked' }, 403);
-  if (action === 'session') return json({ signedIn: true });
+  if (action === 'session') {
+    const crew = await db.prepare(`
+      SELECT c.id, c.name FROM tag_digger_crew_choices s JOIN tag_digger_crews c ON c.id = s.crew_id
+      WHERE s.telegram_id = ?
+    `).bind(session.telegram_id).first();
+    return json({ signedIn: true, crew });
+  }
+
+  if (['crew-setup', 'crew-register', 'crew-join'].includes(action)) {
+    const data = request.method === 'POST' ? await readBody(request) : null;
+    return await handleCrewAction({ env, action, data, session, week: periodStart('week', now), now, json });
+  }
 
   const data = await readBody(request);
   if (typeof data?.runId !== 'string' || !RUN_RE.test(data.runId) ||
       !Number.isSafeInteger(data.score) || data.score <= 0 || data.score > 1_000_000_000) return json({ error: 'invalid_score' }, 400);
   const result = await db.prepare(`
-    INSERT INTO tag_digger_runs (telegram_id, run_id, score, submitted_at)
-    SELECT ?, ?, ?, ? FROM tag_digger_tokens t WHERE t.token_hash = ? AND t.expires_at > ?
+    INSERT INTO tag_digger_runs (telegram_id, run_id, score, submitted_at, crew_id)
+    SELECT ?, ?, ?, ?, (SELECT crew_id FROM tag_digger_crew_choices WHERE telegram_id = t.telegram_id)
+    FROM tag_digger_tokens t WHERE t.token_hash = ? AND t.expires_at > ?
       AND NOT EXISTS (SELECT 1 FROM telegram_anticheat_state WHERE telegram_id = ? AND is_blocked = 1)
     ON CONFLICT (telegram_id, run_id) DO NOTHING
   `).bind(session.telegram_id, data.runId, data.score, now, session.token_hash, now, session.telegram_id).run();
