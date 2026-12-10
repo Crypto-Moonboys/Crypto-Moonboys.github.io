@@ -29,7 +29,12 @@ deployment approval. The release token needs permission to update the site's
 Worker and its two routes as well as access the existing session database binding.
 
 1. Review and merge the PR. Keep the current homepage-only Cloudflare redirect
-   enabled while setting up the release.
+   enabled while setting up the release. Confirm the merged Moonboys API release
+   shipped the authorised site reader. Configure the same random 32-byte
+   lowercase hex `MOONBOYS_SITE_READER_TOKEN` as a Moonboys API Worker secret, as
+   a secret in the `cloudflare-production` GitHub environment, and for the
+   Brain mirror workflow after its reader update. The site release installs the
+   secret on `moonboys-site` automatically. Keep the value out of source and logs.
 2. Add a Cloudflare cache-bypass rule after Cache Everything for the apex and
    www hostnames before enabling the Worker. The gate independently sends
    `private, no-store` and `Cloudflare-CDN-Cache-Control: no-store` for session
@@ -43,11 +48,12 @@ Worker and its two routes as well as access the existing session database bindin
    wiki URL and a game asset URL. Complete real Telegram sign-in with an account
    outside the group, open that wiki URL and a game, sign out, then check the direct
    links again. Check the GitHub Pages origin serves only the fallback. Workers.dev
-   and preview URLs are disabled.
+   and preview URLs are disabled. Verify SWARMSY lookup and Telegram portrait
+   input reads and confirm that the Brain mirror receives the published snapshot.
 5. If the sign-in or routing check fails, restore the homepage-only redirect. Site
    assets live behind Cloudflare until the rollout is accepted. The public source
    repository and any independent copies remain publicly readable.
 
-Private HTML, wiki JSON and search data request a session. Anonymous search engines
-and tools that fetch these URLs must be updated to use a separate, authorised input
-if they need continued access.
+Private HTML, wiki JSON and search data request a session. An authenticated
+server-only reader covers published lore inputs and avatar layers without
+opening them to anonymous website visitors.

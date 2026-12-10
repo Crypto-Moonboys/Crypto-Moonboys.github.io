@@ -1,4 +1,6 @@
 import { signInPrompt, signInScript } from './sign-in.mjs';
+import { timingSafeEqual } from 'node:crypto';
+import { publicDocument } from '../moonboys-api/shared/published-lore-text.mjs';
 
 const SITE_ORIGIN = 'https://cryptomoonboys.com';
 const COOKIE = '__Host-moonboys_site';
@@ -21,6 +23,22 @@ const publicFiles = new Set([
 const homeMedia = /^\/(?:img\/home|art\/icons|game\/assets)\/(?:[\w-]+\/)*[\w.-]+\.(?:png|webp|jpg|jpeg|gif|avif|svg|ogg|mp3|wav)$/i;
 const proofFormat = /^s1_[A-Za-z0-9_-]{43}$/;
 const cookieFormat = /^g1_[A-Za-z0-9_-]{43}$/;
+const exactServerInputs = new Set([
+  '/brain-feed/index.json', '/sitemap.xml', '/js/wiki-index.json',
+  '/js/leader-lore-sources.json', '/js/waterfront-deterministic-knowledge.json',
+  '/data/avatar-builder-manifest.json',
+]);
+
+function canReadServerInput(request, env, pathname) {
+  const supplied = request.headers.get('X-Moonboys-Site-Reader') || '';
+  const secret = env.MOONBOYS_SITE_READER_TOKEN || '';
+  if (!/^[a-f0-9]{64}$/.test(secret) || !/^[a-f0-9]{64}$/.test(supplied)) return false;
+  const encode = new TextEncoder();
+  if (!timingSafeEqual(encode.encode(secret), encode.encode(supplied))) return false;
+  return exactServerInputs.has(pathname) || publicDocument(pathname) ||
+    /^\/brain-feed\/records\/[a-f0-9]{64}\.json$/.test(pathname) ||
+    /^\/img\/avatar-builder\/layers\/(?:[\w-]+\/)*[\w.-]+\.webp$/.test(pathname);
+}
 
 const activeCredential = `
   FROM telegram_website_credentials c
@@ -124,6 +142,11 @@ export default {
         return new Response(request.method === 'GET' ? signInScript : null, { headers: headers('text/javascript; charset=utf-8') });
       }
       const homepage = url.pathname === '/' || url.pathname === '/index.html';
+      if (canReadServerInput(request, env, url.pathname)) {
+        const siteRequest = new Request(request);
+        siteRequest.headers.delete('X-Moonboys-Site-Reader');
+        return lockCache(await env.ASSETS.fetch(assetRequest(siteRequest, url)), false);
+      }
       if (!homepage && (publicFiles.has(url.pathname) || homeMedia.test(url.pathname))) return env.ASSETS.fetch(request);
       if (url.pathname === '/robots.txt') {
         return new Response(request.method === 'GET' ? 'User-agent: *\nDisallow: /\nAllow: /$\n' : null,

@@ -98,7 +98,7 @@ export async function handleSwarmsyWebChat(request, env, cors) {
     if (WEBSITE_IDENTITY_QUERY.test(message)) {
       return respond({ reply: WEBSITE_IDENTITY_REPLY, sources: [], canon: 'off' });
     }
-    const supply = await findPublishedTemplateSupply(message, body.template_context);
+    const supply = await findPublishedTemplateSupply(message, body.template_context, env);
     if (supply) return respond(supply);
 
     const previousQuestion = typeof body.local_question === 'string' && body.local_question.length <= 600
@@ -107,7 +107,7 @@ export async function handleSwarmsyWebChat(request, env, cors) {
     const lookup = followUp ? previousQuestion : message;
     const requestedCanon = body.public_canon === true || CANON_REQUEST.test(lookup) || Boolean(followUp);
     const knowledge = requestedCanon || isSwarmsyKnowledgeQuestion(lookup)
-      ? await findPublicSwarmsyKnowledge(lookup, { exactSubject: !requestedCanon, answerDirectly: !followUp })
+      ? await findPublicSwarmsyKnowledge(lookup, { exactSubject: !requestedCanon, answerDirectly: !followUp, env })
         .catch(() => ({ sources: [] }))
       : { sources: [] };
     const { sources } = knowledge;

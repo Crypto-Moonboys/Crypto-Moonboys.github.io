@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from './gate.mjs';
+import { publishedSiteFetch } from '../moonboys-api/shared/published-site-fetch.mjs';
 
 const origin = 'https://cryptomoonboys.com';
 const proof = 's1_' + 'P'.repeat(43);
@@ -127,4 +128,27 @@ test('the gate fails closed on idle expiry, blocks and storage errors', async t 
   env.DB = null;
   assert.equal((await worker.fetch(request(page, options), env)).status, 503);
   assert.deepEqual(calls, []);
+});
+
+test('the server reader reaches lore and portrait inputs without making them public', async t => {
+  const { env, calls } = fixture(t);
+  const token = 'a'.repeat(64);
+  env.MOONBOYS_SITE_READER_TOKEN = token;
+  const requests = [];
+  const fetchSite = publishedSiteFetch(env, (url, init) => {
+    const request = new Request(url, init);
+    requests.push(request);
+    if (new URL(url).origin !== origin) return new Response(null, { status: 204 });
+    return worker.fetch(request, env);
+  });
+  const inputs = ['/brain-feed/index.json', '/brain-feed/records/' + token + '.json',
+    '/data/avatar-builder-manifest.json', '/img/avatar-builder/layers/traits/base.webp', page];
+  for (const path of inputs) {
+    assert.equal((await worker.fetch(request(path), env)).status, 401);
+    assert.equal((await fetchSite(origin + path)).status, 200);
+  }
+  assert.equal((await fetchSite(origin + '/data/unrelated.json')).status, 401);
+  assert.equal((await fetchSite('https://api.telegram.org/')).status, 204);
+  assert.equal(requests.at(-1).headers.get('X-Moonboys-Site-Reader'), null);
+  assert.deepEqual(calls, inputs);
 });

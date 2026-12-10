@@ -1,3 +1,4 @@
+import { publishedSiteFetch } from '../shared/published-site-fetch.mjs';
 // PR3 — controlled bot Telegram photo canary integration.
 // No change to existing Telegram delivery while the feature is disabled.
 // This module only handles text-only messages; never intercept existing photos.
@@ -96,9 +97,10 @@ export async function sendControlledMoonboyTelegram({
     } else if (cached.portrait) {
       portrait = cached.portrait;
     } else {
-      const manifest = await loadHomepageMoonboyManifest(fetchImpl);
+      const fetchSite = publishedSiteFetch(env, fetchImpl);
+      const manifest = await loadHomepageMoonboyManifest(fetchSite);
       portrait = await composeTelegramMoonboy({
-        images: env.IMAGES, manifest, seed, fetchImpl, cryptoImpl
+        images: env.IMAGES, manifest, seed, fetchImpl: fetchSite, cryptoImpl
       });
       rendered = true;
       await cacheMoonboyPortrait(cacheImpl, seed, portrait);

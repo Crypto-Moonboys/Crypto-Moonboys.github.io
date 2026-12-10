@@ -43,7 +43,7 @@ export async function handleSwarmsyWikiSearch(request, env, cors) {
   }
 
   const greeting = sparkyTelegram ? SPARKY_GREETING.test(question) : GREETING.test(question);
-  const knowledge = greeting ? { sources: [] } : await findPublicSwarmsyKnowledge(question).catch(() => null);
+  const knowledge = greeting ? { sources: [] } : await findPublicSwarmsyKnowledge(question, { env }).catch(() => null);
   if (knowledge === null) {
     return respond({ error: 'search_unavailable', wiki_sources: [] }, 503);
   }
