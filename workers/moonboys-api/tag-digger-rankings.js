@@ -147,8 +147,12 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ period, entries });
   }
 
+  if (action === 'crew-setup' && request.method === 'GET') {
+    return await handleCrewAction({ env, action, request, now, json });
+  }
+
   const method = { session: 'GET', logout: 'POST', score: 'POST',
-    'crew-setup': 'GET', 'crew-register': 'POST', 'crew-join': 'POST' }[action];
+    'crew-register': 'POST', 'crew-join': 'POST' }[action];
   if (!method || request.method !== method) return json({ error: 'not_found' }, 404);
   const session = await getSession(request, db, now, digest);
   if (!session) return json({ error: 'sign_in_required' }, 401);
@@ -165,7 +169,7 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ signedIn: true, crew });
   }
 
-  if (['crew-setup', 'crew-register', 'crew-join'].includes(action)) {
+  if (['crew-register', 'crew-join'].includes(action)) {
     const data = request.method === 'POST' ? await readBody(request) : null;
     return await handleCrewAction({ env, action, data, session, week: periodStart('week', now), now, json });
   }

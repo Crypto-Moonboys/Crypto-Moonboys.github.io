@@ -652,24 +652,36 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   const credential = 'p'.repeat(43);
   sqlite.prepare('INSERT INTO tag_digger_tokens VALUES (?, ?, NULL, ?)')
     .run(await authDigest(credential), ID, Math.floor(Date.now() / 1000) + 3600);
-  env.TAG_DIGGER_CREW_BOT_TOKEN = 'test-only';
+  env.TAG_DIGGER_CREW_BOT_TOKEN = ' 7:fake-test-token ';
+  let setupStatus = 401;
+  let canJoinGroups = true;
+  let setupRequests = 0;
+  env.TAG_DIGGER_CREW_LIMIT = {
+    limit: async ({ key }) => ({ success: key !== 'setup:192.0.2.2' }),
+  };
   let playerStatus = 'member';
   let botStatus = 'member';
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     const { chat_id: chatId, user_id: userId } = JSON.parse(options.body);
+    const method = new URL(url).pathname.split('/').at(-1);
+    assert.ok(url.includes('/bot7:fake-test-token/'));
+    if (method === 'getMe') {
+      setupRequests += 1;
+      if (setupStatus !== 200) return Response.json({ ok: false }, { status: setupStatus });
+    }
     const result = {
-      getMe: () => ({ id: 7, username: 'DiggerCrewBot' }),
+      getMe: () => ({ id: 7, username: 'DiggerCrewBot', can_join_groups: canJoinGroups }),
       getChat: () => ({
         id: chatId === '@secondcrew' ? -1001234567891 : -1001234567890,
         type: 'supergroup',
         title: chatId === '@secondcrew' ? 'Second Crew' : 'Archway Crew',
       }),
       getChatMember: () => ({ status: userId === 7 ? botStatus : playerStatus }),
-    }[new URL(url).pathname.split('/').at(-1)]();
+    }[method]();
     return Response.json({ ok: true, result });
   });
-  const request = async (path, body, auth = true) => {
-    const headers = new Headers();
+  const request = async (path, body, auth = true, ip = '192.0.2.1') => {
+    const headers = new Headers({ 'CF-Connecting-IP': ip });
     if (auth) headers.set('Authorization', 'Bearer ' + credential);
     if (body !== undefined) headers.set('Content-Type', 'application/json');
     const response = await handleTelegramWebsiteAuth(new Request(API + '/telegram/website/tag-digger/' + path, {
@@ -678,6 +690,21 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
     }), env);
     return { status: response.status, ...(await response.json()) };
   };
+
+  const setup = () => request('crew-setup', undefined, false);
+  assert.equal((await request('crew-setup', undefined, false, '192.0.2.2')).status, 429);
+  assert.equal(setupRequests, 0);
+  assert.deepEqual(await setup(), { status: 503, error: 'crew_bot_credentials' });
+  setupStatus = 502;
+  assert.deepEqual(await setup(), { status: 503, error: 'crew_telegram_unavailable' });
+  setupStatus = 200;
+  canJoinGroups = false;
+  assert.deepEqual(await setup(), { status: 503, error: 'crew_bot_groups_disabled' });
+  canJoinGroups = true;
+  const setupResponse = { status: 200, addBotUrl: 'https://t.me/DiggerCrewBot?startgroup=tag_digger' };
+  assert.deepEqual(await setup(), setupResponse);
+  assert.deepEqual(await setup(), setupResponse);
+  assert.equal(setupRequests, 4);
 
   assert.equal((await request('crew-register', { group: '@archwaycrew' }, false)).status, 401);
   assert.equal((await request('crew-register', { group: '@archwaycrew' })).error, 'crew_bot_not_admin');
