@@ -1,0 +1,27 @@
+name = "moonboys-site"
+main = "gate.mjs"
+compatibility_date = "2026-12-10"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "cryptomoonboys.com/*", zone_name = "cryptomoonboys.com" },
+  { pattern = "www.cryptomoonboys.com/*", zone_name = "cryptomoonboys.com" },
+]
+
+[assets]
+directory = "../../public-site"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "404-page"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wikicoms"
+database_id = "8a36e17a-18fa-4b98-90e1-3f269164b166"
