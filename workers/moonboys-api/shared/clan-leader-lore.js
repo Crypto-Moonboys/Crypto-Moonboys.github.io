@@ -1,3 +1,4 @@
+import { publishedSiteFetch } from './published-site-fetch.mjs';
 import { answerPublishedTemplateQuestion, NFT_TEMPLATE_INDEX } from './published-nft-templates.mjs';
 import { publicDocument, publishedLoreText, EDITORIAL_REFERENCE, UNPUBLISHED_OUTCOME } from './published-lore-text.mjs';
 export { publishedLoreText } from './published-lore-text.mjs';
@@ -211,8 +212,8 @@ const BRAIN_FEED = '/brain-feed';
 const brainPath = /^\/(?:[a-z0-9][\w.~-]*\/)*[a-z0-9][\w.~-]*\.(?:html|md|json|csv)$/i;
 const brainHash = /^[a-f0-9]{64}$/;
 
-async function getBrainCatalog() {
-  const raw = await readPublic(BRAIN_FEED + '/index.json', 2_000_000, { fresh: true, missingOk: true });
+async function getBrainCatalog(fetchSite) {
+  const raw = await readPublic(fetchSite, BRAIN_FEED + '/index.json', 2_000_000, { fresh: true, missingOk: true });
   if (raw === null) return null;
   const { schema_version, revision, records } = JSON.parse(raw);
   if (schema_version !== 1 || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(revision ?? '') ||
@@ -236,11 +237,11 @@ async function getBrainCatalog() {
   return entries;
 }
 
-async function readBrainLore(source, brain) {
-  if (!brain) return publishedLoreText(source.path, await readPublic(source.path, 650_000, { rejectNoindex: true }));
+async function readBrainLore(source, brain, fetchSite) {
+  if (!brain) return publishedLoreText(source.path, await readPublic(fetchSite, source.path, 650_000, { rejectNoindex: true }));
   const current = brain.get(source.path);
   if (!current) return '';
-  const raw = await readPublic(BRAIN_FEED + '/records/' + current.sha256 + '.json', current.bytes, { immutable: true });
+  const raw = await readPublic(fetchSite, BRAIN_FEED + '/records/' + current.sha256 + '.json', current.bytes, { immutable: true });
   const data = new TextEncoder().encode(raw);
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -251,17 +252,19 @@ async function readBrainLore(source, brain) {
   return record.body;
 }
 
-async function readNpcLore(source, brain) {
+async function readNpcLore(source, brain, fetchSite) {
   if (brain?.has(source.path)) {
-    try { return await readBrainLore(source, brain); }
+    try { return await readBrainLore(source, brain, fetchSite); }
     catch { /* Try the independently published page, never a failed Brain record. */ }
   }
   if (!publicDocument(source.path)) return '';
-  return readBrainLore(source, null);
+  return readBrainLore(source, null, fetchSite);
 }
 
-export function findPublishedTemplateSupply(question, context) {
-  return answerPublishedTemplateQuestion(question, context, getBrainCatalog, readBrainLore, SITE);
+export function findPublishedTemplateSupply(question, context, env) {
+  const fetchSite = publishedSiteFetch(env);
+  return answerPublishedTemplateQuestion(question, context, () => getBrainCatalog(fetchSite),
+    (source, brain) => readBrainLore(source, brain, fetchSite), SITE);
 }
 
 function searchableBrainSources(brain) {
@@ -272,20 +275,21 @@ export function isSwarmsyKnowledgeQuestion(question) {
   return question.length <= 600 && /^(?:please )?(?:who|what|where|when|which|how many|how much|compare|tell me about|explain|describe|summari[sz]e)\b/i.test(question);
 }
 
-export async function findPublicSwarmsyKnowledge(question, { exactSubject = false, answerDirectly = true } = {}) {
+export async function findPublicSwarmsyKnowledge(question, { exactSubject = false, answerDirectly = true, env } = {}) {
+  const fetchSite = publishedSiteFetch(env);
   const [brain, records] = await Promise.all([
-    getBrainCatalog(),
-    isSwarmsyKnowledgeQuestion(question) ? getKnowledgePack() : [],
+    getBrainCatalog(fetchSite),
+    isSwarmsyKnowledgeQuestion(question) ? getKnowledgePack(fetchSite) : [],
   ]);
   const currentCanon = canon[0];
-  const base = brain ? searchableBrainSources(brain) : (await getCatalog()).filter(({ path }) =>
+  const base = brain ? searchableBrainSources(brain) : (await getCatalog(fetchSite)).filter(({ path }) =>
     /^\/wiki\/[a-z0-9-]+\.html$/.test(path) || path === currentCanon.path);
   const subject = normal(question).replace(/^(?:please )?(?:(?:what|who|where|when|which) (?:is|are|was|were)|tell me about|explain|describe|summari[sz]e) (?:the )?/, '');
   const catalog = enrichKnowledgeCatalog(base, records);
   const pending = new Map();
   function readSource(source) {
     if (!pending.has(source.path)) {
-      pending.set(source.path, readBrainLore(source, brain?.has(source.path) ? brain : null));
+      pending.set(source.path, readBrainLore(source, brain?.has(source.path) ? brain : null, fetchSite));
     }
     return pending.get(source.path);
   }
@@ -328,8 +332,8 @@ export async function findPublicSwarmsyKnowledge(question, { exactSubject = fals
   return { sources: results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []) };
 }
 
-async function readPublic(path, maxBytes, { rejectNoindex = false, fresh = false, missingOk = false, immutable = false } = {}) {
-  const response = await fetch(SITE + path, {
+async function readPublic(fetchSite, path, maxBytes, { rejectNoindex = false, fresh = false, missingOk = false, immutable = false } = {}) {
+  const response = await fetchSite(SITE + path, {
     redirect: 'manual', signal: AbortSignal.timeout(4000),
     // Workers reject combining cache: 'no-store' with cf.cacheTtl.
     ...(fresh ? { cache: 'no-store' } : {
@@ -363,14 +367,14 @@ async function readPublic(path, maxBytes, { rejectNoindex = false, fresh = false
   }
 }
 
-async function getCatalog({ allowPartial = false } = {}) {
+async function getCatalog(fetchSite, { allowPartial = false } = {}) {
   if (cachedCatalog?.expires > Date.now()) return cachedCatalog.entries;
   // Workers fetches belong to the request that started them. Cache only
   // completed catalog data so concurrent requests do not share pending I/O.
   const [index, sitemap, publishedPaths] = await Promise.all([
-    readPublic('/js/wiki-index.json', 2_500_000).then(JSON.parse).catch(() => null),
-    readPublic('/sitemap.xml', 600_000).catch(() => null),
-    readPublic('/js/leader-lore-sources.json', 400_000).then(JSON.parse).catch(() => null),
+    readPublic(fetchSite, '/js/wiki-index.json', 2_500_000).then(JSON.parse).catch(() => null),
+    readPublic(fetchSite, '/sitemap.xml', 600_000).catch(() => null),
+    readPublic(fetchSite, '/js/leader-lore-sources.json', 400_000).then(JSON.parse).catch(() => null),
   ]);
   const complete = Array.isArray(index) && sitemap !== null;
   if (!complete && !allowPartial) throw new Error('lore_index_unavailable');
@@ -379,11 +383,11 @@ async function getCatalog({ allowPartial = false } = {}) {
   return entries;
 }
 
-async function getKnowledgePack() {
+async function getKnowledgePack(fetchSite) {
   if (cachedKnowledgePack?.expires > Date.now()) return cachedKnowledgePack.records;
   let raw;
   try {
-    raw = await readPublic(DETERMINISTIC_KNOWLEDGE_PATH, 2_000_000, { missingOk: true });
+    raw = await readPublic(fetchSite, DETERMINISTIC_KNOWLEDGE_PATH, 2_000_000, { missingOk: true });
   } catch {
     // The generated pack enriches retrieval but never owns availability.
     // A timeout or upstream error must not discard a healthy Brain/legacy catalog.
@@ -628,6 +632,7 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
 }
 
 async function answerChat(env, npc, question, history, day, gemini, endpoint) {
+  const fetchSite = publishedSiteFetch(env);
   const leader = LEADERS[npc];
   const normalized = normal(question);
   if (/^(?:hi|hello|hey|hiya|yo|howdy|greetings|good (?:morning|afternoon|evening))(?: there)?$/.test(normalized)) {
@@ -675,17 +680,17 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const creative = /^(?:invent|imagine|role ?play|make up|continue (?:the|this|our) story)\b/.test(prompt) ||
     /^(?:(?:write|create) (?:me )?|tell me )(?:a|an|some) (?:(?:new|short|original|fictional) ){0,3}(?:story|scene|character|dialogue|monologue|poem|adventure|alternate (?:history|ending))\b/.test(prompt);
   const [brain, records] = await Promise.all([
-    getBrainCatalog().catch(() => null),
-    overview ? [] : getKnowledgePack(),
+    getBrainCatalog(fetchSite).catch(() => null),
+    overview ? [] : getKnowledgePack(fetchSite),
   ]);
   const catalog = overview ? [] : mergeKnowledgeCatalog(
-    brain ? searchableBrainSources(brain) : await getCatalog({ allowPartial: true }), records,
+    brain ? searchableBrainSources(brain) : await getCatalog(fetchSite, { allowPartial: true }), records,
   );
   const active = overview ? [MOONBOYS_OVERVIEW] : selectKnowledgeSources(catalog, question, query, earlierQuestions);
   const siteQuestion = overview || !!query.path ||
     /\b(?:crypto moonboys?|cryptomoonboys|moonboys|waterfront|block topia|ninth berth|gkniftyheads|graffpunks|swarmsy|moonpet)\b/.test(normalized) ||
     mentionsKnowledgeSubject(catalog, query.followUp ? [question, ...earlierQuestions.slice(-1)].join(' ') : question);
-  const fetched = await Promise.allSettled(active.map(async source => ({ source, text: await readNpcLore(source, brain) })));
+  const fetched = await Promise.allSettled(active.map(async source => ({ source, text: await readNpcLore(source, brain, fetchSite) })));
   const pages = fetched.flatMap(result => result.status === 'fulfilled' && result.value.text ? [result.value] : []);
   if (query.game && pages.length) {
     const { path, title } = pages[0].source;

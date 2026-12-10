@@ -39,16 +39,71 @@ jobs:
       - name: Prepare Pages artifact
         run: node scripts/prepare-pages-artifact.mjs public-site
 
+      - name: Upload site assets for the access Worker
+        if: vars.MOONBOYS_SITE_GATE_LIVE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: moonboys-site-${{ github.run_attempt }}
+          path: public-site
+          include-hidden-files: true
+          retention-days: 1
+
+      - name: Prepare the public origin fallback
+        if: vars.MOONBOYS_SITE_GATE_LIVE == 'true'
+        run: |
+          mkdir github-origin
+          cp workers/moonboys-site/holding.html.template github-origin/index.html
+          cp workers/moonboys-site/holding.html.template github-origin/404.html
+          cp public-site/CNAME github-origin/
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ github.run_attempt }}
+          path: ${{ vars.MOONBOYS_SITE_GATE_LIVE == 'true' && 'github-origin' || 'public-site' }}
+
+  release-site:
+    if: vars.MOONBOYS_SITE_GATE_LIVE == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    environment: cloudflare-production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test workers/moonboys-site/gate.test.mjs
+      - uses: actions/download-artifact@v8
+        with:
+          name: moonboys-site-${{ github.run_attempt }}
           path: public-site
+      - name: Deploy the Telegram access Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_RELEASE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MOONBOYS_SITE_READER_TOKEN: ${{ secrets.MOONBOYS_SITE_READER_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          site_secrets="$(mktemp)"
+          trap 'rm -f "$site_secrets"' EXIT
+          node -e '
+            const token = process.env.MOONBOYS_SITE_READER_TOKEN || "";
+            if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("The site reader secret must be configured.");
+            process.stdout.write(JSON.stringify({ MOONBOYS_SITE_READER_TOKEN: token }));
+          ' > "$site_secrets"
+          npx --no-install wrangler deploy --config workers/moonboys-site/wrangler.toml --secrets-file "$site_secrets"
 
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: build
+    needs: [build, release-site]
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+        (vars.MOONBOYS_SITE_GATE_LIVE != 'true' || needs.release-site.result == 'success') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
