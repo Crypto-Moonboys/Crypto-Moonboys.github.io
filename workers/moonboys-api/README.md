@@ -212,7 +212,7 @@ as the `CLAN_LEADER_HERMES_TOKEN` Worker secret.
 `CLAN_LEADER_HERMES_MODEL` names the gateway profile and defaults to
 `hermes-agent`. The Ollama model itself is configured on the VPS.
 Set `CLAN_LEADER_LORE_ENABLED=true` when the connection is ready. Chat requires
-the configuration for the selected provider. Hermes is the default and has no hosted model fallback.
+the configuration for the selected provider. Hermes is the default. If the selected provider is unavailable or its reply fails validation, the existing `SWARMSY_SEARCH_AI` binding can supply in-character dialogue within a separate 100-attempt UTC daily budget. Published canon answers still come from the knowledge pack. The backup receives the character profile, the question and applicable published excerpts.
 Players sign in with Telegram and can ask any of the nine faction leaders.
 The Worker sends the question, up to two earlier questions, and public source
 excerpts to the model. Telegram auth and account IDs stay within the Worker.
@@ -268,6 +268,8 @@ map when it loses the seat. The database allows one seat per faction and
 one per account. Unrenewed seats expire on their own.
 
 ### Public SWARMSY Wiki Search
+
+The signed-in `/swarmsy/chat` route uses the same Workers AI binding when the SPARKY bridge is unavailable. It keeps the existing Telegram verification and rate limits, caps backup inference at 100 attempts per UTC day, and passes only the question and published excerpts to the model. When the backup also fails, the route can return matching published excerpts directly. The route keeps upstream rate-limit responses and the public wiki search uses its own budget.
 
 `POST /swarmsy/wiki-search` accepts a short question without Telegram authentication.
 It uses the published Brain feed for official Wiki references. The
