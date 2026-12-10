@@ -1,10 +1,9 @@
 name: Cloudflare PR validation and release
-run-name: "Cloudflare ${{ inputs.stage || (github.event.action == 'closed' && 'release' || 'validate') }} PR #${{ inputs.pr || github.event.pull_request.number }} ${{ inputs.commit || (github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha) }}"
+run-name: "Cloudflare ${{ github.event_name == 'push' && format('automatic release {0}', github.sha) || format('{0} PR #{1} {2}', inputs.stage, inputs.pr, inputs.commit) }}"
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, closed]
     paths:
       - 'workers/moonboys-api/**'
   workflow_dispatch:
@@ -33,18 +32,13 @@ permissions:
   contents: read
 
 env:
-  CF_STAGE: ${{ inputs.stage || (github.event.action == 'closed' && 'release' || 'validate') }}
-  CF_TARGET: ${{ inputs.commit || (github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha) }}
+  CF_STAGE: ${{ inputs.stage || 'release' }}
+  CF_TARGET: ${{ inputs.commit || github.sha }}
 
 jobs:
   plan:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-      ((github.event.action == 'closed' && github.event.pull_request.merged) ||
-      (github.event.action != 'closed' && !github.event.pull_request.draft)))
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
@@ -55,11 +49,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - id: plan
         name: Verify the PR, commit and release authorization
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.pr || github.event.pull_request.number }}
+          PR_NUMBER: ${{ inputs.pr }}
+          PUSH_BEFORE: ${{ github.event.before }}
           TARGET_COMMIT: ${{ env.CF_TARGET }}
           STAGE: ${{ env.CF_STAGE }}
           VALIDATION_RUN: ${{ inputs.validation_run }}
@@ -130,8 +126,8 @@ jobs:
     needs: [plan, validate]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
-      (inputs.stage == 'release' || (github.event_name == 'pull_request_target' &&
-      github.event.action == 'closed' && github.event.pull_request.merged)) &&
+      (inputs.stage == 'release' || (github.event_name == 'push' &&
+      needs.plan.outputs.migrations == '')) &&
       needs.validate.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -157,5 +153,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           TARGET_COMMIT: ${{ env.CF_TARGET }}
           RELEASE_MIGRATIONS: ${{ needs.plan.outputs.migrations }}
-          APPLY_D1: ${{ github.event_name == 'pull_request_target' || inputs.apply_d1 }}
+          APPLY_D1: ${{ inputs.apply_d1 }}
         run: node scripts/cloudflare-pr-release.mjs release
