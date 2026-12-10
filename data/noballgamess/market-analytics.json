@@ -2,7 +2,7 @@
   "collection": "noballgamess",
   "provider": "NFTHive / HiveBP WAX API",
   "api_base": "https://wax-api.hivebp.io",
-  "generated_at": "2026-12-02T00:56:32.542Z",
+  "generated_at": "2026-12-10T18:27:56.248Z",
   "analytics_status": "degraded",
   "status": "degraded",
   "display_only": true,
@@ -26,7 +26,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:28.718Z"
+      "checked_at": "2026-12-10T18:27:51.336Z"
     },
     "num_assets": {
       "ok": true,
@@ -35,7 +35,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:28.874Z"
+      "checked_at": "2026-12-10T18:27:51.488Z"
     },
     "marketcap": {
       "ok": true,
@@ -44,7 +44,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:31.070Z"
+      "checked_at": "2026-12-10T18:27:54.682Z"
     },
     "top_users": {
       "ok": false,
@@ -53,7 +53,7 @@
       "error": "https://wax-api.hivebp.io/v3/top-users/30/noballgamess failed: HTTP 500",
       "used_previous": true,
       "attempts": 2,
-      "checked_at": "2026-12-02T00:56:31.240Z"
+      "checked_at": "2026-12-10T18:27:54.858Z"
     },
     "top_templates": {
       "ok": true,
@@ -62,7 +62,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:31.897Z"
+      "checked_at": "2026-12-10T18:27:55.512Z"
     },
     "volume": {
       "ok": true,
@@ -71,7 +71,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:32.209Z"
+      "checked_at": "2026-12-10T18:27:55.922Z"
     },
     "sales_volume_graph": {
       "ok": true,
@@ -80,20 +80,20 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-02T00:56:32.369Z"
+      "checked_at": "2026-12-10T18:27:56.073Z"
     }
   },
   "data": {
     "collection_stats": {
-      "numUsers": 707,
-      "usdMarketCap": 129460.97545813293,
-      "waxMarketCap": 475195.89460417366,
+      "numUsers": 709,
+      "usdMarketCap": 129460.97545813078,
+      "waxMarketCap": 475195.89460417634,
       "numAssets": 12020
     },
     "num_assets": {
       "numberOfAssets": 12020,
-      "estimatedWaxValue": 475195.8946041737,
-      "estimatedUsdValue": 129460.97545813282
+      "estimatedWaxValue": 475195.89460417663,
+      "estimatedUsdValue": 129460.97545813085
     },
     "marketcap": {
       "waxMarketCap": 270663.73012020707,
@@ -509,7 +509,7 @@
           "days": "30",
           "waxVolume": 4411.3724999999995,
           "usdVolume": 325.34185805,
-          "waxFloor": 610,
+          "waxFloor": 500,
           "change": 0,
           "buyers": 11,
           "sellers": 16,
@@ -687,54 +687,6 @@
         "waxVolume": 0,
         "sales": 0,
         "usdVolume": 0,
-        "date": "2026-11-03"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-04"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-05"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-06"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-07"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-08"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-09"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
-        "date": "2026-11-10"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
         "date": "2026-11-11"
       },
       {
@@ -862,6 +814,54 @@
         "sales": 0,
         "usdVolume": 0,
         "date": "2026-12-02"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-03"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-04"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-05"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-06"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-07"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-08"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-09"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-10"
       }
     ]
   },
