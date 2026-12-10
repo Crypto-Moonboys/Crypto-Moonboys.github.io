@@ -591,7 +591,10 @@ test('every authentication batch must report success before redirecting or issui
 test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own session', async () => {
   const { env, sqlite } = fixture();
   sqlite.exec(readFileSync('workers/moonboys-api/migrations/142_tag_digger_rankings.sql', 'utf8'));
-  env.TAG_DIGGER_LEGACY_BOARD = { get: async () => [{ telegram_id: ID, player: 'old display name', score: 430 }] };
+  env.TAG_DIGGER_LEGACY_BOARD = { get: async () => [
+    { telegram_id: ID, player: 'old display name', score: 430 },
+    { telegram_id: '999888777', player: 'Legacy Tagger', score: 350 },
+  ] };
   const request = (path, options) => new Request(API + '/telegram/website/' + path, options);
   const verifier = 'v'.repeat(43);
   const authorize = await handleTelegramWebsiteAuth(
@@ -630,9 +633,12 @@ test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own sess
   for (const period of ['day', 'week', 'month']) {
     assert.deepEqual((await board(period)).entries, [{ player: 'renamed', score: 300 }]);
   }
-  assert.deepEqual((await board('global')).entries, [{ player: 'renamed', score: 430 }]);
+  assert.deepEqual((await board('global')).entries, [
+    { player: 'renamed', score: 430 },
+    { player: 'Legacy Tagger', score: 350 },
+  ]);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM tag_digger_runs').get().n, 2);
   sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
   assert.equal((await submit(crypto.randomUUID(), 700)).status, 403);
-  assert.deepEqual((await board('global')).entries, []);
+  assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350 }]);
 });

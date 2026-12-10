@@ -110,14 +110,18 @@ export async function handleTagDigger(request, env, action, now, digest, headers
       if (entries.length) {
         const ids = entries.map(row => String(row.telegram_id));
         const { results: players } = await db.prepare(`
-          SELECT u.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, ''), 'Telegram player') AS player
-          FROM telegram_users u LEFT JOIN telegram_anticheat_state a USING (telegram_id)
-          WHERE u.telegram_id IN (${ids.map(() => '?').join(',')}) AND COALESCE(a.is_blocked, 0) = 0
+          WITH legacy_ids(telegram_id) AS (VALUES ${ids.map(() => '(?)').join(',')})
+          SELECT legacy_ids.telegram_id, COALESCE(NULLIF(u.username, ''), NULLIF(u.first_name, '')) AS player
+          FROM legacy_ids LEFT JOIN telegram_users u USING (telegram_id)
+          LEFT JOIN telegram_anticheat_state a USING (telegram_id)
+          WHERE COALESCE(a.is_blocked, 0) = 0
         `).bind(...ids).all();
         const names = new Map(players.map(row => [row.telegram_id, row.player]));
         for (const row of entries) {
           const id = String(row.telegram_id);
-          if (names.has(id) && row.score > (best.get(id)?.score ?? 0)) best.set(id, { player: names.get(id), score: row.score });
+          const historicalName = typeof row.player === 'string' ? row.player.trim().slice(0, 128) : '';
+          const player = names.get(id) || historicalName || 'Telegram player';
+          if (names.has(id) && row.score > (best.get(id)?.score ?? 0)) best.set(id, { player, score: row.score });
         }
       }
     }
