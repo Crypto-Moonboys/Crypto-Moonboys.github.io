@@ -1,6 +1,7 @@
 const CREW_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const HANDLE = /^@[A-Za-z][A-Za-z0-9_]{4,31}$/;
 const BOT_TOKEN = /^[0-9]+:[A-Za-z0-9_-]+$/;
+const CREW_BOT_USERNAME = 'hodlwars_bot';
 let publicBot;
 
 const GROUP_ID = /^-[1-9][0-9]{0,15}$/;
@@ -15,29 +16,49 @@ function groupReference(value) {
   return publicLink ? '@' + publicLink[1] : null;
 }
 
-class CrewBotError extends Error {}
+class CrewBotError extends Error {
+  constructor(code, diagnostic, method) {
+    super(code);
+    this.diagnostic = diagnostic;
+    this.method = method;
+  }
+}
 
 async function telegram(token, method, parameters = {}) {
+  const identity = method === 'getMe';
+  let response;
   try {
-    const response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(parameters),
-      redirect: 'error',
-      signal: AbortSignal.timeout(4000),
+    response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
+      ...(identity ? { method: 'GET' } : {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parameters),
+      }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(identity ? 8000 : 4500),
     });
-    if ([401, 404].includes(response.status) || (method === 'getMe' && response.status === 400)) {
-      throw new CrewBotError('crew_bot_credentials');
-    }
-    if (response.status === 400 || response.status === 403) return null;
-    if (!response.ok) throw new CrewBotError('crew_telegram_unavailable');
-    const payload = await response.json();
-    return payload.ok ? payload.result : null;
   } catch (error) {
-    // Never expose a provider error that may contain a URL with the bot token.
-    if (error instanceof CrewBotError) throw error;
-    throw new CrewBotError('crew_telegram_unavailable');
+    // Never expose a provider exception that may include the token in a URL.
+    const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    throw new CrewBotError('crew_telegram_unavailable', timeout ? 'transport_timeout' : 'transport_unavailable', method);
   }
+  if ([401, 404].includes(response.status) || (identity && response.status === 400)) {
+    throw new CrewBotError('crew_bot_credentials', 'bot_token_rejected', method);
+  }
+  if (response.status === 400 || response.status === 403) return null;
+  if (!response.ok) {
+    throw new CrewBotError('crew_telegram_unavailable', 'telegram_http_' + response.status, method);
+  }
+  const payload = await response.json().catch(() => null);
+  if (payload?.ok !== true || !payload.result) {
+    throw new CrewBotError('crew_telegram_unavailable', 'telegram_response_invalid', method);
+  }
+  return payload.result;
+}
+
+function isCrewBot(user, botId) {
+  return user?.id === botId && user.is_bot === true &&
+    user.username?.toLowerCase() === CREW_BOT_USERNAME;
 }
 
 function admin(member) {
@@ -80,7 +101,10 @@ export async function readCrewBoard(db, start, crewId) {
 export async function handleCrewAction({ env, action, data, session, request, week, now, json }) {
   const token = env.TAG_DIGGER_CREW_BOT_TOKEN?.trim();
   if (!token) return json({ error: 'crew_bot_unavailable' }, 503);
-  if (!BOT_TOKEN.test(token)) return json({ error: 'crew_bot_credentials' }, 503);
+  const botId = Number(token.split(':', 1)[0]);
+  if (!BOT_TOKEN.test(token) || !Number.isSafeInteger(botId) || botId <= 0) {
+    return json({ error: 'crew_bot_credentials', diagnostic: 'invalid_bot_token_format' }, 503);
+  }
   const setup = action === 'crew-setup';
   if (setup && publicBot?.token === token && publicBot.expiresAt > now) return json(publicBot.data);
   try {
@@ -91,30 +115,38 @@ export async function handleCrewAction({ env, action, data, session, request, we
     }
     if (setup) {
       const bot = await telegram(token, 'getMe');
-      if (!bot?.username || !HANDLE.test('@' + bot.username)) return json({ error: 'crew_bot_unavailable' }, 503);
+      if (!isCrewBot(bot, botId)) {
+        throw new CrewBotError('crew_bot_credentials', 'unexpected_bot', 'getMe');
+      }
       if (bot.can_join_groups === false) return json({ error: 'crew_bot_groups_disabled' }, 503);
       const info = { addBotUrl: 'https://t.me/' + bot.username + '?startgroup=tag_digger' };
       publicBot = { token, data: info, expiresAt: now + 300 };
       return json(info);
     }
-    return await mutateCrew({ db: env.DB, token, action, data, session, week, now, json });
+    return await mutateCrew({ db: env.DB, token, botId, action, data, session, week, now, json });
   } catch (error) {
-    if (error instanceof CrewBotError) return json({ error: error.message }, 503);
+    if (error instanceof CrewBotError) {
+      console.warn('tag_digger_crew_telegram_failure', { action, method: error.method, diagnostic: error.diagnostic });
+      return json({ error: error.message, diagnostic: error.diagnostic }, 503);
+    }
     throw error;
   }
 }
 
-async function mutateCrew({ db, token, action, data, session, week, now, json }) {
+async function mutateCrew({ db, token, botId, action, data, session, week, now, json }) {
   if (action === 'crew-register') {
     const chatId = groupReference(data?.group);
     if (!chatId) return json({ error: 'invalid_group' }, 400);
-    const [bot, chat] = await Promise.all([telegram(token, 'getMe'), telegram(token, 'getChat', { chat_id: chatId.startsWith('-') ? Number(chatId) : chatId })]);
-    if (!bot?.id || !chat || !['group', 'supergroup'].includes(chat.type)) return json({ error: 'group_unavailable' }, 404);
+    const chat = await telegram(token, 'getChat', { chat_id: chatId.startsWith('-') ? Number(chatId) : chatId });
+    if (!chat || !['group', 'supergroup'].includes(chat.type)) return json({ error: 'group_unavailable' }, 404);
     const [botRole, playerRole] = await Promise.all([
-      telegram(token, 'getChatMember', { chat_id: chat.id, user_id: bot.id }),
+      telegram(token, 'getChatMember', { chat_id: chat.id, user_id: botId }),
       telegram(token, 'getChatMember', { chat_id: chat.id, user_id: Number(session.telegram_id) }),
     ]);
-    if (!admin(botRole)) return json({ error: 'crew_bot_not_admin' }, 403);
+    if (botRole?.user && !isCrewBot(botRole.user, botId)) {
+      throw new CrewBotError('crew_bot_credentials', 'unexpected_bot', 'getChatMember');
+    }
+    if (!botRole?.user || !admin(botRole)) return json({ error: 'crew_bot_not_admin' }, 403);
     if (!admin(playerRole)) return json({ error: 'crew_admin_required' }, 403);
     const crew = await db.prepare(`
       INSERT INTO tag_digger_crews (id, telegram_chat_id, name) VALUES (?, ?, ?)

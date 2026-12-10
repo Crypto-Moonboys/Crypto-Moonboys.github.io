@@ -661,22 +661,27 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   };
   let playerStatus = 'member';
   let botStatus = 'member';
+  let botUsername = 'HODLWARS_bot';
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    const { chat_id: chatId, user_id: userId } = JSON.parse(options.body);
+    const { chat_id: chatId, user_id: userId } = JSON.parse(options.body || '{}');
     const method = new URL(url).pathname.split('/').at(-1);
     assert.ok(url.includes('/bot7:fake-test-token/'));
     if (method === 'getMe') {
+      assert.equal(options.method, 'GET');
+      assert.equal(options.body, undefined);
       setupRequests += 1;
       if (setupStatus !== 200) return Response.json({ ok: false }, { status: setupStatus });
     }
     const result = {
-      getMe: () => ({ id: 7, username: 'DiggerCrewBot', can_join_groups: canJoinGroups }),
+      getMe: () => ({ id: 7, is_bot: true, username: botUsername, can_join_groups: canJoinGroups }),
       getChat: () => ({
         id: chatId === '@secondcrew' ? -1001234567891 : -1001234567890,
         type: 'supergroup',
         title: chatId === '@secondcrew' ? 'Second Crew' : 'Archway Crew',
       }),
-      getChatMember: () => ({ status: userId === 7 ? botStatus : playerStatus }),
+      getChatMember: () => userId === 7
+        ? { status: botStatus, user: { id: 7, is_bot: true, username: botUsername } }
+        : { status: playerStatus },
     }[method]();
     return Response.json({ ok: true, result });
   });
@@ -694,14 +699,14 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   const setup = () => request('crew-setup', undefined, false);
   assert.equal((await request('crew-setup', undefined, false, '192.0.2.2')).status, 429);
   assert.equal(setupRequests, 0);
-  assert.deepEqual(await setup(), { status: 503, error: 'crew_bot_credentials' });
+  assert.deepEqual(await setup(), { status: 503, error: 'crew_bot_credentials', diagnostic: 'bot_token_rejected' });
   setupStatus = 502;
-  assert.deepEqual(await setup(), { status: 503, error: 'crew_telegram_unavailable' });
+  assert.deepEqual(await setup(), { status: 503, error: 'crew_telegram_unavailable', diagnostic: 'telegram_http_502' });
   setupStatus = 200;
   canJoinGroups = false;
   assert.deepEqual(await setup(), { status: 503, error: 'crew_bot_groups_disabled' });
   canJoinGroups = true;
-  const setupResponse = { status: 200, addBotUrl: 'https://t.me/DiggerCrewBot?startgroup=tag_digger' };
+  const setupResponse = { status: 200, addBotUrl: 'https://t.me/HODLWARS_bot?startgroup=tag_digger' };
   assert.deepEqual(await setup(), setupResponse);
   assert.deepEqual(await setup(), setupResponse);
   assert.equal(setupRequests, 4);
@@ -711,8 +716,15 @@ test('Telegram admins self-register a crew and its leaderboard counts each membe
   botStatus = 'administrator';
   assert.equal((await request('crew-register', { group: '@archwaycrew' })).error, 'crew_admin_required');
   playerStatus = 'creator';
+  botUsername = 'AnotherBot';
+  assert.deepEqual(await request('crew-register', { group: '@archwaycrew' }), {
+    status: 503, error: 'crew_bot_credentials', diagnostic: 'unexpected_bot',
+  });
+  botUsername = 'HODLWARS_bot';
+  setupStatus = 502;
   const { crew } = await request('crew-register', { group: 'https://t.me/c/1234567890/7' });
   assert.equal(crew.name, 'Archway Crew');
+  assert.equal(setupRequests, 4, 'Registration must not depend on the bot identity endpoint');
   assert.deepEqual((await request('crew-register', { group: '@archwaycrew' })).crew, crew);
   const other = (await request('crew-register', { group: '@secondcrew' })).crew;
   assert.deepEqual((await request('crew-directory?search=archway', undefined, false)).entries, [crew]);
