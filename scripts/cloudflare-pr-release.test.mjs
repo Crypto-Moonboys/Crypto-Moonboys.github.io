@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { matchesValidationRun, pendingReleaseMigrations, plannedMigrations, requireRecoveryTree } from './cloudflare-pr-release.mjs';
+import { matchesValidationRun, pendingReleaseMigrations, plannedMigrations, requireAutomaticPush, requireRecoveryTree, selectAutomaticPull } from './cloudflare-pr-release.mjs';
 import { buildWranglerDeployArgs } from './deploy-worker-with-provenance.mjs';
 
 const folder = 'workers/moonboys-api/migrations/';
@@ -56,6 +56,31 @@ test('only the trusted workflow and exact reviewed PR head qualify as pre-merge 
   assert.ok(!matchesValidationRun({ ...run, display_title: run.display_title.replace('validate', 'release') }, '42', head));
   assert.ok(!matchesValidationRun(run, '43', head));
   assert.ok(!matchesValidationRun(run, '42', 'b'.repeat(40)));
+});
+
+test('automatic release authorizes only a single main merge or squash commit', () => {
+  const before = 'a'.repeat(40);
+  const target = 'b'.repeat(40);
+  assert.doesNotThrow(() => requireAutomaticPush(before, before, target, target));
+  assert.throws(() => requireAutomaticPush(before, 'c'.repeat(40), target, target), /one merge or squash commit/);
+  assert.throws(() => requireAutomaticPush(before, before, before, target), /one merge or squash commit/);
+  assert.throws(() => requireAutomaticPush('', '', target, target), /one merge or squash commit/);
+});
+
+test('automatic release uses the one merged same-repository PR for the pushed SHA', () => {
+  const target = 'b'.repeat(40);
+  const repository = 'example/site';
+  const repo = { full_name: repository };
+  const pr = {
+    number: 42, merged_at: '2026-01-01T00:00:00Z', merge_commit_sha: target,
+    base: { ref: 'main', repo }, head: { repo }
+  };
+  const other = { ...pr, number: 41, merge_commit_sha: 'c'.repeat(40) };
+  assert.equal(selectAutomaticPull([other, pr], target, repository), '42');
+  for (const pulls of [
+    [], [other], [pr, { ...pr, number: 43 }], [{ ...pr, merged_at: null }],
+    [{ ...pr, base: { ref: 'staging', repo } }], [{ ...pr, head: { repo: { full_name: 'fork/site' } } }]
+  ]) assert.throws(() => selectAutomaticPull(pulls, target, repository), /one same-repository PR/);
 });
 
 test('manual recovery permits the known release and frontend-only edits', t => {
