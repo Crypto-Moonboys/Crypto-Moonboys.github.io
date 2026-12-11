@@ -1255,7 +1255,10 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     } else if (tile === "." && col === 30 && row === 25 && "r" === rows[24]?.[30]) {
       queue(y + 28, () => tree(x, y, 0, 0.82));
     } else if (tile === "." && col === 37 && row === 29 && "p" === rows[29]?.[36]) {
-      queue(y + 24, () => detail("furniture-11", x + 16, y + 24, 12));
+      queue(y + 24, () => {
+        if (waterfrontDetails["furniture-11"].image) glow(x + 18, y + 13, 12, "#ee61c64d");
+        detail("furniture-11", x + 16, y + 24, 12);
+      });
     } else if (tile === "." && col === 34 && row === 25 && "r" === rows[24]?.[34]) {
       queue(y + 24, () => detail("furniture-6", x + 16, y + 24, 12));
     } else if (Object.hasOwn(waterfrontSprites, tile)) {
