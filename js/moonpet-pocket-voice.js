@@ -11,13 +11,23 @@
   const approval = document.getElementById('moonpet-pocket-approval');
   const confirm = document.getElementById('moonpet-pocket-confirm');
   const cancel = document.getElementById('moonpet-pocket-cancel');
+  const deskEnter = document.getElementById('moonpet-desk-enter');
+  const deskExit = document.getElementById('moonpet-desk-exit');
+  const mute = document.getElementById('moonpet-desk-mute');
+  const page = document.documentElement;
 
   const recordingMs = 12000;
   const sampleRate = 16000;
   const maxRecordingBytes = 512 * 1024;
+  const mutePreference = 'moonpet:pocket:voice-muted';
   const Audio = window.AudioContext || window.webkitAudioContext;
   const hasMic = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && Audio && window.OfflineAudioContext);
+  let deskMode = new URLSearchParams(window.location.search).get('desk') === '1';
+  let deskFullscreen = false;
+  let voiceMuted = false;
+  let voicePetId = care.petId();
   let phase = 'idle';
+  let speaking = false;
   let recording = null;
   let audio = null;
   let speaker = null;
@@ -26,20 +36,37 @@
   let replyGeneration = 0;
   let expiry = 0;
 
+  try {
+    voiceMuted = window.localStorage.getItem(mutePreference) === '1';
+  } catch (_) { /* Keep the current-session toggle if storage is unavailable. */ }
+
+  function syncActivity() {
+    panel.dataset.activity = phase === 'listening' ? 'listening' : speaking ? 'speaking' : 'idle';
+  }
+
   function syncControls() {
     const available = care.available();
     panel.hidden = !available;
     const idle = phase === 'idle';
     const listening = phase === 'listening';
+    if (deskMode && available) page.dataset.moonpetDesk = 'true';
+    else delete page.dataset.moonpetDesk;
+    if (deskEnter) deskEnter.hidden = !available || deskMode;
+    if (deskExit) deskExit.hidden = !deskMode;
+    if (mute) {
+      mute.hidden = !available;
+      mute.setAttribute('aria-pressed', String(voiceMuted));
+    }
     talk.hidden = !hasMic;
     talk.disabled = !available || !idle && !listening;
-    talk.textContent = listening ? 'Finish talking' : 'Talk to pet';
+    talk.textContent = listening ? 'Finish talking' : deskMode ? 'Talk' : 'Talk to pet';
     talk.setAttribute('aria-pressed', String(listening));
     command.disabled = !idle;
     form.querySelector('[type="submit"]').disabled = !idle;
     approval.hidden = !planId;
     confirm.disabled = !idle || !planId;
     cancel.disabled = !idle;
+    syncActivity();
   }
 
   function clearApproval() {
@@ -50,11 +77,14 @@
 
   function stopSpeech() {
     replyGeneration += 1;
+    speaking = false;
     if (speaker) {
-      speaker.stop();
+      const activeSpeaker = speaker;
       speaker = null;
+      activeSpeaker.stop();
     }
     window.speechSynthesis?.cancel();
+    syncActivity();
   }
 
   function activateAudio() {
@@ -111,17 +141,25 @@
   }
 
   async function speak(message) {
+    if (voiceMuted) return;
     const synth = window.speechSynthesis;
     const voice = synth?.getVoices().find((entry) => entry.lang.toLowerCase().startsWith('en'));
     const line = message.slice(0, 420);
+    const generation = replyGeneration;
+    function showSpeaking(active) {
+      if (generation !== replyGeneration) return;
+      speaking = active;
+      syncActivity();
+    }
     if (voice && window.SpeechSynthesisUtterance) {
       const utterance = new SpeechSynthesisUtterance(line);
       utterance.voice = voice;
+      utterance.onstart = () => showSpeaking(true);
+      utterance.onend = utterance.onerror = () => showSpeaking(false);
       synth.speak(utterance);
       return;
     }
     if (!audio || document.hidden) return;
-    const generation = replyGeneration;
     try {
       const base64 = await care.speak(line);
       if (generation !== replyGeneration || document.hidden || !care.available()) return;
@@ -131,9 +169,14 @@
       const source = audio.createBufferSource();
       source.buffer = buffer;
       source.connect(audio.destination);
-      source.onended = () => { if (speaker === source) speaker = null; };
+      source.onended = () => {
+        if (speaker !== source) return;
+        speaker = null;
+        showSpeaking(false);
+      };
       source.start();
       speaker = source;
+      showSpeaking(true);
     } catch (_) {
       // Keep the text and controls when speech synthesis cannot play.
     }
@@ -146,6 +189,8 @@
   }
 
   async function reviewCommand(text) {
+    const generation = captureGeneration;
+    const current = () => generation === captureGeneration && !document.hidden && care.available();
     const words = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!words) return reply('I didn’t catch that. Try again or type a request.');
     if (words === 'confirm care' || words === 'yes do it') {
@@ -154,11 +199,17 @@
       return;
     }
     clearApproval();
+    if (/\b(?:what s|whats|what is) (?:still )?(?:left|remaining)(?: to do)? (?:for )?today\b/.test(words)) {
+      const result = await care.remaining();
+      if (current()) reply(result.summary);
+      return;
+    }
     const careRequest = /\b(daily care|care routine|daily chores|what do you need today)\b/.test(words)
       || /\b(recommended|daily|today s|todays)\b.*\b(tasks|chores|care)\b/.test(words);
     if (careRequest && !/\b(don t|do not|never|cancel)\b/.test(words)) {
       const plan = await care.plan();
-      if (!document.hidden && care.available() && plan.planId) {
+      if (!current()) return;
+      if (plan.planId) {
         planId = plan.planId;
         expiry = window.setTimeout(() => {
           clearApproval();
@@ -168,24 +219,28 @@
       }
       reply(plan.summary);
     } else if (/\b(how|need|status|ready|hello|hi|hey|yo)\b/.test(words)) {
-      reply((await care.status()).summary);
+      reply(care.status().summary);
     } else {
-      reply('Ask how I’m doing, or say “Do my recommended daily care tasks.”');
+      reply('Ask “What’s left today?” or say “Do my recommended daily care tasks.”');
     }
   }
 
   async function approve() {
     if (!planId || !care.available() || document.hidden) return;
     const approvedId = planId;
+    const generation = captureGeneration;
     planId = null;
     window.clearTimeout(expiry);
     phase = 'working';
     syncControls();
     status.textContent = 'Checking and saving the approved care tasks…';
     try {
-      reply((await care.confirm(approvedId)).summary);
+      const result = await care.confirm(approvedId);
+      if (generation === captureGeneration && care.available()) reply(result.summary);
     } catch (_) {
-      reply('I couldn’t confirm every save. Use Sync Now to check what went through, then ask for a fresh plan.');
+      if (generation === captureGeneration && care.available()) {
+        reply('I couldn’t confirm every save. Use Sync Now to check what went through, then ask for a fresh plan.');
+      }
     } finally {
       phase = 'idle';
       syncControls();
@@ -243,10 +298,13 @@
           if (!chunks.length) return reply('I didn’t catch that. Try again or type a request.');
           status.textContent = 'Listening back to your request…';
           const wav = await toWav(new Blob(chunks, { type: recorder.mimeType }));
+          if (generation !== captureGeneration || document.hidden || !care.available()) return;
           const text = await care.transcribe(wav, 'audio/wav');
           if (generation === captureGeneration && !document.hidden && care.available()) await reviewCommand(text);
         } catch (_) {
-          reply('I couldn’t read that voice request. Try again or type it.');
+          if (generation === captureGeneration && !document.hidden && care.available()) {
+            reply('I couldn’t read that voice request. Try again or type it.');
+          }
         } finally {
           phase = 'idle';
           syncControls();
@@ -282,13 +340,16 @@
     stopSpeech();
     activateAudio();
     const text = command.value.trim();
+    const generation = captureGeneration;
     command.value = '';
     phase = 'working';
     syncControls();
     try {
       await reviewCommand(text);
     } catch (_) {
-      reply('I couldn’t check your live save. Use Sync Now and try again.');
+      if (generation === captureGeneration && !document.hidden && care.available()) {
+        reply('I couldn’t check your live save. Use Sync Now and try again.');
+      }
     } finally {
       phase = 'idle';
       syncControls();
@@ -314,9 +375,58 @@
     syncControls();
   }
 
+  async function enterDeskMode() {
+    if (!care.available() || deskMode) return;
+    deskMode = true;
+    syncControls();
+    (hasMic ? talk : command).focus();
+    if (!page.requestFullscreen || document.fullscreenElement) return;
+    try {
+      await page.requestFullscreen();
+      if (document.fullscreenElement !== page) return;
+      if (deskMode) deskFullscreen = true;
+      else await document.exitFullscreen();
+    } catch (_) { /* Keep the desk layout when the browser declines fullscreen. */ }
+  }
+
+  function leaveDeskMode() {
+    deskMode = false;
+    const shouldExit = deskFullscreen && document.fullscreenElement === page;
+    deskFullscreen = false;
+    discardVoiceWork();
+    if (shouldExit) document.exitFullscreen().catch(() => {});
+    if (deskEnter && !deskEnter.hidden) deskEnter.focus();
+  }
+
+  deskEnter?.addEventListener('click', () => { void enterDeskMode(); });
+  deskExit?.addEventListener('click', leaveDeskMode);
+  mute?.addEventListener('click', () => {
+    voiceMuted = !voiceMuted;
+    if (voiceMuted) stopSpeech();
+    try {
+      window.localStorage.setItem(mutePreference, voiceMuted ? '1' : '0');
+    } catch (_) { /* The current-session preference still applies. */ }
+    syncControls();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (deskFullscreen && document.fullscreenElement !== page) leaveDeskMode();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !deskMode || panel.hidden) return;
+    if (event.target.closest?.('#utility-layer')) return;
+    event.preventDefault();
+    leaveDeskMode();
+  });
+
   window.addEventListener('moonpet:pocket-status', () => {
-    if (!care.available() && !panel.hidden) discardVoiceWork();
-    else syncControls();
+    const petId = care.petId();
+    const changedPet = petId !== voicePetId;
+    voicePetId = petId;
+    if (changedPet && !panel.hidden) {
+      discardVoiceWork();
+      status.textContent = petId ? 'Your selected Moonpet changed. Ask about the current pet.'
+        : 'Ask “What’s left today?” or request recommended daily care.';
+    } else syncControls();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) discardVoiceWork();

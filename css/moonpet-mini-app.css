@@ -1282,10 +1282,21 @@ button, input, select, textarea {
 .pocket-care .terminal-button { min-height: 44px; }
 
 [data-moonpet-pocket] .terminal-shell {
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
 }
-[data-moonpet-pocket] .screen { grid-row: 4; }
-[data-moonpet-pocket] .viewport { max-width: min(var(--moonpet-canvas-max-width), 46dvh); }
+[data-moonpet-pocket] .screen { grid-row: 5; }
+[data-moonpet-pocket] .viewport { grid-row: 2; max-width: min(var(--moonpet-canvas-max-width), 46dvh); }
+[data-moonpet-pocket] .pocket-voice { grid-row: 4; }
+.pocket-desk-actions {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+.pocket-desk-actions:not(:has(button:not([hidden]))) { display: none; }
+.pocket-desk-actions .terminal-button { min-height: 44px; }
+.pocket-desk-actions .terminal-button[hidden] { display: none; }
 .pocket-voice {
   max-height: 28dvh;
   padding: 8px 12px;
@@ -1310,3 +1321,103 @@ button, input, select, textarea {
 .pocket-voice p { color: #dce7ed; margin: 7px 0 0; font-size: 13px; line-height: 1.4; }
 .pocket-voice-approval { display: flex; gap: 6px; margin-top: 6px; }
 .pocket-voice-approval[hidden] { display: none; }
+
+[data-moonpet-desk] .terminal-shell {
+  --desk-accent: #a0e2ff;
+  width: 100%;
+  border-inline: 0;
+  background: radial-gradient(ellipse at 30% 35%, #14283a 0%, #0a111c 62%, #080b12 100%);
+}
+[data-moonpet-desk] .viewport {
+  width: min(100%, 52dvh);
+  max-width: none;
+  align-self: center;
+  border: 1px solid #526b81;
+}
+[data-moonpet-desk] .pocket-desk-actions .terminal-button {
+  border-color: #526b81;
+  color: #edf7ff;
+}
+[data-moonpet-desk] #moonpet-desk-mute[aria-pressed="true"] {
+  border-color: #dfc4ef;
+  background: #3b2949;
+}
+[data-moonpet-desk] .pocket-voice {
+  max-height: 52dvh;
+  padding: 12px;
+  overscroll-behavior: contain;
+}
+[data-moonpet-desk] .pocket-voice-form,
+[data-moonpet-desk] .pocket-voice-form:has(#moonpet-pocket-talk[hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+[data-moonpet-desk] #moonpet-pocket-talk {
+  grid-column: 1 / -1;
+  min-height: clamp(64px, 13dvh, 112px);
+  border-color: #a0e2ff;
+  background: var(--desk-accent);
+  color: #0c1e2c;
+  font: 800 clamp(20px, 3.5vw, 34px)/1.15 var(--font-ui);
+  letter-spacing: .02em;
+  text-align: center;
+  text-transform: none;
+}
+[data-moonpet-desk] #moonpet-pocket-talk[aria-pressed="true"] {
+  border-color: #fdc589;
+  background: #fdc589;
+}
+[data-moonpet-desk] .pocket-voice p {
+  font-size: clamp(14px, 2vw, 18px);
+  overflow-wrap: anywhere;
+}
+[data-moonpet-desk] .pocket-voice-approval { flex-wrap: wrap; }
+
+#moonpet-desk-signal { display: none; }
+[data-moonpet-desk]:has(.pocket-voice:is([data-activity="listening"], [data-activity="speaking"])) #moonpet-desk-signal {
+  display: block;
+  position: absolute;
+  inset: auto 12px 12px auto;
+  width: 30px;
+  height: 15px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px);
+  border-radius: 2px;
+}
+[data-moonpet-desk]:has(.pocket-voice[data-activity="listening"]) #moonpet-desk-signal {
+  color: #fdc589;
+  animation: moonpet-desk-listen 1.3s ease-in-out infinite alternate;
+}
+[data-moonpet-desk]:has(.pocket-voice[data-activity="speaking"]) #moonpet-desk-signal {
+  color: #a0e2ff;
+  animation: moonpet-desk-speak .45s ease-in-out infinite alternate;
+}
+@keyframes moonpet-desk-listen { from { opacity: .5; } to { opacity: 1; } }
+@keyframes moonpet-desk-speak { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-moonpet-desk]:has(.pocket-voice[data-activity]) #moonpet-desk-signal { animation: none; }
+}
+
+@media (max-width: 699px) and (max-height: 540px) {
+  [data-moonpet-desk] .viewport { width: min(100%, 40dvh); }
+  [data-moonpet-desk] .pocket-voice { max-height: calc(72dvh - 122px); }
+}
+
+@media (min-width: 700px) and (orientation: landscape) {
+  [data-moonpet-desk] .terminal-shell {
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  [data-moonpet-desk] .terminal-output { grid-column: 1 / -1; }
+  [data-moonpet-desk] .viewport {
+    grid-area: 2 / 1 / span 3;
+    width: min(calc(100% - 24px), calc((var(--moonpet-viewport-height) - 64px) * 16 / 11));
+  }
+  [data-moonpet-desk] .pocket-desk-actions { grid-area: 2 / 2; }
+  [data-moonpet-desk] .pocket-voice {
+    grid-area: 3 / 2;
+    max-height: calc(var(--moonpet-viewport-height) - 128px);
+  }
+  [data-moonpet-desk] .screen { grid-area: 4 / 2; }
+}

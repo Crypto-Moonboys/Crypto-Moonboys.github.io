@@ -113,7 +113,7 @@ const html = fs.readFileSync(path.join(root, "moonpet-game.html"), "utf8");
 assert.doesNotMatch(html, /moonpet-art-resolver\.js/);
 assert.match(html, /moonpet-bot-art-loader\.js\?v=20261126-runtime-webp-v1/);
 assert.match(html, /moonpet-bot-art-renderer\.js\?v=20261126-runtime-webp-v1/);
-assert.match(html, /moonpet-mini-app\.js\?v=20261211-pocket-voice-v1/);
+assert.match(html, /moonpet-mini-app\.js\?v=20261211-pi-desk-v1/);
 assert.doesNotMatch(html, /moonpet-botty-front-(?:asset-loader|sprite-renderer)\.js/);
 assert.doesNotMatch(html, /moonpet-art-v2\.js/);
 

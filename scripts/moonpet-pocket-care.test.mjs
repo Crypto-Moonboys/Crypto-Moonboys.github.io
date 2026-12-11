@@ -102,6 +102,33 @@ test('an expired, cancelled, or replaced plan cannot approve a write', async () 
   assert.deepEqual(actions(), []);
 });
 
+test('asking what is left reads current care without creating or replacing an approval', async () => {
+  const remaining = snapshot({ completed: ['feed'], cooldowns: [{ key: 'action:play' }], cache: false });
+  const { bridge, actions, calls } = fixture({ reads: [remaining, remaining, remaining] });
+  const answer = await bridge.remaining();
+  assert.match(answer.summary, /still have Clean left today/i);
+  assert.match(answer.summary, /on cooldown: Play/i);
+  assert.doesNotMatch(answer.summary, /Feed|Daily Cache/);
+  assert.equal(answer.planId, undefined);
+  assert.deepEqual(actions(), []);
+
+  const plan = await bridge.plan();
+  assert.ok(plan.planId);
+  assert.equal((await bridge.remaining()).summary, answer.summary);
+  assert.ok(calls.every(([path]) => path.endsWith('/state')));
+  await bridge.confirm(plan.planId);
+  assert.deepEqual(actions().map(payload => payload.action), ['clean']);
+});
+
+test('what is left reports the current UTC care completion, or waits for a hatched pet', async () => {
+  const complete = snapshot({ completed: ['feed', 'play', 'clean'], cache: false });
+  const egg = snapshot({ phase: 'egg' });
+  const { bridge, actions } = fixture({ reads: [complete, egg] });
+  assert.match((await bridge.remaining()).summary, /daily care is already complete/i);
+  assert.match((await bridge.remaining()).summary, /need to hatch/i);
+  assert.deepEqual(actions(), []);
+});
+
 test('batch rechecks the live pet between writes and stops on a Telegram selection change', async () => {
   const { bridge, actions, context } = fixture({ reads: [
     snapshot(), snapshot(), snapshot({ petId: 'other-pet' }),

@@ -1604,11 +1604,11 @@ statusFrames.shift()();
 assert.equal(testStatusOutput.dataset.tone, 'danger');
 assert.equal(testStatusClasses.has('is-scrolling'), true, 'overflowing updates must activate the scrolling text track');
 assert.match(testStatusProperties['--status-scroll-duration'], /s$/, 'overflowing updates must receive a readable duration');
-assert.match(html, /\/css\/moonpet-mini-app\.css\?v=20261211-pocket-voice-v1/);
+assert.match(html, /\/css\/moonpet-mini-app\.css\?v=20261211-pi-desk-v1/);
 assert.doesNotMatch(html, /moonpet-art-resolver\.js/, 'the game must not load the retired static background resolver');
 assert.match(html, /\/js\/moonpet-bot-art-loader\.js\?v=20261126-runtime-webp-v1/);
 assert.match(html, /\/js\/moonpet-bot-art-renderer\.js\?v=20261126-runtime-webp-v1/);
-assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-pocket-voice-v1/);
+assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-pi-desk-v1/);
 assert.match(html, /role="button" aria-label="Interact with your animated Moonpet"/);
 assert.match(client, /data-utility="guide">HOW TO PLAY/);
 const guideMarkupSource = extractTestExport(client, 'guideMarkup');
@@ -1915,7 +1915,7 @@ for (const sdkInitData of [expired, tampered, 'auth_date=invalid&hash=' + 'a'.re
   assert.equal(entry.requests.length, 4, 'Membership is verified before the three read-only state attempts');
 }
 assert.match(html, /\/js\/api-config\.js\?v=20260813-first-party-api/);
-assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-pocket-voice-v1/);
+assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-pi-desk-v1/);
 // Season slot UI: timing, account/pet separation, unlock affordance, switching, and rejection copy.
 assert.match(client, /function renderSeasonSlots\(\)/, 'Mini App must render a focused season-slot summary');
 assert.match(client, /function render\(options\) \{\s*ensureActiveScreenVisible\(\);\s*var editableState = options && options\.discardCallsignDraft \? null : captureEditableState\(\);[\s\S]*restoreEditableState\(editableState\);/, 'render must redirect hidden sections and preserve only drafts that were not explicitly discarded');
@@ -2041,7 +2041,7 @@ assert.match(client, /await Promise\.race\(\[hatchStageOnePreloadPromise,[\s\S]*
 assert.match(client, /animationUntil = Number\.POSITIVE_INFINITY/, 'the final EGGYONE hatch frame must remain visible until the Stage 1 swap');
 assert.match(client, /lifecycle\.phase === 'egg' \? 'stage0:' \+ seasonKey/, 'Stage 0 sleep must have a stable persistence key before a pet ID exists');
 assert.match(client, /drawSelectedBotSprite\(renderTime, styledVictory \? 'victory' : animationMode, active \|\| styledVictory, x, y, 1\)/, 'hatched pets must use the selected AutoSprite pack');
-assert.match(client, /if \(drawSelectedBotSprite\(renderTime, styledVictory \? 'victory' : animationMode, active \|\| styledVictory, x, y, 1\)\) return;\s*if \(!botArtFallbackLogged\) \{\s*botArtFallbackLogged = true;\s*console\.info\('\[Moonpet\] bot art unavailable; suppressing retired procedural pet fallback', botArtRendererState\);\s*\}/s,
+assert.match(client, /var drewPet = drawSelectedBotSprite\(renderTime, styledVictory \? 'victory' : animationMode, active \|\| styledVictory, x, y, 1\);\s*if \(reactsToVoice\) ctx\.restore\(\);\s*if \(drewPet\) return;\s*if \(!botArtFallbackLogged\) \{\s*botArtFallbackLogged = true;\s*console\.info\('\[Moonpet\] bot art unavailable; suppressing retired procedural pet fallback', botArtRendererState\);\s*\}/s,
   'hatched pets must suppress the retired fallback renderer when bot art is unavailable');
 assert.doesNotMatch(client, /drawSideScrollerMoonpetSprite|drawApprovedMoonpetSprite/, 'legacy character renderers must not be live');
 assert.doesNotMatch(client, /drawEquipmentLayers|drawCosmeticLayers|wearableTraitDebug|WEARABLE_LOADOUT/, 'character dressing and wearable debug logic must be absent');

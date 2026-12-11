@@ -29,14 +29,18 @@ For a release, store the Android release keystore outside the checkout. Set `MOO
 
 Open Pocket Mode and sign in with the Telegram account that owns your pet. On Android, grant microphone access to the browser when prompted. Tap **Talk to pet**, speak, then tap **Finish talking**. Recording stops after 12 seconds. The text field also works with the microphone off.
 
-Ask **“How are you?”** for a status reply or **“Do my recommended daily care”** to review the currently eligible Feed, Play, Clean and Daily Cache tasks. Tap **Confirm care** or record **“Confirm care”** once the plan appears. Each action uses the same live save and existing game rules. The result lists what saved or was skipped. Use **Sync Now** to refresh on either device.
+Ask **“How are you?”** for a status reply. **“What's left today?”** reads unfinished daily care and reports any cooldowns without changing the save. Say **“Do my recommended daily care”** to preview eligible Feed, Play, Clean and Daily Cache tasks. Tap **Confirm care** or record **“Confirm care”** once the plan appears. Each action uses the same live save and existing game rules. The result lists what saved or was skipped. Use **Sync Now** to refresh on either device.
 
 Pocket sends each finished recording to the Moonboys API for transcription. The browser speaks the reply when it has an English voice. Otherwise, Pocket requests audio from the Moonboys API. Text replies remain available if voice is unavailable.
 
-On a Pi 4 with Raspberry Pi OS, connect a display, mic and speaker. Open [Pocket Mode](https://cryptomoonboys.com/moonpet-game.html?mode=pocket) in Chromium and sign in once. To start a desk display, use the same Chromium profile in kiosk mode.
+## Pi Desk Mode
+
+On a Pi 4 with Raspberry Pi OS, connect a display, mic and speaker. Open [Pocket Mode](https://cryptomoonboys.com/moonpet-game.html?mode=pocket) in Chromium and sign in once. Select **Pi Desk Mode** for the full-screen pet display. Use **Talk** to record and **Finish talking** to send the clip. Your pet reacts as it listens and speaks. **Mute voice** turns off spoken replies for this browser, and written replies stay visible. **Exit Desk Mode** returns to Pocket.
+
+For a dedicated desk display, launch the same Chromium profile in kiosk mode with the Desk Mode URL.
 
 ```sh
-chromium --kiosk 'https://cryptomoonboys.com/moonpet-game.html?mode=pocket'
+chromium --kiosk 'https://cryptomoonboys.com/moonpet-game.html?mode=pocket&desk=1'
 ```
 
 For boot-to-Pocket, follow the [Raspberry Pi kiosk setup](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/) with that URL. Keep a keyboard or touchscreen available for the first Telegram sign-in and microphone permission prompt.
