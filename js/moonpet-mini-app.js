@@ -4078,6 +4078,36 @@
   }
   // TEST-EXPORT: rewardLifecycle:end
 
+  var moonpetFrameThemes = ['01-jade-mint', '02-amber-guard', '03-chrome-fork',
+    '04-crimson-relay', '05-violet-ledger', '06-royal-mint'];
+  var moonpetFrameParts = ['corner-top-left', 'corner-top-right', 'corner-bottom-left',
+    'corner-bottom-right', 'rail-horizontal', 'rail-vertical', 'crest-overlay'];
+  var moonpetFrameDecoration = document.createElement('span');
+  moonpetFrameDecoration.className = 'moonpet-frame-art';
+  moonpetFrameDecoration.setAttribute('aria-hidden', 'true');
+  moonpetFrameDecoration.innerHTML = '<span class="moonpet-frame-horizontal"></span><span class="moonpet-frame-vertical"></span>';
+
+  function renderMoonpetFrames() {
+    if (!state || !state.pet || authenticationFailure) {
+      delete app.dataset.moonpetFrameTheme;
+      return;
+    }
+    // Art evolution is zero-based, including the egg. The kit is numbered 1–6.
+    var theme = moonpetFrameThemes[botArtEvolutionStage(state)];
+    if (app.dataset.moonpetFrameTheme !== theme) {
+      app.dataset.moonpetFrameTheme = theme;
+      moonpetFrameParts.forEach(function (part) {
+        app.style.setProperty('--moonpet-' + part, 'url("/art/Moonpet-OS-Frame-Kit/' + theme + '/' + part + '-runtime.webp")');
+      });
+    }
+
+    screen.querySelectorAll('details.panel, .season-slot, .terminal-button, .terminal-link-button').forEach(function (element) {
+      // A closed details element paints only its summary and its descendants.
+      var host = element.matches('details.panel') ? element.firstElementChild : element;
+      host.appendChild(moonpetFrameDecoration.cloneNode(true));
+    });
+  }
+
   function render(options) {
     ensureActiveScreenVisible();
     var editableState = options && options.discardCallsignDraft ? null : captureEditableState();
@@ -4106,6 +4136,7 @@
         : pocketMode && activeScreen === 'home' ? renderPocketHome()
           : renderMenuStatus() + renderRecommended() + renderRewardLifecycle() + screens[activeScreen]();
     screen.appendChild(nav);
+    renderMoonpetFrames();
     restoreEditableState(editableState);
     if (draftPetId === (state && state.pet && state.pet.pet_id)) Object.keys(routeDraft).forEach(function (id) {
       var input = document.getElementById(id);
