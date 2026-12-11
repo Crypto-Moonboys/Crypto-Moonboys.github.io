@@ -1,0 +1,28 @@
+name: Process a Community Wiki PR
+
+on:
+  workflow_call:
+    secrets:
+      sam_token:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.repository == 'Crypto-Moonboys/Crypto-Moonboys.github.io' && github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'community-wiki'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Load trusted Community Wiki controls from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Announce and validate the submission or queue a merged edit
+        env:
+          SAM_WIKI_DRAFT_TOKEN: ${{ secrets.sam_token }}
+        run: python scripts/community_wiki_events.py review

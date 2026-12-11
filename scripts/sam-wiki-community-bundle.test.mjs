@@ -59,3 +59,13 @@ test('rejects media that is not bound to the commit-pinned asset manifest', () =
   });
   assert.equal(validCommunityBundle(draft), false);
 });
+
+test('accepts only the configured public source for member-created bundles', () => {
+  const candidate = bundle();
+  const website = 'Crypto-Moonboys/Crypto-Moonboys.github.io';
+  candidate.payload.source.repository = website;
+  assert.equal(validCommunityBundle(candidate, website), true);
+  assert.equal(validCommunityBundle(candidate), false);
+  candidate.payload.source.repository = 'Untrusted/community-wiki';
+  assert.equal(validCommunityBundle(candidate, website), false);
+});

@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { renderPageFromTemplate } from './import-website-publish-payloads.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPOSITORY = 'HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE';
+const SOURCE_REPOSITORIES = new Set([
+  'HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE',
+  'Crypto-Moonboys/Crypto-Moonboys.github.io',
+]);
 const KINDS = ['profile', 'timeline', 'world', 'gallery', 'sources'];
 const SAFE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_ASSET = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/i;
@@ -132,7 +135,7 @@ export function renderCommunityMarkdown(markdown, assetUrls = new Map()) {
 function validateBundleShape(bundle) {
   const member = bundle?.member;
   const source = bundle?.source;
-  if (bundle?.type !== 'community_wiki_bundle_v1' || source?.repository !== REPOSITORY
+  if (bundle?.type !== 'community_wiki_bundle_v1' || !SOURCE_REPOSITORIES.has(source?.repository)
       || !/^[a-f0-9]{40}$/.test(source?.commit_sha || '') || !SAFE_SLUG.test(member?.slug || '')
       || source.member_dir !== `community-wikis/${member.slug}` || !Array.isArray(bundle.pages)
       || bundle.pages.length !== 5 || !Array.isArray(bundle.asset_manifest) || bundle.asset_manifest.length > 30) {
@@ -156,7 +159,7 @@ function validateBundleShape(bundle) {
 
 async function sourceBytes(bundle, sourcePath, sourceRoot) {
   if (sourceRoot) return fs.readFileSync(path.join(sourceRoot, sourcePath));
-  const url = `https://raw.githubusercontent.com/${REPOSITORY}/${bundle.source.commit_sha}/${sourcePath}`;
+  const url = `https://raw.githubusercontent.com/${bundle.source.repository}/${bundle.source.commit_sha}/${sourcePath}`;
   const response = await fetch(url, { redirect: 'error' });
   if (!response.ok) throw new CommunityWikiStageError(`Could not fetch commit-pinned source: ${sourcePath}`);
   return Buffer.from(await response.arrayBuffer());
@@ -252,7 +255,7 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
   const entry = {
     github_login: bundle.member.github_login,
     slug: memberSlug,
-    source_repository: REPOSITORY,
+    source_repository: bundle.source.repository,
     source_commit_sha: bundle.source.commit_sha,
     pages: bundle.pages.map(page => page.slug),
     canonical_status: 'community_authored_non_canon',
