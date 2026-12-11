@@ -6,6 +6,8 @@ Community members can also send `/report` with the page and details in a private
 
 ## From report to live fix
 
+Private Ask SPARKY can use the same queue with a dedicated `BRAIN_OWNER_DISPATCH_TOKEN` on both Workers. Its owner-only controls can submit an owner report, inspect a case, request investigation or approve its exact proposed repair. Telegram remains the approval path for merges and mode changes. The owner console credential cannot poll the collector queue or submit repair status.
+
 | Step | What happens |
 | --- | --- |
 | Investigate | Brain picks up website reports automatically. Telegram `/report` cases can be sent to Brain with **Look into it**. |

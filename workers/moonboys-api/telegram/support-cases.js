@@ -148,6 +148,16 @@ export async function resolveVerifiedWebsiteBug(env, repo, pullNumber, headSha) 
       'https://github.com/' + repo + '/pull/' + pullNumber, repo, pullNumber, headSha).run();
 }
 
+async function advanceOwnerCase(db, row, next, feedback) {
+  const result = await db.prepare(`UPDATE support_cases
+    SET state = ?, revision = revision + 1, feedback = ?, owner_notice = ?, reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END,
+    approved_revision = CASE WHEN ? = 'approved' THEN revision + 1 ELSE approved_revision END, polled_at = 0
+    WHERE id = ? AND revision = ? AND state = ?`)
+    .bind(next, feedback, Number(['look_requested', 'approved', 'declined', 'resolved'].includes(next)),
+      Number(['declined', 'resolved'].includes(next)), next, row.id, row.revision, row.state).run();
+  return result.meta.changes === 1;
+}
+
 export async function handleSupportUpdate(update, env, checkMember) {
   if (!config(env)) return false;
   const command = parseUpdate(update);
@@ -224,16 +234,7 @@ export async function handleSupportUpdate(update, env, checkMember) {
       return true;
     }
   }
-  let changed = false;
-  if (next && revision === String(row.revision)) {
-    const result = await db.prepare(`UPDATE support_cases
-      SET state = ?, revision = revision + 1, feedback = ?, owner_notice = ?, reporter_notice = CASE WHEN ? THEN 1 ELSE reporter_notice END,
-        approved_revision = CASE WHEN ? = 'approved' THEN revision + 1 ELSE approved_revision END, polled_at = 0
-      WHERE id = ? AND revision = ? AND state = ?`)
-      .bind(next, feedback, Number(['look_requested', 'approved', 'declined', 'resolved'].includes(next)),
-        Number(['declined', 'resolved'].includes(next)), next, row.id, row.revision, state).run();
-    changed = result.meta.changes === 1;
-  }
+  const changed = next && revision === String(row.revision) && await advanceOwnerCase(db, row, next, feedback);
   const reply = changed ? `Case #${row.id}: ${next.replaceAll('_', ' ')}.`
     : 'Case state or review revision changed. Use the latest case message. To approve a fix by text, use FIX #case revision.';
   if (command.callback) await telegram(env, 'answerCallbackQuery', { callback_query_id: command.callback, text: reply });
@@ -358,16 +359,51 @@ async function deliver(env, row) {
   }
 }
 
+async function handleOwnerConsoleAction(db, env, body) {
+  if (body?.action === 'create') {
+    const report = text(body.details, 1300);
+    if (!REQUEST_ID.test(body.request_id ?? '') || !report || report !== body.details.trim()) {
+      return json({ error: 'invalid_report' }, 400);
+    }
+    const who = env.SUPPORT_OWNER_TELEGRAM_ID;
+    const row = await intakeReport(db, `admin-sparky:${who}:${body.request_id.toLowerCase()}`, who,
+      redact(report), { web: true, owner: true });
+    return row ? json({ case_id: row.id }, 202) : json({ error: 'report_rate_limited' }, 429);
+  }
+  if (!['case', 'look', 'fix'].includes(body?.action) || !ID.test(String(body.id))) {
+    return json({ error: 'invalid_case_action' }, 400);
+  }
+  const row = await find(db, body.id);
+  if (!row) return json({ error: 'case_not_found' }, 404);
+  const canFix = row.state === 'reviewed' && Boolean(row.fix) && SHA.test(row.base_sha);
+  if (body.action === 'case') {
+    return json({ case_id: row.id, revision: row.revision, state: row.state, report: row.report,
+      proposed_fix: canFix ? row.fix : '', paths: canFix ? JSON.parse(row.paths) : [],
+      doctor_status: row.doctor_status, actions: row.state === 'submitted' ? ['look'] : canFix ? ['fix'] : [] });
+  }
+  const look = body.action === 'look';
+  if (!Number.isSafeInteger(body.revision) || body.revision !== row.revision ||
+      (look ? row.state !== 'submitted' : !canFix)) return json({ error: 'stale_case' }, 409);
+  const next = look ? 'look_requested' : 'approved';
+  const changed = await advanceOwnerCase(db, row, next, row.feedback);
+  return changed ? json({ case_id: row.id, revision: row.revision + 1, state: next }) : json({ error: 'stale_case' }, 409);
+}
+
 export async function handleSupportRequest(request, env) {
   if (new URL(request.url).pathname !== ROUTE) return null;
   if (!config(env)) return json({ error: 'support_unavailable' }, 503);
   const wikiToken = request.headers.get('X-Brain-Wiki-Scan-Token');
-  const scanner = wikiToken !== null && SECRET.test(env.BRAIN_WIKI_SCAN_TOKEN || '')
+  const ownerToken = request.headers.get('X-Brain-Owner-Dispatch-Token');
+  const ownerConsole = ownerToken !== null;
+  if (ownerConsole && (!SECRET.test(env.BRAIN_OWNER_DISPATCH_TOKEN || '') ||
+      env.BRAIN_OWNER_DISPATCH_TOKEN === env.SUPPORT_BRAIN_TOKEN || env.BRAIN_OWNER_DISPATCH_TOKEN === env.BRAIN_WIKI_SCAN_TOKEN ||
+      !await matchSecret(ownerToken, env.BRAIN_OWNER_DISPATCH_TOKEN))) return json({ error: 'unauthorized' }, 401);
+  const scanner = !ownerConsole && wikiToken !== null && SECRET.test(env.BRAIN_WIKI_SCAN_TOKEN || '')
     && await matchSecret(wikiToken, env.BRAIN_WIKI_SCAN_TOKEN);
-  if (!scanner && !await matchSecret(request.headers.get('X-Doctor-Support-Token'), env.SUPPORT_BRAIN_TOKEN)) {
+  if (!ownerConsole && !scanner && !await matchSecret(request.headers.get('X-Doctor-Support-Token'), env.SUPPORT_BRAIN_TOKEN)) {
     return json({ error: 'unauthorized' }, 401);
   }
-  if (scanner && request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if ((ownerConsole || scanner) && request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const db = env.DB;
   if (request.method === 'GET') {
     await db.prepare(`UPDATE support_cases SET state='look_requested', revision=revision+1, polled_at=0
@@ -392,6 +428,7 @@ export async function handleSupportRequest(request, env) {
     if (raw.length > 12_000) return json({ error: 'body_too_large' }, 413);
     body = JSON.parse(raw);
   } catch { return json({ error: 'invalid_body' }, 400); }
+  if (ownerConsole) return handleOwnerConsoleAction(db, env, body);
   if (scanner) return body?.action === 'wiki_link'
     ? intakeWikiLink(body, env) : json({ error: 'unauthorized' }, 401);
   if (!ID.test(String(body?.id)) || !ID.test(String(body?.revision))) return json({ error: 'invalid_case' }, 400);

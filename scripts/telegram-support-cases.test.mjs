@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from '../workers/moonboys-api/deployment-entry.js';
 import { authDigest } from '../workers/moonboys-api/telegram-website-auth.js';
-import { supportRepairPath } from '../workers/moonboys-api/telegram/support-cases.js';
+import { handleSupportRequest, supportRepairPath } from '../workers/moonboys-api/telegram/support-cases.js';
 
 const schema = readFileSync(new URL('../workers/moonboys-api/migrations/133_support_cases.sql', import.meta.url), 'utf8');
 const origin = 'https://api.cryptomoonboys.com';
@@ -59,6 +59,34 @@ function setup(t) {
   const move = (action, extra = {}, revision = row().revision) => bridge({ id: row().id, revision, action, ...extra });
   return { env, row, update, bridge, move, result, sqlite };
 }
+
+test('owner console dispatch shares the support queue and checks the exact review', async t => {
+  const { env, row, sqlite } = setup(t);
+  env.BRAIN_OWNER_DISPATCH_TOKEN = 'D'.repeat(64);
+  const send = (body, token = env.BRAIN_OWNER_DISPATCH_TOKEN) =>
+    handleSupportRequest(new Request(`${origin}/internal/doctor-support`, { method: 'POST',
+      headers: { 'X-Brain-Owner-Dispatch-Token': token }, body: JSON.stringify(body) }), env);
+  const report = { action: 'create', request_id: 'fae5e6a1-5178-4321-ae3d-578708871234', details: 'Getting Up clips the pause button.' };
+  assert.equal((await send(report, env.SUPPORT_BRAIN_TOKEN)).status, 401);
+  assert.equal(row(), undefined);
+  const first = await send(report);
+  assert.equal(first.status, 202);
+  assert.deepEqual(await first.json(), { case_id: 1 });
+  assert.deepEqual(await (await send(report)).json(), { case_id: 1 });
+  assert.equal(row().reporter_id, String(owner));
+  assert.equal(row().state, 'look_requested');
+  assert.equal((await send({ action: 'merge', id: '1', revision: 1 })).status, 400);
+  sqlite.prepare("UPDATE support_cases SET state='reviewed', fix='Adjust pause controls', paths=?, base_sha=?, revision=2 WHERE id=1")
+    .run(JSON.stringify([file]), sha);
+  const view = await (await send({ action: 'case', id: '1' })).json();
+  assert.deepEqual(view.actions, ['fix']);
+  assert.deepEqual(view.paths, [file]);
+  assert.equal((await send({ action: 'fix', id: '1', revision: 1 })).status, 409);
+  assert.equal((await send({ action: 'fix', id: '1', revision: 2 })).status, 200);
+  assert.equal(row().state, 'approved');
+  assert.equal(row().approved_revision, 3);
+  assert.equal((await send({ action: 'fix', id: '1', revision: 2 })).status, 409);
+});
 
 test('webhook authentication, membership and duplicate delivery protect intake', async t => {
   const { row, update, bridge, result } = setup(t);
