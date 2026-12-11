@@ -170,6 +170,7 @@ const mechanicalRoamers = new Set([
 function isPedestrianRoamer({ atlas, id, flying }) {
   return !flying && !atlas.file.startsWith("roamers-mechs.") && !mechanicalRoamers.has(id);
 }
+const pedestrianSlots = new Map(waterfrontRoamers.filter(isPedestrianRoamer).map(({ id }, index) => [id, index]));
 
 const guestRoamers = waterfrontRoamers.filter(({ atlas }) => atlas.guest);
 const residentRoamers = waterfrontRoamers.filter(({ atlas }) => !atlas.guest);
@@ -697,6 +698,21 @@ function natureRoute(rows, district) {
   return naturePatrol.route;
 }
 
+function pedestrianTrack(rows, district, slot) {
+  naturePatrol.walking ??= [0, 1].map(track => {
+    const route = window.waterfrontIslandPatrol(rows, district, findRoute, track);
+    const checkpoints = route.flatMap((point, index) => point.checkpoint ? [index] : []);
+    return { route, checkpoints };
+  });
+  const track = slot % 2;
+  const { route, checkpoints } = naturePatrol.walking[track];
+  // Space consecutive cast slots around the circuit so factions and atlas
+  // groups don't all start in the same district.
+  const portion = (Math.floor(slot / 2) * 0.618 + track * 0.31) % 1;
+  const start = checkpoints[Math.floor(portion * checkpoints.length)] ?? Math.floor(portion * route.length);
+  return { route, start, reverse: track === 1 };
+}
+
 function patrolPosition(route, distance, start, reverse) {
   const step = Math.floor(distance);
   const direction = reverse ? -1 : 1;
@@ -707,7 +723,7 @@ function patrolPosition(route, distance, start, reverse) {
   const blend = distance - step;
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  return { x: from.x + dx * blend, y: from.y + dy * blend, dx, dy };
+  return { x: from.x + dx * blend, y: from.y + dy * blend, dx, dy, checkpoint: from.checkpoint };
 }
 
 const seawallPaintSeconds = 16;
@@ -895,14 +911,27 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
   }
   const elapsed = held ? 0 : Math.min(0.2, Math.max(0, time - motion.previous));
   motion.previous = time;
+  if (motion.stop) {
+    motion.stop = Math.max(0, motion.stop - elapsed);
+    return { ...patrolPosition(route, motion.distance, start, reverse), dx: 0, dy: 0 };
+  }
   if (!motion.visit) {
+    const nextStep = Math.floor(motion.distance) + 1;
     motion.distance += elapsed / pace;
+    if (motion.distance >= nextStep && route.length > 1) {
+      const checkpoint = patrolPosition(route, nextStep, start, reverse);
+      if (checkpoint.checkpoint && Math.random() < 0.6) {
+        motion.distance = nextStep;
+        motion.stop = 1.4 + Math.random() * 2.4;
+        return { ...checkpoint, dx: 0, dy: 0 };
+      }
+    }
     if (motion.distance >= motion.visitAt) {
       const anchor = patrolPosition(route, motion.visitAt, start, reverse);
       const distance = door => Math.abs(anchor.x - door.x) + Math.abs(anchor.y - door.y);
-      for (const door of [...doors].sort((a, b) => distance(a) - distance(b))) {
+      for (const door of doors.filter(door => distance(door) <= 3).sort((a, b) => distance(a) - distance(b))) {
         const path = findRoute(anchor, door, canWalk);
-        if (!path) continue;
+        if (!path || path.length > 3) continue;
         motion.distance = motion.visitAt;
         motion.visit = { path: [anchor, ...path], door, age: 0, stay: 8 + Math.random() * 17 };
         break;
@@ -1855,15 +1884,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     waterfrontCharacterNames.forEach((name, index) => {
       const state = leaderStates[index];
       if (index === selectedAvatar || state?.playingUntil > now) return;
-      const route = islandLoop ?? routes[index];
       const paused = state?.pausedUntil > now;
       const id = "leader:" + index;
       const encounter = companionView?.encounter;
       const finishingEncounter = encounter?.target.id === id && !encounter.complete;
       if (state?.offDutyUntil > now && !paused && !finishingEncounter) return;
       const holding = inspection?.held(id) || conversations?.holds(id);
-      const startingPoint = islandLoop ? Math.floor(index * route.length / waterfrontCharacterNames.length) : 0;
-      const position = pedestrianPosition(id, route, startingPoint, Boolean(islandLoop && index % 2),
+      const { route, start, reverse } = islandLoop ? pedestrianTrack(rows, district, index) :
+        { route: routes[index], start: 0, reverse: false };
+      const position = pedestrianPosition(id, route, start, reverse,
         (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding, entrances);
       if (!position) return;
       const { dx, dy, door } = position;
@@ -1927,10 +1956,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
         patrolClock = clock - motion.stopped;
       }
       const stepTime = pace ?? 1.05 + index % 5 * 0.09;
-      const position = pedestrian
-        ? pedestrianPosition(id, islandLoop, start, index % 2 === 0,
-          stepTime * pedestrianPaceMultiplier, time, held, entrances)
-        : patrolPosition(islandLoop, patrolClock / stepTime, start, index % 2 === 0);
+      let position;
+      if (pedestrian) {
+        const slot = waterfrontCharacterNames.length + pedestrianSlots.get(id);
+        const track = pedestrianTrack(rows, district, slot);
+        position = pedestrianPosition(id, track.route, track.start, track.reverse,
+          stepTime * pedestrianPaceMultiplier, time, held, entrances);
+      } else {
+        position = patrolPosition(islandLoop, patrolClock / stepTime, start, index % 2 === 0);
+      }
       if (!position) return;
       const { x, y, dx, dy, door } = position;
       const inView = x >= left && x < right && y >= top && y < bottom;
@@ -2158,9 +2192,10 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     if (speaker && text) {
       const overlap = bubbles.findIndex(bubble => bubble.speaker?.x === speaker.x && bubble.speaker?.y === speaker.y);
       if (overlap !== -1) bubbles.splice(overlap, 1);
-      bubbles.push({ speaker, text: text.length > 105 ? text.slice(0, 102) + "…" : text });
+      bubbles.unshift({ speaker, text: text.length > 105 ? text.slice(0, 102) + "…" : text });
     }
   }
+  const drawnBubbles = [];
   for (const { speaker, text } of bubbles) {
     if (!speaker) continue;
     ctx.save();
@@ -2180,6 +2215,13 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     const left = Math.max(2, Math.min(speaker.x - boxWidth / 2, width * size - boxWidth - 2));
     const boxHeight = lines.length * 11 + 6;
     const top = Math.max(2, speaker.y - (speaker.spriteSize ?? factionSpriteSize) - 8 - boxHeight);
+    const bounds = { left: left - 2, top: top - 2, right: left + boxWidth + 2, bottom: top + boxHeight + 6 };
+    if (drawnBubbles.some(box => bounds.left < box.right && bounds.right > box.left &&
+        bounds.top < box.bottom && bounds.bottom > box.top)) {
+      ctx.restore();
+      continue;
+    }
+    drawnBubbles.push(bounds);
     rect('#0e151f', left - 1, top - 1, boxWidth + 2, boxHeight + 2);
     rect('#d9efea', left, top, boxWidth, boxHeight);
     const tail = Math.max(left + 4, Math.min(speaker.x, left + boxWidth - 4));

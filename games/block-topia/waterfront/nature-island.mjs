@@ -155,11 +155,13 @@ export function restoreIslandLayout(storage, district) {
   return land;
 }
 
-// Visit each reachable part of the island once per lap, with a stop in every
-// 8×8 area. Sweep in alternating rows to keep consecutive stops nearby.
-export function islandPatrol(rows, district, findRoute) {
+// Sweep reachable areas in alternating rows. Walking circuits have closer
+// checkpoints, with different targets for the two streams of pedestrians.
+export function islandPatrol(rows, district, findRoute, walkingTrack) {
   const width = rows[0].length;
-  const regionSize = 8;
+  const walking = walkingTrack !== undefined;
+  const regionSize = walking ? 6 : 8;
+  const middle = walking ? (walkingTrack === 0 ? 1.5 : 3.5) : (regionSize - 1) / 2;
   const canWalk = (x, y) => Boolean(district.tiles[rows[y]?.[x]]?.walkable);
   const points = [district.spawn];
   const visited = new Set([district.spawn.y * width + district.spawn.x]);
@@ -167,7 +169,6 @@ export function islandPatrol(rows, district, findRoute) {
   for (const point of points) {
     const rx = Math.floor(point.x / regionSize);
     const ry = Math.floor(point.y / regionSize);
-    const middle = (regionSize - 1) / 2;
     const distance = Math.abs(point.x % regionSize - middle) + Math.abs(point.y % regionSize - middle);
     const key = rx + "," + ry;
     if (!regions.has(key) || distance < regions.get(key).distance) {
@@ -184,15 +185,18 @@ export function islandPatrol(rows, district, findRoute) {
     }
   }
   const stops = [...regions.values()]
-    .sort((a, b) => a.ry - b.ry || (a.ry % 2 ? b.rx - a.rx : a.rx - b.rx))
+    .sort((a, b) => walkingTrack === 1
+      ? a.rx - b.rx || (a.rx % 2 ? b.ry - a.ry : a.ry - b.ry)
+      : a.ry - b.ry || (a.ry % 2 ? b.rx - a.rx : a.rx - b.rx))
     .map(({ point }) => point);
   const { row, west, east } = bridge;
-  if (Array.from({ length: east - west + 1 }, (_, i) => west + i)
+  if (!walking && Array.from({ length: east - west + 1 }, (_, i) => west + i)
       .every(x => visited.has(row * width + x) && canWalk(x, row))) {
     stops.unshift({ x: west, y: row }, { x: east, y: row });
   }
   return stops.flatMap((stop, index) => {
     const segment = findRoute(stop, stops[(index + 1) % stops.length], canWalk);
-    return [stop, ...segment.slice(0, -1).map(({ x, y }) => ({ x, y }))];
+    const checkpoint = walking ? { ...stop, checkpoint: true } : stop;
+    return [checkpoint, ...segment.slice(0, -1).map(({ x, y }) => ({ x, y }))];
   });
 }
