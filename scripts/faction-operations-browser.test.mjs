@@ -2137,6 +2137,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     const start = '/games/block-topia/waterfront/';
     const target = 'nomad-bears';
     let paused;
+    let worldUpdatedAt = new Date().toISOString();
+    let worldOffDuty = false;
+    const eventAt = worldUpdatedAt;
     const awayUntil = Math.floor(Date.now() / 1000) + 60;
     const longReply = 'The Nomad Bears are one of the two market factions. ' + 'Their public wiki account explains how their travelling crews protect routes, trade information, and respond when the other market faction gains ground throughout the city.';
     let releaseFirstReply;
@@ -2172,18 +2175,33 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         detailArtRequests.push(url.pathname);
         await holdDetailArt;
       }
-      if (url.pathname === '/clan-operations/state') return route.fulfill({ json: {
-        leaders: {
-          chat_enabled: true,
-          controls: {
-            questions: [{ id: 'defences', title: 'Which part of the city would you defend first?', minutes: 10 }],
-            paid: [{ id: 'hour', title: 'Pause for 1 hour', xp: 100, gems: 5 }],
+      if (url.pathname === '/clan-operations/state') {
+        assert.equal(url.searchParams.get('waterfront_life'), '1');
+        return route.fulfill({ json: {
+          leaders: {
+            chat_enabled: true,
+            controls: {
+              questions: [{ id: 'defences', title: 'Which part of the city would you defend first?', minutes: 10 }],
+              paid: [{ id: 'hour', title: 'Pause for 1 hour', xp: 100, gems: 5 }],
+            },
+            crews: FACTIONS.map(faction_id => ({ faction_id, presence: faction_id === target && paused
+              ? { paused_until: paused, available_at: paused + 3600, talking: true }
+              : faction_id === 'graffpunks' ? { playing_until: awayUntil } : {} })),
+            world: {
+              updated_at: worldUpdatedAt,
+              leaders: {
+                [target]: {
+                  job: worldOffDuty
+                    ? { title: 'Rest between shifts', phase: 'Off duty', location: 'Away from the harbor' }
+                    : { title: 'Check the relief route', phase: 'On shift', location: 'Lighthouse crossing' },
+                  timeline: [{ at: eventAt, text: 'Marked a second way home.' }],
+                  relationships: [{ id: 'hard-fork-rockers', label: 'Route repair partner' }],
+                },
+              },
+            },
           },
-          crews: FACTIONS.map(faction_id => ({ faction_id, presence: faction_id === target && paused
-            ? { paused_until: paused, available_at: paused + 3600, talking: true }
-            : faction_id === 'graffpunks' ? { playing_until: awayUntil } : {} })),
-        },
-      } });
+        } });
+      }
       if (url.pathname === '/clan-operations/leader-lore') {
         loreBodies.push(route.request().postDataJSON());
         if (loreBodies.length === 1) await holdReply;
@@ -2607,6 +2625,12 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await details.waitFor();
     assert.equal(await details.getByRole('link', { name: 'Character wiki' }).getAttribute('href'), '/wiki/nine-toes-joe.html');
     assert.match(await details.locator('[data-role]').innerText(), /Bears scout/);
+    await details.getByText('Check the relief route', { exact: true }).waitFor();
+    await details.getByText('On shift · Lighthouse crossing', { exact: true }).waitFor();
+    await details.getByText('World journal', { exact: true }).click();
+    await details.getByText(/UTC · Marked a second way home\./u).waitFor();
+    await details.getByText('Nobby · Route repair partner', { exact: true }).waitFor();
+    await details.getByText('World journal', { exact: true }).click();
     assert.equal(await page.getByRole('dialog').count(), 0);
     await details.getByRole('button', { name: 'Ask a question' }).click();
     const composer = page.getByRole('dialog', { name: 'Ask Nine Toes Joe' });
@@ -2651,10 +2675,13 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       recent_turns: [{ question: 'Who are the Nomad Bears?', reply: longReply }],
     });
     assert.equal(requestBodies.length, 1, 'lore chat does not issue a slowdown');
+    worldUpdatedAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
     await page.clock.fastForward(65_000);
     await page.waitForFunction(() => factionHits.length === 9 && factionHits.some(hit => hit.index === 6));
     assert.ok(entryActions.includes('renew'), 'an active map renews its seat');
     assert.equal(await page.evaluate(() => inspection.held('leader:1')), false, 'inspection expires automatically');
+    await details.getByText('Last recorded work', { exact: true }).waitFor();
+    await details.getByText('Check the relief route', { exact: true }).waitFor();
 
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
     const roamer = await page.evaluate(() => {
@@ -2686,6 +2713,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(await roamerDetails.getByRole('link', { name: 'Character wiki' }).getAttribute('href'), roamer.wiki);
     assert.equal(await roamerDetails.getByRole('button').count(), 1, 'the only button closes the panel');
     assert.equal(await roamerDetails.locator('[data-leader-status]').isVisible(), false);
+    assert.equal(await roamerDetails.locator('[data-world-life]').isVisible(), false);
     await roamerDetails.getByRole('button', { name: 'Close character details' }).click();
     await roamerDetails.waitFor({ state: 'hidden' });
     const robot = await page.evaluate(() => {
@@ -2767,6 +2795,33 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await full.getByRole('button', { name: 'Close full reply' }).click();
 
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
+    await details.getByRole('button', { name: 'Close character details' }).click();
+    await page.locator('#waterfront-avatar').selectOption('');
+    paused = undefined;
+    worldUpdatedAt = await page.evaluate(() => new Date().toISOString());
+    worldOffDuty = true;
+    await page.clock.fastForward(31_000);
+    await page.waitForFunction(() => factionHits.length === 8 && !factionHits.some(hit => hit.index === 1));
+    const canFinishEncounter = await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      const companionView = {
+        position: { x: player.x, y: player.y, pose: 'idle', frame: 0, facing: 0 },
+        appearance: { type: 'esp32' },
+        encounter: { target: { id: 'leader:1' }, action: 'task', complete: false },
+      };
+      return window.drawWaterfront(ctx, rows, player, district, null, null, leaderStates, null, null, null, null, null, companionView)
+        .some(hit => hit.index === 1);
+    });
+    assert.equal(canFinishEncounter, true, 'a leader remains available to finish an interaction that began before their shift ended');
+    await page.getByRole('button', { name: 'Show details' }).click();
+    await details.getByText('Off duty · Away from the harbor', { exact: true }).waitFor();
+    await details.getByRole('button', { name: 'Ask a question' }).click();
+    await composer.getByLabel('Question').fill('When is your next shift?');
+    await composer.getByRole('button', { name: 'Send' }).click();
+    await bubble.getByText(/The Nomad Bears are one of the two market factions/).waitFor();
+    assert.equal(loreBodies[3].npc, target, 'the faction picker still supports a reply while a leader is away');
+    await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
+    await details.getByRole('button', { name: 'Close character details' }).click();
     await page.getByText('Map editor', { exact: true }).click();
     await page.getByRole('button', { name: 'Edit tiles' }).click();
     const editedTile = await page.evaluate(() => {

@@ -1,7 +1,7 @@
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
 import {
   clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion,
-} from '/js/clan-leader-dialog.js?lore=5';
+} from '/js/clan-leader-dialog.js?lore=6';
 
 const names = new Map(Object.entries(LEADERS).map(([id, profile]) => [id, profile.character]));
 const keys = Array.from(names.keys());
@@ -23,6 +23,17 @@ details.innerHTML = `
   <button type="button" data-close aria-label="Close character details">×</button>
   <h2 id="leader-map-name"></h2>
   <p data-leader-status><span data-role></span> <span data-activity></span></p>
+  <div class="leader-world-life" data-world-life hidden>
+    <p><span data-world-work-label>Current work</span><br><strong data-world-job></strong><br><span data-world-phase></span></p>
+    <details>
+      <summary>World journal</summary>
+      <p data-world-updated></p>
+      <h3>Recent activity</h3>
+      <ul data-world-events></ul>
+      <h3>Relationships</h3>
+      <ul data-world-relationships></ul>
+    </details>
+  </div>
   <a data-character-page>Character wiki</a>
   <button type="button" data-ask>Ask a question</button>
   <button type="button" data-slow>Leader slowdowns</button>`;
@@ -35,6 +46,7 @@ questionBox.innerHTML = `
   <form>
     <p><a data-character-page>Character wiki</a></p>
     <label>Question <textarea rows="3" maxlength="600" required></textarea></label>
+    <p data-world-prompt hidden>Try asking about their current work, recent events or relationships.</p>
     <p>10 chat questions total across all faction leaders per UTC day, plus one free slowdown.</p>
     <button type="submit">Send</button>
     <button type="button" data-cancel>Cancel</button>
@@ -65,6 +77,10 @@ announcement.setAttribute('role', 'status');
 mapViewport.append(details, questionBox, bubble, replyBox, announcement);
 
 const histories = new Map();
+const worldLife = details.querySelector('[data-world-life]');
+const worldJournal = worldLife.querySelector('details');
+const worldTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const WORLD_STALE_MS = 30 * 60 * 1000;
 let board;
 let selected;
 let asking;
@@ -76,7 +92,45 @@ function lookup(key) {
   return board?.crews.find(crew => crew.faction_id === key);
 }
 
+function journalTime(value) {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? worldTime.format(timestamp) + ' UTC' : '';
+}
+
+function showJournal(key) {
+  const world = board?.world;
+  const character = world?.leaders?.[key];
+  const updated = journalTime(world?.updated_at);
+  worldLife.hidden = !character?.job || !updated;
+  if (worldLife.hidden) return;
+
+  const stale = Date.now() - Date.parse(world.updated_at) > WORLD_STALE_MS;
+  worldLife.querySelector('[data-world-work-label]').textContent = stale ? 'Last recorded work' : 'Current work';
+  worldLife.querySelector('[data-world-job]').textContent = character.job.title;
+  worldLife.querySelector('[data-world-phase]').textContent = [character.job.phase, character.job.location].filter(Boolean).join(' · ');
+  worldLife.querySelector('[data-world-updated]').textContent = (stale ? 'Updates delayed. Last recorded ' : 'Updated ') + updated;
+  const activity = (character.timeline ?? []).slice(0, 4).flatMap(event => {
+    const at = journalTime(event.at);
+    return at && event.text ? [at + ' · ' + event.text] : [];
+  });
+  const relationships = (character.relationships ?? []).slice(0, 8).flatMap(person => {
+    const name = names.get(person.id);
+    return name && person.label ? [name + ' · ' + person.label] : [];
+  });
+  for (const [selector, items, empty] of [
+    ['[data-world-events]', activity, 'No activity recorded yet.'],
+    ['[data-world-relationships]', relationships, 'No relationships recorded yet.'],
+  ]) {
+    worldLife.querySelector(selector).replaceChildren(...(items.length ? items : [empty]).map(item => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      return li;
+    }));
+  }
+}
+
 function showDetails(key) {
+  if (selected !== key) worldJournal.open = false;
   selected = key;
   const presence = lookup(key)?.presence;
   details.querySelector('h2').textContent = names.get(key);
@@ -84,12 +138,14 @@ function showDetails(key) {
   details.querySelector('[data-role]').textContent = LEADERS[key].callSign;
   const playing = presence?.playing_until * 1000 > Date.now();
   const paused = presence?.paused_until * 1000 > Date.now();
-  details.querySelector('[data-activity]').textContent = playing ? '· Playing a game' : paused ? '· Paused' : '· In Waterfront';
+  const offDuty = leaderStates[keys.indexOf(key)]?.offDutyUntil > Date.now();
+  details.querySelector('[data-activity]').textContent = playing ? '· Playing a game' : paused ? '· Paused' : offDuty ? '· Off duty' : '· In Waterfront';
   const characterPage = details.querySelector('[data-character-page]');
   characterPage.href = LEADERS[key].bio;
   characterPage.hidden = false;
   details.querySelector('[data-ask]').hidden = !board?.chat_enabled || playing;
   details.querySelector('[data-slow]').hidden = !board?.controls;
+  showJournal(key);
   details.hidden = false;
 }
 
@@ -105,6 +161,7 @@ function showRoamerDetails({ name, wiki, role }) {
   details.querySelector('[data-activity]').textContent = '';
   details.querySelector('[data-ask]').hidden = true;
   details.querySelector('[data-slow]').hidden = true;
+  worldLife.hidden = true;
   details.hidden = false;
 }
 
@@ -113,6 +170,7 @@ function openQuestion(key) {
   asking = key;
   questionBox.querySelector('h2').textContent = 'Ask ' + names.get(key);
   questionBox.querySelector('[data-character-page]').href = LEADERS[key].bio;
+  questionBox.querySelector('[data-world-prompt]').hidden = !board?.world?.leaders?.[key];
   input.value = '';
   if (!questionBox.open) questionBox.showModal();
   input.focus();
@@ -124,12 +182,21 @@ function positionBubble() {
   const hit = index === selectedAvatar
     ? { x: player.x * tileSize + 16, y: player.y * tileSize + 22 }
     : factionHits.find(actor => actor.index === index);
-  if (!hit) { bubble.hidden = true; return; }
-  const gameBounds = map.getBoundingClientRect();
   const frame = mapScroller.getBoundingClientRect();
   const parent = mapViewport.getBoundingClientRect();
-  const x = gameBounds.left + hit.x * gameBounds.width / mapWidth;
-  const y = gameBounds.top + (hit.y - factionSpriteSize + northSeaHeight) * gameBounds.height / mapHeight;
+  let x, y;
+  if (hit) {
+    const gameBounds = map.getBoundingClientRect();
+    x = gameBounds.left + hit.x * gameBounds.width / mapWidth;
+    y = gameBounds.top + (hit.y - factionSpriteSize + northSeaHeight) * gameBounds.height / mapHeight;
+  } else if (leaderStates[index]?.offDutyUntil > Date.now() && !(leaderStates[index]?.playingUntil > Date.now())) {
+    const card = selected === reply.key && !details.hidden ? details.getBoundingClientRect() : null;
+    x = card ? card.left + card.width / 2 : frame.left + frame.width / 2;
+    y = card ? card.top : frame.top + frame.height / 2;
+  } else {
+    bubble.hidden = true;
+    return;
+  }
   bubble.hidden = x < frame.left || x > frame.right || y < frame.top || y > frame.bottom;
   if (bubble.hidden) return;
   const half = bubble.offsetWidth / 2;
@@ -180,34 +247,37 @@ function updatePresenceNotices(now) {
   }
 }
 
+function paintPresence() {
+  clearTimeout(returnTimer);
+  const now = Date.now();
+  updatePresenceNotices(now);
+  const ends = leaderStates.flatMap(state => [state.playingUntil, state.pausedUntil, state.offDutyUntil]).filter(time => time > now);
+  if (ends.length) returnTimer = setTimeout(paintPresence, Math.min(...ends) - now + 30);
+  if (selected) showDetails(selected);
+  paintMap();
+}
+
 async function refresh() {
   if (!window.waterfrontAccess.canPlay()) return;
   try {
-    const next = await getClanLeaderBoard();
+    const next = await getClanLeaderBoard({ waterfrontLife: true });
     if (!window.waterfrontAccess.canPlay()) return;
     board = next;
+    const worldExpires = Date.parse(board?.world?.updated_at) + WORLD_STALE_MS;
     leaderStates = keys.map((key, index) => {
       const presence = lookup(key)?.presence;
       const pausedUntil = (presence?.paused_until ?? 0) * 1000;
       const playingUntil = (presence?.playing_until ?? 0) * 1000;
       return {
         pausedUntil, playingUntil, talking: presence?.talking,
+        offDutyUntil: board?.world?.leaders?.[key]?.job?.phase === 'Off duty' ? worldExpires : 0,
         sceneTime: leaderStates[index]?.pausedUntil === pausedUntil ? leaderStates[index].sceneTime : sceneTime,
       };
     });
-    clearTimeout(returnTimer);
-    const now = Date.now();
-    updatePresenceNotices(now);
-    const ends = leaderStates.flatMap(state => [state.playingUntil, state.pausedUntil]).filter(time => time > now);
-    if (ends.length) returnTimer = setTimeout(() => {
-      updatePresenceNotices(Date.now());
-      if (selected) showDetails(selected);
-      paintMap();
-    }, Math.min(...ends) - now + 30);
-    if (selected) showDetails(selected);
-    paintMap();
+    paintPresence();
   } catch {
     // Keep the last verified board through a temporary connection failure.
+    if (selected) showJournal(selected);
   }
 }
 

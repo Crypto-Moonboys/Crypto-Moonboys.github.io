@@ -7,6 +7,8 @@ const fn = source.slice(source.indexOf('function positionBubble()'), source.inde
 for (const zoom of [0.45, 1.6, 3]) test(`reply follows north sea translation at zoom ${zoom}`, () => {
   const bubble = { hidden: true, style: {}, offsetWidth: 100, offsetHeight: 30 };
   const context = { reply: { key: 'leader' }, keys: ['leader'], selectedAvatar: null,
+    leaderStates: [{ offDutyUntil: 0, playingUntil: 0 }], selected: 'leader',
+    details: { hidden: false, getBoundingClientRect: () => ({ left: 100, top: 120, width: 200 }) },
     factionHits: [{ index: 0, x: 200, y: 100 }], player: {x: 6,y: 3}, tileSize: 32,
     factionSpriteSize: 34, northSeaHeight: 192, mapWidth: 1000, mapHeight: 2000,
     map: { getBoundingClientRect: () => ({left: 0,top: -70*zoom,width: 1000*zoom,height: 2000*zoom}) },
@@ -19,4 +21,9 @@ for (const zoom of [0.45, 1.6, 3]) test(`reply follows north sea translation at 
   assert.equal(bubble.style.top,Math.round((3*32+22-34+192-70)*zoom-8)+'px');
   context.selectedAvatar=null;context.factionHits=[];vm.runInContext('positionBubble()',context);
   assert.equal(bubble.hidden,true);
+  context.leaderStates[0].offDutyUntil = Date.now() + 60_000;
+  vm.runInContext('positionBubble()', context);
+  assert.equal(bubble.hidden, false);
+  assert.equal(bubble.style.left, '200px');
+  assert.equal(bubble.style.top, '112px');
 });

@@ -8,10 +8,11 @@ const errorMessages = {
   leader_play_closed: 'Leader interactions are currently closed.',
 };
 
-export async function getClanLeaderBoard() {
+export async function getClanLeaderBoard({ waterfrontLife = false } = {}) {
   const api = window.MOONBOYS_API?.getApiBase?.({ mode: 'write' });
   if (!api) return null;
-  const response = await fetch(api + '/clan-operations/state?view=crew-progress&leaders=1', {
+  const query = '/clan-operations/state?view=crew-progress&leaders=1' + (waterfrontLife ? '&waterfront_life=1' : '');
+  const response = await fetch(api + query, {
     credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error('leader_board_unavailable');

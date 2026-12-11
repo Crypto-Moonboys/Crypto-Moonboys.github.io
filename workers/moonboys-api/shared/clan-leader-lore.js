@@ -6,6 +6,7 @@ import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
 import { matchClanLeaderSlowdownQuestion, publicLeaderRoutes } from './clan-leader-presence.js';
 import { localClanCanonReply } from './clan-leader-canon-library.js';
 import { runSparkyBackup } from './sparky-backup.mjs';
+import { answerWaterfrontLife } from '../routes/waterfront-npc-brain.js';
 import {
   DETERMINISTIC_KNOWLEDGE_PATH,
   composeKnowledgeReply,
@@ -664,6 +665,9 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   if (local) return { ok: true, reply: local, sources: [] };
   const canonReply = localClanCanonReply(normalized);
   if (canonReply) return { ...canonReply, local: true };
+
+  const lifeReply = await answerWaterfrontLife(env, npc, question).catch(() => null);
+  if (lifeReply) return lifeReply;
 
   const recentTurns = (Array.isArray(history) ? history.slice(-2) : []).flatMap(turn => {
     const prompt = typeof turn === 'string' ? turn : turn?.question;
