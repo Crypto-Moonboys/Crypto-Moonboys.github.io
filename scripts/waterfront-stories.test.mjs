@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import {
+  STORY_ROSTER, STORY_TICK, advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories,
+} from '../workers/moonboys-api/blocktopia/waterfront-stories.mjs';
+import { handleWaterfrontStories, runWaterfrontStories } from '../workers/moonboys-api/routes/waterfront-stories.js';
+import { createStoryMotion } from '../games/block-topia/waterfront/stories.mjs';
+import { extendWaterfront } from '../games/block-topia/waterfront/nature-island.mjs';
+import harbor from '../workers/moonboys-api/blocktopia/waterfront-district.js';
+import worker from '../workers/moonboys-api/deployment-entry.js';
+
+const start = Date.UTC(2026, 11, 11);
+const at = tick => start + tick * STORY_TICK;
+const request = () => new Request('https://api.cryptomoonboys.com/blocktopia/waterfront/stories');
+const migration = readFileSync(new URL('../workers/moonboys-api/migrations/152_waterfront_stories.sql', import.meta.url), 'utf8');
+
+function timeline(seed, ticks) {
+  let world = newWaterfrontStories(start, seed);
+  const events = [];
+  let concurrent = false;
+  for (let tick = 0; tick <= ticks; tick++) {
+    const beat = advanceWaterfrontStories(world, at(tick));
+    world = JSON.parse(JSON.stringify(beat.world));
+    events.push(...beat.journal);
+    concurrent ||= world.active.length === 2;
+  }
+  return { world, events, concurrent };
+}
+
+test('the same seed replays and different runs settle, feud across days, or form an alliance', () => {
+  const run = timeline(17, 1000);
+  assert.deepEqual(run, timeline(17, 1000));
+  assert.notDeepEqual(run.events, timeline(99, 1000).events);
+  assert.ok(run.concurrent);
+  for (const kind of ['opening', 'report', 'feud', 'alliance', 'settled', 'scuffle', 'verification']) {
+    assert.ok(run.events.some(event => event.kind === kind), kind);
+  }
+  const district = extendWaterfront(harbor);
+  for (const event of run.events) {
+    if (!event.public) continue;
+    const { x, y } = event.public.point;
+    assert.ok(district.tiles[district.rows[y][x]].walkable, 'walkable public scene at ' + x + ',' + y);
+  }
+  const first = new Map(run.events.filter(event => event.kind === 'opening').map(event => [event.story, event.tick]));
+  assert.ok(run.events.some(event => event.kind === 'settled' && event.tick - first.get(event.story) < 8));
+  assert.ok(run.events.some(event => ['feud', 'scuffle', 'alliance', 'settled'].includes(event.kind) && event.tick - first.get(event.story) >= 192));
+  assert.ok(run.events.filter(event => event.kind === 'opening' && event.premise === 'missing-crate').length > 1);
+  assert.ok(Object.values(run.world.memories).some(memory => Object.keys(memory.summaries).length > 0));
+  assert.ok(Object.keys(run.world.relationships).length > 1);
+});
+
+test('witnesses and rumour recipients learn only their own evidence; public reads omit private records', () => {
+  let world = newWaterfrontStories(start, 42);
+  world = advanceWaterfrontStories(world, start).world;
+  const { world: later, journal } = advanceWaterfrontStories(world, at(1));
+  const [event] = journal;
+  assert.equal(event.kind, 'report');
+  const [witness, recipient] = Object.keys(event.beliefs);
+  assert.equal(later.memories[recipient].recent.at(-1).source, witness);
+  assert.equal(later.memories[recipient].recent.at(-1).kind, 'reported');
+  assert.notEqual(later.memories[witness].recent.at(-1).kind, 'reported');
+  const uninformed = Object.keys(STORY_ROSTER).find(actor => !later.memories[actor]);
+  assert.ok(uninformed);
+  const projection = publicWaterfrontStories(later, 2, at(1));
+  assert.deepEqual(Object.keys(projection), ['revision', 'serverTime', 'recent', 'scenes']);
+  assert.ok(!JSON.stringify(projection).includes(event.beliefs[recipient].text));
+});
+
+function sqliteD1(sqlite, beforeBatch) {
+  function bind(sql, args) {
+    return {
+      first: async () => sqlite.prepare(sql).get(...args) ?? null,
+      run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
+    };
+  }
+  return {
+    prepare: sql => ({ ...bind(sql, []), bind: (...args) => bind(sql, args) }),
+    async batch(statements) {
+      await beforeBatch?.();
+      sqlite.exec('BEGIN');
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        sqlite.exec('COMMIT');
+        return results;
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+}
+
+test('migration, schedule without viewers, repeat-safe events, stale writers, and two equal public reads', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  sqlite.exec(migration);
+  const DB = sqliteD1(sqlite);
+  const env = { DB, TELEGRAM_GAME_SIGNALS_PAUSED: 'true', MOONPET_PAUSED: 'true' };
+  const tasks = [];
+  await worker.scheduled({ cron: '*/5 * * * *', scheduledTime: start }, env, { waitUntil: task => tasks.push(task) });
+  await Promise.all(tasks);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total, 1);
+  let concurrent = true;
+  const staleDB = sqliteD1(sqlite, async () => {
+    if (!concurrent) return;
+    concurrent = false;
+    await runWaterfrontStories(DB, at(24));
+  });
+  await runWaterfrontStories(staleDB, at(24));
+  const beforeRetry = sqlite.prepare('SELECT * FROM waterfront_story_state').get();
+  const count = () => sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total;
+  const total = count();
+  assert.ok(total > 2);
+  await runWaterfrontStories(DB, at(24));
+  assert.equal(count(), total);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM waterfront_story_state').get(), beforeRetry);
+  assert.equal(JSON.parse(beforeRetry.state).nextEvent - 1, total);
+  const respond = (value, status = 200) => Response.json(value, { status });
+  const connect = () => handleWaterfrontStories(request(), env, { respond, clock: () => at(24) });
+  assert.deepEqual(await (await connect()).json(), await (await connect()).json());
+  const actual = await worker.fetch(request(), env, {});
+  assert.equal(actual.status, 200);
+  assert.equal((await actual.json()).revision, beforeRetry.revision);
+});
+
+test('journal and NPC memory roll back together if the snapshot write fails', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  sqlite.exec(migration);
+  const DB = sqliteD1(sqlite);
+  await runWaterfrontStories(DB, start);
+  const original = sqlite.prepare('SELECT state FROM waterfront_story_state').get().state;
+  sqlite.exec("CREATE TRIGGER fail_stories BEFORE UPDATE ON waterfront_story_state BEGIN SELECT RAISE(ABORT, 'test abort'); END");
+  await assert.rejects(runWaterfrontStories(DB, at(1)), /test abort/);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total, 1);
+  assert.equal(sqlite.prepare('SELECT state FROM waterfront_story_state').get().state, original);
+  sqlite.exec('DROP TRIGGER fail_stories');
+  await runWaterfrontStories(DB, at(1));
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total, 2);
+});
+
+test('story poses follow reachable routes and return to the patrol point after the scene', () => {
+  const motion = createStoryMotion((from, to, canWalk) => {
+    if (from.y !== to.y || !canWalk(to.x, to.y)) return null;
+    const direction = Math.sign(to.x - from.x);
+    return Array.from({ length: Math.abs(to.x - from.x) }, (_, index) =>
+      ({ x: from.x + (index + 1) * direction, y: from.y }));
+  });
+  const canWalk = (x, y) => y === 0 && x >= 0 && x <= 6;
+  const rows = ['.......'];
+  const base = { x: 0, y: 0, dx: 1, dy: 0 };
+  const actors = new Map([['leader:0', {}], ['leader:1', {}]]);
+  const scene = { id: 1, startsAt: 0, endsAt: 30_000, place: { x: 4, y: 0 },
+    lines: [{ actor: 'leader:0', text: 'First.' }, { actor: 'leader:1', text: 'Second.' }] };
+  const pose = actor => motion.pose(actor, base, canWalk);
+  motion.update([scene], 0, rows, false);
+  assert.equal(pose('leader:0').x, 0);
+  assert.equal(pose('leader:1').x, 0);
+  assert.deepEqual(motion.turns(actors), []);
+  motion.update([scene], 4_000, rows, false);
+  assert.equal(pose('leader:0').x, 4);
+  assert.equal(pose('leader:1').x, 5);
+  assert.equal(motion.turns(actors)[0].text, 'First.');
+  motion.update([scene], 10_000, rows, false);
+  assert.equal(motion.turns(actors)[0].text, 'Second.');
+  motion.update([], 30_000, rows, false);
+  assert.equal(pose('leader:0').x, 4);
+  motion.update([], 35_000, rows, false);
+  assert.equal(pose('leader:0').x, 0);
+  assert.equal(motion.holds('leader:0'), false);
+});

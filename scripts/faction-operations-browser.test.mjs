@@ -2157,6 +2157,11 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       if (url.pathname === '/js/api-config.js') return route.fulfill({
         contentType: 'application/javascript', body: 'window.MOONBOYS_API={getApiBase:()=>location.origin}',
       });
+      if (url.pathname === '/blocktopia/waterfront/stories') return route.fulfill({ json: {
+        revision: 12, serverTime: Date.now(), scenes: [],
+        recent: [{ id: 14, at: Date.now(), title: 'The Missing Ninth Berth Crate',
+          text: 'The crews met by the lighthouse.', place: 'Lighthouse entrance', point: { x: 21, y: 12 } }],
+      } });
       if (url.pathname === '/js/identity-gate.js') return route.fulfill({
         contentType: 'application/javascript',
         body: "window.MOONBOYS_IDENTITY={getTelegramId:()=>window.testOwner,getSignedTelegramAuth:()=>window.testOwner?{id:window.testOwner}:null}",
@@ -2701,6 +2706,35 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.deepEqual(harborLife.paintCycle, [['paint', true], ['walk', true], ['break', true], ['return', true]],
       'all three painters are drawn at their positions through a full painting cycle');
     assert.equal(harborLife.staticArtists, 0, 'the still map keeps the mural without animated painters');
+    await page.getByRole('button', { name: 'Info', exact: true }).click();
+    await page.getByText('Harbor log', { exact: true }).click();
+    await page.getByText(/The Missing Ninth Berth Crate.*The crews met by the lighthouse/).waitFor();
+    await page.getByRole('button', { name: 'Lighthouse entrance', exact: true }).click();
+    await page.getByRole('button', { name: 'Info', exact: true }).click();
+    const storyAtLighthouse = await page.evaluate(async () => {
+      const { createStoryMotion } = await import('/games/block-topia/waterfront/stories.mjs?v=1');
+      const motion = createStoryMotion(findRoute);
+      motion.update([{ id: 14, startsAt: 0, endsAt: 20_000, place: { x: 21, y: 12 },
+        lines: [{ actor: 'leader:0', text: 'The missing crate is here.' }, { actor: 'leader:3', text: 'Let’s check the receipt.' }],
+      }], 1_000, rows, true);
+      const display = document.createElement('canvas');
+      display.width = district.tileSize * district.harborWidth;
+      display.height = district.tileSize * district.harborHeight;
+      const context = display.getContext('2d');
+      const words = [];
+      context.fillText = text => words.push(text);
+      const actors = [];
+      window.drawWaterfront(context, rows, player, district, null, null, [], null, null, null,
+        { hit: actor => actors.push(actor), held: () => false, time: (_id, clock) => clock }, null, null, motion);
+      return {
+        words: words.join(' '),
+        positions: actors.filter(actor => actor.id === 'leader:0' || actor.id === 'leader:3').map(actor =>
+          [Math.floor(actor.x / district.tileSize), Math.floor(actor.y / district.tileSize)]),
+      };
+    });
+    assert.match(storyAtLighthouse.words, /The missing crate is here/);
+    assert.ok(storyAtLighthouse.positions.some(([x, y]) => x === 21 && y === 12));
+    assert.equal(new Set(storyAtLighthouse.positions.map(point => point.join(','))).size, 2);
     const position = await page.evaluate(() => {
       const hit = factionHits.find(item => item.index === 1);
       const map = document.querySelector('#map');

@@ -209,7 +209,8 @@ function paintMap() {
   factionHits = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, sceneTime,
     null, leaderStates, selectedAvatar,
     editing || document.hidden ? null : ambientConversations, visibleTiles(), inspection,
-    streamDetailArt ? requestMapPaint : null, companionView) ?? [];
+    streamDetailArt ? requestMapPaint : null, companionView,
+    editing || document.hidden ? null : harborStories?.frame(rows, sceneTime === null)) ?? [];
   kaijuWarning.hidden = !window.harborKaijuActive(rows);
   if (compactArtReady && !streamDetailArt) {
     streamDetailArt = true;
@@ -374,6 +375,7 @@ mapSurface.addEventListener("click", event => {
     return;
   }
   rows[y] = rows[y].slice(0, x) + tile + rows[y].slice(x+1);
+  harborStories?.resetRoutes();
   resetIdleWalk();
   if (!walkable(rows[player.y][player.x])) player = { ...spawn };
   save();
@@ -439,6 +441,14 @@ function requestMapPaint() {
     paintMap();
   });
 }
+const harborStories = window.connectWaterfrontStories?.({
+  access: () => window.waterfrontAccess.canPlay(),
+  api: () => window.MOONBOYS_API?.getApiBase?.(),
+  findRoute,
+  log: document.querySelector('#waterfront-stories'),
+  repaint: requestMapPaint,
+  center: centerWaterEncounter,
+});
 let kaijuKeyTimer;
 function triggerKaiju(landfall) {
   if (!window.waterfrontAccess.canPlay() || editing || viewport.querySelector("dialog[open]")) return;
@@ -631,6 +641,7 @@ window.addEventListener("waterfront:access", () => {
     loadBuildDiscussion();
   } else {
     stopWalking();
+    harborStories?.resetRoutes();
     clearTimeout(kaijuKeyTimer);
     kaijuKeyTimer = undefined;
     selectedAvatar = null;
