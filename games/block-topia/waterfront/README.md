@@ -33,6 +33,16 @@ node --test --test-name-pattern='Waterfront hides playing' scripts/faction-opera
 
 Fetch the baseline commit if the checkout is shallow. The first command should show only the two detailed atlases added in #2033 plus explicitly approved asset or district changes. The browser check covers harbor crossings, a legacy saved edit, island reachability, patrols, cargo, briefing, NPC rendering, inspection and signed chat flow. For visual changes also check the old harbor and the extension at normal and close zoom, where screenshots can reveal placement or depth problems that a file comparison misses.
 
+## Waterfront companions
+
+Enter Waterfront with your existing Telegram faction seat and open **Companion**. Choose your selected Moonpet, the display character from a paired ESP32, or import a PNG, JPEG or WebP portrait. To use a Moonboy PFP, export it from the Avatar Builder first. The browser keeps the imported portrait and selection for the signed-in account. **Sync Now** checks the selected Telegram pet and paired-device access again.
+
+Use **Follow** to bring the companion along walkable paths, or **Stay** to leave it in place. Walk up to a named Waterfront NPC and open the Companion panel to see nearby choices. Talk produces a reply from that NPC. Patrols and technicians offer tasks that require walking to a marked tile and reporting back. Other characters can play or spar over three rounds. The menu shows which actions each NPC offers.
+
+**Talk** records up to eight seconds, with **Finish talking** to send it sooner. Try “follow me”, “say hello”, “do a task”, “play with them”, or “spar with them”. You can send the same commands by typing, and **Mute** controls the spoken replies. The companion and its encounters run in your Waterfront session. The game’s faction and reward systems use their existing rules.
+
+The server checks the signed owner and current seat before returning pet appearance and paired-board eligibility. The artwork uses approved Moonpet frames loaded when selected, the existing firmware face design or a locally imported portrait. Deploy the website and `moonboys-api` together for this feature. Existing installations use their current D1 schema.
+
 ## Faction leader chat
 
 The Waterfront sends signed player questions to the `moonboys-api` Worker at `POST /clan-operations/leader-lore`. The Worker checks that lore chat is enabled and the selected provider is configured before it handles questions, including local replies.

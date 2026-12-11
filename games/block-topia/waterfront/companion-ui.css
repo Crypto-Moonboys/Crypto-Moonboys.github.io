@@ -1,0 +1,70 @@
+#waterfront-companion {
+  position: absolute;
+  z-index: 4;
+  inset: 3.75rem .65rem auto auto;
+  width: min(25rem, calc(100% - 1.3rem));
+  max-width: none;
+  max-height: calc(100% - 4.4rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: .85rem;
+  background: #111c28;
+  color: #f0f5f4;
+  border: 1px solid #628c91;
+  border-radius: .4rem;
+  box-shadow: 0 .65rem 2rem #01070bb8;
+}
+#waterfront-companion [hidden] { display: none; }
+#waterfront-companion header,
+#waterfront-companion .companion-source,
+#waterfront-companion .companion-actions,
+#waterfront-companion .companion-request-row {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+#waterfront-companion header { justify-content: space-between; }
+#waterfront-companion h2 { margin: 0; font-size: 1.12rem; }
+#waterfront-companion p { margin: .45rem 0; color: #d3e4e2; font-size: .9rem; overflow-wrap: anywhere; }
+#waterfront-companion p:empty, #waterfront-companion .companion-actions:empty { display: none; }
+#waterfront-companion .companion-actions { flex-wrap: wrap; }
+#waterfront-companion .companion-source { margin-block: .5rem; }
+#waterfront-companion .companion-source > div { min-width: 0; flex: 1; }
+#waterfront-companion canvas {
+  flex: none;
+  background: #0b121a;
+  border: 1px solid #628c91;
+  border-radius: .3rem;
+  image-rendering: pixelated;
+}
+#waterfront-companion label { display: block; font-size: .88rem; margin-block: .25rem; }
+#waterfront-companion select,
+#waterfront-companion input { max-width: 100%; }
+#waterfront-companion #waterfront-companion-input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  padding: .35rem .5rem;
+  color: #f0f5f4;
+  background: #0b161e;
+  border: 1px solid #628c91;
+  border-radius: .25rem;
+  font: inherit;
+}
+#waterfront-companion .companion-request-row { margin-top: .35rem; }
+#waterfront-companion input:focus-visible { outline: 2px solid #ffdd90; outline-offset: 3px; }
+#waterfront-companion :is(button, select):disabled { color: #a5b6b6; opacity: .65; cursor: default; }
+#waterfront-companion #waterfront-companion-objective { color: #a6f7ec; }
+#waterfront-companion fieldset {
+  padding-top: .35rem;
+  border-top: 1px solid #3f565c;
+}
+#waterfront-companion legend { padding-right: .35rem; color: #a6f7ec; }
+@media (max-width: 40rem) {
+  #waterfront-companion {
+    inset: auto .65rem max(2.55rem, env(safe-area-inset-bottom)) .65rem;
+    width: auto;
+    max-height: min(60dvh, calc(100% - 7rem));
+  }
+}

@@ -54,6 +54,7 @@ import { handleMoonpetDevice, isMoonpetDevicePath } from './routes/moonpet-devic
 import { clanOperationsEnabled, handleClanOperations } from './routes/clan-operations.js';
 import { handleClanPfpRoll } from './routes/clan-pfp-roll.js';
 import { handleWaterfrontSeat } from './routes/waterfront-seat.js';
+import { handleWaterfrontCompanion } from './routes/waterfront-companion.js';
 import { clanPeriodStart, closeClanPeriods } from './shared/clan-period-rewards.js';
 import { maintainClanCampaigns } from './shared/clan-campaigns.js';
 import { clanLeaderStart, runClanLeaderRounds } from './shared/clan-leader-presence.js';
@@ -13491,6 +13492,18 @@ export default {
       } catch {
         return err('Failed to load user status', 500);
       }
+    }
+
+    if (path === '/blocktopia/waterfront/companion') {
+      return handleWaterfrontCompanion(request, env, {
+        cors: corsHeaders, authenticate: authenticatePetMiniApp, requireMembership: requirePetGroupMembership,
+        limitIp: (readRequest, headers, route, ipLimit) => enforcePublicRateLimit(
+          readRequest, env, route, null, headers, { ipLimit, includeTelegram: false },
+        ),
+        limitOwner: (readRequest, headers, route, telegramId, telegramLimit) => enforcePublicRateLimit(
+          readRequest, env, route, null, headers, { telegramId, telegramLimit, includeIp: false },
+        ),
+      });
     }
 
     if (path === '/blocktopia/waterfront/seat') {
