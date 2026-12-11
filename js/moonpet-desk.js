@@ -93,6 +93,7 @@
       }
       list.append(item);
     }
+    list.dispatchEvent(new Event('moonpet:desk-rows-rendered', { bubbles: true }));
   }
 
   function resetDraft() {

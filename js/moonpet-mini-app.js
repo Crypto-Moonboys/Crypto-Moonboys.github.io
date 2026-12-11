@@ -4091,13 +4091,21 @@
 
   canvas.parentElement.appendChild(moonpetFrameDecoration.cloneNode(true));
 
+  function addMoonpetFrame(element) {
+    // A closed details element paints only its summary and its descendants.
+    var host = element.matches('details') ? element.firstElementChild : element;
+    if (!host.querySelector(':scope > .moonpet-frame-art')) {
+      host.appendChild(moonpetFrameDecoration.cloneNode(true));
+    }
+  }
+
   function renderMoonpetFrames() {
-    if (!state || !state.pet || authenticationFailure) {
+    if (!state || authenticationFailure || (!state.pet && !pocketMode)) {
       delete app.dataset.moonpetFrameTheme;
       return;
     }
     // Art evolution is zero-based, including the egg. The kit is numbered 1–6.
-    var theme = moonpetFrameThemes[botArtEvolutionStage(state)];
+    var theme = moonpetFrameThemes[state.pet ? botArtEvolutionStage(state) : 0];
     if (app.dataset.moonpetFrameTheme !== theme) {
       app.dataset.moonpetFrameTheme = theme;
       moonpetFrameParts.forEach(function (part) {
@@ -4105,10 +4113,22 @@
       });
     }
 
-    screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button, #nav > button:is([data-screen="home"], [data-screen="profile"])').forEach(function (element) {
-      // A closed details element paints only its summary and its descendants.
-      var host = element.matches('details') ? element.firstElementChild : element;
-      host.appendChild(moonpetFrameDecoration.cloneNode(true));
+    screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button, #nav > button:is([data-screen="home"], [data-screen="profile"])').forEach(addMoonpetFrame);
+    if (pocketMode) {
+      app.querySelectorAll([
+        '.pocket-heading, .pocket-pet, .pocket-vitals, .pocket-voice, .moonpet-desk-content',
+        '.moonpet-desk-items > li',
+        '.moonpet-desk-nav .terminal-button, .pocket-desk-actions .terminal-button',
+        '.pocket-voice .terminal-button, .moonpet-desk-content .terminal-button',
+      ].join(', ')).forEach(addMoonpetFrame);
+    }
+  }
+
+  if (pocketMode) {
+    app.addEventListener('moonpet:desk-rows-rendered', function (event) {
+      if (app.dataset.moonpetFrameTheme) {
+        event.target.querySelectorAll(':scope > li').forEach(addMoonpetFrame);
+      }
     });
   }
 
