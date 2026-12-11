@@ -25,6 +25,18 @@
 .clan-leader-dialog fieldset { min-inline-size: 0; border: 0; padding: 0; margin: .8rem 0 0; }
 .clan-leader-dialog fieldset button { display: block; width: 100%; margin-top: .3rem; text-align: left; }
 .clan-leader-dialog button:disabled { opacity: .55; }
+.leader-question-form [data-memory] {
+  margin-block: .75rem;
+  padding: .6rem;
+  border: 1px solid #658782;
+  border-radius: .25rem;
+}
+.leader-question-form [data-memory] summary { cursor: pointer; }
+.leader-question-form [data-memory] label { display: block; margin-block: .5rem; }
+.leader-question-form [data-memory-history] { overflow-wrap: anywhere; }
+.leader-question-form [data-memory-history] ol { padding-inline-start: 1.25rem; }
+.leader-question-form [data-memory-history] li + li { border-top: 1px solid #658782; padding-block-start: .65rem; }
+.leader-question-form [data-memory-history] p { white-space: pre-line; }
 .clan-leader-lore h3 { font-size: 1rem; margin-block: .8rem .35rem; }
 .clan-leader-lore [role=log] { max-height: 15rem; overflow: auto; overflow-wrap: anywhere; }
 .clan-leader-lore article { border-bottom: 1px solid #658782; padding-block: .45rem; }

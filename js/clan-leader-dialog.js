@@ -19,7 +19,13 @@ export async function getClanLeaderBoard({ waterfrontLife = false } = {}) {
   return (await response.json()).leaders ?? null;
 }
 
-export async function sendClanLeaderQuestion(npc, question, previous) {
+export async function sendClanLeaderQuestion(npc, question, previous, memory) {
+  return sendClanLeaderRequest({ npc, question,
+    previous: previous.map(turn => typeof turn === 'string' ? turn : turn.question), recent_turns: previous, memory,
+  });
+}
+
+export async function sendClanLeaderRequest(body) {
   const gate = window.MOONBOYS_IDENTITY;
   const owner = gate?.getTelegramId?.();
   if (!owner) return { error: 'connect_telegram' };
@@ -30,9 +36,7 @@ export async function sendClanLeaderQuestion(npc, question, previous) {
     const response = await fetch(api + '/clan-operations/leader-lore', {
       method: 'POST', credentials: 'omit', signal: AbortSignal.timeout(35000),
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ telegram_auth: auth, npc, question,
-        previous: previous.map(turn => typeof turn === 'string' ? turn : turn.question), recent_turns: previous,
-      }),
+      body: JSON.stringify({ ...body, telegram_auth: auth }),
     });
     const result = await response.json();
     if (gate.getTelegramId() !== owner) return { error: 'connect_telegram' };

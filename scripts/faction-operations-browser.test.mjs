@@ -2146,6 +2146,11 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     const holdReply = new Promise(resolve => { releaseFirstReply = resolve; });
     let releaseAvatarReply;
     const holdAvatarReply = new Promise(resolve => { releaseAvatarReply = resolve; });
+    let releaseSettingsRead;
+    const holdSettingsRead = new Promise(resolve => { releaseSettingsRead = resolve; });
+    let releaseSettingsWrite;
+    const holdSettingsWrite = new Promise(resolve => { releaseSettingsWrite = resolve; });
+    let saving = false;
     await page.clock.install();
     await page.route('https://waterfront.test/**', async route => {
       const url = new URL(route.request().url());
@@ -2203,7 +2208,21 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         } });
       }
       if (url.pathname === '/clan-operations/leader-lore') {
-        loreBodies.push(route.request().postDataJSON());
+        const body = route.request().postDataJSON();
+        if (body.memory_op === 'settings') {
+          assert.deepEqual(body.telegram_auth, { id: '123' });
+          if (typeof body.enabled === 'boolean') {
+            await holdSettingsWrite;
+            saving = body.enabled;
+          } else await holdSettingsRead;
+          return route.fulfill({ json: { ok: true, enabled: saving, moonpet: true } });
+        }
+        if (body.memory_op === 'history') {
+          return route.fulfill({ json: { ok: true, turns: [{ id: 1, at: Date.now(),
+            question: 'Where is the repair bench?', reply: 'Near the Ninth Berth.' }], next: null } });
+        }
+        if (body.memory_op === 'clear') return route.fulfill({ json: { ok: true } });
+        loreBodies.push(body);
         if (loreBodies.length === 1) await holdReply;
         if (loreBodies.length === 3) await holdAvatarReply;
         return route.fulfill({ json: {
@@ -2634,6 +2653,14 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(await page.getByRole('dialog').count(), 0);
     await details.getByRole('button', { name: 'Ask a question' }).click();
     const composer = page.getByRole('dialog', { name: 'Ask Nine Toes Joe' });
+    await composer.getByText('Conversation memory', { exact: true }).click();
+    await composer.getByLabel('Talk as').selectOption('character');
+    assert.equal(await composer.getByLabel('Save my NPC conversations').isDisabled(), true);
+    releaseSettingsRead();
+    await composer.getByText('Saving is off for your account.').waitFor();
+    assert.equal(await composer.getByLabel('Save my NPC conversations').isEnabled(), true);
+    await composer.getByLabel('Talk as').selectOption('player');
+    await composer.getByText('Conversation memory', { exact: true }).click();
     await composer.getByLabel('Question').fill('Who are the Nomad Bears?');
     assert.equal(await composer.getByRole('link', { name: 'Character wiki' }).getAttribute('href'), '/wiki/nine-toes-joe.html');
     await composer.getByRole('button', { name: 'Send' }).click();
@@ -2667,10 +2694,28 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(await page.evaluate(() => tappedNpc), 'leader:1');
     await page.touchscreen.tap(position.x, position.y);
     await details.getByRole('button', { name: 'Ask a question' }).click();
+    await composer.getByText('Conversation memory', { exact: true }).click();
+    await composer.getByLabel('Save my NPC conversations').check();
+    await composer.getByLabel('Talk as').selectOption('moonpet');
+    assert.equal(await composer.getByLabel('Save my NPC conversations').isDisabled(), true);
+    releaseSettingsWrite();
+    await composer.getByText('Saving is on for your account.').waitFor();
+    assert.equal(await composer.getByLabel('Save my NPC conversations').isChecked(), true);
+    assert.equal(await composer.getByLabel('Save my NPC conversations').isEnabled(), true);
+    await composer.getByRole('button', { name: 'View conversation history' }).click();
+    await composer.getByText('You — Where is the repair bench?').waitFor();
+    await composer.getByRole('button', { name: 'Clear this conversation' }).click();
+    await composer.getByRole('button', { name: 'Confirm clear' }).click();
+    await composer.getByText('Conversation cleared.').waitFor();
+    assert.equal(await composer.getByText('You — Where is the repair bench?').count(), 0);
+    await composer.getByLabel('Talk as').selectOption('player');
     await composer.getByLabel('Question').fill('Who are their rivals?');
     await composer.getByRole('button', { name: 'Send' }).click();
     await bubble.getByText(/The Nomad Bears are one of the two market factions/).waitFor();
-    assert.deepEqual(loreBodies[1], {
+    const { memory, ...loreRequest } = loreBodies[1];
+    assert.equal(memory.speaker, 'player');
+    assert.match(memory.turn, /^[0-9a-f-]{36}$/);
+    assert.deepEqual(loreRequest, {
       telegram_auth: { id: '123' }, npc: target, question: 'Who are their rivals?', previous: ['Who are the Nomad Bears?'],
       recent_turns: [{ question: 'Who are the Nomad Bears?', reply: longReply }],
     });
