@@ -5932,7 +5932,7 @@
       drawPixelRect(108, 15, 104, 22, '#15131c');
       ctx.fillStyle = '#f3efad';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 12px monospace';
+      ctx.font = '700 12px Cinzel, Georgia, serif';
       ctx.fillText(localEmoteLabel, 160, 30);
       ctx.restore();
     }
