@@ -1930,3 +1930,53 @@ body.page-standalone-tool {
       var(--moonpet-gold-inner) calc(100% + 44px), left top;
   }
 }
+
+/* Fixed overlays keep sprite feedback clear of the frame rails and controls. */
+.moonpet-vfx {
+  position: fixed;
+  z-index: 200;
+  width: var(--moonpet-vfx-size);
+  height: var(--moonpet-vfx-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.moonpet-vfx canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moonpet-vfx-label {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border: 1px solid #c9a869;
+  border-radius: 4px;
+  background: #0a1412;
+  color: #f8e6b7;
+  box-shadow: 0 3px 9px #000b;
+  font: 700 clamp(10px, 1.3vw, 13px)/1.25 system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.moonpet-vfx-loading::after {
+  position: absolute;
+  inset: 32%;
+  border: 1px solid #e6c57f;
+  border-radius: 50%;
+  content: "";
+  animation: moonpet-vfx-tap .32s ease-out both;
+}
+
+@keyframes moonpet-vfx-tap {
+  from { opacity: .8; transform: scale(.6); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonpet-vfx-loading::after { animation: none; opacity: .55; }
+}
