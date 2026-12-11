@@ -1,3 +1,19 @@
+@font-face {
+  font-family: Cinzel;
+  src: url("moonpet-fonts/cinzel-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Marcellus;
+  src: url("moonpet-fonts/marcellus-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   accent-color: rgba(255, 255, 255, 0.82);
@@ -50,8 +66,8 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --moonpet-viewport-height: 100dvh;
   --moonpet-canvas-max-width: 100%;
-  --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: Marcellus, Georgia, serif;
+  --font-display: Cinzel, Georgia, serif;
   font-family: var(--font-ui);
 }
 
@@ -163,7 +179,7 @@ button, input, select, textarea {
   border-radius: var(--radius-small);
   background: rgba(10, 10, 12, 0.68);
   color: var(--ui-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: 10px;
   letter-spacing: .08em;
 }
@@ -219,7 +235,7 @@ button, input, select, textarea {
   margin: 0;
   white-space: pre-wrap;
   color: var(--ui-text);
-  font: 500 clamp(11px, 2.8vw, 14px)/1.55 var(--font-mono);
+  font: 500 clamp(11px, 2.8vw, 14px)/1.55 var(--font-display);
 }
 
 .cursor {
@@ -242,7 +258,7 @@ button, input, select, textarea {
   border-bottom: 1px solid var(--ui-border);
   background: rgba(8, 8, 10, .96);
   color: var(--ui-text-secondary);
-  font: 600 10px/1.7 var(--font-mono);
+  font: 600 10px/1.7 var(--font-display);
   letter-spacing: .08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -566,7 +582,7 @@ button, input, select, textarea {
 }
 
 .meter strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
   color: var(--ui-text);
@@ -812,7 +828,7 @@ button, input, select, textarea {
   padding: 7px 0;
   color: var(--ui-text-muted);
   font-size: 10px;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -1256,7 +1272,7 @@ button, input, select, textarea {
   padding-inline: 8px;
   background: #161922;
   color: #daf7ff;
-  font: 700 12px/1.2 var(--font-mono);
+  font: 700 12px/1.2 var(--font-display);
 }
 [data-moonpet-pocket] .canvas-tool .pocket-sync-caption { width: auto; height: auto; }
 [data-moonpet-pocket] .canvas-tool-refresh:focus-visible { outline: 2px solid #daf7ff; outline-offset: -2px; }
@@ -1525,9 +1541,19 @@ button, input, select, textarea {
     :is(.pocket-desk-actions, .pocket-voice, .moonpet-desk-content) { grid-column: 1 / -1; }
 }
 
+#moonpet-app :is(h1, h2, h3, .panel-title, .menu-status-heading, .pet-instance-heading,
+  .season-slot header, .terminal-button, .terminal-link-button, .dock button) {
+  font-family: var(--font-display);
+}
+
+#moonpet-app :is(.dock button small, .terminal-button :is(small, .button-purpose, .action-facts)) {
+  font-family: var(--font-ui);
+}
+
 /* Moonpet stage frames use fixed-size corners with a repeating rail on each edge. */
 #moonpet-app[data-moonpet-frame-theme] {
   --moonpet-frame-scale: .125;
+  --moonpet-crest-height: 18px;
 }
 
 #moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button) {
@@ -1541,10 +1567,12 @@ button, input, select, textarea {
 
 #moonpet-app[data-moonpet-frame-theme] #screen :is(.terminal-button, .terminal-link-button, .season-status-grid > div, .pet-instance-grid > div) {
   --moonpet-frame-scale: .0833333333;
+  --moonpet-crest-height: 10px;
 }
 
 #moonpet-app[data-moonpet-frame-theme] #nav > button:is([data-screen="home"], [data-screen="profile"]) {
   --moonpet-frame-scale: .0833333333;
+  --moonpet-crest-height: 10px;
   border-radius: 4px;
 }
 
@@ -1558,6 +1586,7 @@ button, input, select, textarea {
 }
 
 #moonpet-app[data-moonpet-frame-theme] > .viewport > .moonpet-frame-art {
+  --moonpet-crest-height: 25px;
   z-index: 1;
 }
 
@@ -1578,6 +1607,7 @@ button, input, select, textarea {
     var(--moonpet-corner-bottom-right) bottom right;
   background-repeat: no-repeat;
   background-size: var(--moonpet-corner-width) var(--moonpet-corner-height);
+  filter: drop-shadow(0 1px 1px #000e) drop-shadow(0 2px 3px #000b);
 }
 
 #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after {
@@ -1610,23 +1640,42 @@ button, input, select, textarea {
 .moonpet-frame-vertical::before { left: 0; }
 .moonpet-frame-vertical::after { right: 0; transform: scaleX(-1); }
 
-#moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary {
-  padding-top: 21px;
-}
-
-#moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary::after {
+#moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art::after,
+#moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::before {
   content: "";
   position: absolute;
-  inset: 1px 0 auto;
-  height: 19px;
+  inset: 0 0 auto;
+  height: var(--moonpet-crest-height);
   background: var(--moonpet-crest-overlay) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 2px 2px #000d);
   pointer-events: none;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel-summary, .menu-status-heading) {
+  padding-block-start: 20px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.menu-status:not(details), .season-slot) {
+  padding-block-start: 20px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.terminal-button, .terminal-link-button,
+  .season-status-grid > div, .pet-instance-grid > div) {
+  padding-block-start: 13px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #nav > button:is([data-screen="home"], [data-screen="profile"]) {
+  padding-block-start: 12px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] > .viewport > .hud {
+  inset-block-start: 27px;
 }
 
 @media (forced-colors: active) {
   #moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art,
-  #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after,
-  #moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary::after {
+  #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::before,
+  #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after {
     display: none;
   }
 }
