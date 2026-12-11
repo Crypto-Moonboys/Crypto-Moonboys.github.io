@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
-#include <M5Unified.h>
 #include <Preferences.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -10,7 +9,7 @@
 #include <memory>
 #include <time.h>
 
-#include "moonpet_protocol.h"
+#include "moonpet_board.h"
 #include "moonpet_roots.h"
 
 #if __has_include("moonpet_wifi.h")
@@ -22,10 +21,11 @@
 
 namespace {
 
+namespace board = moonpet::board;
+
 constexpr char apiOrigin[] = "https://api.cryptomoonboys.com";
 constexpr char apiPrefix[] = "/telegram-pets/device";
 constexpr char pairingSite[] = "cryptomoonboys.com/moonpet-device.html";
-constexpr unsigned talkPin = 8;  // CoreS3 Port B white lead, normally-open switch to black GND.
 constexpr uint32_t petPollMs = 30000;
 constexpr uint32_t retryMs = 5000;
 constexpr uint32_t micFrameTimeoutMs = 500;
@@ -76,7 +76,10 @@ struct Reply {
   bool ok() const { return status == 200 && data["ok"] == true; }
 };
 
-struct TalkButton {
+struct Button {
+  explicit Button(unsigned gpio) : pin(gpio) {}
+
+  unsigned pin;
   bool pending = false;
   bool down = false;
   bool pressed = false;
@@ -84,7 +87,7 @@ struct TalkButton {
 
   void update(uint32_t now) {
     pressed = false;
-    const bool sample = digitalRead(talkPin) == LOW;
+    const bool sample = digitalRead(pin) == LOW;
     if (sample != pending) {
       pending = sample;
       lastEdge = now;
@@ -100,7 +103,11 @@ enum class View { Startup, Pairing, Pet, Unlink };
 enum class Activity { Quiet, Listening, Thinking, Speaking };
 
 Preferences preferences;
-TalkButton talk;
+Button talk(board::talkPin);
+#ifdef MOONPET_DIYMORE_N16R8
+Button confirm(board::confirmPin);
+bool confirmArmed = false;
+#endif
 View view = View::Startup;
 Activity activity = Activity::Quiet;
 moonpet::Approval approval;
@@ -189,68 +196,73 @@ void setMessage(const String& newTitle, const String& newMessage) {
 }
 
 void option(int x, const char* text, uint16_t color) {
-  M5.Display.fillRoundRect(x + 3, 209, 154, 28, 5, color);
-  M5.Display.setTextColor(shade);
-  M5.Display.setTextSize(2);
-  M5.Display.drawCenterString(text, x + 80, 215);
+  board::display.fillRoundRect(x + 3, 209, 154, 28, 5, color);
+  board::display.setTextColor(shade);
+  board::display.setTextSize(2);
+  board::display.drawCenterString(text, x + 80, 215);
 }
 
 void draw(uint32_t now) {
   if (!dirty && (activity == Activity::Quiet || !moonpet::deadlineReached(now, nextFrame))) return;
   if (dirty) {
-    M5.Display.fillScreen(shade);
-    M5.Display.fillRect(0, 0, 320, 25, 0x120A);
-    M5.Display.setTextSize(2);
-    M5.Display.setTextColor(softWhite);
-    M5.Display.setCursor(8, 5);
-    M5.Display.print(title.substring(0, 21));
-    if (paired && view == View::Pet && activity == Activity::Quiet && approval.planId.empty()) {
-      M5.Display.setTextSize(1);
-      M5.Display.setTextColor(cyan);
-      M5.Display.drawCenterString("UNLINK", 287, 8);
+    board::display.fillScreen(shade);
+    board::display.fillRect(0, 0, 320, 25, 0x120A);
+    board::display.setTextSize(2);
+    board::display.setTextColor(softWhite);
+    board::display.setCursor(8, 5);
+    board::display.print(title.substring(0, 21));
+    if (board::hasTouch && paired && view == View::Pet && activity == Activity::Quiet && approval.planId.empty()) {
+      board::display.setTextSize(1);
+      board::display.setTextColor(cyan);
+      board::display.drawCenterString("UNLINK", 287, 8);
     }
     if (view == View::Pairing) {
-      M5.Display.setTextSize(3);
-      M5.Display.setTextColor(lime);
-      M5.Display.drawCenterString(pairCode, 160, 50);
-      M5.Display.setTextSize(1);
-      M5.Display.setTextColor(softWhite);
-      M5.Display.drawCenterString("Enter this code on your phone", 160, 112);
-      M5.Display.drawCenterString(pairingSite, 160, 129);
-      M5.Display.drawCenterString("Sign in with the Telegram account for your pet.", 160, 155);
+      board::display.setTextSize(3);
+      board::display.setTextColor(lime);
+      board::display.drawCenterString(pairCode, 160, 50);
+      board::display.setTextSize(1);
+      board::display.setTextColor(softWhite);
+      board::display.drawCenterString("Enter this code on your phone", 160, 112);
+      board::display.drawCenterString(pairingSite, 160, 129);
+      board::display.drawCenterString("Sign in with the Telegram account for your pet.", 160, 155);
     } else {
-      M5.Display.setTextColor(softWhite);
-      M5.Display.setCursor(8, view == View::Pet ? 94 : 43);
-      M5.Display.setTextSize(message.length() > 140 ? 1 : 2);
-      M5.Display.print(message);
+      board::display.setTextColor(softWhite);
+      board::display.setCursor(8, view == View::Pet ? 94 : 43);
+      board::display.setTextSize(message.length() > 140 ? 1 : 2);
+      board::display.print(message);
       if (view == View::Unlink || (activity == Activity::Quiet && !approval.planId.empty())) {
-        option(0, view == View::Unlink ? "Unlink" : "Confirm care", lime);
-        option(160, "Cancel", coral);
+        if (board::hasTouch) {
+          option(0, view == View::Unlink ? "Unlink" : "Confirm care", lime);
+          option(160, "Cancel", coral);
+        } else {
+          option(0, "Confirm care", lime);
+          option(160, "Hold Talk", coral);
+        }
       } else if (view == View::Pet && petId.size()) {
         if (activity == Activity::Quiet) {
-          M5.Display.setTextSize(1);
-          M5.Display.setTextColor(cyan);
-          M5.Display.drawCenterString("Hold Talk to speak. Release to send.", 160, 221);
+          board::display.setTextSize(1);
+          board::display.setTextColor(cyan);
+          board::display.drawCenterString("Hold Talk to speak. Release to send.", 160, 221);
         }
       }
     }
   }
   if (view == View::Pet && petId.size()) {
     // Only redraw the avatar region each frame. The controls and care plan stay readable.
-    M5.Display.fillRect(130, 28, 60, 61, shade);
+    board::display.fillRect(130, 28, 60, 61, shade);
     const bool blink = (now % 4200) < 140;
     const int bob = activity == Activity::Speaking ? (now / 115) % 2 * 4 : 0;
     const int tilt = activity == Activity::Listening ? 2 + (now / 190) % 2 : 0;
     const uint16_t accent = activity == Activity::Listening ? coral : activity == Activity::Speaking ? lime : cyan;
     if (petPhase == "egg") {
-      M5.Display.fillEllipse(160 + tilt, 58 - bob, 17, 23, accent);
-      M5.Display.fillRect(152 + tilt, 57 - bob, 16, 3, shade);
-      M5.Display.fillRect(163 + tilt, 60 - bob, 4, 4, shade);
+      board::display.fillEllipse(160 + tilt, 58 - bob, 17, 23, accent);
+      board::display.fillRect(152 + tilt, 57 - bob, 16, 3, shade);
+      board::display.fillRect(163 + tilt, 60 - bob, 4, 4, shade);
     } else {
-      M5.Display.fillRoundRect(138 + tilt, 38 - bob, 44, 41, 10, accent);
-      M5.Display.fillRect(146 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
-      M5.Display.fillRect(167 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
-      M5.Display.fillRoundRect(153 + tilt, 66 - bob, 14, activity == Activity::Speaking && bob ? 8 : 3, 2, shade);
+      board::display.fillRoundRect(138 + tilt, 38 - bob, 44, 41, 10, accent);
+      board::display.fillRect(146 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
+      board::display.fillRect(167 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
+      board::display.fillRoundRect(153 + tilt, 66 - bob, 14, activity == Activity::Speaking && bob ? 8 : 3, 2, shade);
     }
   }
   dirty = false;
@@ -264,8 +276,7 @@ void setActivity(Activity value) {
 
 void stopSpeech() {
   if (speech) {
-    M5.Speaker.stop();
-    M5.Speaker.end();
+    board::stopSpeech();
     speech.reset();
   }
   if (activity == Activity::Speaking) setActivity(Activity::Quiet);
@@ -304,13 +315,9 @@ void speak(const String& text) {
   const int status = post("/speak", reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
   if (handleRevocation(status)) return;
   if (status != 200 || !moonpet::validSpeech(stream.size())) return;
-  if (!M5.Speaker.begin()) return;
-  M5.Speaker.setVolume(120);
-  if (M5.Speaker.playRaw(reinterpret_cast<int16_t*>(pcm.get()), stream.size() / 2, moonpet::sampleRate, false)) {
+  if (board::play(reinterpret_cast<int16_t*>(pcm.get()), stream.size() / 2)) {
     speech = std::move(pcm);
     setActivity(Activity::Speaking);
-  } else {
-    M5.Speaker.end();
   }
 }
 
@@ -433,7 +440,7 @@ void requestCare(bool wantsPlan) {
 }
 
 void processRecording() {
-  M5.Mic.end();
+  board::endMic();
   if (recordedSamples < moonpet::frameSamples * 5) {
     showReply("Hold Talk a little longer, then let go.");
     return;
@@ -462,7 +469,7 @@ void processRecording() {
 void beginRecording() {
   approval = {};
   stopSpeech();
-  if (!recording || !M5.Mic.begin()) {
+  if (!recording || !board::beginMic()) {
     setMessage("Microphone unavailable", "Check the CoreS3 microphone and try again.");
     return;
   }
@@ -476,18 +483,18 @@ void beginRecording() {
 void updateRecording(uint32_t now) {
   finishRecording = finishRecording || !talk.down || recordedSamples >= moonpet::maxSamples;
   if (now - recordingProgressAt >= micFrameTimeoutMs) {
-    M5.Mic.end();
+    board::endMic();
     setActivity(Activity::Quiet);
     setMessage("Microphone stopped", "Try holding Talk again.");
     return;
   }
-  if (M5.Mic.isRecording()) return;
+  if (board::micRecording()) return;
   if (finishRecording) {
     processRecording();
     return;
   }
   auto* samples = reinterpret_cast<int16_t*>(recording.get() + moonpet::wavHeaderBytes);
-  if (M5.Mic.record(samples + recordedSamples, moonpet::frameSamples, moonpet::sampleRate, false)) {
+  if (board::record(samples + recordedSamples, moonpet::frameSamples)) {
     recordedSamples += moonpet::frameSamples;
     recordingProgressAt = now;
   }
@@ -512,12 +519,12 @@ void confirmCare() {
   showReply(responseSummary(response, "Care could not be confirmed. Check your pet before asking again."));
 }
 
+#ifndef MOONPET_DIYMORE_N16R8
 void handleTouch() {
-  if (activity != Activity::Quiet || !M5.Touch.getCount()) return;
-  const auto touch = M5.Touch.getDetail(0);
-  if (!touch.wasClicked()) return;
-  if (touch.y >= 205 && view == View::Unlink) {
-    if (touch.x < 160) {
+  int x, y;
+  if (activity != Activity::Quiet || !board::clicked(x, y)) return;
+  if (y >= 205 && view == View::Unlink) {
+    if (x < 160) {
       const Reply response = postJson("/unlink");
       if (response.ok() || response.status == 401) clearIdentity();
       else setMessage("Unlink unavailable", "Connect to Wi-Fi or unlink from the pairing page.");
@@ -525,30 +532,25 @@ void handleTouch() {
       view = View::Pet;
       refreshPet(true);
     }
-  } else if (touch.y >= 205 && view == View::Pet && !approval.planId.empty()) {
-    if (touch.x < 160) confirmCare();
+  } else if (y >= 205 && view == View::Pet && !approval.planId.empty()) {
+    if (x < 160) confirmCare();
     else {
       approval = {};
       setMessage(petName, "Care plan cancelled.");
     }
-  } else if (view == View::Pet && approval.planId.empty() && touch.y < 26 && touch.x >= 254) {
+  } else if (view == View::Pet && approval.planId.empty() && y < 26 && x >= 254) {
     view = View::Unlink;
     setMessage("Unlink this device?", "Pair again on your phone to restore access.");
   }
 }
+#endif
 
 }  // namespace
 
 void setup() {
-  auto config = M5.config();
-  config.internal_mic = true;
-  config.internal_spk = true;
-  M5.begin(config);
-  M5.Display.setRotation(1);
-  M5.Display.setTextWrap(true);
-  M5.Speaker.end();
-  M5.Mic.end();
-  pinMode(talkPin, INPUT_PULLUP);
+  board::begin();
+  board::display.setTextWrap(true);
+  pinMode(board::talkPin, INPUT_PULLUP);
   recording = psramBuffer(moonpet::wavHeaderBytes + moonpet::maxSamples * 2);
   preferencesReady = preferences.begin("moonpet", false);
   if (preferencesReady) token = preferences.getString("device");
@@ -565,9 +567,15 @@ void setup() {
 }
 
 void loop() {
-  M5.update();
+  board::update();
   uint32_t now = millis();
   talk.update(now);
+#ifdef MOONPET_DIYMORE_N16R8
+  confirm.update(now);
+  const bool canConfirm = online && view == View::Pet && activity == Activity::Quiet && approval.valid(petId, now);
+  const bool confirmed = moonpet::confirmButtonPressed(confirmArmed, canConfirm,
+      !confirm.pending && !confirm.down, confirm.pressed);
+#endif
   draw(now);
   if (!strlen(MOONPET_WIFI_SSID)) {
     delay(50);
@@ -576,7 +584,7 @@ void loop() {
   const bool connected = WiFi.status() == WL_CONNECTED && time(nullptr) >= firstTrustedYear;
   if (online && !connected) {
     stopSpeech();
-    if (activity == Activity::Listening) M5.Mic.end();
+    if (activity == Activity::Listening) board::endMic();
     approval = {};
     setActivity(Activity::Quiet);
     view = View::Startup;
@@ -585,7 +593,7 @@ void loop() {
   if (!online && connected) nextPoll = now;
   online = connected;
   if (online) {
-    if (activity == Activity::Speaking && !M5.Speaker.isPlaying()) {
+    if (activity == Activity::Speaking && !board::speaking()) {
       // Render the confirmation controls on the next frame before accepting touch.
       stopSpeech();
     } else if (activity == Activity::Listening) {
@@ -598,7 +606,13 @@ void loop() {
         setMessage(petName, "Ask for a fresh care plan.");
       }
       if (talk.pressed && paired && view == View::Pet && !petId.empty()) beginRecording();
-      else handleTouch();
+      else {
+#ifdef MOONPET_DIYMORE_N16R8
+        if (confirmed) confirmCare();
+#else
+        handleTouch();
+#endif
+      }
     }
   }
   delay(5);

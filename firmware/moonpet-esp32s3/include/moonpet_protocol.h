@@ -67,6 +67,18 @@ inline bool deadlineReached(uint32_t now, uint32_t deadline) {
   return static_cast<int32_t>(now - deadline) >= 0;
 }
 
+// Arm only after the button is released while an approval is visible and ready.
+// A press that began during speech, a request or startup cannot confirm a plan.
+inline bool confirmButtonPressed(bool& armed, bool eligible, bool released, bool pressed) {
+  if (!eligible || pressed) {
+    const bool accepted = eligible && armed && pressed;
+    armed = false;
+    return accepted;
+  }
+  if (released) armed = true;
+  return false;
+}
+
 // The board never interprets a transcript as permission to execute a plan.
 struct Approval {
   std::string planId;

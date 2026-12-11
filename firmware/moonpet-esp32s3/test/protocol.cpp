@@ -74,11 +74,26 @@ void approvalTest() {
   assert(moonpet::deadlineReached(21, 20));
 }
 
+void physicalConfirmationTest() {
+  bool armed = false;
+  using moonpet::confirmButtonPressed;
+  assert(!confirmButtonPressed(armed, false, true, false));
+  assert(!confirmButtonPressed(armed, false, false, false));   // Press began while speaking.
+  assert(!confirmButtonPressed(armed, true, false, true));     // Debounce completes after speech.
+  assert(!confirmButtonPressed(armed, true, false, false));
+  assert(!confirmButtonPressed(armed, true, true, false));     // Release before another press.
+  assert(confirmButtonPressed(armed, true, false, true));
+  assert(!confirmButtonPressed(armed, true, false, true));     // One approval per fresh press.
+  assert(!confirmButtonPressed(armed, true, true, false));
+  assert(!confirmButtonPressed(armed, false, false, true));    // Plan expired before the press.
+}
+
 }  // namespace
 
 int main() {
   audioTest();
   intentTest();
   approvalTest();
+  physicalConfirmationTest();
   std::cout << "Moonpet ESP32-S3 WAV, intent and one-use approval checks passed\n";
 }
