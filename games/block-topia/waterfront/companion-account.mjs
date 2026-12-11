@@ -70,7 +70,7 @@ function loadArtLoader() {
 function petImage(pet) {
   return loadArtLoader().then(loader => loader.loadMoonpetBotArt({
     speciesId: pet.art_identity_id || pet.species_id || '',
-    evolutionStage: pet.phase === 'egg' ? 0 : pet.evolution,
+    evolutionStage: pet.phase === 'egg' ? 0 : Math.max(1, Number(pet.evolution) || 1),
   })).then(pack => {
     const asset = pack.assetsByRole[pack.roleMap.idle || 'front_idle'];
     const frame = asset?.frames[0];

@@ -283,6 +283,29 @@ test('Waterfront loads the signed current pet after admission, refreshes it, and
   assert.deepEqual(errors, []);
 });
 
+test('Waterfront uses egg artwork only before hatching, even with no evolution unlocked', { timeout: 30_000 }, async t => {
+  const egg = { name: 'Moonpet Egg', species_id: null, art_identity_id: null, evolution: 0, phase: 'egg' };
+  const { page, signIn, enter, open, setCompanion } = await waterfrontBrowser(t, { pet: egg });
+  await page.addInitScript(() => {
+    window.waterfrontArtStages = [];
+    window.MoonpetBotArtLoader = {
+      async loadMoonpetBotArt({ evolutionStage }) {
+        window.waterfrontArtStages.push(evolutionStage);
+        return { assetsByRole: {}, roleMap: {} };
+      },
+    };
+  });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await page.waitForFunction(() => window.waterfrontArtStages.includes(0));
+
+  setCompanion({ ok: true, pet: { ...egg, phase: 'young', name: 'Moonpet' }, device: null });
+  await page.locator('#waterfront-companion-sync').click();
+  await page.waitForFunction(() => window.waterfrontArtStages.at(-1) === 1);
+});
+
 test('Waterfront records a spoken command and mute keeps later local replies silent', { timeout: 30_000 }, async t => {
   const { page, requests, errors, blockedWrites, signIn, enter, open, setTranscript } =
     await waterfrontBrowser(t, { voice: true });

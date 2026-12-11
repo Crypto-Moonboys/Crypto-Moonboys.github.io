@@ -103,7 +103,7 @@ function bootMap(district) {
         import('./street-encounters.mjs?v=3'),
         import('./npc-dialogue.mjs?v=1'),
         import('./companion.mjs?v=1'),
-        import('./companion-account.mjs?v=1'),
+        import('./companion-account.mjs?v=2'),
       ]);
       window.createWaterfrontCompanion = createWaterfrontCompanion;
       window.waterfrontCompanionAccount = createWaterfrontCompanionAccount(() => {
