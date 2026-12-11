@@ -6,7 +6,7 @@ Community members can also send `/report` with the page and details in a private
 
 ## From report to live fix
 
-Private Ask SPARKY can use the same queue with a dedicated `BRAIN_OWNER_DISPATCH_TOKEN` on both Workers. Its owner-only controls can submit an owner report, inspect a case, request investigation or approve its exact proposed repair. Telegram remains the approval path for merges and mode changes. The owner console credential cannot poll the collector queue or submit repair status.
+Private Ask SPARKY can use the same queue with a dedicated `BRAIN_OWNER_DISPATCH_TOKEN` on both Workers. Its owner-only controls can submit an owner report, inspect a case, request investigation or approve its exact proposed repair. A report submitted through SPARKY waits for approval of the proposed repair even when Doctor Auto is on. Telegram remains the approval path for merges and mode changes. The owner console credential cannot poll the collector queue or submit repair status.
 
 | Step | What happens |
 | --- | --- |
