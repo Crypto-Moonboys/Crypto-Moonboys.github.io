@@ -61,3 +61,20 @@ class AutomaticWikiPublicationTest(unittest.TestCase):
 
     def test_failed_image_policy_blocks_merge_and_publication(self):
         self.review(wiki.ValidationFailure("failed check"))
+
+
+    def test_approval_gated_fork_runs_the_exact_check_and_still_requires_success(self):
+        run = {"id": 42, "head_sha": self.head, "event": "pull_request",
+               "status": "completed", "conclusion": "action_required"}
+        with (
+            patch.object(wiki, "github", side_effect=[
+                {"workflow_runs": [run]}, {},
+                {"workflow_runs": [run]},
+                {"workflow_runs": [dict(run, conclusion="failure")]},
+            ]) as github,
+            patch.object(wiki.time, "sleep"),
+        ):
+            with self.assertRaisesRegex(wiki.ValidationFailure, "did not pass"):
+                wiki.wait_for_image_policy(self.head)
+            approvals = [call.args for call in github.call_args_list if len(call.args) > 1]
+            self.assertEqual(approvals, [("actions/runs/42/approve", "--method", "POST")])

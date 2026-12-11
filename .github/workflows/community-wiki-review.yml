@@ -20,7 +20,7 @@ jobs:
     if: github.repository == 'Crypto-Moonboys/Crypto-Moonboys.github.io' && github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'community-wiki'
     permissions:
       contents: write
-      actions: read
+      actions: write
       pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 20

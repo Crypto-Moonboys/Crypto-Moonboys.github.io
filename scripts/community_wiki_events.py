@@ -160,18 +160,29 @@ def enrol(event: dict, repo: Path) -> None:
 
 
 def github(resource: str, *args: str) -> dict:
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{SOURCE_REPOSITORY}/{resource}", *args]))
+    result = subprocess.check_output(["gh", "api", f"repos/{SOURCE_REPOSITORY}/{resource}", *args])
+    return json.loads(result) if result.strip() else {}
 
 
 def wait_for_image_policy(head: str) -> None:
     resource = f"actions/workflows/runtime-image-policy.yml/runs?head_sha={head}&event=pull_request&per_page=1"
     deadline = time.monotonic() + 420
+    approved_run = None
     while time.monotonic() < deadline:
         runs = github(resource)["workflow_runs"]
-        if runs and runs[0]["head_sha"] == head and runs[0]["status"] == "completed":
-            if runs[0]["conclusion"] == "success":
-                return
-            raise ValidationFailure("the required Runtime Image Policy check did not pass")
+        if runs and runs[0]["head_sha"] == head and runs[0]["event"] == "pull_request":
+            run = runs[0]
+            if run["status"] == "action_required" or run["conclusion"] == "action_required":
+                # A verified, scoped member PR may run this one required check.
+                # Approval here starts CI and never substitutes for its result.
+                run_id = number(run["id"])
+                if approved_run != run_id:
+                    github(f"actions/runs/{run_id}/approve", "--method", "POST")
+                    approved_run = run_id
+            elif run["status"] == "completed":
+                if run["conclusion"] == "success":
+                    return
+                raise ValidationFailure("the required Runtime Image Policy check did not pass")
         time.sleep(10)
     raise ValidationFailure("the required Runtime Image Policy check has not completed; rerun after it passes")
 
