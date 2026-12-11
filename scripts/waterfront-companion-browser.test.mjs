@@ -255,6 +255,37 @@ async function recordCommand(page) {
   await mic.click();
 }
 
+test('Waterfront plays atlas frames on keyboard activation and holds one frame with reduced motion', { timeout: 30_000 }, async t => {
+  const { page, errors, signIn, enter } = await waterfrontBrowser(t);
+  await page.addInitScript(() => {
+    window.waterfrontFxFrames = [];
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+      const id = this.canvas.dataset.waterfrontFx;
+      if (id === 'zoom-in' && image.src?.includes('/effects/interface-runtime.webp')) {
+        window.waterfrontFxFrames.push(args[0] / 96);
+      }
+      return draw.call(this, image, ...args);
+    };
+  });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  const zoom = page.getByRole('button', { name: 'Zoom in', exact: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await zoom.press('Enter');
+  await page.waitForFunction(() => new Set(window.waterfrontFxFrames).size >= 3);
+  assert.equal(await zoom.evaluate(button => document.activeElement === button), true);
+  await page.locator('[data-waterfront-fx="zoom-in"]').waitFor({ state: 'detached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { window.waterfrontFxFrames = []; });
+  await zoom.press('Enter');
+  await page.waitForFunction(() => window.waterfrontFxFrames.length > 0);
+  await page.locator('[data-waterfront-fx="zoom-in"]').waitFor({ state: 'detached' });
+  assert.deepEqual(await page.evaluate(() => [...new Set(window.waterfrontFxFrames)]), [3]);
+  assert.deepEqual(errors, []);
+});
+
 test('Waterfront loads the signed current pet after admission, refreshes it, and clears it on identity loss', { timeout: 30_000 }, async t => {
   const { page, requests, errors, signIn, enter, open, setCompanion } =
     await waterfrontBrowser(t, { viewport: { width: 390, height: 844 } });
@@ -428,6 +459,7 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   await waitForText(page, '#waterfront-companion-objective', leaderName);
   await walkTo(page, leader.tile);
   await report.click();
+  await page.locator('[data-waterfront-fx="task-complete"]').waitFor({ state: 'attached' });
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.complete);
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.target.id), leader.id);
   await actions.waitFor({ state: 'visible' });
@@ -441,6 +473,12 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   }
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.complete), true);
   assert.equal(await moves.count(), 0);
+  const totals = await page.evaluate(() => {
+    const { wins, losses } = window.waterfrontCompanionMap.snapshot().encounter;
+    return { wins, losses };
+  });
+  const verdict = totals.wins === totals.losses ? 'draw' : totals.wins > totals.losses ? 'win' : 'loss';
+  await page.locator(`[data-waterfront-fx="match-${verdict}"]`).waitFor({ state: 'attached' });
   assert.ok((await page.evaluate(() => window.waterfrontBrowserFixture.speech)).some(reply => reply.includes('Finished with')));
   const otherLeader = await townLeader(page, leader.id);
   assert.ok(otherLeader, 'The rendered map offers another reachable character');
@@ -497,7 +535,11 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   setOperation('journal', { ok: true, journal });
   setOperation('wiki', { ok: true, wiki });
   setOperation('share', { ok: true, players: [neighbor], matches: [] });
-  setOperation('invite', { ok: true, players: [neighbor], matches: [] });
+  setOperation('invite', { ok: true, players: [neighbor], matches: [{
+    id: 'completed-spar', faction: 'nomad-bears', game: 'spar', state: 'complete',
+    rounds: [{ mine: 1, theirs: 0, result: 'win' }, { mine: 2, theirs: 0, result: 'loss' },
+      { mine: 1, theirs: 0, result: 'win' }],
+  }] });
   setOperation('unshare', { ok: true });
 
   await page.route(origin + wiki.url, route => route.fulfill({ contentType: 'text/html',
@@ -543,6 +585,8 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   await waitForText(page, '#waterfront-companion-shared-list', 'Nomad Bears');
   await page.getByRole('button', { name: 'Invite to spar', exact: true }).click();
   await waitForText(page, '#waterfront-companion-shared-status', 'Encounter updated');
+  await page.locator('[data-waterfront-fx="match-win"]').waitFor({ state: 'attached' });
+  await waitForText(page, '#waterfront-companion-matches', 'Guard vs Tap · win');
   assert.ok(requests.some(({ body }) => body.op === 'invite' && body.target === neighbor.id));
   const stopped = page.waitForRequest(request => request.url() === origin + companionEndpoint && request.postDataJSON()?.op === 'unshare');
   await share.uncheck();

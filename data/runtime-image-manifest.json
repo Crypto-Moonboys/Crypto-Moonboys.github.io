@@ -1990,6 +1990,76 @@
       "preserveAlpha": true
     },
     {
+      "source": "games/block-topia/waterfront/assets/effects/bears-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/bears-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 9
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/bots-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/bots-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 11
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/interface-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/interface-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 12
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/leaders-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/leaders-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 9
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/movement-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/movement-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 13
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/npc-shared-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/npc-shared-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 14
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/effects/results-master.png",
+      "output": "games/block-topia/waterfront/assets/effects/results-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 12
+      }
+    },
+    {
       "source": "art/moonpet-fx/affection-sprite-master.png",
       "output": "art/moonpet-fx/affection-sprite-runtime.webp",
       "mode": "lossless",

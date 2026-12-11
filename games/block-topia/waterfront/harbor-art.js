@@ -1004,7 +1004,7 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
 }
 
 const roamerMotion = new Map();
-window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null, stories = null) {
+window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null, stories = null, effects = null) {
   const { tileSize: size, tiles } = district;
   const width = rows[0].length;
   const rect = (color, x, y, w, h) => {
@@ -1125,6 +1125,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const px = Math.round(artist.x * size);
       const feet = Math.round(artist.y * size);
       const { dx, dy, activity } = artist;
+      effects?.observe(id, activity, activity === "spray" ? "bot-spray" : null, px + dx * 6, feet - 10);
       const step = Math.floor(clock * 6);
       queue(feet, () => {
         const frame = activity === "walk" ? 1 + step % 3 :
@@ -1809,6 +1810,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const exiting = worker.carrying && worker.exiting ? Math.max(0, 1 - progress) : 0;
       const y = Math.round((from.y + worker.dy * fraction) * size + 23 - 25 * (entering + exiting));
       const load = worker.carrying && worker.load;
+      effects?.observe(id, Boolean(load), load ? "bot-pickup" : "bot-dropoff", x, y - (load ? 10 : 0));
       queue(y, () => {
         const atDoor = entering > 0 || exiting > 0;
         bot(worker.model, x, y, atDoor ? 0 : worker.dx, entering > 0 ? -1 : exiting > 0 ? 1 : worker.dy,
@@ -2193,6 +2195,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   queue(player.y * size + 22, actor);
   objects.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());
   beacons.forEach(([x, y]) => beacon(x, y, true));
+  effects?.paint(ctx);
   drawFactionLabel();
   for (const { x, y, paused, talking } of factionHits) {
     if (!paused) continue;
@@ -2245,7 +2248,11 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     const lines = time === null ? (staticLine ? [staticLine] : []) :
       conversations.tick(visibleActors, Date.now(), { district, events });
     for (const { id, text } of lines) {
-      bubbles.push({ text, speaker: byId.get(id) });
+      const speaker = byId.get(id);
+      if (speaker && time !== null) {
+        effects?.observe(id, text, 'npc-talk', speaker.x + 13, speaker.y - speaker.spriteSize + 3);
+      }
+      bubbles.push({ text, speaker });
     }
   }
   if (companionTarget) {
