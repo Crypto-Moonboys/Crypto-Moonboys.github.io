@@ -5,7 +5,7 @@ const check = process.argv.includes('--check');
 const blocks = [
   ['how-to-play-crypto-moonboy-pets.html', 'GUIDE', guide.website(guide.sections, 'section')],
   ['wiki/crypto-moonboy-pets.html', 'ABOUT', guide.website(guide.about, 'wiki-section')],
-  ['wiki/crypto-moonboy-pets.html', 'START', guide.website(guide.sections.filter(s => ['start', 'incubation', 'pets', 'navigation', 'audio'].includes(s.id)), 'wiki-section')]
+  ['wiki/crypto-moonboy-pets.html', 'START', guide.website(guide.sections.filter(s => ['start', 'devices', 'incubation', 'pets', 'navigation', 'audio'].includes(s.id)), 'wiki-section')]
 ];
 for (const [file, marker, content] of blocks) {
   const url = new URL('../' + file, import.meta.url);

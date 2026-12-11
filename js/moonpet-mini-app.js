@@ -1107,11 +1107,11 @@
             "risk"
       ],
       "arena_matchmake": [
-            "Join player matchmaking for an Arena battle. You can leave the queue before a match starts.",
+            "Find a player in the same or a nearby pet rank first. Choose Accept Any Rank to widen the search, or leave the queue before a match starts.",
             "combat"
       ],
       "arena_start": [
-            "Start an Arena battle against the CRT rival. Choose one move at a time to win the battle.",
+            "Battle the computer-controlled CRT rival. Its telegraph hints at its next move.",
             "combat"
       ],
       "arena_ready": [
@@ -1462,7 +1462,7 @@
   function leaderboardRowsMarkup(entries, self, period) {
     var rows = (entries || []).map(function (entry) {
       var form = entry.phase === 'rare' ? entry.rare_morph_name : entry.display_name || 'UNKNOWN';
-      var metric = period === 'run_depth' ? number(entry.pet_xp) + ' ROOMS' : number(entry.pet_xp) + ' XP';
+      var metric = number(entry.pet_xp) + (period === 'run_depth' ? ' ROOMS' : period === 'seasonal' ? ' SEASON XP' : ' PET XP');
       return '<div class="leader-row' + (entry.is_current ? ' is-current' : '') + '"><strong>#' + number(entry.rank) + ' ' + escapeHtml(entry.pet_name || 'MOONPET') + (entry.is_current ? ' // YOU' : '') + '</strong><div class="line">' + escapeHtml(words(form || 'moonpet')) + ' // LVL ' + number(entry.level) + ' // ' + metric + '</div></div>';
     }).join('');
     var selfOutside = self && !(entries || []).some(function (entry) { return entry.is_current; })
@@ -1482,7 +1482,8 @@
       var tabs = ['daily', 'weekly', 'seasonal', 'all_time', 'run_depth'].map(function (key) {
         return '<button type="button" class="period-button" data-leaderboard-period="' + key + '" aria-pressed="' + (key === selected ? 'true' : 'false') + '">' + escapeHtml(words(key)) + '</button>';
       }).join('');
-      utilityContent.innerHTML = '<div class="line muted">Choose a period to compare Pet XP, or Run Depth to compare the deepest rooms. Viewing ranks spends nothing.</div><div class="period-tabs">' + tabs + '</div><div class="line muted">' + (selected === 'run_depth' ? 'DEEPEST ROOM RANKS' : 'PET XP RANKS') + ' // ' + escapeHtml(words(data.period || selected)) + '</div>' + leaderboardRowsMarkup(data.entries, data.self, selected);
+      var scoreTitle = selected === 'run_depth' ? 'DEEPEST ROOM RANKS' : selected === 'seasonal' ? 'ACCOUNT SEASON XP RANKS' : 'PET XP RANKS';
+      utilityContent.innerHTML = '<div class="line muted">Daily, Weekly and All Time compare Pet XP across each account’s pets. Seasonal compares Account Season XP. Run Depth compares the deepest rooms reached.</div><div class="period-tabs">' + tabs + '</div><div class="line muted">' + scoreTitle + ' // ' + escapeHtml(words(data.period || selected)) + '</div>' + leaderboardRowsMarkup(data.entries, data.self, selected);
     } catch (error) {
       if (generation !== utilityRequestGeneration || utilityLayer.hidden || activeUtility !== 'leaderboard') return;
       utilityContent.innerHTML = '<div class="connection-fault">RANKING LINK FAILED // ' + escapeHtml(error.message || 'CONNECTION FAILED') + '</div><div class="button-grid one"><button type="button" class="terminal-button" data-leaderboard-period="' + selected + '">RETRY LEADERBOARD<span class="button-purpose">Read competition ranks again without changing your saved pet.</span></button></div>';
@@ -1964,7 +1965,13 @@
     var boss = state && state.guidance && state.guidance.weekly_boss || {};
     if ((boss.pending_rewards || []).length) return 'Recover your saved Weekly Boss reward. No energy or new attack needed.';
     if (firstSession === 'egg') return 'Care for or HATCH BOT before Explore actions open. Identity reveals at Stage 3.';
-    if (state && state.run) return 'Resolve the visible Moon Run room or extract to bank rewards.';
+    var run = state && state.run;
+    if (run) {
+      if (run.source_available === false) return 'Review the saved run’s source pet in Moon Run.';
+      if (run.settlement_pending) return 'Use Finish Saved Daily Run to recover the saved ending.';
+      if (run.daily) return 'Continue the official Daily Run or extract after clearing a room to end today’s attempt.';
+      return 'Continue the standard Moon Run or extract after clearing a room to bank its loot.';
+    }
     var weekly = state && state.weekly_journey || {};
     var objectives = Array.isArray(weekly.objectives) ? weekly.objectives : [];
     var bossObjective = objectives.find(function (objective) { return String(objective.objective_id || '') === 'weekly_boss_attempt'; });
@@ -2197,16 +2204,22 @@
     return button('FEED', 'feed') + button('PLAY', 'play') + button('CLEAN', 'clean');
   }
 
+  function renderDailyCacheButton(dailyCache) {
+    return button('DAILY CACHE', 'daily_chest', {}, { disabled: dailyCache.available !== true, statusLabel: dailyCache.claimed ? '✅ Completed // CLAIMED TODAY' : dailyCache.available ? '' : 'SYNCING', cooldown: dailyCache.claimed ? dailyCache.cooldown : null,
+      detail: dailyCache.claimed ? number(dailyCache.receipt && dailyCache.receipt.pet_xp_awarded) + ' PET XP COLLECTED // One cache per account / UTC day.' : dailyCache.available ? '40 MOON GOLD + 2 STYLE // UP TO ' + number(dailyCache.available_pet_xp) + ' PET XP WITH TODAY’S CAP.' : 'Waiting for cache status.' });
+  }
+
   function renderPocketHome() {
     var heading = '<div class="pocket-heading"><h1>Moonpet Pocket Mode</h1><div>'
       + '<a href="/moonpet-device.html">Pair an ESP32 device</a> · <a href="/moonpet-game.html">Full game</a></div></div>';
     if (!state.adopted || !state.pet || state.lifecycle && state.lifecycle.phase === 'egg') return heading + renderHome();
     var pet = state.pet;
     var lifecycle = state.lifecycle || {};
-    var displayName = resolveMoonpetDisplayName(lifecycle, state.guidance && state.guidance.identity);
+    var guidance = state.guidance || {};
+    var displayName = resolveMoonpetDisplayName(lifecycle, guidance.identity);
     return heading + '<div class="pocket-pet"><strong>' + escapeHtml(displayName) + '</strong><span>'
       + escapeHtml(moonpetStageLabel(lifecycle, pet)) + ' · ' + number(pet.pet_xp) + ' XP</span></div>'
-      + '<div class="pocket-care" data-panel="care" role="group" aria-label="Care">' + renderRoutineButtons() + '</div>'
+      + '<div class="pocket-care" data-panel="care" role="group" aria-label="Care">' + renderRoutineButtons() + renderDailyCacheButton(guidance.daily_cache || {}) + '</div>'
       + '<div class="pocket-vitals">' + renderVitals(pet) + '</div>';
   }
 
@@ -2244,8 +2257,7 @@
       panel('CARE CONSOLE', (dailyCache.withheld_today > 0 ? '<div class="line">Care Standing reduced today’s awards by ' + number(dailyCache.withheld_today) + ' Pet XP. Complete Feed, Play and Clean on the same pet to recover.</div>' : '') + '<div class="button-grid">' +
         renderRoutineButtons() + button('SLEEP', 'sleep') + button('TRAIN', 'train') +
         button('ENERGY DRINK', 'energy_drink') + button('DANCE', 'dance') + button('CUDDLES', 'cuddles') +
-        button('DAILY CACHE', 'daily_chest', {}, { disabled: dailyCache.available !== true, statusLabel: dailyCache.claimed ? '✅ Completed // CLAIMED TODAY' : dailyCache.available ? '' : 'SYNCING', cooldown: dailyCache.claimed ? dailyCache.cooldown : null,
-          detail: dailyCache.claimed ? number(dailyCache.receipt && dailyCache.receipt.pet_xp_awarded) + ' PET XP COLLECTED // One cache per account / UTC day.' : dailyCache.available ? '40 MOON GOLD + 2 STYLE // UP TO ' + number(dailyCache.available_pet_xp) + ' PET XP WITH TODAY’S CAP.' : 'Waiting for cache status.' }) + '<button class="terminal-button" type="button" data-pet-greet>SAY HELLO<span class="button-purpose">Wave to your pet. This is an animation, with no XP or stat change.</span></button>' +
+        renderDailyCacheButton(dailyCache) + '<button class="terminal-button" type="button" data-pet-greet>SAY HELLO<span class="button-purpose">Wave to your pet. This is an animation, with no XP or stat change.</span></button>' +
       '</div>' + (state.guidance && state.guidance.activity && state.guidance.activity.status === 'active' ? '<div class="button-grid one">' + routeButton('REVIEW BACKGROUND ACTIVITY', { screen: 'work', focus: 'timed-activity' }, 'Sleep and Train unlock when the activity ends. Feed, Play, Clean and Contracts remain available.') + '</div>' : '') + (dailyCache.claimed && state.contracts && state.contracts.available ? '<div class="button-grid one">' + routeButton('CONTINUE WITH CONTRACTS', { screen: 'missions', focus: 'contracts' }, 'Your cache is collected. Saved quests keep going without energy or cooldowns.') + '</div>' : ''), 'care') +
       renderSeasonSlots() +
       panel('COMPANION DETAILS', '<div class="line complete">' + escapeHtml(displayName) + ' // ' + escapeHtml(moonpetStageLabel(lifecycle, pet)) + '</div><div class="line">LEVEL ' + number(pet.level) + ' // ' + number(pet.pet_xp) + ' XP // ' + number(pet.style_tokens) + ' STYLE // ' + number(pet.streak_days) + '-DAY STREAK</div><div class="line muted">' + escapeHtml(words(lifecycle.temperament || 'forming')) + ' TEMPERAMENT // ' + escapeHtml(words(lifecycle.appearance && lifecycle.appearance.marking || 'moon mark')) + '</div>' + equipped + renderCompanionWings(), 'details');
@@ -3290,8 +3302,10 @@
       return button(choice.label, 'random_event', { choice: choice.key, challenge_token: encounter.challenge_token }, { disabled: choice.preview && choice.preview.available === false, resourceRequired: choice.preview && choice.preview.available === false, preview: choice.preview, detail: choice.preview && choice.preview.affordability_detail || '' });
     }).join('') : '';
     var adventure = state.adventure;
+    var needsAdventureEnergy = adventure && Number(state.pet.energy) < Number(adventure.minimum_energy);
     var adventureButtons = adventure ? adventure.choices.map(function (choice) {
-      return button(choice.label, 'adventure', { adventure_key: choice.key, challenge_token: adventure.challenge_token }, { disabled: adventure.available === false || choice.preview && choice.preview.available === false, resourceRequired: choice.preview && choice.preview.available === false, cooldown: adventure.cooldown, preview: choice.preview, detail: (adventure.minimum_energy ? 'ENTRY REQUIRES ' + number(adventure.minimum_energy) + ' ENERGY // ' : '') + (choice.preview && choice.preview.affordability_detail || '') });
+      var lacksResources = needsAdventureEnergy || choice.preview && choice.preview.available === false;
+      return button(choice.label, 'adventure', { adventure_key: choice.key, challenge_token: adventure.challenge_token }, { disabled: adventure.available === false || lacksResources, resourceRequired: lacksResources, cooldown: adventure.cooldown, preview: choice.preview, detail: (adventure.minimum_energy ? 'ENTRY REQUIRES ' + number(adventure.minimum_energy) + ' ENERGY // ' : '') + (choice.preview && choice.preview.affordability_detail || '') });
     }).join('') : '';
     var boss = guidance.weekly_boss || {};
     var run = state.run;
@@ -3373,7 +3387,7 @@
         arenaBody = '<div class="line">MATCHMAKING QUEUE // POSITION ' + number(arenaQueue.position) + ' // ' + escapeHtml(words(arenaQueue.rank_bucket)) + '</div><div class="button-grid">' +
           button('ACCEPT ANY RANK', 'arena_matchmake', { accept_any_rank: true }, { disabled: arenaQueue.accept_any_rank, statusLabel: arenaQueue.accept_any_rank ? 'CURRENT' : '' }) + button('CANCEL QUEUE', 'arena_queue_cancel', {}, { danger: true }) + '</div>';
       } else {
-        arenaBody = (arenaResult ? '<div class="line complete">LAST RESULT // ' + escapeHtml(words(arenaResult.outcome || arenaResult.result)) + ' // ' + escapeHtml(arenaResult.opponent && arenaResult.opponent.pet_name || 'RIVAL') + '</div>' : '') + '<div class="line muted">RANKED PLAYER MATCHMAKING OR SOLO BATTLES.</div><div class="button-grid">' + button('FIND PLAYER BATTLE', 'arena_matchmake') + button('ENTER SOLO ARENA', 'arena_start') + '</div>';
+        arenaBody = (arenaResult ? '<div class="line complete">LAST RESULT // ' + escapeHtml(words(arenaResult.outcome || arenaResult.result)) + ' // ' + escapeHtml(arenaResult.opponent && arenaResult.opponent.pet_name || 'RIVAL') + '</div>' : '') + '<div class="button-grid">' + button('FIND PLAYER BATTLE', 'arena_matchmake') + button('ENTER SOLO ARENA', 'arena_start') + '</div>';
       }
     }
     var kaiju = state.kaiju || {};
@@ -3414,14 +3428,14 @@
       var brief = mission.title
         ? '<div class="district-mission"><div class="line signal"><strong>' + escapeHtml(mission.title) + '</strong> // THREAT ' + number(mission.threat) + '/5' + (mission.boss ? ' // BOSS CHECKPOINT' : '') + '</div><div class="line">' + escapeHtml(mission.intro) + '</div><div class="line muted">OBJECTIVE // ' + escapeHtml(mission.objective) + '</div>' + (mission.material_reward ? '<div class="line muted">MATERIAL ON CLEAR // ' + escapeHtml(words(mission.material_reward)) + ' // 1 on a clear, 3 when a boss checkpoint is defeated. Setbacks give none; reward caps apply.</div>' : '') + (opponent.name ? '<div class="run-opponent"><strong>' + escapeHtml(opponent.name) + '</strong> // ' + escapeHtml(words(opponent.role)) + '<small>' + escapeHtml(opponent.intro || '') + '</small></div>' : '') + '</div>'
         : '';
-      return '<div class="region-entry ' + (region.playable ? 'complete' : 'locked') + '"><div class="line"><strong>' + escapeHtml(region.title) + '</strong> // ' + escapeHtml(region.used_today ? 'COMPLETE TODAY' : region.playable ? 'ONLINE' : region.status.toUpperCase()) + '</div><div class="line muted">' + escapeHtml(region.strapline) + '</div><div class="line">' + escapeHtml(region.lore) + '</div><div class="line">MASTERY ' + number(region.mastery_xp) + ' // BOSS: ' + escapeHtml(words(region.boss)) + ' // FOCUS: ' + escapeHtml(region.focus.map(words).join(' + ')) + '</div>' + brief + (region.lock_reason ? '<div class="line locked">LOCK: ' + escapeHtml(region.lock_reason) + '</div>' : region.used_today ? '<div class="line complete">DISTRICT PLAY COMPLETE TODAY // RESET ' + countdownMarkup(region.cooldown, 'in ') + '</div>' : '<div class="button-grid district-decisions">' + decisions + '</div>') + '</div>';
+      return '<div class="region-entry ' + (region.playable ? 'complete' : 'locked') + '"><div class="line"><strong>' + escapeHtml(region.title) + '</strong> // ' + escapeHtml(region.used_today ? 'ATTEMPT USED' : region.playable ? 'ONLINE' : region.status.toUpperCase()) + '</div><div class="line muted">' + escapeHtml(region.strapline) + '</div><div class="line">' + escapeHtml(region.lore) + '</div><div class="line">MASTERY ' + number(region.mastery_xp) + ' // BOSS: ' + escapeHtml(words(region.boss)) + ' // FOCUS: ' + escapeHtml(region.focus.map(words).join(' + ')) + '</div>' + brief + (region.lock_reason ? '<div class="line locked">LOCK: ' + escapeHtml(region.lock_reason) + '</div>' : region.used_today ? '<div class="line muted">NEXT DISTRICT ATTEMPT ' + countdownMarkup(region.cooldown, 'in ') + '</div>' : '<div class="button-grid district-decisions">' + decisions + '</div>') + '</div>';
     }).join('');
     var live = state.live_systems || {};
     var chains = (live.chains || []).filter(function (chain) { return hatched || chain.pending_choice_key || chain.settling; }).map(function (chain) {
       var scene = chain.scene || {};
       var decisions = (scene.choices || []).map(function (choice) {
         var bonus = valueText(choice.reward_bonus);
-        return button(choice.label, 'event_chain', { chain_key: chain.key, choice_key: choice.key }, { disabled: !chain.available, detail: (chain.settling ? 'SETTLEMENT IN PROGRESS // ' : '') + choice.detail + (bonus === 'FREE' ? '' : ' // BONUS ' + bonus) });
+        return button(choice.label, 'event_chain', { chain_key: chain.key, choice_key: choice.key }, { disabled: !chain.available, detail: (chain.settling ? 'SETTLEMENT IN PROGRESS // ' : '') + choice.detail + (bonus === 'NONE' ? '' : ' // BONUS ' + bonus) });
       }).join('');
       if (chain.pending_choice_key) decisions = button('RESUME SAVED STORY CHOICE', 'event_chain', { chain_key: chain.key, choice_key: chain.pending_choice_key }, { disabled: !chain.available, detail: 'Finish the original choice. Its reward cannot be duplicated.' });
       return '<div class="story-scene"><div class="line signal"><strong>' + escapeHtml(chain.title || words(chain.key)) + '</strong> // STEP ' + number(chain.step_index + 1) + '/' + number(chain.steps.length) + '</div><div class="line"><strong>' + escapeHtml(scene.title || words(chain.current_step)) + '</strong></div><div class="line">' + escapeHtml(scene.intro || '') + '</div><div class="line muted">OBJECTIVE // ' + escapeHtml(scene.objective || '') + '</div>' + (chain.used_today ? '<div class="line complete">STORY CHOICE LOCKED IN TODAY // RESET ' + countdownMarkup(chain.cooldown, 'in ') + '</div>' : '<div class="button-grid story-decisions">' + decisions + '</div>') + '</div>';
@@ -3468,12 +3482,12 @@
     var arenaVisible = hasSystemUnlocked('arena') || Boolean(arena || arenaQueue);
     var kaijuVisible = hasSystemUnlocked('kaiju') || Boolean(kaijuMatch || kaijuQueue);
     var panels = [];
-    if (regions) panels.push(panel('DISTRICT NETWORK', '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div>' + regions, 'districts'));
+    if (regions) panels.push(panel('DISTRICT NETWORK', '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div><div class="line muted">One mission per pet, per district, per UTC day. Starting a mission costs 10 energy.</div>' + regions, 'districts'));
     if (hatched || run) panels.push(panel('MOON RUN', '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div>' + runBody, 'moon-run'));
-    if (hatched && adventure) panels.push(panel(adventure.title, '<div class="line">' + escapeHtml(adventure.intro) + '</div><div class="line muted">One adventure every 30 minutes. Entry energy is a requirement; actual costs depend on the outcome below. Base rewards remain subject to caps. Hunger costs increase hunger.</div>' + renderChoiceResult('adventure') + '<div class="button-grid">' + adventureButtons + '</div>', 'adventure'));
+    if (hatched && adventure) panels.push(panel(adventure.title, '<div class="line">' + escapeHtml(adventure.intro) + '</div><div class="line muted">One adventure every 30 minutes per account. Entry energy is a requirement; actual costs depend on the outcome below. Base rewards remain subject to caps. Hunger costs increase hunger.</div>' + renderChoiceResult('adventure') + '<div class="button-grid">' + adventureButtons + '</div>', 'adventure'));
     if ((hatched && encounter) || savedEvents) panels.push(panel(encounter ? encounter.title : 'SAVED STREET EVENTS', '<div class="line">' + escapeHtml(encounter ? encounter.intro : 'RECOVER OR REVIEW THE SAVED EVENT BELOW.') + '</div>' + (encounter ? '<div class="line muted">Compare both outcomes before choosing. Base rewards are reduced by repeated-play scaling and daily caps; stat changes stop at their limits. Hunger costs increase hunger.</div>' + renderChoiceResult('street-event') + '<div class="button-grid">' + eventButtons + '</div>' : '') + '<div class="button-grid one">' + savedEvents + '</div>', 'street-event'));
     if (weeklyBossUnlocked(state) || weeklySaved) panels.push(panel('WEEKLY BOSS // ' + (boss.title || 'SAVED'), '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div>' + bossBody, 'weekly-boss'));
-    if (chains) panels.push(panel('STREET STORY CHAINS', chains, 'story-chains'));
+    if (chains) panels.push(panel('STREET STORY CHAINS', '<div class="line muted">Each pet can complete one choice per story chain each UTC day.</div>' + chains, 'story-chains'));
     if (raidUnlocked(state, seasonal) || seasonalSaved) panels.push(panel('SEASONAL RAID', seasonalBody, 'seasonal-boss'));
     if (arenaVisible) panels.push(panel('PET ARENA', arenaBody, 'arena'));
     if (kaijuVisible) panels.push(panel('KAIJU CODE CARDS', kaijuBody, 'kaiju'));
@@ -3831,7 +3845,7 @@
   // TEST-EXPORT: furnitureShop:end
 
   function renderProfile() {
-    var helpPanel = panel('HOW TO PLAY', '<div class="line muted">Care, daily and weekly goals, runs, bosses, rewards and the season finale.</div><div class="button-grid one"><button type="button" class="terminal-button" data-utility="guide">HOW TO PLAY<span class="button-purpose">Read how care, quests, battles and rewards work before choosing a route.</span></button><button type="button" class="terminal-button" data-utility="about">ABOUT MOONPET OS<span class="button-purpose">Learn about persistent companions and competition.</span></button></div>', 'how-to-play');
+    var helpPanel = panel('HOW TO PLAY', '<div class="line muted">Care, daily and weekly goals, runs, bosses, rewards and the season finale.</div><div class="button-grid one"><button type="button" class="terminal-button" data-utility="guide">HOW TO PLAY<span class="button-purpose">Read how care, quests, battles and rewards work before choosing a route.</span></button><button type="button" class="terminal-button" data-utility="about">ABOUT MOONPET OS<span class="button-purpose">Learn about persistent companions and competition.</span></button><a class="terminal-button" href="/how-to-play-crypto-moonboy-pets.html#moonpet-devices" target="_blank" rel="noopener noreferrer">POCKET &amp; DEVICE HELP<span class="button-purpose">Find Android, Pi Desk Mode and ESP32 setup, pairing and sync help.</span></a></div>', 'how-to-play');
     if (!state.pet) return helpPanel + panel('IDENTITY CORE', '<div class="line muted">INITIALISE A MOONPET TO UNLOCK THIS MODULE.</div>');
     var guidance = state.guidance || {};
     var identity = guidance.identity || {};
@@ -3857,7 +3871,7 @@
     var leaders = (state.leaderboard || []).map(function (entry) {
       var form = entry.phase === 'rare' ? entry.rare_morph_name : entry.display_name || 'UNKNOWN';
       return '<div class="line">#' + number(entry.rank) + ' ' + escapeHtml(entry.pet_name || 'MOONPET') +
-        ' // ' + escapeHtml(words(form || 'moonpet')) + ' // LVL ' + number(entry.level) + ' // ' + number(entry.pet_xp) + ' XP</div>' +
+        ' // ' + escapeHtml(words(form || 'moonpet')) + ' // LVL ' + number(entry.level) + ' // ' + number(entry.pet_xp) + ' SEASON XP</div>' +
         '<div class="line muted">GOLD ' + number(entry.moon_gold) + ' // GEMS ' + number(entry.moon_crystals) +
         ' // STYLE ' + number(entry.style_tokens) + '</div>';
     }).join('');
@@ -3908,7 +3922,7 @@
       (callsignUnlocked ? panel('CALLSIGN', callsignPanel, 'callsign') : '') +
       finalePanel +
       (hatched ? panel('EVOLUTION', evoHtml, 'evolution') : '') + (hatched && faction.bonus ? panel('FACTION PERK', '<div class="line complete">' + escapeHtml(words(faction.key)) + '</div><div class="line muted">' + escapeHtml(words(faction.bonus.system) + ' // ' + costText(faction.bonus.effect)) + '</div>', 'faction') : '') +
-      (hatched ? panel('SPECIALIST TRACKS', tracks, 'tracks') : '') + (hatched && featureRows ? panel('GAMEPLAY ONLINE', featureRows, 'features') : '') + panel('ALERT CONTROL', notificationPanel, 'alerts') + panel('SEASON // ' + (season.key || ''), '<div class="line">' + number(season.xp) + ' SEASON XP</div>' + (tiers || '<div class="line muted">No season reward is unlocked yet.</div>'), 'season') + (hatched ? panel('TOP MOONPETS // CURRENT SEASON', (leaders || '<div class="line muted">NO RANKS LOADED.</div>') + '<div class="button-grid one"><button type="button" class="terminal-button" data-utility="leaderboard">OPEN FULL LEADERBOARD<span class="button-purpose">Compare competition scores. Viewing ranks does not change your pet.</span></button></div>', 'leaderboard') : '');
+      (hatched ? panel('SPECIALIST TRACKS', tracks, 'tracks') : '') + (hatched && featureRows ? panel('GAMEPLAY ONLINE', featureRows, 'features') : '') + panel('ALERT CONTROL', notificationPanel, 'alerts') + panel('SEASON // ' + (season.key || ''), '<div class="line">' + number(season.xp) + ' SEASON XP</div>' + (tiers || '<div class="line muted">No season reward is unlocked yet.</div>'), 'season') + (hatched ? panel('TOP MOONPETS // ACCOUNT SEASON XP', (leaders || '<div class="line muted">NO RANKS LOADED.</div>') + '<div class="button-grid one"><button type="button" class="terminal-button" data-utility="leaderboard">OPEN FULL LEADERBOARD<span class="button-purpose">Compare Pet XP, Account Season XP and Run Depth.</span></button></div>', 'leaderboard') : '');
   }
 
   var screens = { home: renderHome, missions: renderMissions, explore: renderExplore, work: renderWork, economy: renderEconomy, profile: renderProfile };

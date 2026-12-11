@@ -1608,7 +1608,7 @@ assert.match(html, /\/css\/moonpet-mini-app\.css\?v=20261211-pi-desk-v1/);
 assert.doesNotMatch(html, /moonpet-art-resolver\.js/, 'the game must not load the retired static background resolver');
 assert.match(html, /\/js\/moonpet-bot-art-loader\.js\?v=20261126-runtime-webp-v1/);
 assert.match(html, /\/js\/moonpet-bot-art-renderer\.js\?v=20261126-runtime-webp-v1/);
-assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-esp32-v1/);
+assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-moonpet-guide-audit-v1/);
 assert.match(html, /role="button" aria-label="Interact with your animated Moonpet"/);
 assert.match(client, /data-utility="guide">HOW TO PLAY/);
 const guideMarkupSource = extractTestExport(client, 'guideMarkup');
@@ -1915,7 +1915,7 @@ for (const sdkInitData of [expired, tampered, 'auth_date=invalid&hash=' + 'a'.re
   assert.equal(entry.requests.length, 4, 'Membership is verified before the three read-only state attempts');
 }
 assert.match(html, /\/js\/api-config\.js\?v=20260813-first-party-api/);
-assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-esp32-v1/);
+assert.match(html, /\/js\/moonpet-mini-app\.js\?v=20261211-moonpet-guide-audit-v1/);
 // Season slot UI: timing, account/pet separation, unlock affordance, switching, and rejection copy.
 assert.match(client, /function renderSeasonSlots\(\)/, 'Mini App must render a focused season-slot summary');
 assert.match(client, /function render\(options\) \{\s*ensureActiveScreenVisible\(\);\s*var editableState = options && options\.discardCallsignDraft \? null : captureEditableState\(\);[\s\S]*restoreEditableState\(editableState\);/, 'render must redirect hidden sections and preserve only drafts that were not explicitly discarded');
@@ -2438,7 +2438,8 @@ assert.match(rankingSource, /period === 'run_depth'/);
 assert.match(client, /ENDLESS MOON RUN/);
 assert.match(client, /NEXT CHECKPOINT/);
 assert.match(client, /\['daily', 'weekly', 'seasonal', 'all_time', 'run_depth'\]\.includes\(period\)/);
-assert.match(client, /period === 'run_depth' \? number\(entry\.pet_xp\) \+ ' ROOMS'/);
+assert.match(client, /number\(entry\.pet_xp\) \+ \(period === 'run_depth' \? ' ROOMS' : period === 'seasonal' \? ' SEASON XP' : ' PET XP'\)/);
+assert.match(client, /ACCOUNT SEASON XP RANKS/);
 assert.match(worker, /max_depth: Math\.max\(PET_RUN_MAX_DEPTH/);
 assert.match(worker, /Math\.floor\(stepIndex \/ PET_RUN_BOSS_INTERVAL\) \+ 1/);
 assert.match(worker, /dailyReservation \? dailyReservation\.current_room : Number\(activeRun\.depth \|\| 0\) \+ 1/);
@@ -2492,7 +2493,8 @@ assert.match(client, /scene\.objective/, 'Story Chains must render objectives');
 assert.match(css, /\.district-mission/, 'District briefs need responsive styling');
 assert.match(lockedGuideMarkup, /District missions cost/, 'the in-app guide must explain new district decisions');
 assert.match(guide, /District missions cost/, 'the complete guide must document district decisions and costs');
-assert.match(guide, /Stories allow one rewarded step per chain per UTC day/, 'the complete guide must document story limits');
+assert.match(guide, /Each pet gets one attempt per district per UTC day/, 'the complete guide must document pet-specific district limits');
+assert.match(guide, /Street Story Chains allow one rewarded step per pet, per chain, per UTC day/, 'the complete guide must document pet-specific story limits');
 assert.match(guide, /Standard Moon Run<\/b> in EXPLORE has 100 rooms/, 'the complete guide must describe the current Moon Run');
 assert.doesNotMatch(guide, /five-step/i, 'the complete guide must not describe the retired five-step run');
 

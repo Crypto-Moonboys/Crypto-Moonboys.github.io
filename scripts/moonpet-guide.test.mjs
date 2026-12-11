@@ -8,7 +8,9 @@ import { PET_WEEKLY_JOURNEY_OBJECTIVES } from '../workers/moonboys-api/pets/week
 import { PET_DAILY_CHALLENGES } from '../workers/moonboys-api/pets/daily-moon-run.js';
 import { PET_ARENA_MIN_LEVEL, PET_WEEKLY_BOSS_MIN_LEVEL } from '../workers/moonboys-api/pets/combat-eligibility.js';
 import { PET_JOB_COOLDOWN_SECONDS, PET_ADVENTURE_COOLDOWN_SECONDS } from '../workers/moonboys-api/pets/roguelite-foundation.js';
-import { readDailyCompletion } from '../workers/moonboys-api/pets/completion-features.js';
+import { FINALE_BUILDS, newFinale, readDailyCompletion } from '../workers/moonboys-api/pets/completion-features.js';
+import { DAILY_RUN_CHECKPOINTS, DAILY_RUN_TACTICS } from '../workers/moonboys-api/pets/daily-run-tactics.js';
+import { CONTRACT_REDRAW_COST, CONTRACT_SIDE_GOALS, CONTRACT_SIDE_RANK } from '../workers/moonboys-api/pets/continuing-contracts.js';
 
 const guide = createRequire(import.meta.url)('../js/moonpet-guide.js');
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -24,6 +26,10 @@ test('website guide and About blocks are exactly the shared in-game copy', () =>
   const wiki = read('wiki/crypto-moonboy-pets.html');
   assert.ok(normalizedNewlines(howTo).includes(normalizedNewlines(guide.website(guide.sections, 'section'))));
   assert.ok(normalizedNewlines(wiki).includes(normalizedNewlines(guide.website(guide.about, 'wiki-section'))));
+  for (const page of [howTo, wiki]) {
+    assert.equal((page.match(/id="moonpet-devices"/g) || []).length, 1);
+    assert.ok(page.includes(section('devices')));
+  }
   const unsharedWiki = wiki.replace(/<!-- MOONPET_(?:ABOUT|START):BEGIN -->[\s\S]*?<!-- MOONPET_(?:ABOUT|START):END -->/g, '');
   assert.doesNotMatch(unsharedWiki, /choose Delete|Deletion archives|Delete And Start A New Pet/i, 'deletion instructions must stay in the shared guide block');
   const client = read('js/moonpet-mini-app.js');
@@ -31,8 +37,8 @@ test('website guide and About blocks are exactly the shared in-game copy', () =>
   const markup = new Function('window', helper + '; return guideMarkup();')({ MoonpetGuide: guide });
   assert.ok(markup.startsWith(guide.game(guide.sections)));
   const html = read('moonpet-game.html');
-  const guideAsset = '/js/moonpet-guide.js?v=20261118-road-to-legendary-guide-v2';
-  const appAsset = '/js/moonpet-mini-app.js?v=20261211-esp32-v1';
+  const guideAsset = '/js/moonpet-guide.js?v=20261211-moonpet-guide-audit-v1';
+  const appAsset = '/js/moonpet-mini-app.js?v=20261211-moonpet-guide-audit-v1';
   assert.ok(html.includes(guideAsset) && html.includes(appAsset));
   assert.ok(html.indexOf(guideAsset) < html.indexOf(appAsset));
   assert.match(source, /MOONPET_MINI_APP_URL = `\$\{SITE_URL\}\/moonpet-game\.html\?v=20261029-members-only-v1`/);
@@ -59,7 +65,7 @@ test('private beta deletion guide reflects free reset and paid repurchase', () =
   }
 });
 
-test('Home guide documents E4 rooms without inventing new Kitchen or Gym authorities', () => {
+test('Home guide documents the rooms, furniture and existing Kitchen, Garden and Gym actions', () => {
   const home = plain(section('house'));
   assert.match(home, /MAIN ROOM.*KITCHEN.*GARDEN.*GYM/);
   assert.match(home, /Pizza Night, Moon Grill and Veggie Patch.*existing/);
@@ -67,7 +73,7 @@ test('Home guide documents E4 rooms without inventing new Kitchen or Gym authori
   assert.match(home, /6-hour server timer.*one existing Garden Veggie Box/);
   assert.match(home, /Planting and harvesting themselves award no XP, currency, mission credit or competition credit/);
   assert.match(home, /built-in scenery and functional stations are not player-placed furniture/);
-  assert.match(home, /Additional purchasable room items, new Garden crops and Comfort or Health upgrades require a separate approved release/);
+  assert.match(home, /Furniture is cosmetic and grants no XP, stats, quests or rewards/);
   assert.doesNotMatch(home, /kitchen, gym and garden are future features/i);
 });
 
@@ -171,6 +177,25 @@ test('published activity timings and combat costs are supported by current code'
   assert.match(plain(section('combat')), /6 energy for a win, 5 for a draw or 4 for a loss/);
   assert.match(plain(section('work')), /5 minutes.*2 hours.*8 hours/);
   assert.match(plain(section('work')), /24 hours after its cap/);
+});
+
+test('Daily Run tactics, Contract options and Finale advice agree with the shipped rules', () => {
+  const runs = plain(section('runs'));
+  assert.match(runs, new RegExp('After rooms ' + DAILY_RUN_CHECKPOINTS.join(' and ')));
+  assert.match(runs, /10 rooms and one attempt per account per UTC day/);
+  assert.doesNotMatch(runs.split('Official Daily Moon Run')[1], /route health/);
+  for (const tactic of Object.values(DAILY_RUN_TACTICS)) {
+    assert.match(runs, new RegExp(tactic.title, 'i'));
+  }
+  const contracts = plain(section('contracts'));
+  for (const goal of Object.values(CONTRACT_SIDE_GOALS)) {
+    assert.match(contracts, new RegExp(goal.title, 'i'));
+  }
+  assert.match(contracts, new RegExp('redraw once per draft for ' + CONTRACT_REDRAW_COST + ' salvage'));
+  assert.match(contracts, new RegExp('adds ' + CONTRACT_SIDE_RANK + ' rank points times the difficulty tier'));
+  assert.equal(FINALE_BUILDS.tactician.surge_cost, 1);
+  assert.equal(newFinale('tactician').supplies, 2);
+  assert.match(plain(section('bosses')), /Tactician can Surge with one charge.*two repair kits/);
 });
 
 test('all player help excludes obsolete or unimplemented promises', () => {

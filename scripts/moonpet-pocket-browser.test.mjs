@@ -8,7 +8,7 @@ function awaitState(page, accepts) {
   return page.waitForResponse(async response => {
     if (!response.ok() || !response.url().endsWith('/telegram-pets/app/state')) return false;
     const { state } = await response.json();
-    return state?.pet?.pet_id === activePet && accepts(state.pet);
+    return state?.pet?.pet_id === activePet && accepts(state.pet, state);
   }, { timeout: 15_000 });
 }
 
@@ -32,7 +32,7 @@ async function care(page, action) {
   const { result } = await response.json();
   assert.equal(result.accepted, true);
   assert.equal(response.request().postDataJSON().displayed_pet_id, activePet);
-  await page.locator('#terminal-output').getByText(/SAVE CONFIRMED/).waitFor();
+  if (action !== 'daily_chest') await page.locator('#terminal-output').getByText(/SAVE CONFIRMED/).waitFor();
   return result.pet;
 }
 
@@ -85,19 +85,32 @@ try {
   await pocket.page.locator('#terminal-output').getByText(/LIVE SAVE REFRESHED/).waitFor();
   await expectMeter(pocket.page, 'FUN', Math.floor(played.happiness));
 
+  const cacheButton = page => page.locator('[data-panel="care"] [data-action="daily_chest"]');
+  const pocketCache = cacheButton(pocket.page);
+  await pocketCache.getByText(/40 MOON GOLD/).waitFor();
+  assert.equal(await pocketCache.isEnabled(), true);
+  await care(pocket.page, 'daily_chest');
+  await pocketCache.getByText(/CLAIMED TODAY/).waitFor();
+  assert.equal(await pocketCache.isDisabled(), true);
+  const telegramCacheRefresh = awaitState(telegram.page, (_pet, state) => state.guidance?.daily_cache?.claimed === true);
+  await Promise.all([telegramCacheRefresh, telegram.page.clock.fastForward(35_000)]);
+  const telegramCache = cacheButton(telegram.page);
+  await telegramCache.getByText(/CLAIMED TODAY/).waitFor();
+  assert.equal(await telegramCache.isDisabled(), true);
+
   const savedEvents = telegram.f.sql.prepare(`
     SELECT event_type, pet_id, COUNT(*) AS count
     FROM telegram_pet_events
-    WHERE telegram_id=? AND status='accepted' AND event_type IN ('feed','clean','play')
+    WHERE telegram_id=? AND status='accepted' AND event_type IN ('feed','clean','play','daily_chest')
     GROUP BY event_type, pet_id ORDER BY event_type
   `).all(telegram.f.owner);
   assert.deepEqual(savedEvents.map(event => [event.event_type, event.pet_id, event.count]), [
-    ['clean', activePet, 1], ['feed', activePet, 1], ['play', activePet, 1],
+    ['clean', activePet, 1], ['daily_chest', activePet, 1], ['feed', activePet, 1], ['play', activePet, 1],
   ]);
   assert.deepEqual(telegram.errors, []);
   assert.deepEqual(pocket.errors, []);
   assert.deepEqual(harness.blockedWorkerRequests, []);
-  console.log('Moonpet Pocket Mode: selected existing pet, Pocket → Telegram auto sync, Telegram → Pocket auto sync, and Sync Now passed.');
+  console.log('Moonpet Pocket Mode: selected existing pet, Pocket ↔ Telegram care sync, Sync Now, and shared Daily Cache passed.');
 } finally {
   try {
     await pocket?.close();
