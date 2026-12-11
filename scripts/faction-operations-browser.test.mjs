@@ -2646,6 +2646,31 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       crewLines.length = 0;
       window.drawWaterfront(context, rows, player, district, null, null, [], null, crew, extent);
       const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
+      const crewTile = { x: district.spawn.x - 2, y: district.spawn.y };
+      const crewX = crewTile.x * district.tileSize + 16;
+      const passing = [-0.125, 0.125].map(offset => {
+        const order = [];
+        const passer = { ...player, x: crewTile.x, y: crewTile.y + offset, faction: 0, facing: 0, frame: 0 };
+        const passerFeet = passer.y * district.tileSize + 23;
+        const render = document.createElement('canvas').getContext('2d');
+        const draw = render.drawImage.bind(render);
+        render.drawImage = (image, ...args) => {
+          if (image === waterfrontDetailedFactions.image && args[4] + args[6] / 2 === crewX &&
+              args[5] + args[7] === passerFeet) order.push('passer');
+          draw(image, ...args);
+        };
+        let feet;
+        window.drawWaterfront(render, rows, passer, district, null, null, [], null, null, extent, {
+          hit(actor) {
+            if (actor.id !== 'crew:0') return;
+            feet = [actor.x, actor.y - crewTile.y * district.tileSize];
+            order.push('crew');
+          },
+          held: () => false,
+          time: (_id, clock) => clock,
+        });
+        return { onStreetAnchor: feet?.[0] === crewX && feet[1] === 22, order };
+      });
       const bubbleBoxes = [];
       const fill = context.fill.bind(context);
       context.fill = (...args) => {
@@ -2689,7 +2714,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         });
         cycle.set(stage, count === 3 && expected);
       }
-      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, bubbleCount: bubbleBoxes.length,
+      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, passing, bubbleCount: bubbleBoxes.length,
         paintCycle: [...cycle], staticArtists: drawArtists(null),
         botSizes: [...botSizes], factionSizes: [...factionSizes],
         detailedSourceSizes: [...detailedSourceSizes], assertDetailedSampling };
@@ -2702,6 +2727,10 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(harborLife.delivered, true, 'freight robots run their original delivery routes');
     assert.equal(harborLife.crewSpoke, true, 'the build crew’s local dialogue is rendered near spawn');
     assert.equal(harborLife.staticCrewSpoke, true, 'reduced-motion users retain a static crew speech bubble');
+    assert.deepEqual(harborLife.passing, [
+      { onStreetAnchor: true, order: ['passer', 'crew'] },
+      { onStreetAnchor: true, order: ['crew', 'passer'] },
+    ], 'crew uses street-level feet and draws between actors passing behind and in front');
     assert.equal(harborLife.bubbleCount, 1, 'overlapping ambient bubbles render only one readable box');
     assert.deepEqual(harborLife.paintCycle, [['paint', true], ['walk', true], ['break', true], ['return', true]],
       'all three painters are drawn at their positions through a full painting cycle');

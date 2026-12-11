@@ -2051,10 +2051,12 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const id = "crew:" + index;
       const clock = inspection?.time(id, time) ?? time;
       const pace = clock === null ? 0 : Math.sin(clock * 0.9 + index * Math.PI);
-      const x = col * size + 16 + Math.round(pace * 5);
-      const y = row * size + 13;
+      const feet = actorFeet({ x: col, y: row });
+      const x = feet.x + Math.round(pace * 5);
+      const y = feet.y;
       const facing = clock === null ? 0 : Math.cos(clock * 0.9 + index * Math.PI);
-      bot(index, x, y, facing, 0, clock === null ? 0 : 1 + Math.floor(clock * 6) % 3, id);
+      const frame = clock === null ? 0 : 1 + Math.floor(clock * 6) % 3;
+      queue(y, () => bot(index, x, y, facing, 0, frame, id));
       ambientActors.push({ id, x, y, spriteSize: botSpriteSize });
     });
   }
@@ -2187,10 +2189,10 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       });
     }
   }
+  drawCrew();
   queue(player.y * size + 22, actor);
   objects.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());
   beacons.forEach(([x, y]) => beacon(x, y, true));
-  drawCrew();
   drawFactionLabel();
   for (const { x, y, paused, talking } of factionHits) {
     if (!paused) continue;
