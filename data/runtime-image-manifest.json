@@ -1115,10 +1115,331 @@
       "quality": 86
     },
     {
+      "source": "art/search/hodl-warrior-search-categories-master.png",
+      "output": "art/search/hodl-warrior-search-categories-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 90
+    },
+    {
       "source": "art/search/moonboy-category-icons-master.png",
       "output": "art/search/moonboy-category-icons-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/emerald-warrior-ui-frame-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/emerald-warrior-ui-frame-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Declare sprite.columns and sprite.rows before wiring if this is a multi-frame sheet."
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-boulders-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-boulders-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp",
+      "mode": "lossless",
+      "width": 1024,
+      "height": 1024,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-master.jpg",
+      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "width": 256,
+      "height": 256,
+      "preserveAlpha": true
+    },
+    {
+      "source": "games/chain-maze/art/bot-blue-sprite-master.png",
+      "output": "games/chain-maze/art/bot-blue-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
+      "output": "games/chain-maze/art/bot-camo-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
+      "output": "games/chain-maze/art/bot-glacier-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-green-sprite-master.png",
+      "output": "games/chain-maze/art/bot-green-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
+      "output": "games/chain-maze/art/bot-molten-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
+      "output": "games/chain-maze/art/bot-pink-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-player-sprite-master.png",
+      "output": "games/chain-maze/art/bot-player-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
+      "output": "games/chain-maze/art/bot-rainbow-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-red-sprite-master.png",
+      "output": "games/chain-maze/art/bot-red-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/bot-void-sprite-master.png",
+      "output": "games/chain-maze/art/bot-void-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-parts-master.png",
+      "output": "games/chain-maze/art/shell-frame-parts-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 8,
+        "rows": 6
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-frame-source-master.png",
+      "output": "games/chain-maze/art/shell-frame-source-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    {
+      "source": "games/chain-maze/art/shell-icons-master.png",
+      "output": "games/chain-maze/art/shell-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 6,
+        "rows": 4
+      }
+    },
+    {
+      "source": "games/chain-maze/art/tiles-01-master.png",
+      "output": "games/chain-maze/art/tiles-01-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-02-master.png",
+      "output": "games/chain-maze/art/tiles-02-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-03-master.png",
+      "output": "games/chain-maze/art/tiles-03-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-04-master.png",
+      "output": "games/chain-maze/art/tiles-04-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-05-master.png",
+      "output": "games/chain-maze/art/tiles-05-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-06-master.png",
+      "output": "games/chain-maze/art/tiles-06-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/tiles-07-master.png",
+      "output": "games/chain-maze/art/tiles-07-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
+    },
+    {
+      "source": "games/chain-maze/art/ui-chainBonus-master.png",
+      "output": "games/chain-maze/art/ui-chainBonus-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-effects-master.png",
+      "output": "games/chain-maze/art/ui-effects-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-frames-master.png",
+      "output": "games/chain-maze/art/ui-frames-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-ghostSlow-master.png",
+      "output": "games/chain-maze/art/ui-ghostSlow-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-icons-master.png",
+      "output": "games/chain-maze/art/ui-icons-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-pelletValue-master.png",
+      "output": "games/chain-maze/art/ui-pelletValue-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-pickups-master.png",
+      "output": "games/chain-maze/art/ui-pickups-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-powerDuration-master.png",
+      "output": "games/chain-maze/art/ui-powerDuration-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-revive-master.png",
+      "output": "games/chain-maze/art/ui-revive-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-shield-master.png",
+      "output": "games/chain-maze/art/ui-shield-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
+    },
+    {
+      "source": "games/chain-maze/art/ui-speed-master.png",
+      "output": "games/chain-maze/art/ui-speed-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
     },
     {
       "source": "games/getting-up/getting-up-ground-enemies-atlas-master.png",
@@ -1191,6 +1512,125 @@
       "resizeKernel": "nearest"
     },
     {
+      "source": "img/home/aztec-raiders-hodl-warriors-comic-master.jpg",
+      "output": "img/home/aztec-raiders-hodl-warriors-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/crypto-moonboys-cast-master.png",
+      "output": "img/home/crypto-moonboys-cast-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
+      "output": "img/home/ducky-boys-salvagers-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/graffpunks-bitcoin-kid-army-master.png",
+      "output": "img/home/graffpunks-bitcoin-kid-army-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
+      "output": "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/null-bitcoin-x-kid-prophet-master.png",
+      "output": "img/home/null-bitcoin-x-kid-prophet-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/home/queen-pfly-crypto-moongirls-master.png",
+      "output": "img/home/queen-pfly-crypto-moongirls-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
+      "output": "img/home/rugpull-miners-moonlords-comic-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "width": 672,
+      "height": 448
+    },
+    {
+      "source": "img/home/spray-paint-artist-master.png",
+      "output": "img/home/spray-paint-artist-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/home/writing-on-walls-leave-your-mark-master.jpg",
+      "output": "img/home/writing-on-walls-leave-your-mark-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/air-wall-master.png",
+      "output": "img/stickman-workshop/air-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/hunger-wall-master.png",
+      "output": "img/stickman-workshop/hunger-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/rent-wall-master.png",
+      "output": "img/stickman-workshop/rent-wall-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/stickgirl-reference-master.jpg",
+      "output": "img/stickman-workshop/stickgirl-reference-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/stickman-workshop/stickgirl-sheet-master.png",
+      "output": "img/stickman-workshop/stickgirl-sheet-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
+      "source": "img/stickman-workshop/stickman-reference-master.jpg",
+      "output": "img/stickman-workshop/stickman-reference-runtime.webp",
+      "mode": "lossy",
+      "quality": 86,
+      "preserveAlpha": true
+    },
+    {
+      "source": "img/stickman-workshop/stickman-sheet-master.png",
+      "output": "img/stickman-workshop/stickman-sheet-runtime.webp",
+      "mode": "lossy",
+      "preserveAlpha": true,
+      "quality": 86
+    },
+    {
       "source": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-master.png",
       "output": "img/wiki/crypto-moonboys/hodl-warrior-sections-directory-runtime.webp",
       "mode": "lossy",
@@ -1224,439 +1664,6 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
-    },
-    {
-      "source": "art/search/hodl-warrior-search-categories-master.png",
-      "output": "art/search/hodl-warrior-search-categories-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 90
-    },
-    {
-      "source": "games/chain-maze/art/tiles-01-master.png",
-      "output": "games/chain-maze/art/tiles-01-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-02-master.png",
-      "output": "games/chain-maze/art/tiles-02-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-03-master.png",
-      "output": "games/chain-maze/art/tiles-03-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-04-master.png",
-      "output": "games/chain-maze/art/tiles-04-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-05-master.png",
-      "output": "games/chain-maze/art/tiles-05-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-06-master.png",
-      "output": "games/chain-maze/art/tiles-06-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/tiles-07-master.png",
-      "output": "games/chain-maze/art/tiles-07-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "36 irregularly spaced tiles; explicit square interior crops in terrain.js. Original sheet preserved."
-    },
-    {
-      "source": "games/chain-maze/art/bot-player-sprite-master.png",
-      "output": "games/chain-maze/art/bot-player-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-red-sprite-master.png",
-      "output": "games/chain-maze/art/bot-red-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-green-sprite-master.png",
-      "output": "games/chain-maze/art/bot-green-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-blue-sprite-master.png",
-      "output": "games/chain-maze/art/bot-blue-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/ui-pickups-master.png",
-      "output": "games/chain-maze/art/ui-pickups-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-effects-master.png",
-      "output": "games/chain-maze/art/ui-effects-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-frames-master.png",
-      "output": "games/chain-maze/art/ui-frames-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-icons-master.png",
-      "output": "games/chain-maze/art/ui-icons-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-speed-master.png",
-      "output": "games/chain-maze/art/ui-speed-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-pelletValue-master.png",
-      "output": "games/chain-maze/art/ui-pelletValue-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-powerDuration-master.png",
-      "output": "games/chain-maze/art/ui-powerDuration-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-shield-master.png",
-      "output": "games/chain-maze/art/ui-shield-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-ghostSlow-master.png",
-      "output": "games/chain-maze/art/ui-ghostSlow-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-chainBonus-master.png",
-      "output": "games/chain-maze/art/ui-chainBonus-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/ui-revive-master.png",
-      "output": "games/chain-maze/art/ui-revive-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "note": "Frame rectangles are explicitly recorded in game-art-data.js; original atlas dimensions are not evenly divisible."
-    },
-    {
-      "source": "games/chain-maze/art/bot-rainbow-sprite-master.png",
-      "output": "games/chain-maze/art/bot-rainbow-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-camo-sprite-master.png",
-      "output": "games/chain-maze/art/bot-camo-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-pink-sprite-master.png",
-      "output": "games/chain-maze/art/bot-pink-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-molten-sprite-master.png",
-      "output": "games/chain-maze/art/bot-molten-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-glacier-sprite-master.png",
-      "output": "games/chain-maze/art/bot-glacier-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/bot-void-sprite-master.png",
-      "output": "games/chain-maze/art/bot-void-sprite-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/chain-maze/art/shell-frame-source-master.png",
-      "output": "games/chain-maze/art/shell-frame-source-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 3,
-        "rows": 2
-      }
-    },
-    {
-      "source": "games/chain-maze/art/shell-frame-parts-master.png",
-      "output": "games/chain-maze/art/shell-frame-parts-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 8,
-        "rows": 6
-      }
-    },
-    {
-      "source": "games/chain-maze/art/shell-icons-master.png",
-      "output": "games/chain-maze/art/shell-icons-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 6,
-        "rows": 4
-      }
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-master.png",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-dragon-castle-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "sprite": {
-        "columns": 4,
-        "rows": 2
-      }
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-master.png",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-castle-floor-runtime.webp",
-      "mode": "lossless",
-      "width": 1024,
-      "height": 1024,
-      "preserveAlpha": true
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-boulders-master.png",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-boulders-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-master.jpg",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-2-runtime.webp",
-      "mode": "lossy",
-      "quality": 86,
-      "width": 256,
-      "height": 256,
-      "preserveAlpha": true
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-master.jpg",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-3-runtime.webp",
-      "mode": "lossy",
-      "quality": 86,
-      "width": 256,
-      "height": 256,
-      "preserveAlpha": true
-    },
-    {
-      "source": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-master.jpg",
-      "output": "games/block-topia/waterfront/assets/atlases/gk-natural-floor-4-runtime.webp",
-      "mode": "lossy",
-      "quality": 86,
-      "width": 256,
-      "height": 256,
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/home/spray-paint-artist-master.png",
-      "output": "img/home/spray-paint-artist-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/home/crypto-moonboys-cast-master.png",
-      "output": "img/home/crypto-moonboys-cast-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/home/null-bitcoin-x-kid-prophet-master.png",
-      "output": "img/home/null-bitcoin-x-kid-prophet-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/home/queen-pfly-crypto-moongirls-master.png",
-      "output": "img/home/queen-pfly-crypto-moongirls-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/home/graffpunks-bitcoin-kid-army-master.png",
-      "output": "img/home/graffpunks-bitcoin-kid-army-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/home/aztec-raiders-hodl-warriors-comic-master.jpg",
-      "output": "img/home/aztec-raiders-hodl-warriors-comic-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "width": 672,
-      "height": 448
-    },
-    {
-      "source": "img/home/ducky-boys-salvagers-comic-master.jpg",
-      "output": "img/home/ducky-boys-salvagers-comic-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "width": 672,
-      "height": 448
-    },
-    {
-      "source": "img/home/rugpull-miners-moonlords-comic-master.jpg",
-      "output": "img/home/rugpull-miners-moonlords-comic-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "width": 672,
-      "height": 448
-    },
-    {
-      "source": "img/home/hard-fork-rockers-blockchain-furies-comic-master.jpg",
-      "output": "img/home/hard-fork-rockers-blockchain-furies-comic-runtime.webp",
-      "mode": "lossless",
-      "preserveAlpha": true,
-      "width": 672,
-      "height": 448
-    },
-    {
-      "source": "img/home/writing-on-walls-leave-your-mark-master.jpg",
-      "output": "img/home/writing-on-walls-leave-your-mark-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/air-wall-master.png",
-      "output": "img/stickman-workshop/air-wall-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/hunger-wall-master.png",
-      "output": "img/stickman-workshop/hunger-wall-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/rent-wall-master.png",
-      "output": "img/stickman-workshop/rent-wall-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/stickgirl-sheet-master.png",
-      "output": "img/stickman-workshop/stickgirl-sheet-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/stickman-sheet-master.png",
-      "output": "img/stickman-workshop/stickman-sheet-runtime.webp",
-      "mode": "lossy",
-      "preserveAlpha": true,
-      "quality": 86
-    },
-    {
-      "source": "img/stickman-workshop/stickman-reference-master.jpg",
-      "output": "img/stickman-workshop/stickman-reference-runtime.webp",
-      "mode": "lossy",
-      "quality": 86,
-      "preserveAlpha": true
-    },
-    {
-      "source": "img/stickman-workshop/stickgirl-reference-master.jpg",
-      "output": "img/stickman-workshop/stickgirl-reference-runtime.webp",
-      "mode": "lossy",
-      "quality": 86,
-      "preserveAlpha": true
     }
   ]
 }
