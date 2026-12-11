@@ -325,6 +325,8 @@ void showReply(const String& text) {
   setActivity(Activity::Quiet);
   setMessage(petName.length() ? petName : "Moonpet", text);
   speak(text);
+  // Give the written reply time on screen, including when audio is unavailable.
+  if (paired) nextPoll = millis() + petPollMs;
 }
 
 bool refreshPet(bool displaySummary = false) {
@@ -338,16 +340,20 @@ bool refreshPet(bool displaySummary = false) {
   const JsonVariantConst pet = response.data["pet"];
   const std::string selected = pet["id"] | "";
   const bool switched = selected != petId;
-  if (switched) approval = {};
+  const bool reviewingPlan = approval.valid(selected, millis()) && !switched;
+  if (!reviewingPlan) approval = {};
   petId = selected;
   petName = textField(pet, "name", "Moonpet");
+  const String oldPhase = petPhase;
   petPhase = textField(pet, "phase", "");
   petLevel = pet["level"] | 0;
+  if (petPhase != oldPhase) dirty = true;
   view = View::Pet;
-  if (displaySummary || switched || title == "Sync unavailable") {
+  if (moonpet::shouldRefreshPetStatus(displaySummary || title == "Sync unavailable", switched, reviewingPlan)) {
     String heading = petName;
     if (petLevel) heading += String(" Lv ") + petLevel;
-    setMessage(heading, responseSummary(response, "Open Moonpet in Telegram to adopt a pet."));
+    const String summary = responseSummary(response, "Open Moonpet in Telegram to adopt a pet.");
+    if (title != heading || message != summary) setMessage(heading, summary);
   }
   return !petId.empty();
 }
@@ -370,7 +376,7 @@ bool startPairing() {
 
 void poll() {
   if (paired) {
-    refreshPet(view != View::Pet || petId.empty());
+    refreshPet(true);
     nextPoll = millis() + (paired ? petPollMs : retryMs);
     return;
   }
@@ -515,7 +521,6 @@ void confirmCare() {
   serializeJson(doc, body);
   const Reply response = postJson("/confirm", body);
   if (handleRevocation(response.status)) return;
-  nextPoll = millis();
   showReply(responseSummary(response, "Care could not be confirmed. Check your pet before asking again."));
 }
 

@@ -88,6 +88,22 @@ void physicalConfirmationTest() {
   assert(!confirmButtonPressed(armed, false, false, true));    // Plan expired before the press.
 }
 
+void petStatusRefreshTest() {
+  using moonpet::shouldRefreshPetStatus;
+  moonpet::Approval preview;
+  constexpr bool poll = true;
+  constexpr bool samePet = false;
+  assert(shouldRefreshPetStatus(poll, samePet, preview.valid("pet-A", 1000)));
+  assert(!shouldRefreshPetStatus(false, samePet, false));  // Keep the voice request message during an internal read.
+
+  preview.planId = "reviewed-care";
+  preview.petId = "pet-A";
+  preview.until = 2000;
+  assert(!shouldRefreshPetStatus(poll, samePet, preview.valid("pet-A", 1999)));
+  assert(shouldRefreshPetStatus(poll, samePet, preview.valid("pet-A", 2000)));
+  assert(shouldRefreshPetStatus(false, true, preview.valid("pet-B", 1000)));
+}
+
 }  // namespace
 
 int main() {
@@ -95,5 +111,6 @@ int main() {
   intentTest();
   approvalTest();
   physicalConfirmationTest();
+  petStatusRefreshTest();
   std::cout << "Moonpet ESP32-S3 WAV, intent and one-use approval checks passed\n";
 }

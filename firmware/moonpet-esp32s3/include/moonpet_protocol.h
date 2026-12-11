@@ -67,6 +67,10 @@ inline bool deadlineReached(uint32_t now, uint32_t deadline) {
   return static_cast<int32_t>(now - deadline) >= 0;
 }
 
+inline bool shouldRefreshPetStatus(bool displayRequested, bool petChanged, bool reviewingPlan) {
+  return petChanged || (displayRequested && !reviewingPlan);
+}
+
 // Arm only after the button is released while an approval is visible and ready.
 // A press that began during speech, a request or startup cannot confirm a plan.
 inline bool confirmButtonPressed(bool& armed, bool eligible, bool released, bool pressed) {
