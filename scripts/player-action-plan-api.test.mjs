@@ -203,7 +203,8 @@ function fakeDb(options = {}) {
                   : options.invalidRun === 'foreign' ? 'foreign-pet' : 'pet-secret-789',
                 season_key: options.invalidRun ? 'foreign-season' : '2026-Q4',
                 owner_verified: options.invalidRun ? 0 : 1,
-                status: 'extractable', updated_at: '2026-10-17T11:55:00Z',
+                status: 'extractable', depth: 4, current_room: 4, max_room: 100,
+                updated_at: '2026-10-17T11:55:00Z',
               }] };
               if (/FROM telegram_pet_contracts c/u.test(sql) && (options.savedStates || options.pendingContracts || options.invalidContract)) return { success: true, results: options.pendingContracts
                 ? [{ source_id: 'source-contract-456', pet_id: 'pet-secret-456',
@@ -1590,6 +1591,180 @@ test('saved runs and contracts are keyed by immutable source IDs, not ordering',
   assert.match(run.task_id, /pap_[a-f0-9]{24}$/u);
   assert.match(contract.task_id, /pap_[a-f0-9]{24}$/u);
   assert.doesNotMatch(run.task_id, /:0$/u);
+});
+
+test('signed saved-run recommendations stay aligned with the authoritative run and its original pet', async (t) => {
+  const database = new DatabaseSync(':memory:');
+  t.after(() => database.close());
+  database.exec(fs.readFileSync(new URL('../workers/moonboys-api/schema.sql', import.meta.url), 'utf8'));
+  database.exec(`
+    INSERT INTO telegram_users (telegram_id) VALUES ('123456'), ('foreign-owner');
+    INSERT INTO telegram_pet_profiles (telegram_id, stage)
+      VALUES ('123456', 'hatched'), ('foreign-owner', 'hatched');
+    INSERT INTO telegram_pet_season_slots (pet_id, telegram_id, season_key, slot_number, acquisition_type, created_at)
+      VALUES ('selected-fixture', '123456', '2026-Q4', 1, 'free', '2026-10-01'),
+        ('earning-fixture', '123456', '2026-Q4', 2, 'arcade_xp', '2026-10-02');
+    INSERT INTO telegram_pet_instances (pet_id, telegram_id, season_key, slot_number, stage, level, source_profile_updated_at)
+      SELECT pet_id, telegram_id, season_key, slot_number, 'hatched', 10, '2026-10-17T11:55:00Z'
+      FROM telegram_pet_season_slots;
+    INSERT INTO telegram_pet_lifecycle_by_pet (pet_id, telegram_id, identity_seed, phase)
+      SELECT pet_id, telegram_id, 'fixture-seed', 'young' FROM telegram_pet_season_slots;
+    INSERT INTO telegram_pet_active_slots (telegram_id, pet_id, season_key)
+      VALUES ('123456', 'selected-fixture', '2026-Q4');
+  `);
+  const owner = '123456';
+  const day = '2026-10-17';
+  const earningPet = 'earning-fixture';
+  const standardId = 'run-standard-fixture';
+  const dailyId = `daily:${day}:${owner}`;
+  const env = { DB: sqliteD1(database), TELEGRAM_BOT_TOKEN: 'test' };
+  const destination = '/moonpet-game.html?screen=explore&focus=moon-run';
+
+  // The production schema permits one open run per account. Exercise each
+  // state with real joins instead of teaching the mocked D1 rows new aliases.
+  function saveRun({ runId = dailyId, status = 'active', room = 0, maxRoom = 10,
+    reservation, finalRoom, terminalStep, unbankedXp = 0 }) {
+    database.exec('DELETE FROM telegram_pet_runs;');
+    database.prepare(`INSERT INTO telegram_pet_runs
+      (id, telegram_id, pet_id, run_id, season_key, status, current_room, max_room, depth, max_depth,
+        rooms_completed, unbanked_pet_xp, updated_at)
+      VALUES (?, ?, ?, ?, '2026-Q4', ?, ?, ?, ?, ?, ?, ?, '2026-10-17T11:55:00Z')`)
+      .run(`fixture:${runId}`, owner, earningPet, runId, status, room, maxRoom, room, maxRoom, room, unbankedXp);
+    if (reservation) {
+      database.prepare(`INSERT INTO telegram_pet_daily_runs (telegram_id, pet_id, utc_day, seed, run_id, depth)
+        VALUES (?, ?, ?, 'fixture-seed', ?, ?)`)
+        .run(reservation.owner ?? owner, reservation.pet ?? earningPet, day, runId, Math.max(0, room - 1));
+    }
+    if (finalRoom) {
+      database.prepare(`INSERT INTO telegram_pet_run_rooms
+        (room_id, telegram_id, pet_id, run_id, room_number, room_type, status, generated_data, outcome_data)
+        VALUES ('fixture-room', ?, ?, ?, ?, 'boss', 'resolved', ?, ?)`)
+        .run(finalRoom.owner ?? owner, finalRoom.pet ?? earningPet, runId, maxRoom,
+          JSON.stringify({ boss_id: finalRoom.boss ?? 'alley_king' }),
+          finalRoom.outcome ?? JSON.stringify({ success: finalRoom.success ?? true }));
+    }
+    if (terminalStep) {
+      database.prepare(`INSERT INTO telegram_pet_run_steps
+        (id, telegram_id, pet_id, run_id, step_index, choice_key, choice_type, event_key, success, created_at)
+        VALUES ('fixture-step', ?, ?, ?, ?, 'fight', 'fight', 'fixture-event', ?, '2026-10-17T11:54:00Z')`)
+        .run(terminalStep.owner ?? owner, terminalStep.pet ?? earningPet, runId,
+          terminalStep.index ?? maxRoom, terminalStep.success ?? 1);
+    }
+  }
+
+  async function readRun(now) {
+    const response = await handlePlayerActionPlanRoute(request(auth({ limit: 100 })), env, options({ now }));
+    assert.equal(response.status, 200);
+    const plan = await response.json();
+    const runs = plan.tasks.filter(task => task.source_key === 'moonpet.saved-run');
+    assert.equal(runs.length, 1);
+    assert.doesNotMatch(JSON.stringify(plan), /123456|foreign-owner|earning-fixture|selected-fixture|run-standard-fixture/iu);
+    return { run: runs[0], plan };
+  }
+
+  function assertActionable(run, plan) {
+    const originalPet = plan.owner.pets.find(pet => pet.slot_number === 2);
+    const selectedPet = plan.owner.pets.find(pet => pet.selected);
+    assert.ok(originalPet);
+    assert.ok(selectedPet);
+    assert.notEqual(originalPet.pet_ref, selectedPet.pet_ref);
+    assert.equal(run.owner_scope, 'original_pet');
+    assert.equal(run.source_pet_ref, originalPet.pet_ref);
+    assert.equal(run.scope_ref, originalPet.pet_ref);
+    assert.equal(run.destination.path, destination);
+    assert.equal(isImmediateAction(run), true);
+    assert.equal(isVerifiedCompletion(run), false);
+    assert.equal(run.evidence.verified_completion, false);
+  }
+
+  function assertReviewOnly({ run, plan }) {
+    assert.equal(run.status, 'blocked');
+    assert.ok(run.blocking_reason_code);
+    assert.equal(isImmediateAction(run), false);
+    assert.ok(!plan.top_actions.some(task => task.source_key === 'moonpet.saved-run'));
+  }
+
+  await t.test('Standard extraction is the bankable claim', async () => {
+    for (const status of ['extractable', 'active']) {
+      saveRun({ runId: standardId, status, room: 4, maxRoom: 100, unbankedXp: 36 });
+      const { run, plan } = await readRun('2026-10-17T12:00:00Z');
+      assert.equal(run.status, 'claim_ready');
+      assert.match(run.title, /Standard Moon Run/iu);
+      assert.match(run.why, /\bbank\w*\b/iu);
+      assertActionable(run, plan);
+    }
+  });
+
+  await t.test('a saved successful 100th Standard room is a settlement shortcut', async () => {
+    saveRun({ runId: standardId, status: 'extractable', room: 100, maxRoom: 100, terminalStep: {}, unbankedXp: 36 });
+    const { run, plan } = await readRun('2026-10-17T12:00:00Z');
+    assert.equal(run.status, 'active');
+    assert.match(run.title, /Finish saved Standard Moon Run/iu);
+    assert.equal(run.reward.confirmed, false);
+    assertActionable(run, plan);
+    assert.ok(plan.top_actions.some(task => task.task_id === run.task_id));
+  });
+
+  await t.test('Standard endings require a successful 100th step from the original account and pet', async () => {
+    for (const terminalStep of [null, { index: 99 }, { success: 0 }, { owner: 'foreign-owner' }, { pet: 'selected-fixture' }]) {
+      saveRun({ runId: standardId, status: 'extractable', room: 100, maxRoom: 100, terminalStep, unbankedXp: 36 });
+      assertReviewOnly(await readRun('2026-10-17T12:00:00Z'));
+    }
+  });
+
+  await t.test('open Official Daily Run remains a play action even when extractable or from a past UTC day', async () => {
+    saveRun({ reservation: {} });
+    let { run, plan } = await readRun('2026-10-17T12:00:00Z');
+    assert.equal(run.status, 'active');
+    assert.match(run.title, /Official Daily Run/iu);
+    assertActionable(run, plan);
+
+    saveRun({ reservation: {}, status: 'extractable', room: 4 });
+    ({ run, plan } = await readRun('2026-10-18T00:00:01Z'));
+    assert.equal(run.status, 'active');
+    assert.match(run.title, /Official Daily Run/iu);
+    assert.match(run.why, /extract\w*.*\battempt\b/iu);
+    assert.equal(run.expires_at, null);
+    assert.equal(run.reward.confirmed, false);
+    assertActionable(run, plan);
+  });
+
+  await t.test('a saved successful final boss is a settlement shortcut and enters Next 3', async () => {
+    saveRun({ reservation: {}, finalRoom: {}, room: 10 });
+    const { run, plan } = await readRun('2026-10-18T00:00:01Z');
+    assert.equal(run.status, 'active');
+    assert.match(run.title, /Finish saved Official Daily Run/iu);
+    assert.equal(run.reward.confirmed, false);
+    assertActionable(run, plan);
+    assert.ok(plan.top_actions.some(task => task.task_id === run.task_id));
+  });
+
+  for (const [name, fixture] of [
+    ['wrong-account Daily reservation', { reservation: { owner: 'foreign-owner' } }],
+    ['wrong-pet Daily reservation', { reservation: { pet: 'selected-fixture' } }],
+    ['canonical room without a Daily reservation', { runId: standardId, finalRoom: {} }],
+    ['final room from a different account', { reservation: {}, finalRoom: { owner: 'foreign-owner' }, room: 10 }],
+    ['final room from a different pet', { reservation: {}, finalRoom: { pet: 'selected-fixture' }, room: 10 }],
+    ['final room with a string success result', { reservation: {}, finalRoom: { success: 'true' }, room: 10 }],
+    ['final room with malformed outcome JSON', { reservation: {}, finalRoom: { outcome: '{' }, room: 10 }],
+    ['final room with an unrecognised boss', { reservation: {}, finalRoom: { boss: 'not-a-boss' }, room: 10 }],
+    ['final room with a malformed boss object', { reservation: {}, finalRoom: { boss: { toString: null } }, room: 10 }],
+  ]) {
+    await t.test(name + ' cannot become a claim or open recommendation', async () => {
+      saveRun({ status: 'extractable', ...fixture });
+      assertReviewOnly(await readRun('2026-10-17T12:00:00Z'));
+    });
+  }
+
+  await t.test('a deleted original pet is reviewed without reassigning its saved claim', async () => {
+    saveRun({ runId: standardId, status: 'extractable', room: 4, maxRoom: 100, unbankedXp: 36 });
+    database.exec(`
+      INSERT INTO telegram_pet_identity_events (event_id, pet_id, telegram_id, season_key, event_key, event_kind, payload, applied_at)
+      VALUES ('fixture-deleted', 'earning-fixture', '123456', '2026-Q4', 'pet:delete:earning-fixture', 'memory',
+        '{"type":"pet_deleted"}', '2026-10-17T11:59:00Z');
+    `);
+    assertReviewOnly(await readRun('2026-10-17T12:00:00Z'));
+  });
 });
 
 test('weekly Journey requires event identity, accepted status and canonical legacy boss proof', async () => {

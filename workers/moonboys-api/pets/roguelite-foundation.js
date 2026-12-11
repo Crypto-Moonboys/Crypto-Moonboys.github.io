@@ -51,6 +51,7 @@ import { getPetVisibleLevelSql } from './progression-phase-2.js';
 const MAX_CURRENCY = 999999;
 export const PET_JOB_COOLDOWN_SECONDS = 45;
 export const PET_ADVENTURE_COOLDOWN_SECONDS = 1800;
+export const PET_RUN_MAX_DEPTH = 100;
 
 export const PET_RUN_STATUSES = Object.freeze(['active', 'completed', 'failed', 'abandoned', 'extracted']);
 export const PET_ROOM_TYPES = Object.freeze(['battle', 'choice_event', 'loot', 'elite', 'boss']);
