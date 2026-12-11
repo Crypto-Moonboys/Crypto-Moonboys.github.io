@@ -61,8 +61,10 @@ function setup(t) {
 }
 
 test('owner console dispatch shares the support queue and checks the exact review', async t => {
-  const { env, row, sqlite } = setup(t);
+  const { env, row, sqlite, move } = setup(t);
   env.BRAIN_OWNER_DISPATCH_TOKEN = 'D'.repeat(64);
+  sqlite.prepare("INSERT INTO doctor_auto_control (revision, mode, actor_telegram_id, recorded_at) VALUES (1, 'auto', ?, 1)")
+    .run(String(owner));
   const send = (body, token = env.BRAIN_OWNER_DISPATCH_TOKEN) =>
     handleSupportRequest(new Request(`${origin}/internal/doctor-support`, { method: 'POST',
       headers: { 'X-Brain-Owner-Dispatch-Token': token }, body: JSON.stringify(body) }), env);
@@ -76,8 +78,10 @@ test('owner console dispatch shares the support queue and checks the exact revie
   assert.equal(row().reporter_id, String(owner));
   assert.equal(row().state, 'look_requested');
   assert.equal((await send({ action: 'merge', id: '1', revision: 1 })).status, 400);
-  sqlite.prepare("UPDATE support_cases SET state='reviewed', fix='Adjust pause controls', paths=?, base_sha=?, revision=2 WHERE id=1")
-    .run(JSON.stringify([file]), sha);
+  assert.equal((await move('review', {
+    review: 'The pause button clips on the game page.', fix: 'Adjust pause controls', paths: [file], base_sha: sha,
+  })).status, 200);
+  assert.equal(row().state, 'reviewed');
   const view = await (await send({ action: 'case', id: '1' })).json();
   assert.deepEqual(view.actions, ['fix']);
   assert.deepEqual(view.paths, [file]);
