@@ -237,15 +237,17 @@ function positionBubble() {
 }
 
 function showSpeech(key, text, sources = [], suggestions) {
-  reply = { key, text, sources, suggestions };
+  const bio = LEADERS[key].bio;
+  const otherSources = sources.filter(source => source.path !== bio);
+  reply = { key, text, sources: otherSources, suggestions };
   const clipped = text.length > 145;
   const cut = text.slice(0, 140);
   const short = clipped ? (cut.replace(/\s+\S*$/u, '') || cut) + '…' : text;
   const profileLink = bubble.querySelector('[data-character-page]');
-  profileLink.href = LEADERS[key].bio;
+  profileLink.href = bio;
   profileLink.textContent = names.get(key);
   bubble.querySelector('[data-speech]').textContent = short;
-  bubble.querySelector('[data-more]').hidden = !(clipped || sources.length || suggestions);
+  bubble.querySelector('[data-more]').hidden = !(clipped || otherSources.length || suggestions);
   announcement.textContent = names.get(key) + ': ' + text;
   positionBubble();
 }
