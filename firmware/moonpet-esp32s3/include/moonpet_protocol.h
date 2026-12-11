@@ -42,6 +42,42 @@ inline bool validSpeech(size_t size) {
   return size > 0 && size <= maxReplyBytes && size % 2 == 0;
 }
 
+// Emit the same Transcribe JSON as a buffered base64 encoder without keeping
+// a second audio-sized allocation on boards without PSRAM.
+constexpr char wavJsonPrefix[] = "{\"mime_type\":\"audio/wav\",\"audio_base64\":\"";
+class WavJson {
+ public:
+  WavJson(const uint8_t* bytes, size_t length) : bytes_(bytes), length_(length) {}
+
+  size_t size() const { return prefixSize + 4 * ((length_ + 2) / 3) + 2; }
+  size_t remaining() const { return size() - position_; }
+  int peek() const {
+    if (position_ >= size()) return -1;
+    if (position_ < prefixSize) return wavJsonPrefix[position_];
+    if (position_ == size() - 2) return '"';
+    if (position_ == size() - 1) return '}';
+    const size_t index = position_ - prefixSize;
+    const size_t first = (index / 4) * 3;
+    const size_t slot = index % 4;
+    if ((slot == 2 && first + 1 >= length_) || (slot == 3 && first + 2 >= length_)) return '=';
+    const uint32_t bits = (uint32_t(bytes_[first]) << 16)
+      | (first + 1 < length_ ? uint32_t(bytes_[first + 1]) << 8 : 0)
+      | (first + 2 < length_ ? uint32_t(bytes_[first + 2]) : 0);
+    return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[(bits >> (18 - 6 * slot)) & 63];
+  }
+  int read() {
+    const int value = peek();
+    if (value >= 0) ++position_;
+    return value;
+  }
+
+ private:
+  static constexpr size_t prefixSize = sizeof(wavJsonPrefix) - 1;
+  const uint8_t* bytes_;
+  size_t length_;
+  size_t position_ = 0;
+};
+
 enum class Intent { Unknown, Status, Remaining, Plan };
 
 inline Intent intentForTranscript(const std::string& text) {

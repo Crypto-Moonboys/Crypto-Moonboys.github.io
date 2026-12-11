@@ -341,6 +341,7 @@ body.page-my-moonboy #content {
 #mm-private:has(#mm-progression:target) a[href="#mm-progression"],
 #mm-private:has(#mm-pet-status:target) a[href="#mm-pet-status"],
 #mm-private:has(#mm-ledger:target) a[href="#mm-ledger"],
+#mm-private:has(#mm-wiki-directory:target) a[href="#mm-wiki-directory"],
 #mm-private:has(#mm-complete-checklist:target) .mm-console-nav a[href="#mm-complete-checklist"] {
   border-bottom-color: var(--mm-accent);
   background: linear-gradient(0deg, rgba(158, 233, 244, .12), transparent 80%);
