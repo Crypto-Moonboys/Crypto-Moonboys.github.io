@@ -1,4 +1,4 @@
-import { mountLeaderMemory } from './leader-memory.js?v=1';
+import { mountLeaderMemory } from './leader-memory.js?v=2';
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
 import {
   clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion, sendClanLeaderRequest,

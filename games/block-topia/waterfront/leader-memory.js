@@ -13,12 +13,14 @@ export function mountLeaderMemory(dialog, request, onClear) {
   let owner;
   let enabled;
   let generation = 0;
+  let settingsGeneration = 0;
+  let settingsBusy = false;
   let cursor;
 
   const verifiedOwner = () => window.MOONBOYS_IDENTITY?.getTelegramId?.();
   const active = (ticket, identity) => generation === ticket && identity && verifiedOwner() === identity;
   const showSetting = () => {
-    save.disabled = enabled === undefined;
+    save.disabled = settingsBusy || enabled === undefined;
     save.checked = enabled === true;
     status.textContent = enabled ? 'Saving is on for your account.' : 'Saving is off for your account.';
     indicator.textContent = enabled ? 'Saving new exchanges to your private history.' : '';
@@ -27,21 +29,33 @@ export function mountLeaderMemory(dialog, request, onClear) {
   const clearView = () => {
     turns.replaceChildren();
     history.hidden = older.hidden = confirm.hidden = true;
+    confirm.disabled = false;
     cursor = null;
   };
 
-  async function loadSettings() {
-    const ticket = generation;
+  function changeSpeaker(value) {
+    if (value) speaker.value = value;
+    generation++;
+    clearView();
+  }
+
+  async function updateSettings(change) {
+    if (!owner || settingsBusy) return;
+    const ticket = ++settingsGeneration;
     const identity = owner;
-    const result = await request({ memory_op: 'settings' });
-    if (!active(ticket, identity)) return;
+    settingsBusy = true;
+    save.disabled = true;
+    const result = await request({ memory_op: 'settings', enabled: change });
+    if (settingsGeneration !== ticket || owner !== identity || verifiedOwner() !== identity) return;
+    settingsBusy = false;
     if (!result.ok) {
-      status.textContent = 'Conversation memory is unavailable.';
+      showSetting();
+      status.textContent = change === undefined ? 'Conversation memory is unavailable.' : 'Couldn’t change the saving setting.';
       return;
     }
     enabled = result.enabled;
     speaker.options[1].disabled = !result.moonpet;
-    if (!result.moonpet && speaker.value === 'moonpet') speaker.value = 'player';
+    if (!result.moonpet && speaker.value === 'moonpet') changeSpeaker('player');
     showSetting();
   }
 
@@ -81,35 +95,25 @@ export function mountLeaderMemory(dialog, request, onClear) {
   }
 
   panel.addEventListener('toggle', () => {
-    if (panel.open && npc) void loadSettings();
+    if (panel.open && npc) void updateSettings();
   });
-  save.addEventListener('change', async () => {
-    const ticket = generation;
-    const identity = owner;
-    save.disabled = true;
-    const result = await request({ memory_op: 'settings', enabled: save.checked });
-    if (!active(ticket, identity)) return;
-    if (result.ok) {
-      enabled = result.enabled;
-      showSetting();
-    } else {
-      showSetting();
-      status.textContent = 'Couldn’t change the saving setting.';
-    }
-  });
-  speaker.addEventListener('change', () => { generation++; clearView(); });
+  save.addEventListener('change', () => { void updateSettings(save.checked); });
+  speaker.addEventListener('change', () => changeSpeaker());
   panel.querySelector('[data-memory-read]').addEventListener('click', () => { void loadHistory(); });
   older.addEventListener('click', () => { if (cursor != null) void loadHistory(cursor); });
   clear.addEventListener('click', () => { confirm.hidden = !confirm.hidden; });
   confirm.addEventListener('click', async () => {
     const ticket = ++generation;
     const identity = owner;
+    const clearing = scope('clear');
     confirm.disabled = true;
-    const result = await request(scope('clear'));
+    const result = await request(clearing);
+    if (result.ok && owner === identity && verifiedOwner() === identity) {
+      onClear(identity, clearing.npc, clearing.speaker);
+    }
     if (!active(ticket, identity)) return;
     confirm.disabled = false;
     if (result.ok) {
-      onClear(owner, npc, speaker.value);
       status.textContent = 'Conversation cleared.';
       clearView();
     } else status.textContent = 'Couldn’t clear the conversation.';
@@ -120,28 +124,35 @@ export function mountLeaderMemory(dialog, request, onClear) {
       generation++;
       const identity = verifiedOwner();
       if (identity !== owner) {
+        settingsGeneration++;
+        settingsBusy = false;
         enabled = undefined;
         speaker.value = 'player';
+        speaker.options[1].disabled = true;
+        save.checked = false;
+        save.disabled = true;
+        status.textContent = '';
         indicator.hidden = true;
       }
       owner = identity;
       npc = key;
       clearView();
-      confirm.disabled = false;
-      if (panel.open || enabled === undefined) void loadSettings();
+      if (panel.open || enabled === undefined) void updateSettings();
     },
     snapshot() {
       return { speaker: speaker.value, turn: crypto.randomUUID() };
     },
     reset() {
       generation++;
+      settingsGeneration++;
+      settingsBusy = false;
       npc = owner = enabled = undefined;
       panel.open = false;
       save.checked = false;
       save.disabled = true;
       indicator.hidden = true;
       speaker.value = 'player';
-      confirm.disabled = false;
+      speaker.options[1].disabled = true;
       status.textContent = '';
       clearView();
     },

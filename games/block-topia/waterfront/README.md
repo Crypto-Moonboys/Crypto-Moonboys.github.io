@@ -65,7 +65,7 @@ When enabled, the nine representatives have scheduled work, meetings and off-dut
 
 ### Private conversation history
 
-The Waterfront leader question panel offers an account opt-in for 90 days of submitted typed or transcribed exchanges. The same signed Telegram account can resume separate threads as itself, its selected Moonpet or its account’s Waterfront character. Recent and matching excerpts are retrieved on demand. Explicit recall quotes a source turn from the player’s history. Private matching excerpts can enter the VPS brain queue for a relevant current-life question. Clearing a thread or turning saving off scrubs pending recall content. Generic lore and the public World journal use their existing sources.
+The Waterfront leader question panel offers an account opt-in for 90 days of submitted typed or transcribed exchanges. The same signed Telegram account can resume separate threads as itself, its selected Moonpet or its account’s Waterfront character. Recent turns can identify the subject of a public lore follow-up. Explicit recall quotes a source turn from the player’s history. Private excerpts can enter the VPS brain queue for a relevant current-life question or private follow-up. Clearing a thread or turning saving off scrubs pending recall content. Generic lore and the public World journal use their existing published or in-game sources.
 
 Apply `151_waterfront_npc_memory.sql` before deploying the updated Worker. The existing VPS brain protocol handles the same bounded messages.
 

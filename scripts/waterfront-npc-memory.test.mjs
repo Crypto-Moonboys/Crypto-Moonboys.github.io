@@ -71,6 +71,38 @@ test('accounts, different NPCs and changes in the current pet cannot see each ot
   assert.equal(await begin('moonpet'), null);
 });
 
+test('a lore follow-up resolves its subject from the verified saved thread after a new session', async t => {
+  const { env, settings, begin, save } = setup(t);
+  const profile = '/wiki/lumina.html';
+  t.mock.method(globalThis, 'fetch', async url => {
+    const path = new URL(url).pathname;
+    if (path === '/js/wiki-index.json') return Response.json([{ url: profile, title: 'Lumina', desc: 'Lumina watches the lantern at the upper landing.' }]);
+    if (path === profile) return new Response('<main><p>Lumina watches the lantern at the upper landing and guides travellers through the harbor.</p></main>');
+    return new Response(null, { status: 404 });
+  });
+  await settings(true);
+  await save(await begin(), 'Who is Lumina?');
+  await save(await begin('character'), 'Who is the other envoy?');
+  const answer = await answerClanLeaderLore(env, ID, {
+    npc, memory: request(), question: 'Tell me more about her.', recent_turns: [{ question: 'Who is the other envoy?' }],
+  }, new Date(date + 10));
+  assert.ok(answer.sources.some(source => source.path === profile), answer.reply);
+  assert.match(answer.reply, /Lumina watches the lantern/);
+});
+
+test('a general follow-up can recall a private exchange without sending the archive to a hosted model', async t => {
+  const { env, settings, begin, save } = setup(t);
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }));
+  env.SWARMSY_SEARCH_AI = { run: async () => assert.fail('The private archived turns must stay out of the hosted model') };
+  await settings(true);
+  await save(await begin(), 'My kiln needs a new thermocouple.');
+  const answer = await answerClanLeaderLore(env, ID, {
+    npc, memory: request(), question: 'Tell me more.',
+  }, new Date(date + 10));
+  assert.match(answer.reply, /My kiln needs a new thermocouple/);
+  assert.ok(answer.memory_turn);
+});
+
 test('clear, opt-out and retention prevent pending or expired exchanges rebuilding recall', async t => {
   const { env, settings, history, begin, save } = setup(t);
   await settings(true);
@@ -105,7 +137,7 @@ test('the deployed route uses signed website identity for memory settings', asyn
   assert.equal((await response.json()).enabled, true);
 });
 
-test('only matching private excerpts reach Ollama and clearing suppresses the leased reply', async t => {
+test('only scoped conversation excerpts reach Ollama for a private follow-up and clearing suppresses the reply', async t => {
   const { env, settings, begin, save } = setup(t);
   env.WATERFRONT_BRAIN_TOKEN = 'test-waterfront-memory-brain-credential';
   await settings(true);
@@ -118,11 +150,12 @@ test('only matching private excerpts reach Ollama and clearing suppresses the le
   }), env, () => date)).json();
   await call({ op: 'next', plan: false });
   let now = date;
-  const answer = await answerWaterfrontLife(env, npc, 'What are you doing about my lantern?', {
-    memory, relevant, now: () => now,
+  const answer = await answerWaterfrontLife(env, npc, 'Tell me more.', {
+    memory, relevant, followUp: true, now: () => now,
     async sleep() {
       const { job } = await call({ op: 'next', plan: false });
       const message = JSON.parse(job.messages[1].content);
+      assert.equal(message.private_follow_up, true);
       assert.equal(message.private_conversation_excerpts.length, 1);
       assert.match(message.private_conversation_excerpts[0].player_claim, /lantern/);
       await handleWaterfrontMemory(env.DB, ID, { memory_op: 'clear', npc, speaker: 'player' }, date);
@@ -130,5 +163,5 @@ test('only matching private excerpts reach Ollama and clearing suppresses the le
       now += 100;
     },
   });
-  assert.doesNotMatch(answer.reply, /private lantern/);
+  assert.equal(answer, null);
 });

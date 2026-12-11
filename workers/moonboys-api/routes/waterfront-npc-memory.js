@@ -116,6 +116,16 @@ export async function readWaterfrontRecall(db, memory, question) {
     player_claim: question.slice(0, 300), npc_reply: reply.slice(0, 300) }));
 }
 
+export async function readWaterfrontRecentTurns(db, memory) {
+  const { results } = await db.prepare(`SELECT u.id,u.at,u.question,u.reply FROM waterfront_npc_memory_turns u
+    JOIN waterfront_npc_memory_threads t ON t.id=u.thread
+    JOIN waterfront_npc_memory_settings s ON s.owner=t.owner
+    WHERE u.thread=? AND u.at>=? AND s.enabled=1 AND s.generation=?
+      AND json_extract(u.answer,'$.memory_turn') IS NULL
+    ORDER BY u.id DESC LIMIT 2`).bind(memory.id, memory.after, memory.generation).all();
+  return results.reverse();
+}
+
 export function isWaterfrontRecallQuestion(question) {
   return /\b(?:remember (?:me|our|what)|what (?:did|have) (?:we|i) (?:say|promise|discuss|talk|ask|tell)|what (?:did|have) you (?:tell|promise|say)|where (?:were|did) we (?:at|leave)|pick up where we left off|last conversation)\b/iu.test(question);
 }
