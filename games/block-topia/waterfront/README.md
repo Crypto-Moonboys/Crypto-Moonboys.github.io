@@ -196,3 +196,7 @@ Do not give the local model general repository write access.
 ## Waterfront lore UI typography
 
 The emerald warrior theme uses Cinzel for headings, buttons and select controls, and Marcellus for readable body copy, with Georgia as the offline fallback. Companion portrait and sprite imports retain native file selection, with compact emerald/gold file buttons and 44px minimum touch targets on coarse pointers. Section separators use thin emerald/gold rails. These are presentation-only changes; existing game controls and image atlases are unchanged.
+
+### Frame finishing
+
+Fieldset divider rails sit beneath content rather than behind legends. Scrollable Waterfront panels have recessed emerald channels with brass side rails and bevelled thumbs in Chromium/WebKit, with native scrollbar colours in other browsers. Layered contact and cast shadows distinguish panel frames, inner cards and controls without changing map rendering or scrolling behaviour.
