@@ -105,3 +105,72 @@
   #waterfront-game select { appearance: auto; background-image: none; }
   #waterfront-game :is(button, select, textarea, #waterfront-companion-input):focus-visible { outline-color: Highlight; }
 }
+
+/* Lore typography and compact, matching file controls. Keep the existing
+   responsive layout and native file picker, with larger touch targets. */
+:root {
+  --wf-lore-body: "Marcellus", Georgia, serif;
+  --wf-lore-display: "Cinzel", Georgia, serif;
+}
+body.page-standalone-tool :is(#bt-gate, #waterfront-game, .clan-leader-dialog, .leader-map-details, .leader-map-bubble),
+body.page-standalone-tool :is(#bt-gate, #waterfront-game, .clan-leader-dialog, .leader-map-details, .leader-map-bubble) * {
+  font-family: var(--wf-lore-body);
+}
+body.page-standalone-tool :is(#bt-gate, #waterfront-game, .clan-leader-dialog, .leader-map-details) :is(h1,h2,h3,summary,legend,button,select) {
+  font-family: var(--wf-lore-display);
+  letter-spacing: .015em;
+}
+#waterfront-game :is(button,select) { font-weight: 600; }
+#waterfront-game :is(p,label,li) { line-height: 1.45; }
+#waterfront-game #waterfront-companion input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: .85rem;
+  color: #e9efe9;
+  margin-block: .25rem .6rem;
+}
+#waterfront-game #waterfront-companion input[type="file"]::file-selector-button {
+  font-family: var(--wf-lore-display);
+  font-size: .75rem;
+  font-weight: 600;
+  min-height: 30px;
+  padding: .3rem .6rem;
+  margin-inline-end: .5rem;
+  color: #f7f3de;
+  background: #17352c;
+  border: 1px solid var(--wf-warrior-gold);
+  border-radius: 0;
+  border-image: var(--wf-warrior-frame) 220 / 9px / 0 repeat;
+  cursor: pointer;
+}
+#waterfront-game #waterfront-companion input[type="file"]:focus-visible {
+  outline: 2px solid #ffdd90;
+  outline-offset: 3px;
+}
+/* Replace grey dividers with thin emerald and gold rails, not extra frames. */
+#waterfront-game :is(#waterfront-companion fieldset, #waterfront-companion details, #map-tools details, .leader-map-details details, .companion-guide),
+body.page-standalone-tool .clan-leader-dialog fieldset {
+  border-top: 0;
+  margin-top: .65rem;
+  padding-top: .65rem;
+  background-image: linear-gradient(90deg, transparent, #367e60 15%, #d0a74f 50%, #367e60 85%, transparent);
+  background-size: 100% 2px;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+#waterfront-game #waterfront-companion header {
+  border-bottom: 1px solid #b28d45;
+}
+#waterfront-game #waterfront-companion p { margin-block: .38rem; }
+#waterfront-game #waterfront-companion .companion-current p { margin-block: 0; }
+#waterfront-game #waterfront-companion summary { color: #f0e4c1; }
+@media (pointer: coarse) {
+  #waterfront-game #waterfront-companion input[type="file"]::file-selector-button { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  #waterfront-game #waterfront-companion input[type="file"]::file-selector-button { border-image: none; border-color: ButtonText; }
+  #waterfront-game :is(#waterfront-companion fieldset, #waterfront-companion details, #map-tools details, .leader-map-details details, .companion-guide),
+  body.page-standalone-tool .clan-leader-dialog fieldset { background-image: none; border-top: 1px solid CanvasText; }
+}
