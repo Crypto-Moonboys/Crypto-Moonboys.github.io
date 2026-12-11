@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fixture } from './lib/telegram-website-auth-fixtures.mjs';
+import { handleClanOperations } from '../workers/moonboys-api/routes/clan-operations.js';
 import {
   advanceWaterfrontOnSchedule, answerWaterfrontLife, handleWaterfrontBrain, readWaterfrontLife,
 } from '../workers/moonboys-api/routes/waterfront-npc-brain.js';
@@ -139,4 +140,38 @@ test('the world keeps progressing on the schedule while existing signed lore can
   const greeting = await answerClanLeaderLore(env, '1', { npc, question: 'hello' }, new Date(now()));
   assert.equal(greeting.waterfront_life, undefined);
   assert.match(greeting.reply, /Bulls/);
+});
+
+test('Jimmy answers a current-work question when leader slowdowns are closed', async t => {
+  const { env, now } = setup(t);
+  env.CLAN_OPERATIONS_ENABLED = 'true';
+  env.CLAN_LEADER_LORE_ENABLED = 'true';
+  await advanceWaterfrontOnSchedule(env, now());
+  const jimmy = 'rugpull-miners';
+  const { job } = (await readWaterfrontLife(env)).leaders[jimmy];
+  const lorePath = '/clan-operations/leader-lore';
+  async function ask(text) {
+    const response = await handleClanOperations(new Request('https://api.example.test' + lorePath, {
+      method: 'POST',
+      body: JSON.stringify({
+        npc: jimmy,
+        question: text,
+        telegram_auth: { id: '1', auth_date: Math.floor(Date.now() / 1000), hash: 'a'.repeat(64) },
+      }),
+    }), env, {
+      path: lorePath,
+      respond: (body, status) => Response.json(body, { status }),
+      verifyTelegramAuth: async () => true,
+      now: () => new Date(now()),
+    });
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+
+  const answer = await ask(question);
+  assert.equal(answer.waterfront_life, true, answer.reply);
+  assert.ok(answer.reply.includes(job.title));
+  assert.ok(answer.reply.includes(job.location));
+  assert.equal(answer.paused_until, undefined);
+  assert.equal((await ask('What is your faction working on today?')).reply, 'Leader slowdowns are currently closed.');
 });

@@ -12,7 +12,8 @@ const QUESTIONS = [
   { id: 'alliance', title: 'What would make your faction strike a deal with a rival?', answer: 'A deal needs terms both crews can verify. Bring a plan for the docks and we’ll talk through who does what.', minutes: 20 },
 ];
 const TALK_ALIASES = {
-  territory: /^(?:(?:what (?:is|s) (?:your (?:faction|crew|clan)|your team) working on (?:today|right now))|what are you working on today|what is your (?:crew|faction|clan) doing today|what are your plans for today)$/,
+  // Asking a leader what they are working on goes to their Waterfront journal.
+  territory: /^(?:(?:what (?:is|s) (?:your (?:faction|crew|clan)|your team) working on (?:today|right now))|what is your (?:crew|faction|clan) doing today|what are your plans for today)$/,
   defences: /^(?:(?:which|what) part of (?:the )?city would you (?:defend|protect) first|what would you defend first|which district would you protect first|where would you defend first)$/,
   alliance: /^(?:what would make your (?:faction|crew|clan) (?:strike|make) a deal with a rival|would you make a deal with a rival|what would it take to ally with a rival|what would make you ally with a rival|would you form an alliance with a rival)$/,
 };
