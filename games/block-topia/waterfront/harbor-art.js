@@ -2142,7 +2142,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
           visitor.y < visible.top || visitor.y >= visible.bottom)) continue;
       const px = (visitor.x + 0.5) * size, py = visitor.y * size + 22;
       queue(py, () => {
-        drawCompanion(px, py, { facing: visitor.facing, frame: 0, pose: visitor.waving ? "talk" : "idle" }, { type: visitor.appearance });
+        drawCompanion(px, py, { facing: visitor.facing, frame: 0, pose: visitor.waving ? "talk" : "idle" }, visitor.look);
         rect("#74f0c1", px - 3, py + 2, 6, 2);
       });
     }

@@ -1,5 +1,6 @@
 import { npcVoices } from '../../../games/block-topia/waterfront/npc-voices.mjs';
 import { waterfrontCompanionOffers, waterfrontCompanionRole } from '../../../games/block-topia/waterfront/companion.mjs';
+import { normalizeSharedArt } from '../../../games/block-topia/waterfront/companion-shared-art.mjs';
 import { creatorClaim } from './moonboys-companion.js';
 import { readPublishedCommunityWorlds } from './community-wiki-ask.js';
 
@@ -72,8 +73,11 @@ function projectMatch(row, owner) {
   };
 }
 
-async function sharedState(db, me, now) {
+async function sharedState(db, me, now, knownArt) {
+  const wantsArt = Array.isArray(knownArt);
+  const known = new Set(wantsArt ? knownArt.slice(0, 9).filter(id => typeof id === 'string' && ID.test(id)) : []);
   const cast = await db.prepare(`SELECT p.public_id AS id, s.faction_id AS faction, p.x, p.y, p.facing, p.appearance,
+      p.art, p.art_revision,
       p.wave_to = ? AND p.wave_until > ? AS waving
     FROM waterfront_companion_presence p ${ALIVE}
     WHERE p.owner <> ? AND p.expires_at > ? ORDER BY faction`).bind(me.public_id, now, now, me.owner, now).all();
@@ -86,7 +90,10 @@ async function sharedState(db, me, now) {
     WHERE (m.inviter = ? OR m.guest = ?) AND m.expires_at > ? ORDER BY m.expires_at DESC LIMIT 9`)
     .bind(now, now, now, now, me.owner, me.owner, now).all();
   return {
-    players: cast.results.map(row => ({ ...row, nearby: nearby(me, row) })),
+    players: cast.results.map(({ art, art_revision, ...row }) => ({
+      ...row, nearby: nearby(me, row),
+      ...(wantsArt && art_revision ? { art_revision, ...(!known.has(art_revision) ? { art: JSON.parse(art) } : {}) } : {}),
+    })),
     matches: matches.results.map(row => projectMatch(row, me.owner)),
   };
 }
@@ -166,19 +173,25 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
     const { x, y, facing, appearance } = body;
     if (!Number.isInteger(x) || x < 0 || x >= 84 || !Number.isInteger(y) || y < 0 || y >= 60 ||
         !Number.isInteger(facing) || facing < 0 || facing > 3 || !LOOKS.has(appearance)) return respond({ error: 'invalid_position' }, 400);
+    const art = normalizeSharedArt(appearance, body.art);
+    if (Object.hasOwn(body, 'art') && !art) return respond({ error: 'invalid_companion_art' }, 400);
     await db.batch([
       db.prepare('DELETE FROM waterfront_companion_presence WHERE expires_at <= ?').bind(now),
       db.prepare('DELETE FROM waterfront_companion_matches WHERE expires_at <= ?').bind(now),
-      db.prepare(`INSERT INTO waterfront_companion_presence (owner,public_id,lease,x,y,facing,appearance,expires_at)
-        VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET
+      db.prepare(`INSERT INTO waterfront_companion_presence (owner,public_id,lease,x,y,facing,appearance,expires_at,art,art_revision)
+        VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET
           public_id=CASE WHEN lease=excluded.lease THEN public_id ELSE excluded.public_id END,
           wave_to=CASE WHEN lease=excluded.lease THEN wave_to ELSE NULL END,
           wave_until=CASE WHEN lease=excluded.lease THEN wave_until ELSE NULL END,
+          art_revision=CASE WHEN lease=excluded.lease AND appearance=excluded.appearance AND art IS excluded.art
+            THEN art_revision ELSE excluded.art_revision END,
+          art=excluded.art,
           lease=excluded.lease,x=excluded.x,y=excluded.y,facing=excluded.facing,appearance=excluded.appearance,
-          expires_at=excluded.expires_at`).bind(owner, crypto.randomUUID(), lease, x, y, facing, appearance, now + HEARTBEAT_SECONDS),
+          expires_at=excluded.expires_at`).bind(owner, crypto.randomUUID(), lease, x, y, facing, appearance,
+        now + HEARTBEAT_SECONDS, art ? JSON.stringify(art) : null, art ? crypto.randomUUID() : null),
     ]);
     const me = await presence(db, owner, lease, now);
-    return respond({ ok: true, ...(me ? await sharedState(db, me, now) : { players: [], matches: [] }) });
+    return respond({ ok: true, ...(me ? await sharedState(db, me, now, body.known_art) : { players: [], matches: [] }) });
   }
   if (!['wave', 'invite', 'accept', 'decline', 'moves'].includes(op)) return respond({ error: 'invalid_operation' }, 400);
   const me = await presence(db, owner, lease, now);
@@ -191,8 +204,8 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
     await db.prepare(`UPDATE waterfront_companion_presence SET wave_to = ?, wave_until = ?
       WHERE owner = ? AND lease = ? AND COALESCE(wave_until, 0) <= ?`)
       .bind(target.public_id, now + 18, owner, lease, now).run();
-    return respond({ ok: true, ...await sharedState(db, me, now) });
+    return respond({ ok: true, ...await sharedState(db, me, now, body.known_art) });
   }
   const changed = op === 'invite' ? await openMatch(db, body, me, now) : await changeMatch(db, body, me, now);
-  return changed ? respond({ ok: true, ...await sharedState(db, me, now) }) : respond({ error: 'encounter_unavailable' }, 409);
+  return changed ? respond({ ok: true, ...await sharedState(db, me, now, body.known_art) }) : respond({ error: 'encounter_unavailable' }, 409);
 }

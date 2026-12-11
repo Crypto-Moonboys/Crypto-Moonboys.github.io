@@ -91,7 +91,7 @@ test('Waterfront companion reads the selected pet, follows Moonpet’s reveal st
   const initial = await call();
   assert.equal(initial.headers.get('Cache-Control'), 'private, no-store');
   assert.deepEqual(await initial.json(), {
-    ok: true, pet_eligible: true, pet_status: 'available',
+    ok: true, pet_eligible: true, pet_status: 'available', shared_art: true,
     pet: { name: 'Moonpet', species_id: null, art_identity_id: null, evolution: 1, phase: 'young' },
     device: { appearance: 'esp32' },
   });
@@ -111,14 +111,14 @@ test('Waterfront preserves pet membership and keeps ESP32 appearance independent
   const { call, env, options, sqlite } = setup(t);
   options.requireMembership = () => ({ ok: false, status: 403 });
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: false, pet_status: 'membership_required', pet: null, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: false, pet_status: 'membership_required', pet: null, shared_art: true, device: { appearance: 'esp32' },
   });
   options.requireMembership = () => ({ ok: false, status: 503 });
   assert.equal((await (await call()).json()).pet_status, 'unavailable');
   options.requireMembership = () => ({ ok: true });
   env.MOONPET_PAUSED = 'true';
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: false, pet_status: 'unavailable', pet: null, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: false, pet_status: 'unavailable', pet: null, shared_art: true, device: { appearance: 'esp32' },
   });
   delete env.MOONPET_PAUSED;
   sqlite.prepare("UPDATE telegram_pet_lifecycle_by_pet SET phase = 'egg' WHERE telegram_id = ?").run(ID);
@@ -127,7 +127,7 @@ test('Waterfront preserves pet membership and keeps ESP32 appearance independent
   });
   sqlite.prepare('DELETE FROM telegram_pet_active_slots WHERE telegram_id = ?').run(ID);
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: true, pet_status: 'none', pet: null, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: true, pet_status: 'none', pet: null, shared_art: true, device: { appearance: 'esp32' },
   });
 });
 

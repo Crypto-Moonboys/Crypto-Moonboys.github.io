@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 import waterfrontDistrict from '../workers/moonboys-api/blocktopia/waterfront-district.js';
+import { fixture, ID } from './lib/telegram-website-auth-fixtures.mjs';
+import { handleWaterfrontCompanion } from '../workers/moonboys-api/routes/waterfront-companion.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const origin = 'https://waterfront.test';
@@ -82,7 +84,7 @@ function mapFixture() {
         } };
         const results = draw(...args);
         const { x, y } = args[2];
-        window.waterfrontDrawFixture = { hits, player: { x, y },
+        window.waterfrontDrawFixture = { hits, player: { x, y }, shared: args[12]?.shared ?? [],
           clearPoint: tile => clearPoint(hits, args[3].tileSize, tile) };
         return results;
       } });
@@ -90,12 +92,13 @@ function mapFixture() {
   });
 }
 
-async function waterfrontBrowser(t, { voice = false, observeMap = false, viewport = { width: 980, height: 740 }, pet = issuedPet } = {}) {
-  const browser = await chromium.launch({
+async function waterfrontBrowser(t, { voice = false, observeMap = false, viewport = { width: 980, height: 740 },
+  pet = issuedPet, exchange, sharedBrowser } = {}) {
+  const browser = sharedBrowser ?? await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
     headless: true,
   });
-  t.after(() => browser.close());
+  if (!sharedBrowser) t.after(() => browser.close());
   const page = await browser.newPage({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' });
   page.setDefaultTimeout(6500);
   if (voice) await page.addInitScript(voiceFixture);
@@ -103,7 +106,7 @@ async function waterfrontBrowser(t, { voice = false, observeMap = false, viewpor
   const requests = [];
   const blockedWrites = [];
   const errors = [];
-  let companion = { ok: true, pet, pet_eligible: true, pet_status: pet ? 'available' : 'none', device: null };
+  let companion = { ok: true, pet, pet_eligible: true, pet_status: pet ? 'available' : 'none', device: null, shared_art: true };
   let transcript = 'Follow me';
   const operations = new Map();
   page.on('pageerror', error => errors.push(error.message));
@@ -127,6 +130,10 @@ window.MOONBOYS_IDENTITY={ready:Promise.resolve(),getTelegramId:()=>window.water
     if ([seatEndpoint, companionEndpoint, transcribeEndpoint, draftEndpoint].includes(url.pathname)) {
       const body = request.postDataJSON();
       requests.push({ path: url.pathname, body });
+      if (exchange && [seatEndpoint, companionEndpoint].includes(url.pathname)) {
+        const response = await exchange(url.pathname, body);
+        return route.fulfill({ status: response.status, contentType: 'application/json', body: await response.text() });
+      }
       if (url.pathname === companionEndpoint) return route.fulfill({ json: operations.get(body.op) ?? companion });
       if (url.pathname === transcribeEndpoint) return route.fulfill({ json: { ok: true, text: transcript } });
       if (url.pathname === draftEndpoint) return route.fulfill({ json: { ok: true, draft: '### A Waterfront milestone',
@@ -542,4 +549,138 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   await stopped;
   assert.equal(await page.locator('#waterfront-companion-shared-list').textContent(), '');
   assert.deepEqual(errors, []);
+});
+
+test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork only while sharing', { timeout: 45_000 }, async t => {
+  const { env, sqlite } = fixture();
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+    headless: true,
+  });
+  t.after(async () => { await browser.close(); sqlite.close(); });
+  for (const migration of ['131_waterfront_seats.sql', '144_moonpet_devices.sql',
+    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql']) {
+    sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + migration, import.meta.url), 'utf8'));
+  }
+  const other = '987654321';
+  const factions = { [ID]: 'all-city-bulls', [other]: 'nomad-bears' };
+  const time = 1_800_000_000;
+  sqlite.prepare(`INSERT INTO moonpet_devices
+    (device_id, token_hash, telegram_id, created_at, pair_expires_at, paired_at) VALUES (?, ?, ?, 1, 20, 2)`)
+    .run('player-a-board', 'fixture-token', ID);
+  sqlite.prepare(`INSERT INTO telegram_pet_active_slots (telegram_id, pet_id, season_key)
+    VALUES (?, 'original-pet', 'existing-season')`).run(ID);
+  sqlite.prepare(`INSERT INTO telegram_pet_lifecycle_by_pet
+    (pet_id, telegram_id, identity_seed, phase) VALUES ('original-pet', ?, 'fixture-egg', 'egg')`).run(ID);
+
+  function exchange(pathname, body) {
+    const proof = body.telegram_auth;
+    const faction = proof?.hash === 'fixture-proof' && factions[proof.id];
+    if (!faction) return Response.json({ error: 'connect_telegram' }, { status: 401 });
+    if (pathname === seatEndpoint) {
+      if (body.action === 'join' || body.action === 'renew') {
+        sqlite.prepare(`INSERT OR REPLACE INTO waterfront_seats VALUES (?, ?, ?, ?)`)
+          .run(faction, proof.id, body.lease_id, time + 75);
+      }
+      return Response.json({ ok: true, faction_id: faction, expires_in: 75, district: waterfrontDistrict });
+    }
+    const request = new Request(origin + companionEndpoint, { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return handleWaterfrontCompanion(request, env, {
+      cors: {}, authenticate: () => ({ ok: true, telegramId: proof.id }), requireMembership: () => ({ ok: true }),
+      limitIp: () => null, limitOwner: () => null, now: () => time * 1000,
+    });
+  }
+  const [a, b] = await Promise.all([0, 1].map(() => waterfrontBrowser(t, { observeMap: true, exchange, sharedBrowser: browser })));
+  await Promise.all([[a, ID], [b, other]].map(async ([player, id]) => {
+    await player.page.addInitScript(() => {
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      window.paintedCompanionImages = new WeakSet();
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+        if (this.canvas.id === 'map-view') window.paintedCompanionImages.add(image);
+        return drawImage.call(this, image, ...args);
+      };
+      const interval = window.setInterval;
+      window.setInterval = (callback, ms, ...args) => {
+        if (ms === 11000) window.pollCompanions = callback;
+        return interval(callback, ms, ...args);
+      };
+      window.MoonpetBotArtLoader = { loadMoonpetBotArt: async () => {
+        const image = document.createElement('canvas');
+        image.width = image.height = 24;
+        const ctx = image.getContext('2d');
+        ctx.fillStyle = '#ee710b';
+        ctx.fillRect(0, 0, 24, 24);
+        return { roleMap: { idle: 'egg' }, assetsByRole: { egg: { image, frames: [{ x: 0, y: 0, w: 24, h: 24 }] } } };
+      } };
+    });
+    await player.page.goto(origin + entrance);
+    await player.signIn(id);
+    await player.enter();
+    await player.open();
+  }));
+  // The observer needs their own companion before they can opt into shared presence.
+  const pfp = Buffer.from(await b.page.evaluate(() => {
+    const image = document.createElement('canvas');
+    image.width = image.height = 32;
+    const ctx = image.getContext('2d');
+    ctx.fillStyle = '#146bc9';
+    ctx.fillRect(0, 0, 32, 32);
+    return image.toDataURL().split(',')[1];
+  }), 'base64');
+  async function equipPortrait(page) {
+    await openAppearance(page);
+    await page.getByText('Use an Avatar Builder portrait', { exact: true }).click();
+    await page.locator('#waterfront-companion-import').setInputFiles({ name: 'actual.png', mimeType: 'image/png', buffer: pfp });
+    await page.waitForFunction(() => document.querySelector('#waterfront-companion-source').value === 'pfp');
+  }
+  const toggle = player => player.page.getByRole('checkbox', { name: 'Show my companion to other players' });
+  const poll = async player => {
+    const sent = player.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+      response.request().postDataJSON()?.op === 'share');
+    await player.page.evaluate(() => window.pollCompanions());
+    await sent;
+  };
+  const watch = (player, faction, type, rgb, egg) => player.page.waitForFunction(({ faction, type, rgb, egg }) => {
+    const look = window.waterfrontDrawFixture?.shared.find(visitor => visitor.faction === faction)?.look;
+    if (!look || look.type !== type) return false;
+    if (type === 'esp32') return look.egg === egg;
+    if (!window.paintedCompanionImages.has(look.image)) return false;
+    const pixels = look.image.getContext('2d').getImageData(8, 8, 1, 1).data;
+    return rgb.every((channel, i) => pixels[i] === channel);
+  }, { faction, type, rgb, egg });
+
+  await equipPortrait(b.page);
+  await Promise.all([a, b].map(player => player.page.getByText('Other players’ companions', { exact: true }).click()));
+  assert.equal(await toggle(a).isChecked(), false);
+  await toggle(b).check();
+  await waitForText(b.page, '#waterfront-companion-shared-status', 'Your selected look is shared');
+  assert.equal(await b.page.evaluate(() => window.waterfrontDrawFixture.shared.length), 0);
+  assert.equal(a.requests.some(request => request.body.op === 'share'), false);
+
+  await toggle(a).check();
+  await watch(a, 'nomad-bears', 'pfp', [20, 107, 201]);
+  await poll(b);
+  await watch(b, 'all-city-bulls', 'moonpet', [238, 113, 11]);
+  const changedPortrait = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+    response.request().postDataJSON()?.appearance === 'pfp');
+  await equipPortrait(a.page);
+  await changedPortrait;
+  await poll(b);
+  await watch(b, 'all-city-bulls', 'pfp', [20, 107, 201]);
+
+  const changedBoard = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+    response.request().postDataJSON()?.art?.variant === 'egg');
+  await a.page.locator('#waterfront-companion-source').selectOption('esp32');
+  await changedBoard;
+  await poll(b);
+  await watch(b, 'all-city-bulls', 'esp32', null, true);
+
+  const stopped = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+    response.request().postDataJSON()?.op === 'unshare');
+  await toggle(a).uncheck();
+  await stopped;
+  await poll(b);
+  await b.page.waitForFunction(() => window.waterfrontDrawFixture.shared.length === 0);
+  assert.deepEqual([...a.errors, ...b.errors], []);
 });
