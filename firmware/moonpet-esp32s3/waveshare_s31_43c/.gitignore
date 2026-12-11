@@ -1,0 +1,5 @@
+/build/
+/components/gen_bmgr_codes/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
