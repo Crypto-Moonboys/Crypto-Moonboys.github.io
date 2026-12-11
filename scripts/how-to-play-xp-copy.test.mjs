@@ -50,7 +50,9 @@ check(!howToPlay.includes('play freely'), 'manual rejects play-before-link copy'
 check(!/50 Arcade XP/i.test(howToPlay), 'manual never references obsolete 50 XP gate');
 
 check(gamesIndex.includes('href="/my-moonboy.html"'), 'Arcade links to single Moonboy onboarding hub');
-check(gamesIndex.includes('id="arcade-games"') && gamesIndex.includes('id="telegram-games"'), 'Arcade preserves playable game catalogues');
+const arcadeCatalogue = gamesIndex.match(/<section id="arcade-games"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+check(['/games/meme-swarm-3008/', '/games/dead-run/', '/games/nbg-london-run/', '/wiki/crypto-moonboy-pets.html']
+  .every(href => arcadeCatalogue.includes(`href="${href}"`)), 'Arcade preserves its web and Telegram game cards');
 check(!gamesIndex.includes('roguelite-loop-board') && !gamesIndex.includes('arcade-status-panel'), 'Arcade no longer duplicates personal status and meta previews');
 check(!gamesIndex.includes('Bot menu setup.'), 'Arcade removes outdated operator-facing BotFather instructions');
 check(!gamesIndex.includes('data-tg-sync-cta'), 'Arcade removes duplicate sign-in banner');

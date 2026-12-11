@@ -14,9 +14,8 @@ const csp = read('js/components/connection-status-panel.js');
 const comments = read('js/comments.js');
 
 // The main Games hub offers actual games, not browser-local preview telemetry.
-for (const id of ['arcade-games', 'telegram-games']) {
-  assert.ok(games.includes('id="' + id + '"'), 'Games must preserve playable route ' + id);
-}
+assert.match(games, /<section id="arcade-games"[^>]*>[\s\S]*?href="\/games\/dead-run\/"[\s\S]*?<\/section>/,
+  'Arcade catalogue retains a playable Telegram Mini App');
 assert.doesNotMatch(games, /roguelite-loop-board|roguelite-daily-digest-summary|arcade-status-panel|ArcadeMeta\.getState\(\)|Server-accepted Arcade XP:/,
   'Games hub must not duplicate or falsely certify browser-local progression');
 assert.match(games, /href="\/my-moonboy\.html"/, 'Game hub links to the verified personal account');

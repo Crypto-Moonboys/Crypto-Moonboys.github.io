@@ -1,8 +1,8 @@
 {
-  "_generated": "2026-11-24T17:27:40.776Z",
+  "_generated": "2026-12-11T01:33:03.637Z",
   "summary": {
-    "total": 612,
-    "approved": 612,
+    "total": 613,
+    "approved": 613,
     "blocked": 0,
     "needs_review": 0,
     "blocked_synthetic_slug": 0,
@@ -113,7 +113,7 @@
       "file": "alfie-the-bitcoin-kid-blaze-reading.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 1684
+      "word_count": 1866
     },
     {
       "slug": "algorithmic-sanitation-inside-the",
@@ -274,7 +274,7 @@
       "file": "block-topia.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 5489
+      "word_count": 5513
     },
     {
       "slug": "blockchain",
@@ -400,7 +400,7 @@
       "file": "crypto-moonboys.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 9535
+      "word_count": 9605
     },
     {
       "slug": "crypto-moonboys-is-deliberately-a",
@@ -526,7 +526,7 @@
       "file": "elder-codex-7.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 4114
+      "word_count": 4140
     },
     {
       "slug": "ethereum",
@@ -736,7 +736,7 @@
       "file": "first-witness-concordance.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 1383
+      "word_count": 1410
     },
     {
       "slug": "first-witness-confession-apology-reconciliation",
@@ -946,7 +946,7 @@
       "file": "first-witness-master-chronology.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 1628
+      "word_count": 1774
     },
     {
       "slug": "first-witness-mediation-witness-circles",
@@ -1205,7 +1205,7 @@
       "file": "genesis-kernel.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 7001
+      "word_count": 7181
     },
     {
       "slug": "genesis-spray",
@@ -1261,7 +1261,7 @@
       "file": "gkniftyheads.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 4658
+      "word_count": 4700
     },
     {
       "slug": "gkniftyheads-alessandro-anonymity-advocate-amato-783445",
@@ -3238,6 +3238,13 @@
       "word_count": 0
     },
     {
+      "slug": "sparky-creator-knowledge",
+      "file": "sparky-creator-knowledge.html",
+      "status": "APPROVED_CANON_PAGE",
+      "reason": "Manually approved in brand-canon/approved-pages.json.",
+      "word_count": 1132
+    },
+    {
       "slug": "spirit-borns",
       "file": "spirit-borns.html",
       "status": "APPROVED_CANON_PAGE",
@@ -3557,7 +3564,7 @@
       "file": "the-crypto-moonboy-bible-the-eternal.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 31725
+      "word_count": 31907
     },
     {
       "slug": "the-crypto-moonboys-wiki-system",
@@ -3606,7 +3613,7 @@
       "file": "the-ducky-boys.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 3674
+      "word_count": 3651
     },
     {
       "slug": "the-ducky-boys-the-digital-fixers",
@@ -3620,14 +3627,14 @@
       "file": "the-eternal-pulse-the-war-that-forged.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 24870
+      "word_count": 25052
     },
     {
       "slug": "the-evm-punks",
       "file": "the-evm-punks.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 4434
+      "word_count": 4414
     },
     {
       "slug": "the-evm-punks-aggressive-digital",
@@ -3711,14 +3718,14 @@
       "file": "the-gkniftyheads-manifesto-this-is-your-early-warning.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 3012
+      "word_count": 3198
     },
     {
       "slug": "the-gkniftyheads-the-immortal-architects",
       "file": "the-gkniftyheads-the-immortal-architects.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 1274
+      "word_count": 1456
     },
     {
       "slug": "the-graffpunks",
@@ -3872,7 +3879,7 @@
       "file": "the-ninth-berth.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 3641
+      "word_count": 3454
     },
     {
       "slug": "the-nomad-bears",
@@ -3935,7 +3942,7 @@
       "file": "the-rugpull-miners.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 5047
+      "word_count": 5036
     },
     {
       "slug": "the-rugpull-miners-digital-parasites",
@@ -4103,7 +4110,7 @@
       "file": "triple-fork-event.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 6588
+      "word_count": 6722
     },
     {
       "slug": "veyra-nyx",
@@ -4138,7 +4145,7 @@
       "file": "waterfront-roamers.html",
       "status": "APPROVED_CANON_PAGE",
       "reason": "Manually approved in brand-canon/approved-pages.json.",
-      "word_count": 562
+      "word_count": 366
     },
     {
       "slug": "waterfront-samurai",
