@@ -4116,7 +4116,7 @@
     screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button, #nav > button:is([data-screen="home"], [data-screen="profile"])').forEach(addMoonpetFrame);
     if (pocketMode) {
       app.querySelectorAll([
-        '.pocket-heading, .pocket-pet, .pocket-vitals, .pocket-voice, .moonpet-desk-content',
+        '.pocket-heading, .pocket-pet, .pocket-vitals, .pocket-voice-frame, .moonpet-desk-content-frame',
         '.moonpet-desk-items > li',
         '.moonpet-desk-nav .terminal-button, .pocket-desk-actions .terminal-button',
         '.pocket-voice .terminal-button, .moonpet-desk-content .terminal-button',
