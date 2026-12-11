@@ -200,3 +200,7 @@ The emerald warrior theme uses Cinzel for headings, buttons and select controls,
 ### Frame finishing
 
 Fieldset divider rails sit beneath content rather than behind legends. Scrollable Waterfront panels have recessed emerald channels with brass side rails and bevelled thumbs in Chromium/WebKit, with native scrollbar colours in other browsers. Layered contact and cast shadows distinguish panel frames, inner cards and controls without changing map rendering or scrolling behaviour.
+
+### Mouse-wheel ownership
+
+Wheel zoom is bound only to the map scroll surface. Companion, Info and other sibling UI overlays retain native scrolling, including at scroll boundaries. Map zoom buttons and touch pinch behavior are unchanged.
