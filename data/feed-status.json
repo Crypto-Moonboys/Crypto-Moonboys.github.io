@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T18:29:40.185Z",
+  "generated_at": "2026-12-11T19:48:21.308Z",
   "feeds": {
     "gkniftyheads_rarity": {
       "feed_id": "gkniftyheads_rarity",
@@ -24,10 +24,10 @@
       "status": "degraded",
       "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-12-10T18:27:51.295Z",
-      "last_successful_check": "2026-12-10T18:27:51.294Z",
-      "last_successful_update": "2026-12-10T18:27:50.811Z",
-      "source_updated_at": "2026-12-10T18:27:50.811Z",
+      "checked_at": "2026-12-11T19:46:36.762Z",
+      "last_successful_check": "2026-12-11T19:46:36.762Z",
+      "last_successful_update": "2026-12-11T19:46:36.444Z",
+      "source_updated_at": "2026-12-11T19:46:36.444Z",
       "source_age_minutes": 0,
       "last_error": "Rarity reconciliation incomplete: 1 mismatched template(s); live minus issued = 3 | Display analytics unavailable: top_users",
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live asset scan is unavailable",
@@ -40,7 +40,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:44.965Z"
+          "checked_at": "2026-12-11T19:46:30.021Z"
         },
         "num_assets": {
           "ok": true,
@@ -49,7 +49,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:45.697Z"
+          "checked_at": "2026-12-11T19:46:30.791Z"
         },
         "marketcap": {
           "ok": true,
@@ -58,7 +58,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:48.262Z"
+          "checked_at": "2026-12-11T19:46:33.261Z"
         },
         "top_users": {
           "ok": false,
@@ -67,7 +67,7 @@
           "error": "https://wax-api.hivebp.io/v3/top-users/30/gkniftyheads failed: HTTP 500",
           "used_previous": true,
           "attempts": 2,
-          "checked_at": "2026-12-10T18:27:48.426Z"
+          "checked_at": "2026-12-11T19:46:33.471Z"
         },
         "top_templates": {
           "ok": true,
@@ -76,7 +76,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:49.094Z"
+          "checked_at": "2026-12-11T19:46:34.167Z"
         },
         "volume": {
           "ok": true,
@@ -85,7 +85,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:50.004Z"
+          "checked_at": "2026-12-11T19:46:35.255Z"
         },
         "sales_volume_graph": {
           "ok": true,
@@ -94,7 +94,7 @@
           "error": null,
           "used_previous": false,
           "attempts": 1,
-          "checked_at": "2026-12-10T18:27:50.169Z"
+          "checked_at": "2026-12-11T19:46:35.437Z"
         }
       },
       "notes": [
@@ -138,10 +138,10 @@
       "status": "ok",
       "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-12-10T18:27:57.136Z",
-      "last_successful_check": "2026-12-10T18:27:57.136Z",
-      "last_successful_update": "2026-12-10T18:27:57.136Z",
-      "source_updated_at": "2026-12-10T18:27:57.136Z",
+      "checked_at": "2026-12-11T19:46:43.401Z",
+      "last_successful_check": "2026-12-11T19:46:43.401Z",
+      "last_successful_update": "2026-12-11T19:46:43.401Z",
+      "source_updated_at": "2026-12-11T19:46:43.401Z",
       "source_age_minutes": 0,
       "last_error": null,
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live AtomicAssets counts are unavailable",
@@ -176,10 +176,10 @@
       "status": "ok",
       "stale": false,
       "stale_after_hours": 30,
-      "checked_at": "2026-12-10T18:29:40.185Z",
-      "last_successful_check": "2026-12-10T18:29:40.185Z",
-      "last_successful_update": "2026-12-10T18:27:57.140Z",
-      "source_updated_at": "2026-12-10T18:27:57.140Z",
+      "checked_at": "2026-12-11T19:48:21.308Z",
+      "last_successful_check": "2026-12-11T19:48:21.308Z",
+      "last_successful_update": "2026-12-11T19:46:43.404Z",
+      "source_updated_at": "2026-12-11T19:46:43.404Z",
       "source_age_minutes": 2,
       "last_error": null,
       "fallback_behavior": "preserve previous JSON and use issued-supply fallback when live AtomicAssets counts are unavailable",

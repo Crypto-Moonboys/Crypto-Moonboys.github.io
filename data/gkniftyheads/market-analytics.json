@@ -2,7 +2,7 @@
   "collection": "gkniftyheads",
   "provider": "NFTHive / HiveBP WAX API",
   "api_base": "https://wax-api.hivebp.io",
-  "generated_at": "2026-12-10T18:27:50.422Z",
+  "generated_at": "2026-12-11T19:46:35.696Z",
   "analytics_status": "degraded",
   "status": "degraded",
   "display_only": true,
@@ -26,7 +26,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:44.965Z"
+      "checked_at": "2026-12-11T19:46:30.021Z"
     },
     "num_assets": {
       "ok": true,
@@ -35,7 +35,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:45.697Z"
+      "checked_at": "2026-12-11T19:46:30.791Z"
     },
     "marketcap": {
       "ok": true,
@@ -44,7 +44,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:48.262Z"
+      "checked_at": "2026-12-11T19:46:33.261Z"
     },
     "top_users": {
       "ok": false,
@@ -53,7 +53,7 @@
       "error": "https://wax-api.hivebp.io/v3/top-users/30/gkniftyheads failed: HTTP 500",
       "used_previous": true,
       "attempts": 2,
-      "checked_at": "2026-12-10T18:27:48.426Z"
+      "checked_at": "2026-12-11T19:46:33.471Z"
     },
     "top_templates": {
       "ok": true,
@@ -62,7 +62,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:49.094Z"
+      "checked_at": "2026-12-11T19:46:34.167Z"
     },
     "volume": {
       "ok": true,
@@ -71,7 +71,7 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:50.004Z"
+      "checked_at": "2026-12-11T19:46:35.255Z"
     },
     "sales_volume_graph": {
       "ok": true,
@@ -80,20 +80,20 @@
       "error": null,
       "used_previous": false,
       "attempts": 1,
-      "checked_at": "2026-12-10T18:27:50.169Z"
+      "checked_at": "2026-12-11T19:46:35.437Z"
     }
   },
   "data": {
     "collection_stats": {
       "numUsers": 116166,
-      "usdMarketCap": 32511.39818065684,
-      "waxMarketCap": 524822.729257224,
+      "usdMarketCap": 32511.39818065936,
+      "waxMarketCap": 524822.7292572553,
       "numAssets": 123352
     },
     "num_assets": {
       "numberOfAssets": 123352,
-      "estimatedWaxValue": 524822.7292572166,
-      "estimatedUsdValue": 32511.398180657357
+      "estimatedWaxValue": 524822.7292572189,
+      "estimatedUsdValue": 32511.398180657176
     },
     "marketcap": {
       "waxMarketCap": 458438.5664333417,
@@ -121,7 +121,7 @@
         "stats": {
           "days": "30",
           "waxVolume": 20346.32291802721,
-          "usdVolume": 1074.597551804351,
+          "usdVolume": 1074.5975518043508,
           "waxFloor": 5.5,
           "change": 0,
           "buyers": 120,
@@ -713,12 +713,6 @@
         "waxVolume": 0,
         "sales": 0,
         "usdVolume": 0,
-        "date": "2026-11-11"
-      },
-      {
-        "waxVolume": 0,
-        "sales": 0,
-        "usdVolume": 0,
         "date": "2026-11-12"
       },
       {
@@ -888,6 +882,12 @@
         "sales": 0,
         "usdVolume": 0,
         "date": "2026-12-10"
+      },
+      {
+        "waxVolume": 0,
+        "sales": 0,
+        "usdVolume": 0,
+        "date": "2026-12-11"
       }
     ]
   },
