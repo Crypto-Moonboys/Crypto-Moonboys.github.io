@@ -718,7 +718,7 @@ button, input, select, textarea {
   text-transform: uppercase;
 }
 
-.dock button span {
+.dock button > span:first-child {
   display: block;
   margin-bottom: 2px;
   color: inherit;
@@ -1530,7 +1530,7 @@ button, input, select, textarea {
   --moonpet-frame-scale: .125;
 }
 
-#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .season-slot, .terminal-button, .terminal-link-button) {
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button) {
   position: relative;
   border-radius: 4px;
 }
@@ -1543,9 +1543,22 @@ button, input, select, textarea {
   --moonpet-frame-scale: .0833333333;
 }
 
+#moonpet-app[data-moonpet-frame-theme] #nav > button:is([data-screen="home"], [data-screen="profile"]) {
+  --moonpet-frame-scale: .0833333333;
+  border-radius: 4px;
+}
+
 #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div {
   position: relative;
   border-radius: 4px;
+}
+
+#moonpet-app:not([data-moonpet-frame-theme]) > .viewport > .moonpet-frame-art {
+  display: none;
+}
+
+#moonpet-app[data-moonpet-frame-theme] > .viewport > .moonpet-frame-art {
+  z-index: 1;
 }
 
 #moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art,
