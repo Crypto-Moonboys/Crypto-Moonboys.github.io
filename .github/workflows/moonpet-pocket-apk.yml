@@ -25,6 +25,19 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Build and verify the signed preview
         run: bash android/moonpet-pocket/build-apk.sh preview
+      - name: Enable KVM for this runner user
+        run: |
+          test -c /dev/kvm
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+      - name: Verify the committed APK installs and launches on Android
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        timeout-minutes: 8
+        with:
+          api-level: 30
+          target: aosp_atd
+          arch: x86_64
+          emulator-boot-timeout: 240
+          script: bash android/moonpet-pocket/install-smoke.sh
       - uses: actions/upload-artifact@v7
         with:
           name: moonpet-pocket-preview-apk
