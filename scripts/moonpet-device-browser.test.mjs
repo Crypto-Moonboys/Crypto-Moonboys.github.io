@@ -27,6 +27,7 @@ function deviceRequest(env, path, token) {
 test('signed Telegram login returns to Moonpet pairing and only its owner can enroll and unpair the device', { timeout: 40000 }, async () => {
   const { env, sqlite } = fixture();
   sqlite.exec(await readFile('workers/moonboys-api/migrations/144_moonpet_devices.sql', 'utf8'));
+  sqlite.exec(await readFile('workers/moonboys-api/migrations/148_moonpet_device_account_access.sql', 'utf8'));
   env.CORS_ALLOWED_ORIGINS = SITE;
   const started = await deviceRequest(env, '/pair/start');
   assert.equal(started.status, 200, await started.clone().text());
@@ -96,6 +97,8 @@ test('signed Telegram login returns to Moonpet pairing and only its owner can en
     await page.getByText('You have no paired devices.').waitFor({ timeout: 8000 });
     assert.equal(loginReturn, SITE + pagePath);
     assert.equal(page.url(), SITE + pagePath);
+    const accountAccess = page.getByRole('checkbox', { name: 'Allow My Moonboy on this device' });
+    assert.equal(await accountAccess.isChecked(), false);
 
     await code.fill('IIIIIIII');
     await page.getByRole('button', { name: 'Pair device' }).click();
@@ -108,10 +111,19 @@ test('signed Telegram login returns to Moonpet pairing and only its owner can en
     await unpair.waitFor({ timeout: 8000 });
     assert.equal(await unpair.count(), 1);
     assert.doesNotMatch(await unpair.getAttribute('aria-label'), /DDC411/);
-    assert.deepEqual(await (await deviceRequest(env, '/pair/status', pairing.device_token)).json(), { ok: true, status: 'paired' });
+    assert.deepEqual(await (await deviceRequest(env, '/pair/status', pairing.device_token)).json(), {
+      ok: true, status: 'paired', account_access: false,
+    });
     assert.equal(sqlite.prepare('SELECT telegram_id FROM moonpet_devices WHERE device_id != ?').get(foreignDevice).telegram_id, ID);
     assert.equal(await code.inputValue(), '');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+
+    await page.getByRole('button', { name: /^Enable My Moonboy on ESP32 device / }).click();
+    await page.getByText('My Moonboy access enabled.').waitFor({ timeout: 8000 });
+    assert.equal((await (await deviceRequest(env, '/pair/status', pairing.device_token)).json()).account_access, true);
+    await page.getByRole('button', { name: /^Disable My Moonboy on ESP32 device / }).click();
+    await page.getByText('My Moonboy access disabled.').waitFor({ timeout: 8000 });
+    assert.equal((await (await deviceRequest(env, '/pair/status', pairing.device_token)).json()).account_access, false);
 
     await code.fill(pairing.code);
     await page.getByRole('button', { name: 'Pair device' }).click();

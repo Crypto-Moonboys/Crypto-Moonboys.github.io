@@ -10,7 +10,8 @@ const activePet = `current-${ID}`;
 const otherPet = 'second-esp32-fixture-pet';
 const otherAccount = '699000123';
 const expectedActions = ['clean', 'daily_chest', 'feed', 'play'];
-const migrations = ['003_anticheat.sql', '144_moonpet_devices.sql'].map(path =>
+const migrations = ['003_anticheat.sql', '014_shared_arcade_progression_sync.sql', '144_moonpet_devices.sql',
+  '147_community_wiki_access.sql', '148_moonpet_device_account_access.sql'].map(path =>
   readFileSync(new URL(`../workers/moonboys-api/migrations/${path}`, import.meta.url), 'utf8'));
 let fixtureNumber = 0;
 
@@ -260,5 +261,103 @@ test('paired device speech uses bounded 16 kHz PCM and voice calls do not perfor
   assert.equal(calls[1].model, '@cf/deepgram/aura-2-en');
   assert.equal(calls[1].input.encoding, 'linear16');
   assert.equal(calls[1].input.sample_rate, 16000);
+  assert.deepEqual(s.receipts(), []);
+});
+
+test('petless signed accounts pair for the Arcade without Moonpet membership', async t => {
+  const s = setup(t);
+  const owner = await signedBrowser(s.env, otherAccount);
+  const unrelated = await signedBrowser(s.env, ID);
+  s.sql.prepare('INSERT OR IGNORE INTO telegram_users (telegram_id, first_name) VALUES (?,?)').run(otherAccount, 'Arcade player');
+  const event = s.sql.prepare(`INSERT INTO arcade_progression_events (id,telegram_id,client_run_id,game,raw_score,status)
+    VALUES (?,?,?,'invaders',?,?)`);
+  event.run('companion-best', otherAccount, 'own', 42, 'accepted');
+  event.run('companion-denied', otherAccount, 'own-denied', 999, 'rejected');
+  event.run('companion-other', ID, 'someone-elses', 888, 'accepted');
+  s.env.TELEGRAM_GROUP_CHAT_ID = '-1001000112133';
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.match(String(url), /^https:\/\/api\.telegram\.org\//);
+    return Response.json({ ok: true, result: { status: 'left' } });
+  });
+
+  const { code, device_token: token } = await issue(s);
+  assert.equal((await s.browser('/pair/approve', owner, { code })).status, 403);
+  assert.equal((await body(await s.browser('/pair/approve', owner, { code, account_access: true }))).ok, true);
+  assert.equal((await body(await s.device('/pair/status', token))).account_access, true);
+  assert.equal((await s.device('/state', token)).status, 403);
+  assert.equal((await s.request('/telegram-pets/app/companion', { screen: 'today' })).status, 401);
+  const games = await s.device('/companion', token, { screen: 'games', telegram_id: ID });
+  assert.equal(games.headers.get('Cache-Control'), 'no-store, private');
+  const gameList = await body(games);
+  assert.equal(gameList.items[0].detail, 'Best synced score: 42');
+  assert.equal(gameList.more, true);
+  const desk = await body(await s.request('/telegram-pets/app/companion', { screen: 'games', telegram_auth: owner }));
+  assert.deepEqual(desk.items, gameList.items);
+  const today = await body(await s.device('/companion', token, { screen: 'today' }));
+  assert.ok(today.items.length <= 3);
+  assert.equal(today.account_access, true);
+  const world = await body(await s.device('/companion', token, { screen: 'world' }));
+  assert.equal(world.connected, false);
+  assert.match(world.items[0].url, /my-moonboy\.html#mm-community-wiki$/);
+  s.env.SWARMSY_SEARCH_AI = { run: async () => ({ text: 'What is left today?' }) };
+  assert.equal((await body(await s.device('/companion/transcribe', token, audioWav()))).text, 'What is left today?');
+  assert.equal((await s.device('/companion', token, { screen: 'moonpet' })).status, 400);
+
+  const { device_id } = (await body(await s.browser('/devices', owner))).devices[0];
+  assert.equal((await s.browser('/account-access', unrelated, { device_id, account_access: false })).status, 404);
+  assert.equal((await s.browser('/account-access', owner, { device_id, account_access: false })).status, 200);
+  const locked = await body(await s.device('/companion', token, { screen: 'world' }));
+  assert.equal(locked.account_access, false);
+  assert.deepEqual(locked.items, []);
+  assert.equal((await body(await s.device('/companion', token, { screen: 'games' }))).items[0].detail, 'Open in browser');
+  assert.equal((await s.device('/companion/transcribe', token, audioWav())).status, 403);
+
+  s.env.MOONPET_PAUSED = 'true';
+  assert.equal((await s.request('/telegram-pets/app/companion', { screen: 'games', telegram_auth: owner })).status, 200);
+  assert.equal((await s.device('/state', token)).status, 503);
+  assert.equal((await s.browser('/revoke', owner, { device_id })).status, 200);
+  assert.equal((await s.device('/companion', token, { screen: 'games' })).status, 401);
+});
+
+test('Wiki sync uses the published release, and voice drafts use only the verified creator’s editor', async t => {
+  const s = setup(t);
+  const owner = await signedBrowser(s.env, ID);
+  const outsider = await signedBrowser(s.env, otherAccount);
+  const token = await pair(s, owner);
+  const slug = 'community-fixture-123';
+  const kinds = ['profile', 'timeline', 'world', 'gallery', 'sources'];
+  const published = {
+    version: 1,
+    worlds: [{
+      slug, creator: 'Fixture', revision: 'a'.repeat(40), assistant_enabled: true, assistant: 'sparky',
+      pages: kinds.map(kind => ({
+        kind, title: 'Fixture ' + kind, excerpt: 'A publicly released page.',
+        url: '/wiki/' + slug + (kind === 'profile' ? '' : '-' + kind) + '.html',
+      })),
+    }],
+  };
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(String(url), 'https://cryptomoonboys.com/community-wikis/device-index.json');
+    return Response.json(published);
+  });
+  s.sql.prepare(`INSERT INTO community_wiki_membership_claims
+    (telegram_id,github_login,github_user_id,code_hash,issued_at,expires_at,claim_issue)
+    VALUES (?,'Fixture','123','fixture',1,2,3)`).run(ID);
+  const wiki = await body(await s.device('/companion', token, { screen: 'wiki' }));
+  assert.equal(wiki.items[1].world, slug);
+  const signed = (path, data, auth = owner) => s.request('/telegram-pets/app/' + path, { ...data, telegram_auth: auth });
+  const first = await body(await signed('companion', { screen: 'world' }));
+  const second = await body(await signed('companion', { screen: 'world', page: 1 }));
+  assert.equal(first.connected, true);
+  assert.equal(first.more, true);
+  assert.equal(second.more, false);
+  assert.deepEqual([...first.items, ...second.items].map(item => item.detail), Array(5).fill('Published'));
+  const draft = { page_kind: 'world', instruction: 'Add a rooftop garden near the station.' };
+  const result = await body(await signed('wiki-draft', draft));
+  assert.match(result.draft, /rooftop garden/);
+  assert.match(result.edit_url, /\/edit\/community-wiki\/community-wikis\/community-fixture-123\/world\.md$/);
+  assert.equal((await signed('wiki-draft', { ...draft, page_kind: '../README' })).status, 400);
+  assert.equal((await signed('wiki-draft', { ...draft, owner: ID, github_login: 'Fixture' }, outsider)).status, 403);
+  assert.equal((await s.device('/wiki-draft', token, draft)).status, 404);
   assert.deepEqual(s.receipts(), []);
 });

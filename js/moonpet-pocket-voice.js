@@ -2,6 +2,7 @@
   'use strict';
 
   const care = window.MoonpetPocketCare;
+  const desk = window.MoonpetDeskSession;
   const panel = document.getElementById('moonpet-pocket-voice');
   if (!care || !panel) return;
   const talk = document.getElementById('moonpet-pocket-talk');
@@ -44,15 +45,19 @@
     panel.dataset.activity = phase === 'listening' ? 'listening' : speaking ? 'speaking' : 'idle';
   }
 
+  function voiceAvailable() {
+    return deskMode ? desk.available() : care.available();
+  }
+
   function syncControls() {
-    const available = care.available();
+    const available = voiceAvailable();
     panel.hidden = !available;
     const idle = phase === 'idle';
     const listening = phase === 'listening';
     if (deskMode && available) page.dataset.moonpetDesk = 'true';
     else delete page.dataset.moonpetDesk;
-    if (deskEnter) deskEnter.hidden = !available || deskMode;
-    if (deskExit) deskExit.hidden = !deskMode;
+    if (deskEnter) deskEnter.hidden = !desk.available() || deskMode;
+    if (deskExit) deskExit.hidden = !deskMode || !available;
     if (mute) {
       mute.hidden = !available;
       mute.setAttribute('aria-pressed', String(voiceMuted));
@@ -161,11 +166,11 @@
     }
     if (!audio || document.hidden) return;
     try {
-      const base64 = await care.speak(line);
-      if (generation !== replyGeneration || document.hidden || !care.available()) return;
+      const base64 = await (deskMode ? desk : care).speak(line);
+      if (generation !== replyGeneration || document.hidden || !voiceAvailable()) return;
       const bytes = Uint8Array.from(window.atob(base64), (value) => value.charCodeAt(0));
       const buffer = await audio.decodeAudioData(bytes.buffer);
-      if (generation !== replyGeneration || document.hidden || !care.available()) return;
+      if (generation !== replyGeneration || document.hidden || !voiceAvailable()) return;
       const source = audio.createBufferSource();
       source.buffer = buffer;
       source.connect(audio.destination);
@@ -185,12 +190,12 @@
   function reply(message) {
     stopSpeech();
     status.textContent = message;
-    if (!document.hidden && care.available()) void speak(message);
+    if (!document.hidden && voiceAvailable()) void speak(message);
   }
 
   async function reviewCommand(text) {
     const generation = captureGeneration;
-    const current = () => generation === captureGeneration && !document.hidden && care.available();
+    const current = () => generation === captureGeneration && !document.hidden && voiceAvailable();
     const words = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!words) return reply('I didn’t catch that. Try again or type a request.');
     if (words === 'confirm care' || words === 'yes do it') {
@@ -199,7 +204,15 @@
       return;
     }
     clearApproval();
+    if (deskMode && window.MoonpetDesk) {
+      const deskReply = await window.MoonpetDesk.reviewCommand(text);
+      if (deskReply !== null) {
+        if (current() && deskReply) reply(deskReply);
+        return;
+      }
+    }
     if (/\b(?:what s|whats|what is) (?:still )?(?:left|remaining)(?: to do)? (?:for )?today\b/.test(words)) {
+      if (!care.available()) return reply('Open Today to see your activities. Moonpet care appears when your pet is available.');
       const result = await care.remaining();
       if (current()) reply(result.summary);
       return;
@@ -207,6 +220,7 @@
     const careRequest = /\b(daily care|care routine|daily chores|what do you need today)\b/.test(words)
       || /\b(recommended|daily|today s|todays)\b.*\b(tasks|chores|care)\b/.test(words);
     if (careRequest && !/\b(don t|do not|never|cancel)\b/.test(words)) {
+      if (!care.available()) return reply('Open Moonpet to check access to your pet and its daily care.');
       const plan = await care.plan();
       if (!current()) return;
       if (plan.planId) {
@@ -266,7 +280,7 @@
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (generation !== captureGeneration || document.hidden || !care.available()) {
+      if (generation !== captureGeneration || document.hidden || !voiceAvailable()) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -298,11 +312,11 @@
           if (!chunks.length) return reply('I didn’t catch that. Try again or type a request.');
           status.textContent = 'Listening back to your request…';
           const wav = await toWav(new Blob(chunks, { type: recorder.mimeType }));
-          if (generation !== captureGeneration || document.hidden || !care.available()) return;
-          const text = await care.transcribe(wav, 'audio/wav');
-          if (generation === captureGeneration && !document.hidden && care.available()) await reviewCommand(text);
+          if (generation !== captureGeneration || document.hidden || !voiceAvailable()) return;
+          const text = await (deskMode ? desk : care).transcribe(wav, 'audio/wav');
+          if (generation === captureGeneration && !document.hidden && voiceAvailable()) await reviewCommand(text);
         } catch (_) {
-          if (generation === captureGeneration && !document.hidden && care.available()) {
+          if (generation === captureGeneration && !document.hidden && voiceAvailable()) {
             reply('I couldn’t read that voice request. Try again or type it.');
           }
         } finally {
@@ -326,7 +340,7 @@
   }
 
   talk.addEventListener('click', () => {
-    if (!care.available()) return;
+    if (!voiceAvailable()) return;
     if (phase === 'listening') stopCapture(false);
     else if (phase === 'idle') {
       stopSpeech();
@@ -336,7 +350,7 @@
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (phase !== 'idle' || !care.available() || !command.value.trim()) return;
+    if (phase !== 'idle' || !voiceAvailable() || !command.value.trim()) return;
     stopSpeech();
     activateAudio();
     const text = command.value.trim();
@@ -347,7 +361,7 @@
     try {
       await reviewCommand(text);
     } catch (_) {
-      if (generation === captureGeneration && !document.hidden && care.available()) {
+      if (generation === captureGeneration && !document.hidden && voiceAvailable()) {
         reply('I couldn’t check your live save. Use Sync Now and try again.');
       }
     } finally {
@@ -376,7 +390,7 @@
   }
 
   async function enterDeskMode() {
-    if (!care.available() || deskMode) return;
+    if (!desk.available() || deskMode) return;
     deskMode = true;
     syncControls();
     (hasMic ? talk : command).focus();

@@ -42,6 +42,11 @@ ASSET_NAME_RE = re.compile(
     r"^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,126}[A-Za-z0-9])?\.(?:png|jpe?g|webp)$",
     re.IGNORECASE,
 )
+MASCOT_PATH_RE = re.compile(
+    r"\A#[^\r\n]+\r?\n(?:[\t ]*\r?\n)*Wiki assistant: (?:on|swarmsy|sparky)[\t ]*"
+    r"\r?\n(?:[\t ]*\r?\n)*Wiki mascot: ([^\r\n]+)",
+    re.IGNORECASE,
+)
 
 
 class ValidationFailure(ValueError):
@@ -382,7 +387,15 @@ def validate_submission(
     referenced_assets: set[str] = set()
     for page in sorted(REQUIRED_PAGES):
         page_path = member_dir / page
-        referenced_assets.update(markdown_image_paths(_read_markdown(page_path), page_path))
+        markdown = _read_markdown(page_path)
+        referenced_assets.update(markdown_image_paths(markdown, page_path))
+        mascot = MASCOT_PATH_RE.match(markdown) if page == "profile.md" else None
+        if mascot:
+            relative = mascot.group(1).strip()
+            name = relative.removeprefix("assets/")
+            if relative == name or not name.endswith(RUNTIME_SUFFIX) or not ASSET_NAME_RE.fullmatch(name) or ".." in name:
+                raise ValidationFailure("Wiki mascot must use an approved assets/*-runtime.webp in the assigned folder")
+            referenced_assets.add(relative)
     names = _validate_assets(member_dir)
     if names or metadata_changed:
         _validate_runtime_pairs(repo_root, source_dir, names, base_ref if metadata_changed else None)

@@ -10,6 +10,7 @@
 #include <time.h>
 
 #include "moonpet_board.h"
+#include "moonpet_companion.h"
 #include "moonpet_roots.h"
 #include "moonpet_wifi_setup.h"
 
@@ -23,6 +24,7 @@
 namespace {
 
 namespace board = moonpet::board;
+namespace companion = moonpet::companion;
 
 constexpr char apiOrigin[] = "https://api.cryptomoonboys.com";
 constexpr char apiPrefix[] = "/telegram-pets/device";
@@ -101,10 +103,12 @@ struct Button {
   bool pending = false;
   bool down = false;
   bool pressed = false;
+  bool released = false;
   uint32_t lastEdge = 0;
 
   void update(bool sample, uint32_t now) {
     pressed = false;
+    released = false;
     if (sample != pending) {
       pending = sample;
       lastEdge = now;
@@ -112,12 +116,14 @@ struct Button {
     if (pending != down && now - lastEdge >= 25) {
       down = pending;
       pressed = down;
+      released = !down;
     }
   }
 };
 
 enum class View { Startup, Pairing, Pet, Unlink, NetworkConfirm };
 enum class Activity { Quiet, Listening, Thinking, Speaking };
+enum class CompanionOverlay { None, Options, Handoff };
 
 Preferences preferences;
 moonpet::WifiSetup wifi;
@@ -129,6 +135,20 @@ bool touchWasDown = false;
 bool touchTalk = false;
 View view = View::Startup;
 Activity activity = Activity::Quiet;
+companion::Screen screen = companion::Screen::Today;
+companion::Data companionData;
+companion::Item handoff;
+companion::Item answerSource;
+CompanionOverlay companionOverlay = CompanionOverlay::None;
+unsigned companionPage = 0;
+unsigned companionSelection = 0;
+unsigned companionOption = 0;
+String companionStatus;
+String wikiWorld;
+bool companionAccountAccess = false;
+bool screenNeedsSync = true;
+bool watchConfirm = false;
+uint32_t confirmStarted = 0;
 moonpet::Approval approval;
 String token;
 String pairCode;
@@ -221,6 +241,105 @@ void setMessage(const String& newTitle, const String& newMessage) {
 int controlHeight() { return board::display.width() >= 400 ? 44 : 30; }
 int controlTop() { return board::display.height() - controlHeight(); }
 
+bool showCompanion() {
+  return paired && view == View::Pet && !wifi.inPortal() &&
+      (screen != companion::Screen::Moonpet || companionOverlay != CompanionOverlay::None);
+}
+
+bool companionVoice() {
+  return screen == companion::Screen::Today || screen == companion::Screen::Wiki;
+}
+
+unsigned companionButtons() { return board::talkOnDisplay && companionVoice() ? 4 : 3; }
+
+unsigned itemCount() { return answerSource.url.length() ? 1 : companionData.count; }
+
+const companion::Item& companionItem(unsigned index) {
+  return answerSource.url.length() ? answerSource : companionData.items[index];
+}
+
+unsigned optionCount() { return itemCount() + (companionData.more || companionPage) + 2; }
+
+const char* optionLabel(unsigned index) {
+  if (index < itemCount()) return companionItem(index).title.c_str();
+  index -= itemCount();
+  if (companionData.more || companionPage) {
+    if (!index) return companionData.more ? "More results" : "First results";
+    --index;
+  }
+  return index ? "Back" : "Sync Now";
+}
+
+void drawCompanion() {
+  auto& lcd = board::display;
+  const int width = lcd.width();
+  const int height = lcd.height();
+  const int top = companion::header(height);
+  const int footer = companion::footer(height);
+  const int bottom = height - footer;
+  lcd.fillScreen(shade);
+  lcd.fillRect(0, 0, width, top, companion::panel);
+  lcd.setTextSize(height < 160 ? 1 : 2);
+  lcd.setTextColor(softWhite);
+  lcd.setCursor(6, 5);
+  lcd.print(companionOverlay == CompanionOverlay::Options ? "Options" :
+      companionOverlay == CompanionOverlay::Handoff ? "Open on your phone" : "Companion");
+  lcd.setTextSize(1);
+  if (companionOverlay == CompanionOverlay::None && board::hasTouch && activity == Activity::Quiet) {
+    lcd.setTextColor(cyan);
+    lcd.drawCenterString("Wi-Fi", width - 22, 6);
+    lcd.drawCenterString("Unlink", width - 71, 6);
+  }
+  if (companionOverlay == CompanionOverlay::Handoff) {
+    companion::drawHandoff(lcd, handoff);
+  } else if (companionOverlay == CompanionOverlay::Options) {
+    const unsigned count = optionCount();
+    const int line = (bottom - top - 5) / count;
+    for (unsigned i = 0; i < count; ++i) {
+      const int y = top + 2 + i * line;
+      lcd.fillRect(4, y, width - 8, line - 1, i == companionOption ? cyan : companion::panel);
+      lcd.setTextColor(i == companionOption ? shade : softWhite);
+      lcd.setCursor(9, y + (line - 8) / 2);
+      lcd.print(companion::fit(String(optionLabel(i)), (width - 18) / 6));
+    }
+  } else {
+    companion::drawTabs(lcd, screen);
+    companion::drawRows(lcd, companionData, companionSelection, companionStatus);
+  }
+  lcd.fillRect(0, bottom, width, footer, companion::panel);
+  lcd.setTextSize(width >= 400 ? 2 : 1);
+  const int y = bottom + (footer - (width >= 400 ? 16 : 8)) / 2;
+  if (!board::hasTouch || companionOverlay != CompanionOverlay::None) {
+    lcd.setTextSize(1);
+    lcd.setTextColor(cyan);
+    const bool keyboard = board::keyboardControls;
+    const char* hint = companionOverlay == CompanionOverlay::Handoff ? (board::hasTouch ? "Tap to go back" :
+        keyboard ? "Enter or Backspace to close" : "Confirm or Talk to close") :
+        companionOverlay == CompanionOverlay::Options ? (keyboard ? "Enter: next   Hold: select" :
+            "Confirm: next   Hold: select") :
+        keyboard ? "Enter: next screen   Hold: options" : "Confirm: next screen   Hold: options";
+    if (companionOverlay == CompanionOverlay::None && screen == companion::Screen::Today) {
+      hint = keyboard ? "Space: read   Enter: next/hold menu" : "Talk: read   Confirm: next/hold menu";
+    } else if (companionOverlay == CompanionOverlay::None && screen == companion::Screen::Wiki) {
+      hint = keyboard ? "Hold Space: ask   Enter: next/menu" : "Hold Talk: ask   Confirm: next/menu";
+    }
+    lcd.drawCenterString(hint, width / 2, bottom + (footer - 8) / 2);
+    return;
+  }
+  const unsigned count = companionButtons();
+  const char* actions[] = {screen == companion::Screen::Today ? "Read Today" : "Hold Talk", "Sync Now", "More", "Phone"};
+  for (unsigned i = 0; i < count; ++i) {
+    const unsigned action = i + (4 - count);
+    const int x = width * i / count;
+    const int cell = width * (i + 1) / count - x;
+    lcd.drawRect(x + 1, bottom + 2, cell - 2, footer - 4, companion::dim);
+    lcd.setTextColor((action == 2 && !companionData.more && !companionPage) ||
+        (action == 3 && !itemCount()) ? companion::dim : cyan);
+    lcd.drawCenterString(action == 2 && !companionData.more && companionPage ? "First" : actions[action],
+        x + cell / 2, y);
+  }
+}
+
 void option(int x, int width, const char* text, uint16_t color) {
   board::display.fillRoundRect(x + 3, controlTop() + 2, width - 6, controlHeight() - 4, 5, color);
   board::display.setTextColor(shade);
@@ -230,12 +349,20 @@ void option(int x, int width, const char* text, uint16_t color) {
 
 void draw(uint32_t now) {
   if (!dirty && (activity == Activity::Quiet || !moonpet::deadlineReached(now, nextFrame))) return;
+  if (showCompanion()) {
+    if (dirty) drawCompanion();
+    dirty = false;
+    nextFrame = now + 110;
+    return;
+  }
   const int width = board::display.width();
   const bool compact = board::display.height() < 160;
   const bool desk = width >= 400;
   const int center = width / 2;
-  const int faceY = compact ? 28 : desk ? 76 : 58;
-  const int header = compact ? 18 : 25;
+  const int header = companion::header(board::display.height());
+  const bool petTabs = paired && view == View::Pet && !wifi.inPortal() && activity == Activity::Quiet && approval.planId.empty();
+  const int tabOffset = petTabs ? companion::tabs(board::display.height()) : 0;
+  const int faceY = (compact ? 28 : desk ? 76 : 58) + tabOffset;
   const bool showControls = !wifi.inPortal() && (view == View::Unlink || view == View::NetworkConfirm
     || (view == View::Pet && activity == Activity::Quiet && !approval.planId.empty()));
   if (dirty) {
@@ -244,7 +371,7 @@ void draw(uint32_t now) {
     board::display.setTextSize(compact ? 1 : 2);
     board::display.setTextColor(softWhite);
     board::display.setCursor(6, 5);
-    const int titleWidth = width - (board::hasTouch && !wifi.inPortal() ? 103 : 8);
+    const int titleWidth = width - (board::hasTouch && !wifi.inPortal() ? (petTabs ? 146 : 103) : 8);
     board::display.print(title.substring(0, titleWidth / (compact ? 6 : 12)));
     if (board::hasTouch && activity == Activity::Quiet
         && (!wifi.inPortal() || wifi.canRetry()) && view != View::NetworkConfirm && view != View::Unlink) {
@@ -253,6 +380,7 @@ void draw(uint32_t now) {
       board::display.drawCenterString(wifi.inPortal() ? "Retry" : "Wi-Fi", width - 22, 6);
       if (paired && view == View::Pet && approval.planId.empty() && !wifi.inPortal()) {
         board::display.drawCenterString("Unlink", width - 71, 6);
+        board::display.drawCenterString("Sync Now", width - 121, 6);
       }
     }
     if (wifi.inPortal()) {
@@ -276,9 +404,10 @@ void draw(uint32_t now) {
       board::display.setTextColor(softWhite);
       board::display.drawCenterString("Enter this code on your phone", center, compact ? 66 : 112);
       board::display.drawCenterString(pairingSite, center, compact ? 82 : 129);
-      board::display.drawCenterString("Sign in with the Telegram account for your pet.", center, compact ? 101 : 155);
+      board::display.drawCenterString("Use your Telegram account to pair.", center, compact ? 101 : 155);
     } else {
-      const int textY = view == View::Pet ? (compact ? 43 : desk ? 130 : 94) : header + 14;
+      if (petTabs) companion::drawTabs(board::display, screen);
+      const int textY = view == View::Pet ? (compact ? 43 : desk ? 130 : 94) + tabOffset : header + 14;
       board::display.setTextColor(softWhite);
       board::display.setCursor(8, textY);
       board::display.setTextSize(compact || message.length() > 118 ? 1 : 2);
@@ -291,14 +420,14 @@ void draw(uint32_t now) {
           option(0, center, board::keyboardControls ? "Enter: Confirm" : "Confirm care", lime);
           option(center, width - center, board::keyboardControls ? "Backspace: Cancel" : "Hold Talk", coral);
         }
-      } else if (view == View::Pet && !petId.empty() && activity == Activity::Quiet) {
-        if (board::talkOnDisplay) {
+      } else if (view == View::Pet && activity == Activity::Quiet) {
+        if (board::talkOnDisplay && !petId.empty()) {
           option(0, width, "Hold to Talk", cyan);
-        } else {
+        } else if (!board::hasTouch) {
           board::display.setTextSize(1);
           board::display.setTextColor(cyan);
-          board::display.drawCenterString(board::keyboardControls ? "Hold Space to talk. Release to send."
-              : "Hold Talk to speak. Release to send.", center, controlTop() + 11);
+          board::display.drawCenterString(board::keyboardControls ? "Space: talk   Enter: next   Hold: sync"
+              : "Talk: voice   Confirm: next   Hold: sync", center, controlTop() + 11);
         }
       }
     }
@@ -310,9 +439,9 @@ void draw(uint32_t now) {
     const int x = center + tilt;
     const int y = faceY - bob;
     const uint16_t accent = activity == Activity::Listening ? coral : activity == Activity::Speaking ? lime : cyan;
-    if (compact) board::display.fillRect(center - 16, 19, 32, 23, shade);
-    else if (desk) board::display.fillRect(center - 44, 29, 88, 96, shade);
-    else board::display.fillRect(center - 30, 28, 60, 61, shade);
+    if (compact) board::display.fillRect(center - 16, 19 + tabOffset, 32, 23, shade);
+    else if (desk) board::display.fillRect(center - 44, 29 + tabOffset, 88, 96, shade);
+    else board::display.fillRect(center - 30, 28 + tabOffset, 60, 61, shade);
     if (petPhase == "egg") {
       board::display.fillEllipse(x, y, compact ? 7 : desk ? 28 : 17, compact ? 7 : desk ? 36 : 23, accent);
       board::display.fillRect(x - (compact ? 4 : 8), y - 1, compact ? 8 : 16, compact ? 2 : 3, shade);
@@ -404,6 +533,18 @@ void clearIdentity() {
   pairCode = "";
   petId.clear();
   petName = "";
+  petPhase = "";
+  petLevel = 0;
+  screen = companion::Screen::Today;
+  companionData = {};
+  handoff = {};
+  answerSource = {};
+  companionOverlay = CompanionOverlay::None;
+  companionAccountAccess = false;
+  companionStatus = "";
+  wikiWorld = "";
+  companionPage = companionSelection = 0;
+  screenNeedsSync = true;
   paired = false;
   if (preferencesReady) preferences.remove("device");
   view = View::Startup;
@@ -418,10 +559,23 @@ bool handleRevocation(int status) {
   return true;
 }
 
-void speak(const String& text) {
+void hideCompanionAccount(const String& notice) {
+  companionAccountAccess = false;
+  companionData = {};
+  companionStatus = notice;
+  wikiWorld = "";
+  companionOverlay = CompanionOverlay::None;
+  handoff = {};
+  answerSource = {};
+  companionSelection = companionOption = 0;
+  dirty = true;
+}
+
+void speak(const String& text, bool account = false) {
   if (!paired || text.isEmpty()) return;
   JsonDocument doc;
-  doc["text"] = text;
+  doc["text"] = text.substring(0, 550);
+  const char* route = account ? "/companion/speak" : "/speak";
   String body;
   serializeJson(doc, body);
   auto pcm = psramBuffer(moonpet::maxReplyBytes);
@@ -429,15 +583,17 @@ void speak(const String& text) {
     auto blocks = deviceBuffer(2 * SpeechStream::blockBytes);
     if (!blocks) return;
     SpeechStream stream(blocks.get());
-    const int status = post("/speak", reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
+    const int status = post(route, reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
     if (handleRevocation(status)) return;
+    if (account && status == 403) hideCompanionAccount("Allow account access on your phone to use voice.");
     if (status == 200) stream.finish();
     setActivity(Activity::Quiet);
     return;
   }
   ResponseBuffer stream(pcm.get(), moonpet::maxReplyBytes);
-  const int status = post("/speak", reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
+  const int status = post(route, reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
   if (handleRevocation(status)) return;
+  if (account && status == 403) hideCompanionAccount("Allow account access on your phone to use voice.");
   if (status != 200 || !moonpet::validSpeech(stream.size())) return;
   if (board::play(reinterpret_cast<int16_t*>(pcm.get()), stream.size() / 2)) {
     speech = std::move(pcm);
@@ -456,8 +612,17 @@ void showReply(const String& text) {
 bool refreshPet(bool displaySummary = false) {
   const Reply response = postJson("/state");
   if (handleRevocation(response.status)) return false;
+  view = View::Pet;
   if (!response.ok()) {
     approval = {};
+    if (response.status == 403) {
+      petId.clear();
+      petName = "";
+      petPhase = "";
+      petLevel = 0;
+      setMessage("Moonpet", responseSummary(response, "Open Moonpet in Telegram to check pet access."));
+      return false;
+    }
     setMessage("Sync unavailable", responseSummary(response, "Cannot read your live pet. Check Wi-Fi and try again."));
     return false;
   }
@@ -472,7 +637,6 @@ bool refreshPet(bool displaySummary = false) {
   petPhase = textField(pet, "phase", "");
   petLevel = pet["level"] | 0;
   if (petPhase != oldPhase) dirty = true;
-  view = View::Pet;
   if (moonpet::shouldRefreshPetStatus(displaySummary || title == "Sync unavailable", switched, reviewingPlan)) {
     String heading = petName;
     if (petLevel) heading += String(" Lv ") + petLevel;
@@ -480,6 +644,185 @@ bool refreshPet(bool displaySummary = false) {
     if (title != heading || message != summary) setMessage(heading, summary);
   }
   return !petId.empty();
+}
+
+bool refreshCompanion() {
+  if (!paired || screen == companion::Screen::Moonpet) return false;
+  JsonDocument request;
+  request["screen"] = companion::route(screen);
+  request["page"] = companionPage;
+  String body;
+  serializeJson(request, body);
+  const Reply response = postJson("/companion", body);
+  if (handleRevocation(response.status)) return false;
+  screenNeedsSync = false;
+  if (!response.ok() || (response.data["screen"] | String{}) != companion::route(screen)) {
+    companionData = {};
+    companionAccountAccess = false;
+    companionStatus = responseSummary(response, "Unable to sync this screen. Try Sync Now.");
+    companionOverlay = CompanionOverlay::None;
+    handoff = {};
+    answerSource = {};
+    dirty = true;
+    return false;
+  }
+  companionData.read(response.data.as<JsonObjectConst>());
+  companionAccountAccess = response.data["account_access"] | false;
+  const bool privateScreen = screen == companion::Screen::Today || screen == companion::Screen::World;
+  if (privateScreen && !companionAccountAccess) {
+    companionOverlay = CompanionOverlay::None;
+    handoff = {};
+  }
+  if (companionSelection >= companionData.count) companionSelection = 0;
+  if (companionOption >= optionCount()) companionOption = 0;
+  if (activity == Activity::Quiet) {
+    companionStatus = "";
+    if (companionOverlay == CompanionOverlay::None) answerSource = {};
+  }
+  dirty = true;
+  return true;
+}
+
+void recheckCompanionAccess() {
+  const Reply response = postJson("/pair/status");
+  if (handleRevocation(response.status)) return;
+  const bool authorized = response.ok() && (response.data["status"] | String{}) == "paired" &&
+      (response.data["account_access"] | false);
+  if (authorized == companionAccountAccess) return;
+  if (!authorized) {
+    hideCompanionAccount(response.ok() ? "Allow account access on your phone to sync this screen."
+        : "Could not verify account access. Use Sync Now to retry.");
+  } else {
+    companionAccountAccess = true;
+    companionStatus = "Account access enabled. Use Sync Now to refresh.";
+    dirty = true;
+  }
+}
+
+void syncPaired(bool manual = false) {
+  if (screen == companion::Screen::Moonpet || view != View::Pet) refreshPet(true);
+  if (!paired || screen == companion::Screen::Moonpet) return;
+  if (manual || screenNeedsSync) refreshCompanion();
+  else recheckCompanionAccess();
+}
+
+void syncNow() {
+  companionOverlay = CompanionOverlay::None;
+  handoff = {};
+  answerSource = {};
+  companionStatus = "Syncing...";
+  if (screen == companion::Screen::Moonpet) setMessage(petName.length() ? petName : "Moonpet", "Syncing...");
+  dirty = true;
+  draw(millis());
+  syncPaired(true);
+  nextPoll = millis() + petPollMs;
+}
+
+void selectScreen(companion::Screen next, bool always = false) {
+  if (!always && next == screen) return;
+  screen = next;
+  companionPage = companionSelection = 0;
+  companionData = {};
+  companionStatus = "Syncing...";
+  wikiWorld = "";
+  companionOverlay = CompanionOverlay::None;
+  handoff = {};
+  answerSource = {};
+  companionAccountAccess = false;
+  screenNeedsSync = true;
+  nextPoll = millis();
+  dirty = true;
+}
+
+void changePage() {
+  if (!companionData.more && !companionPage) return;
+  const unsigned page = companionData.more ? companionPage + 1 : 0;
+  selectScreen(screen, true);
+  companionPage = page;
+}
+
+void openHandoff(unsigned index) {
+  if (index >= itemCount()) return;
+  if (!answerSource.url.length()) {
+    companionSelection = index;
+    if (screen == companion::Screen::Wiki) wikiWorld = companionData.items[index].world;
+  }
+  handoff = companionItem(index);
+  companionOverlay = CompanionOverlay::Handoff;
+  dirty = true;
+}
+
+void closeCompanionOverlay() {
+  companionOverlay = CompanionOverlay::None;
+  handoff = {};
+  dirty = true;
+}
+
+void runCompanionOption() {
+  if (companionOption < itemCount()) {
+    openHandoff(companionOption);
+    return;
+  }
+  unsigned action = companionOption - itemCount();
+  closeCompanionOverlay();
+  if (companionData.more || companionPage) {
+    if (!action) {
+      changePage();
+      return;
+    }
+    --action;
+  }
+  if (!action) syncNow();
+}
+
+void showCompanionReply(const String& text, bool spoken = true) {
+  setActivity(Activity::Quiet);
+  companionStatus = text;
+  if (spoken && companionAccountAccess) speak(text, true);
+  if (paired) nextPoll = millis() + petPollMs;
+}
+
+void sayToday() {
+  if (!refreshCompanion() || !companionAccountAccess) return;
+  String summary = "Today.";
+  for (unsigned i = 0; i < companionData.count; ++i) {
+    summary += " ";
+    summary += companionData.items[i].title;
+    summary += ".";
+  }
+  if (!companionData.count) summary = companionData.notice.length() ? companionData.notice : "Nothing left to show today.";
+  showCompanionReply(summary);
+}
+
+void askWiki(const char* transcript) {
+  JsonDocument request;
+  request["question"] = transcript;
+  if (wikiWorld.length()) request["world"] = wikiWorld;
+  String body;
+  serializeJson(request, body);
+  const Reply response = postJson("/wiki-ask", body);
+  if (handleRevocation(response.status)) return;
+  if (response.status == 403) {
+    hideCompanionAccount("Allow account access on your phone to ask the Wiki by voice.");
+    setActivity(Activity::Quiet);
+    return;
+  }
+  answerSource = {};
+  if (response.ok()) {
+    for (JsonObjectConst source : response.data["sources"].as<JsonArrayConst>()) {
+      const String url = companion::safeUrl(source["url"]);
+      if (url.isEmpty()) continue;
+      answerSource = {companion::bounded(source["title"], 100), "", url, ""};
+      break;
+    }
+  }
+  if (answerSource.url.isEmpty() && wikiWorld.length() && companionSelection < companionData.count) {
+    answerSource = companionData.items[companionSelection];
+  }
+  if (answerSource.url.isEmpty()) answerSource = {"Search the published Wiki", "", "https://cryptomoonboys.com/search.html", ""};
+  const String answer = response.ok() ? companion::bounded(response.data["answer"], 550) : String{};
+  showCompanionReply(answer.length() ? answer :
+      responseSummary(response, "I could not verify an answer. Open the published Wiki on your phone."));
 }
 
 bool startPairing() {
@@ -500,7 +843,7 @@ bool startPairing() {
 
 void poll() {
   if (paired) {
-    refreshPet(true);
+    syncPaired();
     nextPoll = millis() + (paired ? petPollMs : retryMs);
     return;
   }
@@ -515,8 +858,11 @@ void poll() {
     if (response.ok() && (response.data["status"] | String{}) == "paired") {
       paired = true;
       const bool saved = preferencesReady && preferences.putString("device", token);
-      refreshPet(true);
-      if (paired && !saved) setMessage("Storage unavailable", "Paired for this power cycle only.");
+      syncPaired();
+      if (paired && !saved) {
+        setMessage("Storage unavailable", "Paired for this power cycle only.");
+        companionStatus = "Paired for this power cycle only.";
+      }
     } else if (response.status == 401) {
       token = "";
     }
@@ -528,7 +874,8 @@ Reply sendRecording() {
   if (!recording || !moonpet::writeWavHeader(recording.get(), recordedSamples)) return {};
   const size_t wavBytes = moonpet::wavHeaderBytes + recordedSamples * 2;
   UploadStream upload(recording.get(), wavBytes);
-  return postJsonBytes("/transcribe", nullptr, upload.size(), true, &upload);
+  return postJsonBytes(screen == companion::Screen::Wiki ? "/companion/transcribe" : "/transcribe",
+      nullptr, upload.size(), true, &upload);
 }
 
 void requestCare(bool wantsPlan) {
@@ -563,18 +910,31 @@ void processRecording() {
   board::endMic();
   if (recordedSamples < moonpet::frameSamples * 5) {
     recording.reset();
-    showReply("Hold Talk a little longer, then let go.");
+    if (screen == companion::Screen::Wiki) showCompanionReply("Hold Talk a little longer, then let go.", false);
+    else showReply("Hold Talk a little longer, then let go.");
     return;
   }
   setActivity(Activity::Thinking);
-  setMessage(petName, "Checking your request...");
+  if (screen == companion::Screen::Wiki) companionStatus = "Checking the published Wiki...";
+  else setMessage(petName, "Checking your request...");
   draw(millis());
   const Reply response = sendRecording();
   recording.reset();
   if (handleRevocation(response.status)) return;
+  if (screen == companion::Screen::Wiki && response.status == 403) {
+    hideCompanionAccount("Allow account access on your phone to ask the Wiki by voice.");
+    setActivity(Activity::Quiet);
+    return;
+  }
   const std::string transcript = response.data["text"] | "";
   if (!response.ok() || transcript.empty()) {
-    showReply(responseSummary(response, "I could not hear that. Try again."));
+    const String summary = responseSummary(response, "I could not hear that. Try again.");
+    if (screen == companion::Screen::Wiki) showCompanionReply(summary, false);
+    else showReply(summary);
+    return;
+  }
+  if (screen == companion::Screen::Wiki) {
+    askWiki(transcript.c_str());
     return;
   }
   switch (moonpet::intentForTranscript(transcript)) {
@@ -595,14 +955,16 @@ void beginRecording() {
   recording = deviceBuffer(moonpet::wavHeaderBytes + recordingCapacity * 2);
   if (!recording || !board::beginMic()) {
     recording.reset();
-    setMessage("Microphone unavailable", "Check the microphone and try again.");
+    if (screen == companion::Screen::Wiki) showCompanionReply("Microphone unavailable. Check the microphone and try again.", false);
+    else setMessage("Microphone unavailable", "Check the microphone and try again.");
     return;
   }
   recordedSamples = 0;
   finishRecording = false;
   recordingProgressAt = millis();
   setActivity(Activity::Listening);
-  setMessage(petName, "Listening. Release Talk to send.");
+  if (screen == companion::Screen::Wiki) companionStatus = "Listening. Release Talk to ask the Wiki.";
+  else setMessage(petName, "Listening. Release Talk to send.");
 }
 
 void updateRecording(uint32_t now) {
@@ -611,7 +973,8 @@ void updateRecording(uint32_t now) {
     board::endMic();
     recording.reset();
     setActivity(Activity::Quiet);
-    setMessage("Microphone stopped", "Try holding Talk again.");
+    if (screen == companion::Screen::Wiki) showCompanionReply("Microphone stopped. Try holding Talk again.", false);
+    else setMessage("Microphone stopped", "Try holding Talk again.");
     return;
   }
   if (board::micRecording()) return;
@@ -654,6 +1017,7 @@ void openWifiSetup() {
   if (activity == Activity::Listening) board::endMic();
   recording.reset();
   approval = {};
+  selectScreen(screen, true);
   online = false;
   setActivity(Activity::Quiet);
   view = View::Startup;
@@ -661,12 +1025,102 @@ void openWifiSetup() {
   wifi.reconfigure();
 }
 
+void startTalk() {
+  if (companionOverlay != CompanionOverlay::None) {
+    closeCompanionOverlay();
+  } else if (screen == companion::Screen::Today) {
+    sayToday();
+  } else if (screen == companion::Screen::Wiki) {
+    if (!companionAccountAccess) {
+      if (!refreshCompanion()) return;
+      if (!companionAccountAccess) {
+        showCompanionReply("Enable account access for this device on your phone to ask the Wiki by voice.", false);
+        return;
+      }
+    }
+    beginRecording();
+  } else if (screen == companion::Screen::Moonpet && !petId.empty()) {
+    beginRecording();
+  }
+}
+
+bool touchTalkTarget(int x, int y) {
+  if (companionOverlay != CompanionOverlay::None) return false;
+  if (screen == companion::Screen::Moonpet) return !petId.empty() && y >= controlTop();
+  return companionVoice() && y >= board::display.height() - companion::footer(board::display.height()) &&
+      x < board::display.width() / companionButtons();
+}
+
+void handlePhysicalNavigation(uint32_t now) {
+  if (board::hasTouch) return;
+  if (cancel.pressed) {
+    if (companionOverlay != CompanionOverlay::None) {
+      closeCompanionOverlay();
+    } else {
+      const unsigned previous = (static_cast<unsigned>(screen) + companion::screenCount - 1) % companion::screenCount;
+      selectScreen(static_cast<companion::Screen>(previous));
+    }
+    return;
+  }
+  if (confirm.pressed) {
+    watchConfirm = true;
+    confirmStarted = now;
+    return;
+  }
+  if (!confirm.released || !watchConfirm) return;
+  watchConfirm = false;
+  const bool held = now - confirmStarted >= 650;
+  if (companionOverlay == CompanionOverlay::Handoff) {
+    closeCompanionOverlay();
+  } else if (companionOverlay == CompanionOverlay::Options) {
+    if (held) runCompanionOption();
+    else {
+      companionOption = (companionOption + 1) % optionCount();
+      dirty = true;
+    }
+  } else if (held) {
+    if (screen == companion::Screen::Moonpet) syncNow();
+    else {
+      companionOption = 0;
+      companionOverlay = CompanionOverlay::Options;
+      dirty = true;
+    }
+  } else {
+    const unsigned next = (static_cast<unsigned>(screen) + 1) % companion::screenCount;
+    selectScreen(static_cast<companion::Screen>(next));
+  }
+}
+
+void handleCompanionTouch(int x, int y, int width, int height) {
+  if (companionOverlay != CompanionOverlay::None) {
+    closeCompanionOverlay();
+    return;
+  }
+  const int bottom = height - companion::footer(height);
+  if (y >= bottom) {
+    const unsigned count = companionButtons();
+    const unsigned action = x * count / width + (4 - count);
+    if (action == 1) syncNow();
+    else if (action == 2) changePage();
+    else if (action == 3) openHandoff(answerSource.url.length() ? 0 : companionSelection);
+  } else if (y >= companion::rowBase(height) && companionStatus.isEmpty()) {
+    const unsigned row = (y - companion::rowBase(height)) / companion::rowHeight(height);
+    openHandoff(row);
+  }
+}
+
 void handleTouch() {
   int x, y;
   if (!board::hasTouch || activity != Activity::Quiet || !board::clicked(x, y)) return;
   const int width = board::display.width();
+  const int height = board::display.height();
+  if (x < 0 || x >= width || y < 0 || y >= height) return;
+  const int header = companion::header(height);
+  const bool idlePaired = paired && view == View::Pet && approval.planId.empty();
   if (wifi.inPortal()) {
-    if (wifi.canRetry() && y < 25 && x >= width - 45) openWifiSetup();
+    if (wifi.canRetry() && y < header && x >= width - 45) openWifiSetup();
+  } else if (companionOverlay != CompanionOverlay::None) {
+    closeCompanionOverlay();
   } else if (y >= controlTop() && view == View::NetworkConfirm) {
     if (x < width / 2) openWifiSetup();
     else {
@@ -686,13 +1140,19 @@ void handleTouch() {
   } else if (y >= controlTop() && view == View::Pet && !approval.planId.empty()) {
     if (x < width / 2) confirmCare();
     else cancelCare();
-  } else if (y < 25 && x >= width - 45 && view != View::Unlink && view != View::NetworkConfirm) {
+  } else if (y < header && x >= width - 45 && view != View::Unlink && view != View::NetworkConfirm) {
     approval = {};
     view = View::NetworkConfirm;
-    setMessage("Change Wi-Fi?", "Open phone setup while keeping this pet paired.");
-  } else if (view == View::Pet && approval.planId.empty() && y < 25 && x >= width - 98 && x < width - 45) {
+    setMessage("Change Wi-Fi?", "Open phone setup while keeping this device paired.");
+  } else if (idlePaired && y < header && x >= width - 98 && x < width - 45) {
     view = View::Unlink;
     setMessage("Unlink this device?", "Pair again on your phone to restore access.");
+  } else if (idlePaired && online && y >= header && y < header + companion::tabs(height)) {
+    selectScreen(static_cast<companion::Screen>(x * companion::screenCount / width));
+  } else if (idlePaired && online && screen != companion::Screen::Moonpet) {
+    handleCompanionTouch(x, y, width, height);
+  } else if (idlePaired && online && y < header && x >= width - 145 && x < width - 98) {
+    syncNow();
   }
 }
 
@@ -737,7 +1197,7 @@ void loop() {
   const bool releasedTouchTalk = !touched && touchTalk;
   if (touched && !touchWasDown) {
     touchTalk = online && view == View::Pet && activity == Activity::Quiet
-      && approval.planId.empty() && touchY >= controlTop();
+      && paired && approval.planId.empty() && touchTalkTarget(touchX, touchY);
   } else if (!touched) {
     touchTalk = false;
   }
@@ -752,6 +1212,7 @@ void loop() {
     if (activity == Activity::Listening) board::endMic();
     recording.reset();
     approval = {};
+    selectScreen(screen, true);
     setActivity(Activity::Quiet);
     view = View::Startup;
     if (!wifi.inPortal()) setMessage("Reconnecting", "Waiting for Wi-Fi and a secure clock.");
@@ -759,6 +1220,7 @@ void loop() {
   if (!online && connected) nextPoll = now;
   online = connected;
   const bool canConfirm = online && view == View::Pet && activity == Activity::Quiet && approval.valid(petId, now);
+  if (!online || view != View::Pet || activity != Activity::Quiet || !approval.planId.empty()) watchConfirm = false;
   const bool confirmed = moonpet::confirmButtonPressed(confirmArmed, canConfirm,
       !confirm.pending && !confirm.down, confirm.pressed);
   if (online) {
@@ -774,8 +1236,9 @@ void loop() {
         setMessage(petName, "Ask for a fresh care plan.");
       }
       if (confirmed) confirmCare();
-      else if (cancel.pressed && !approval.planId.empty()) cancelCare();
-      else if (talk.pressed && paired && view == View::Pet && !petId.empty()) beginRecording();
+      else if ((cancel.pressed || (!board::hasTouch && talk.pressed && !board::keyboardControls)) && !approval.planId.empty()) cancelCare();
+      else if (talk.pressed && paired && view == View::Pet && approval.planId.empty()) startTalk();
+      else if (paired && view == View::Pet && approval.planId.empty() && !board::hasTouch) handlePhysicalNavigation(now);
       else if (!releasedTouchTalk) handleTouch();
     }
   } else if (!releasedTouchTalk) {

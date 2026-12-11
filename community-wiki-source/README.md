@@ -8,6 +8,12 @@
 
 The five pages are reserved during signup. Once a source PR passes its checks, it merges automatically and Brain publishes its five pages through a checked website PR. Keep account credentials, contact details and other private information out of public issues and pull requests.
 
+## Add the Wiki assistant
+
+In `profile.md`, put `Wiki assistant: swarmsy` on the first nonblank line after the opening title. Use `Wiki assistant: sparky` to use SPARKY. The widget appears on all five pages after publishing and answers from the published pages in your world, with links to those pages. Remove the line and publish again to turn it off.
+
+To show a mascot in the widget, add `Wiki mascot: assets/your-mascot-runtime.webp` immediately after the assistant setting. Use an approved image from your own Wiki folder, such as your original character, Moonboy V5 or Moonpet artwork. Remove both settings to turn off a widget with a mascot.
+
 ## Add artwork
 
 Save your original under your assigned `assets/` folder as `name-master.png`, `name-master.jpg`, `name-master.jpeg`, or `name-master.webp`. From your checkout of the source branch, use the existing runtime image tools:

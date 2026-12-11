@@ -47,6 +47,8 @@ import { handleBlockTopiaProgressionRoute } from './blocktopia/routes.js';
 import { buildDailyLoopState, handleDailyLoopStateRoute } from './routes/daily-loop-state.js';
 import { handlePlayerActionPlanRoute } from './routes/player-action-plan.js';
 import { handleMoonpetVoice, isMoonpetVoicePath } from './routes/moonpet-voice.js';
+import { handleMoonboysCompanion, isMoonboysCompanionPath } from './routes/moonboys-companion.js';
+import { handleCommunityWikiAsk } from './routes/community-wiki-ask.js';
 import { authenticateMoonpetDevice, handleMoonpetDevicePairing, isMoonpetDevicePairingPath } from './routes/moonpet-device-pairing.js';
 import { handleMoonpetDevice, isMoonpetDevicePath } from './routes/moonpet-device.js';
 import { clanOperationsEnabled, handleClanOperations } from './routes/clan-operations.js';
@@ -12532,6 +12534,30 @@ export default {
       return json({ ok: true });
     }
 
+    if (path === '/wiki/community/ask') return handleCommunityWikiAsk(request, env, corsHeaders);
+
+    // Account reads remain available when pet gameplay is paused.
+    const devicePairing = isMoonpetDevicePairingPath(path);
+    const deviceLimits = {
+      limitIp: (deviceRequest, headers, route, ipLimit) => enforcePublicRateLimit(
+        deviceRequest, env, route, null, headers, { ipLimit, includeTelegram: false },
+      ),
+      limitOwner: (deviceRequest, headers, route, telegramId, telegramLimit) => enforcePublicRateLimit(
+        deviceRequest, env, route, null, headers, { telegramId, telegramLimit, includeIp: false },
+      ),
+      requireMembership: requirePetGroupMembership,
+    };
+    if (isMoonboysCompanionPath(path)) {
+      return handleMoonboysCompanion(request, env, path, corsHeaders, {
+        ...deviceLimits, authenticate: authenticatePetMiniApp, authenticateDevice: authenticateMoonpetDevice,
+      });
+    }
+    if (devicePairing) {
+      return handleMoonpetDevicePairing(request, env, path, corsHeaders, {
+        ...deviceLimits, authenticate: authenticatePetMiniApp,
+      });
+    }
+
     // ── Crypto Moonboys Pets Mini App API ─────────────────────────────────
     // Auth is accepted only in the POST body. Telegram Mini App initData is
     // verified against the bot token on every request and never echoed back.
@@ -12541,24 +12567,7 @@ export default {
         headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
       });
     }
-    const devicePairing = isMoonpetDevicePairingPath(path);
-    const deviceGameplay = isMoonpetDevicePath(path);
-    if (devicePairing || deviceGameplay) {
-      const deviceLimits = {
-        limitIp: (deviceRequest, headers, route, ipLimit) => enforcePublicRateLimit(
-          deviceRequest, env, route, null, headers, { ipLimit, includeTelegram: false },
-        ),
-        limitOwner: (deviceRequest, headers, route, telegramId, telegramLimit) => enforcePublicRateLimit(
-          deviceRequest, env, route, null, headers, { telegramId, telegramLimit, includeIp: false },
-        ),
-        requireMembership: requirePetGroupMembership,
-      };
-      if (devicePairing) {
-        return handleMoonpetDevicePairing(request, env, path, corsHeaders, {
-          ...deviceLimits,
-          authenticate: authenticatePetMiniApp,
-        });
-      }
+    if (isMoonpetDevicePath(path)) {
       return handleMoonpetDevice(request, env, path, corsHeaders, {
         ...deviceLimits,
         authenticate: authenticateMoonpetDevice,

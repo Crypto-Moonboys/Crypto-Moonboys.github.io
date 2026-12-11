@@ -17,6 +17,8 @@ const SAFE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_ASSET = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/i;
 const HASH = /^[a-f0-9]{64}$/;
 const COMMUNITY_REGISTRY = 'community-wikis/registry.json';
+const ASSISTANT_DIRECTIVE = /^(#[^\r\n]+\r?\n(?:[\t ]*\r?\n)*)Wiki assistant: (on|swarmsy|sparky)[\t ]*(?:\r?\n|$)/iu;
+const MASCOT_DIRECTIVE = /^(?:[\t ]*\r?\n)*Wiki mascot: ([^\r\n]+)(?:\r?\n|$)/iu;
 
 export class CommunityWikiStageError extends Error {}
 
@@ -38,6 +40,34 @@ export function communityWikiReportHref(pageSlug) {
   if (!SAFE_SLUG.test(pageSlug || '')) throw new CommunityWikiStageError('Invalid Community Wiki report slug.');
   const pagePath = `/wiki/${pageSlug}.html`;
   return `/my-moonboy.html?bug_page=${encodeURIComponent(pagePath)}#mm-bug-report`;
+}
+
+function assistantPanel(memberSlug, assistant, mascot) {
+  const name = assistant.toUpperCase();
+  return `<details class="community-wiki-assistant" data-community-wiki-assistant="${memberSlug}" hidden>
+  <summary>Ask ${name} about this world</summary>
+  ${mascot ? `<img class="community-wiki-mascot" src="${escapeHtml(mascot)}" alt="" loading="lazy" decoding="async">` : ''}
+  <form>
+    <label for="community-wiki-assistant-question">Question about the published pages</label>
+    <textarea name="question" id="community-wiki-assistant-question" rows="2" minlength="2" maxlength="600" required></textarea>
+    <button type="submit">Ask</button>
+  </form>
+  <div role="status" aria-live="polite"></div>
+  <ul aria-label="Wiki sources"></ul>
+</details>`;
+}
+
+function assistantSettings(profile, assetUrls) {
+  const directive = ASSISTANT_DIRECTIVE.exec(profile);
+  if (!directive) return { profile };
+  const assistant = directive[2].toLowerCase() === 'sparky' ? 'sparky' : 'swarmsy';
+  const remaining = profile.slice(directive[0].length);
+  const mascotDirective = MASCOT_DIRECTIVE.exec(remaining);
+  const mascot = mascotDirective ? assetUrls.get(mascotDirective[1].trim()) : '';
+  if (mascotDirective && !mascot) {
+    throw new CommunityWikiStageError('Wiki mascot must match an approved runtime WebP in the member assets folder.');
+  }
+  return { assistant, mascot, profile: directive[1] + remaining.slice(mascotDirective?.[0].length ?? 0) };
 }
 
 function renderInline(value, assetUrls) {
@@ -234,6 +264,9 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
     }
   }
 
+  const settings = publicSource && existingMember?.active !== false
+    ? assistantSettings(bundle.pages[0].content_md, assetUrls) : { profile: bundle.pages[0].content_md };
+  const { assistant } = settings;
   const written = [];
   for (const page of bundle.pages) {
     const source = await sourceBytes(bundle, page.source_path, sourceRoot);
@@ -248,18 +281,25 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
     const articleHtml = [
       '<aside class="community-wiki-notice"><strong>Community-authored page.</strong> This member page is non-canon and belongs to its GitHub creator.</aside>',
       nav,
-      `<section class="community-wiki-body" data-community-wiki-owner="${escapeHtml(bundle.member.github_login)}">${renderCommunityMarkdown(page.content_md, assetUrls)}</section>`,
+      `<section class="community-wiki-body" data-community-wiki-owner="${escapeHtml(bundle.member.github_login)}">${renderCommunityMarkdown(
+        page.page_kind === 'profile' ? settings.profile : page.content_md, assetUrls
+      )}</section>`,
       nav,
+      assistant ? assistantPanel(memberSlug, assistant, settings.mascot) : '',
       report,
     ].join('\n');
     const target = path.join(rootDir, 'wiki', `${page.slug}.html`);
     const existing = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-    const html = renderPageFromTemplate({
+    let html = renderPageFromTemplate({
       slug: page.slug, title: page.title, description: page.description, category: 'Community',
       publish_mode: 'middle_content_only', article_html: articleHtml,
       citations: [`Community source: ${bundle.source.repository}@${bundle.source.commit_sha}`],
       source_refs: [], see_also: page.links,
     }, rootDir, existing);
+    if (assistant) {
+      html = html.replace('</head>', '  <link rel="stylesheet" href="/css/community-wiki-assistant.css">\n</head>')
+        .replace('</body>', '<script data-cfasync="false" src="/js/community-wiki-assistant.js" defer></script>\n</body>');
+    }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, html);
     written.push(path.relative(rootDir, target).split(path.sep).join('/'));
@@ -271,6 +311,8 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
     source_commit_sha: bundle.source.commit_sha,
     pages: bundle.pages.map(page => page.slug),
     canonical_status: 'community_authored_non_canon',
+    ...(assistant ? { assistant } : {}),
+    ...(existingMember?.active === false ? { active: false } : {}),
   };
   websiteRegistry.members = websiteRegistry.members.filter(item => item?.slug !== memberSlug);
   websiteRegistry.members.push(entry);

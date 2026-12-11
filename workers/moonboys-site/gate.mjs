@@ -28,7 +28,7 @@ const cookieFormat = /^g1_[A-Za-z0-9_-]{43}$/;
 const exactServerInputs = new Set([
   '/brain-feed/index.json', '/sitemap.xml', '/js/wiki-index.json',
   '/js/leader-lore-sources.json', '/js/waterfront-deterministic-knowledge.json',
-  '/data/avatar-builder-manifest.json',
+  '/data/avatar-builder-manifest.json', '/community-wikis/device-index.json',
 ]);
 
 function canReadServerInput(request, env, pathname) {
@@ -39,6 +39,7 @@ function canReadServerInput(request, env, pathname) {
   if (!timingSafeEqual(encode.encode(secret), encode.encode(supplied))) return false;
   return exactServerInputs.has(pathname) || publicDocument(pathname) ||
     /^\/brain-feed\/records\/[a-f0-9]{64}\.json$/.test(pathname) ||
+    /^\/community-wikis\/answers\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/u.test(pathname) ||
     /^\/data\/[a-z0-9.]+\/(?:template-rarity|template-stats|live-template-supply|trait-exposure|holder-leaderboard|asset-rarity-leaderboard|live-asset-rarity|sync-status|market-analytics)\.json$/.test(pathname) ||
     /^\/img\/avatar-builder\/layers\/(?:[\w-]+\/)*[\w.-]+\.webp$/.test(pathname);
 }

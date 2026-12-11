@@ -142,12 +142,15 @@ test('the server reader reaches lore and portrait inputs without making them pub
     return worker.fetch(request, env);
   });
   const inputs = ['/brain-feed/index.json', '/brain-feed/records/' + token + '.json',
-    '/data/avatar-builder-manifest.json', '/img/avatar-builder/layers/traits/base.webp', page];
+    '/data/avatar-builder-manifest.json', '/img/avatar-builder/layers/traits/base.webp',
+    '/community-wikis/device-index.json', '/community-wikis/answers/community-alice-1.json', page];
   for (const path of inputs) {
     assert.equal((await worker.fetch(request(path), env)).status, 401);
     assert.equal((await fetchSite(origin + path)).status, 200);
   }
   assert.equal((await fetchSite(origin + '/data/unrelated.json')).status, 401);
+  assert.equal((await fetchSite(origin + '/community-wikis/registry.json')).status, 401);
+  assert.equal((await fetchSite(origin + '/community-wikis/answers/drafts/private.json')).status, 401);
   assert.equal((await fetchSite('https://api.telegram.org/')).status, 204);
   assert.equal(requests.at(-1).headers.get('X-Moonboys-Site-Reader'), null);
   assert.deepEqual(calls, inputs);
