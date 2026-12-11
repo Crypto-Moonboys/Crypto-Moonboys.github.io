@@ -285,6 +285,24 @@ export async function handleSamWikiRequest(request, env) {
       .bind(JSON.stringify(body.payload), row.id, row.revision).run();
     return saved.meta.changes === 1 ? response({ ok: true }) : response({ error: 'stale_draft' }, 409);
   }
+  if (body.action === 'publish_community') {
+    const payload = JSON.parse(row.payload);
+    if (row.state !== 'queued' || payload?.type !== 'community_wiki_bundle_v1'
+        || payload.source?.repository !== env.COMMUNITY_WIKI_SOURCE_REPOSITORY
+        || !validCommunityBundle({ base_sha: row.base_sha, payload }, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)
+        || !Number.isSafeInteger(body.pr_number) || body.pr_number <= 0
+        || typeof body.head_sha !== 'string' || !SHA.test(body.head_sha)
+        || (row.pr_number && body.pr_number !== row.pr_number)) {
+      return response({ error: 'invalid_community_publish' }, 409);
+    }
+    const result = await db.prepare(`UPDATE sam_wiki_drafts
+      SET state = 'merging', pr_number = ?, head_sha = ?, review_id = 0, reviewed = 0,
+          note = 'Candidate validated for automatic Community Wiki publication.',
+          owner_notice = 0, revision = revision + 1, polled_at = ?
+      WHERE id = ? AND revision = ? AND state = 'queued'`)
+      .bind(body.pr_number, body.head_sha, Date.now(), row.id, row.revision).run();
+    return result.meta.changes === 1 ? response({ ok: true }) : response({ error: 'stale_draft' }, 409);
+  }
   if (body.action !== 'status' || !progress[row.state]?.has(body.state)) return response({ error: 'invalid_transition' }, 409);
   const pr = body.pr_number ?? row.pr_number;
   const head = body.head_sha ?? row.head_sha;

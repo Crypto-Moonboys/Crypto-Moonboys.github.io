@@ -6,7 +6,9 @@ on:
     types: [opened, reopened, synchronize, ready_for_review, closed]
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
+  pull-requests: read
 
 jobs:
   notify-or-handoff:

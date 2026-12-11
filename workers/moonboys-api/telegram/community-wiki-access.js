@@ -124,14 +124,14 @@ async function announce(env, body, kind) {
       chat_id: destination.chat_id,
       ...(destination.topic_id ? { message_thread_id: destination.topic_id } : {}),
       text: merged
-        ? `Community Wiki PR #${pr} merged\nGitHub author: ${login}\nQueued for website review.`
+        ? `Community Wiki PR #${pr} merged\nGitHub author: ${login}\nQueued for automatic website publication.`
         : `Community Wiki PR #${pr}\nGitHub author: ${login}\nRevision: ${sha.slice(0, 12)}`,
       reply_markup: {
         inline_keyboard: [[
           merged
             ? { text: 'View merged PR', url: `${githubUrl(env)}/pull/${pr}` }
-            : { text: 'Review changes', url: `${githubUrl(env)}/pull/${pr}/files` },
-          { text: 'Report abuse privately', url: `https://t.me/${BOT}?start=wiki_pr_${pr}_${sha.slice(0, 12)}` },
+            : { text: 'View changes', url: `${githubUrl(env)}/pull/${pr}/files` },
+          { text: 'Flag a problem in the main chat', url: 'https://t.me/gkniftyheads' },
         ]],
       },
     });

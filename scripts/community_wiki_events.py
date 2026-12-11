@@ -159,6 +159,23 @@ def enrol(event: dict, repo: Path) -> None:
                     "--comment", body], check=True)
 
 
+def github(resource: str, *args: str) -> dict:
+    return json.loads(subprocess.check_output(["gh", "api", f"repos/{SOURCE_REPOSITORY}/{resource}", *args]))
+
+
+def wait_for_image_policy(head: str) -> None:
+    resource = f"actions/workflows/runtime-image-policy.yml/runs?head_sha={head}&event=pull_request&per_page=1"
+    deadline = time.monotonic() + 420
+    while time.monotonic() < deadline:
+        runs = github(resource)["workflow_runs"]
+        if runs and runs[0]["head_sha"] == head and runs[0]["status"] == "completed":
+            if runs[0]["conclusion"] == "success":
+                return
+            raise ValidationFailure("the required Runtime Image Policy check did not pass")
+        time.sleep(10)
+    raise ValidationFailure("the required Runtime Image Policy check has not completed; rerun after it passes")
+
+
 def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
     pr = event["pull_request"]
     if pr["base"]["ref"] != BRANCH or pr["base"]["repo"]["full_name"] != SOURCE_REPOSITORY:
@@ -166,7 +183,16 @@ def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
     login, user_id = actor(pr)
     pr_number = number(pr["number"])
     head = commit(pr["head"]["sha"])
-    base = commit(pr["base"]["sha"])
+    if not validate_only:
+        # A rerun can arrive after the workflow's own merge succeeded. Refuse
+        # to replace the triggering revision with a later unvalidated head.
+        current = github(f"pulls/{pr_number}")
+        if current["head"]["sha"] != head:
+            return
+        if current["draft"] or (current["state"] != "open" and not current["merged"]):
+            return
+        pr = current
+    merged = not validate_only and pr["merged"] is True
     make_checkout(repo)
     git(repo, "fetch", "--filter=blob:none", "--no-tags", "origin", SOURCE_REF)
     source_head = git(repo, "rev-parse", "FETCH_HEAD").stdout.decode().strip()
@@ -176,18 +202,7 @@ def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
     if not member or not member["active"] or member["login_key"] != login.lower():
         raise ValidationFailure("the PR author is not an active member of this Wiki")
 
-    merged = event["action"] == "closed"
-    if merged and not pr["merged"]:
-        return
-    if not validate_only and not merged:
-        status = queue({
-            "community_wiki_event": "announce_pr", "repository": SOURCE_REPOSITORY,
-            "pr": int(pr_number), "sha": head, "login": login,
-        })
-        if status != 200:
-            raise ValidationFailure(f"the Telegram review notice could not be sent (HTTP {status})")
-        return
-
+    base = source_head
     git(repo, "fetch", "--filter=blob:none", "--no-tags", "origin", f"refs/pull/{pr_number}/head")
     if merged:
         merged_sha = commit(pr["merge_commit_sha"])
@@ -202,19 +217,42 @@ def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
     validate_submission(registry, login, changed_paths, repo, enforce_git_modes=True, base_ref=fork_point)
     print(f"Validated Community Wiki PR #{pr_number} at {head}.")
 
-    if merged:
-        git(repo, "checkout", "-q", "--detach", merged_sha)
-        bundle = build_bundle(repo, member["slug"], merged_sha, enforce_git_modes=True)
-        website_base = commit(git(ROOT, "rev-parse", "HEAD").stdout.decode().strip())
-        status = queue({"payload": bundle, "base_sha": website_base})
-        if status not in (200, 201, 202):
-            raise ValidationFailure(f"could not queue the merged Community Wiki bundle (HTTP {status})")
+    if validate_only:
+        return
+    if not merged:
         status = queue({
-            "community_wiki_event": "announce_merged_pr", "repository": SOURCE_REPOSITORY,
+            "community_wiki_event": "announce_pr", "repository": SOURCE_REPOSITORY,
             "pr": int(pr_number), "sha": head, "login": login,
         })
         if status != 200:
-            raise ValidationFailure(f"the Telegram completion notice could not be sent (HTTP {status})")
+            print(f"Telegram submission notice unavailable (HTTP {status}).")
+        wait_for_image_policy(head)
+        latest = github(f"pulls/{pr_number}")
+        if latest["head"]["sha"] != head or latest["draft"] or latest["state"] != "open":
+            return
+        if latest["base"]["sha"] != source_head:
+            raise ValidationFailure("the Wiki source branch changed during validation; rerun against its current revision")
+        result = github(f"pulls/{pr_number}/merge", "--method", "PUT", "-f", f"sha={head}", "-f", "merge_method=squash")
+        if not result.get("merged"):
+            raise ValidationFailure("GitHub did not merge the validated source PR")
+        merged_sha = commit(result["sha"])
+        git(repo, "fetch", "--filter=blob:none", "--no-tags", "origin", SOURCE_REF)
+        git(repo, "merge-base", "--is-ancestor", merged_sha, "FETCH_HEAD")
+
+    # GitHub suppresses the closed event from GITHUB_TOKEN merges.
+    # Perform the idempotent handoff in this run as well.
+    git(repo, "checkout", "-q", "--detach", merged_sha)
+    bundle = build_bundle(repo, member["slug"], merged_sha, enforce_git_modes=True)
+    website_base = commit(git(ROOT, "rev-parse", "HEAD").stdout.decode().strip())
+    status = queue({"payload": bundle, "base_sha": website_base})
+    if status not in (200, 201, 202):
+        raise ValidationFailure(f"could not queue the merged Community Wiki bundle (HTTP {status})")
+    status = queue({
+        "community_wiki_event": "announce_merged_pr", "repository": SOURCE_REPOSITORY,
+        "pr": int(pr_number), "sha": head, "login": login,
+    })
+    if status != 200:
+        raise ValidationFailure(f"the Telegram completion notice could not be sent (HTTP {status})")
 
 
 if __name__ == "__main__":
@@ -223,8 +261,7 @@ if __name__ == "__main__":
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         if mode == "validate":
             pr_number = number(os.environ["WIKI_PR_NUMBER"])
-            pull = subprocess.check_output(["gh", "api", f"repos/{SOURCE_REPOSITORY}/pulls/{pr_number}"])
-            event = {**event, "pull_request": json.loads(pull), "action": "validate"}
+            event = {**event, "pull_request": github(f"pulls/{pr_number}"), "action": "validate"}
         if event["repository"]["full_name"] != SOURCE_REPOSITORY:
             raise ValidationFailure("unexpected GitHub repository")
         with tempfile.TemporaryDirectory(prefix="community-wiki-") as source:
