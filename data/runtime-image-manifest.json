@@ -1988,6 +1988,326 @@
       "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/rail-vertical-runtime.webp",
       "mode": "lossless",
       "preserveAlpha": true
+    },
+    {
+      "source": "art/moonpet-fx/affection-sprite-master.png",
+      "output": "art/moonpet-fx/affection-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/attack-sprite-master.png",
+      "output": "art/moonpet-fx/attack-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/blocked-sprite-master.png",
+      "output": "art/moonpet-fx/blocked-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/bonus-sprite-master.png",
+      "output": "art/moonpet-fx/bonus-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/clean-sprite-master.png",
+      "output": "art/moonpet-fx/clean-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/craft-sprite-master.png",
+      "output": "art/moonpet-fx/craft-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/crest-sprite-master.png",
+      "output": "art/moonpet-fx/crest-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/damage-sprite-master.png",
+      "output": "art/moonpet-fx/damage-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/defeat-sprite-master.png",
+      "output": "art/moonpet-fx/defeat-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/energy-sprite-master.png",
+      "output": "art/moonpet-fx/energy-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/equip-sprite-master.png",
+      "output": "art/moonpet-fx/equip-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/evolution-sprite-master.png",
+      "output": "art/moonpet-fx/evolution-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/feed-sprite-master.png",
+      "output": "art/moonpet-fx/feed-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/gems-sprite-master.png",
+      "output": "art/moonpet-fx/gems-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/gold-sprite-master.png",
+      "output": "art/moonpet-fx/gold-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/guard-sprite-master.png",
+      "output": "art/moonpet-fx/guard-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/hatch-sprite-master.png",
+      "output": "art/moonpet-fx/hatch-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/heal-sprite-master.png",
+      "output": "art/moonpet-fx/heal-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/mission-sprite-master.png",
+      "output": "art/moonpet-fx/mission-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/navigate-sprite-master.png",
+      "output": "art/moonpet-fx/navigate-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/radio-sprite-master.png",
+      "output": "art/moonpet-fx/radio-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/rank-sprite-master.png",
+      "output": "art/moonpet-fx/rank-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/sleep-sprite-master.png",
+      "output": "art/moonpet-fx/sleep-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/streak-sprite-master.png",
+      "output": "art/moonpet-fx/streak-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/sync-sprite-master.png",
+      "output": "art/moonpet-fx/sync-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/tap-sprite-master.png",
+      "output": "art/moonpet-fx/tap-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/train-sprite-master.png",
+      "output": "art/moonpet-fx/train-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/travel-sprite-master.png",
+      "output": "art/moonpet-fx/travel-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/unlock-sprite-master.png",
+      "output": "art/moonpet-fx/unlock-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/victory-sprite-master.png",
+      "output": "art/moonpet-fx/victory-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/voice-sprite-master.png",
+      "output": "art/moonpet-fx/voice-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    {
+      "source": "art/moonpet-fx/xp-sprite-master.png",
+      "output": "art/moonpet-fx/xp-sprite-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true,
+      "sprite": {
+        "columns": 4,
+        "rows": 3
+      }
     }
   ]
 }
