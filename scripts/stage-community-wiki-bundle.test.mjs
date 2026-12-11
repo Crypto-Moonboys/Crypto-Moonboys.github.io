@@ -71,6 +71,10 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
     assert.match(gallery, /data-community-wiki-owner="Alice-Builder"/);
     for (const page of pages) {
       const html = readFileSync(join(root, `wiki/${page.slug}.html`), 'utf8');
+      if (publicSource) {
+        assert.match(html, /href="https:\/\/t\.me\/gkniftyheads">main GKniftyHEADS Telegram chat<\/a>/);
+        continue;
+      }
       const reportHref = /href="(\/my-moonboy\.html\?bug_page=[^"]+#mm-bug-report)"/.exec(html)?.[1];
       assert.ok(reportHref, `${page.slug} routes into the verified My Moonboy bug form`);
       const reportUrl = new URL(reportHref.replaceAll('&amp;', '&'), 'https://cryptomoonboys.com');

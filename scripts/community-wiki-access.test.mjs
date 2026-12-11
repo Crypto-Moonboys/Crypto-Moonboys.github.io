@@ -102,11 +102,12 @@ test('only the owner selects a review topic, receipts deduplicate PRs and report
   const completion = out.at(-1);
   assert.equal(completion.chat_id, '@gkniftyheads');
   assert.equal(completion.message_thread_id, 47790);
-  assert.match(completion.text, /PR #7 merged[\s\S]*Queued for website review/);
+  assert.match(completion.text, /PR #7 merged[\s\S]*Queued for automatic website publication/);
   assert.equal(completion.reply_markup.inline_keyboard[0][0].url, 'https://github.com/' + repo + '/pull/7');
   assert.equal((await (await post(merged)).json()).duplicate, true);
   assert.equal(out.filter(entry => entry.text.includes('PR #7 merged')).length, 1);
-  const deepLink = new URL(completion.reply_markup.inline_keyboard[0][1].url).searchParams.get('start');
+  assert.equal(completion.reply_markup.inline_keyboard[0][1].url, 'https://t.me/gkniftyheads');
+  const deepLink = 'wiki_pr_7_' + head.slice(0, 12);
   await send(101, '/start ' + deepLink);
   assert.match(out.at(-1).text, /\/wikiabuse 7 b{12}/);
   const reportCommand = '/wikiabuse 7 ' + head.slice(0, 12) + ' Please look at this edit.';
@@ -127,7 +128,8 @@ test('My Moonboy signup opens the bot onboarding flow without a dashboard sessio
   assert.ok(card);
   assert.ok(page.indexOf(card) < page.indexOf('<div id="mm-private" hidden>'));
   assert.match(card, /GKniftyHEADS Telegram group members get five Community Wiki pages when they link their GitHub account/);
-  const href = card.match(/href="([^"]+)"/)?.[1];
+  assert.match(card, /href="https:\/\/t\.me\/gkniftyheads"/);
+  const href = card.match(/href="(https:\/\/t\.me\/WIKICOMSBOT[^"]+)"/)?.[1];
   const signup = new URL(href);
   assert.equal(signup.origin + signup.pathname, 'https://t.me/WIKICOMSBOT');
 

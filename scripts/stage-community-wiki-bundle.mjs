@@ -242,12 +242,15 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
     }
     const nav = `<nav class="community-wiki-nav" aria-label="Community Wiki pages">${page.links
       .map(link => `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`).join('')}</nav>`;
+    const report = publicSource
+      ? '<aside class="community-wiki-report">Flag problems with this Community Wiki page in the <a href="https://t.me/gkniftyheads">main GKniftyHEADS Telegram chat</a>.</aside>'
+      : `<aside class="community-wiki-report"><strong>Problem with this page?</strong> <a href="${escapeHtml(communityWikiReportHref(page.slug))}">Open the verified bug form</a>. My Moonboy identifies this page and sends the report through the existing Brain case system.</aside>`;
     const articleHtml = [
       '<aside class="community-wiki-notice"><strong>Community-authored page.</strong> This member page is non-canon and belongs to its GitHub creator.</aside>',
       nav,
       `<section class="community-wiki-body" data-community-wiki-owner="${escapeHtml(bundle.member.github_login)}">${renderCommunityMarkdown(page.content_md, assetUrls)}</section>`,
       nav,
-      `<aside class="community-wiki-report"><strong>Problem with this page?</strong> <a href="${escapeHtml(communityWikiReportHref(page.slug))}">Open the verified bug form</a>. My Moonboy identifies this page and sends the report through the existing Brain case system.</aside>`,
+      report,
     ].join('\n');
     const target = path.join(rootDir, 'wiki', `${page.slug}.html`);
     const existing = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';

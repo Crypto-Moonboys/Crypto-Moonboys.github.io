@@ -18,8 +18,12 @@ permissions:
 jobs:
   review:
     if: github.repository == 'Crypto-Moonboys/Crypto-Moonboys.github.io' && github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'community-wiki'
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Load trusted Community Wiki controls from main
         uses: actions/checkout@v4
@@ -28,9 +32,10 @@ jobs:
           persist-credentials: false
           sparse-checkout: scripts
 
-      - name: Announce the submission or queue a merged edit
+      - name: Validate and merge member edits, then queue publication
         env:
           SAM_WIKI_DRAFT_TOKEN: ${{ secrets.sam_token }}
+          GH_TOKEN: ${{ github.token }}
         run: python scripts/community_wiki_events.py review
 
   validate:

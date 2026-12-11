@@ -162,9 +162,21 @@ test('SAM drafts require a separate intake credential, current Codex review and 
   publicBundle.source.repository = env.COMMUNITY_WIKI_SOURCE_REPOSITORY;
   assert.equal((await queue({ base_sha: '8'.repeat(40), payload: publicBundle }, true)).status, 200);
   assert.equal((await queue({ base_sha: '9'.repeat(40), payload: publicBundle }, true)).status, 200);
-  const publicCases = sqlite.prepare('SELECT base_sha FROM sam_wiki_drafts WHERE payload = ?')
+  const publicCases = sqlite.prepare('SELECT * FROM sam_wiki_drafts WHERE payload = ?')
     .all(JSON.stringify(publicBundle));
   assert.deepEqual(publicCases.map(item => item.base_sha), ['8'.repeat(40)]);
+  const automatic = { action: 'publish_community', pr_number: 1003, head_sha: '4'.repeat(40) };
+  assert.equal((await queue({ ...automatic, id: ready.id, revision: ready.revision })).status, 409);
+  const [entry] = publicCases;
+  assert.equal((await queue({ ...automatic, id: entry.id, revision: entry.revision })).status, 200);
+  const publishing = sqlite.prepare('SELECT * FROM sam_wiki_drafts WHERE id = ?').get(entry.id);
+  assert.equal(publishing.state, 'merging');
+  assert.equal(publishing.review_id, 0);
+  assert.equal(publishing.reviewed, 0);
+  assert.equal(publishing.head_sha, automatic.head_sha);
+  assert.equal((await queue({ ...automatic, id: entry.id, revision: entry.revision })).status, 409);
+  assert.equal((await queue({ action: 'status', state: 'merged', id: entry.id,
+    revision: publishing.revision, head_sha: 'e'.repeat(40) })).status, 400);
 });
 
 
