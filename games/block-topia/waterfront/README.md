@@ -63,6 +63,12 @@ Each signed player gets 10 chat questions per UTC day across all nine leaders. L
 
 When enabled, the nine representatives have scheduled work, meetings and off-duty periods recorded in D1. The World journal shows current work, recent events and relationship history. Live journal questions use one shared Ollama model on the VPS, with the saved journal available during timeouts or outages. The author of each representative’s existing Wiki biography remains the source for their backstory. [VPS benchmark and deployment](../../../docs/waterfront-npc-vps.md).
 
+### Private conversation history
+
+The Waterfront leader question panel offers an account opt-in for 90 days of submitted typed or transcribed exchanges. The same signed Telegram account can resume separate threads as itself, its selected Moonpet or its account’s Waterfront character. Recent and matching excerpts are retrieved on demand. Explicit recall quotes a source turn from the player’s history. Private matching excerpts can enter the VPS brain queue for a relevant current-life question. Clearing a thread or turning saving off scrubs pending recall content. Generic lore and the public World journal use their existing sources.
+
+Apply `151_waterfront_npc_memory.sql` before deploying the updated Worker. The existing VPS brain protocol handles the same bounded messages.
+
 ### Faction identities and street conversations
 
 The [shared profiles](../../../js/waterfront-faction-identities.mjs) define the nine playable Waterfront representatives, their published names, role titles, personal wiki links, and values. The map and chat use the character name as the label and show the role in the character details. Local introductions and personal agendas come from the character biographies. Gemini receives live excerpts from the speaker’s personal wiki, faction wiki and Battle Chamber pages alongside relevant matches from the published site index. The public-site allowlist and the existing search pipeline still govern retrieval.

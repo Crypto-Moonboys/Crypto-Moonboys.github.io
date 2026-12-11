@@ -21,6 +21,7 @@ import { MOONBOYS_CRON, phase5CronTasks } from './scheduled/phase5-cron-plan.js'
 import { runAutomaticCommunityPot } from './tag-run/v2-automation.js';
 import { claimTagRunCommand, runClaimedTagRunCommand } from './tag-run/command-delivery.js';
 import { advanceWaterfrontOnSchedule, handleWaterfrontBrain } from './routes/waterfront-npc-brain.js';
+import { purgeWaterfrontMemory } from './routes/waterfront-npc-memory.js';
 
 const PROGRESSION_API_ACTIONS = Object.freeze({
   feed: 'feed',
@@ -587,6 +588,7 @@ export default {
     if (event?.cron === MOONBOYS_CRON.timed) {
       ctx.waitUntil(advanceWaterfrontOnSchedule(env, Number(event.scheduledTime) || Date.now())
         .catch(() => console.warn('[Waterfront] World schedule unavailable')));
+      ctx.waitUntil(purgeWaterfrontMemory(env.DB, Number(event.scheduledTime) || Date.now()).catch(() => {}));
     }
     if (event?.cron === "*/30 * * * *" && env.MOONPET_PAUSED !== 'true') {
       ctx.waitUntil(runCareShadowTick(event, env));

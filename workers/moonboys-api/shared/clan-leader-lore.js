@@ -8,6 +8,10 @@ import { localClanCanonReply } from './clan-leader-canon-library.js';
 import { runSparkyBackup } from './sparky-backup.mjs';
 import { answerWaterfrontLife } from '../routes/waterfront-npc-brain.js';
 import {
+  isWaterfrontRecallQuestion, memoryStillCurrent, readWaterfrontRecall, recordedWaterfrontReply,
+  replayWaterfrontTurn, saveWaterfrontTurn, startWaterfrontMemory,
+} from '../routes/waterfront-npc-memory.js';
+import {
   DETERMINISTIC_KNOWLEDGE_PATH,
   composeKnowledgeReply,
   describeKnowledgeQuestion,
@@ -615,6 +619,10 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
     if (notice) return { ok: true, reply: notice, sources: [] };
     return result;
   }
+  const time = now.getTime();
+  const memory = await startWaterfrontMemory(env.DB, owner, npc, body.memory, time).catch(() => null);
+  const replay = await replayWaterfrontTurn(env.DB, memory).catch(() => null);
+  if (replay) return replay;
   const day = now.toISOString().slice(0, 10);
   if (!await reserveQuestion(env.DB, owner, day, DAILY_CHAT_QUESTIONS)) {
     return { error: 'lore_daily_limit', status: 429 };
@@ -622,7 +630,16 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
   const history = Array.isArray(body.recent_turns) ? body.recent_turns : body.previous;
   let accepted = false;
   try {
-    const answer = await answerChat(env, npc, question, history, day, gemini, endpoint);
+    const recall = await readWaterfrontRecall(env.DB, memory, question).catch(() => []);
+    const wantsRecall = Boolean(body.memory && isWaterfrontRecallQuestion(question));
+    const relevant = recall.filter(entry => entry.relevance > 0);
+    let answer = wantsRecall
+      ? recordedWaterfrontReply(recall) ?? { ok: true, local: true, sources: [], reply: 'I don’t have a saved exchange for this conversation yet.' }
+      : await answerChat(env, npc, question, memory ? [] : history, day, gemini, endpoint, memory, relevant);
+    if (memory && (wantsRecall || relevant.length) && !await memoryStillCurrent(env.DB, memory).catch(() => false)) {
+      answer = { ok: true, local: true, sources: [], reply: 'Your saved conversation changed. Ask again to continue.' };
+    }
+    await saveWaterfrontTurn(env.DB, memory, question, answer, time).catch(() => {});
     accepted = answer?.ok === true;
     return answer ?? { ok: true, reply: UNKNOWN, sources: [] };
   } finally {
@@ -633,11 +650,11 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
   }
 }
 
-async function answerChat(env, npc, question, history, day, gemini, endpoint) {
+async function answerChat(env, npc, question, history, day, gemini, endpoint, memory, relevant) {
   const fetchSite = publishedSiteFetch(env);
   const leader = LEADERS[npc];
   const normalized = normal(question);
-  const answerLife = () => answerWaterfrontLife(env, npc, question).catch(() => null);
+  const answerLife = () => answerWaterfrontLife(env, npc, question, { memory, relevant }).catch(() => null);
   if (/^(?:hi|hello|hey|hiya|yo|howdy|greetings|good (?:morning|afternoon|evening))(?: there)?$/.test(normalized)) {
     return { ok: true, reply: GREETINGS[npc], sources: [] };
   }

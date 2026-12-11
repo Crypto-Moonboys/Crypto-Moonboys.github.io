@@ -1,7 +1,8 @@
+import { mountLeaderMemory } from './leader-memory.js?v=1';
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
 import {
-  clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion,
-} from '/js/clan-leader-dialog.js?lore=6';
+  clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion, sendClanLeaderRequest,
+} from '/js/clan-leader-dialog.js?lore=7';
 
 const names = new Map(Object.entries(LEADERS).map(([id, profile]) => [id, profile.character]));
 const keys = Array.from(names.keys());
@@ -43,15 +44,44 @@ questionBox.className = 'clan-leader-dialog';
 questionBox.setAttribute('aria-labelledby', 'leader-question-title');
 questionBox.innerHTML = `
   <h2 id="leader-question-title"></h2>
-  <form>
+  <form class="leader-question-form">
     <p><a data-character-page>Character wiki</a></p>
     <label>Question <textarea rows="3" maxlength="600" required></textarea></label>
     <p data-world-prompt hidden>Try asking about their current work, recent events or relationships.</p>
+    <button type="button" data-mic>Use microphone</button>
+    <p data-mic-status role="status"></p>
+    <p data-memory-indicator hidden></p>
+    <details data-memory>
+      <summary>Conversation memory</summary>
+      <p>Save new conversations for 90 days. Your saved chats are private to this account.</p>
+      <label><input type="checkbox" data-memory-save disabled> Save my NPC conversations</label>
+      <p data-memory-status role="status"></p>
+      <label>Talk as <select data-memory-speaker>
+        <option value="player">Myself</option>
+        <option value="moonpet" disabled>My selected Moonpet</option>
+        <option value="character">My Waterfront character</option>
+      </select></label>
+      <button type="button" data-memory-read>View conversation history</button>
+      <button type="button" data-memory-clear>Clear this conversation</button>
+      <button type="button" data-memory-confirm hidden>Confirm clear</button>
+      <section data-memory-history hidden aria-label="Conversation history">
+        <p data-memory-empty hidden>No saved exchanges yet.</p>
+        <button type="button" data-memory-older hidden>Load earlier exchanges</button>
+        <ol></ol>
+      </section>
+    </details>
     <p>10 chat questions total across all faction leaders per UTC day, plus one free slowdown.</p>
     <button type="submit">Send</button>
     <button type="button" data-cancel>Cancel</button>
   </form>`;
 const input = questionBox.querySelector('textarea');
+const memoryPanel = mountLeaderMemory(questionBox, sendClanLeaderRequest, (owner, npc, speaker) => {
+  histories.delete(owner + ':' + npc + ':' + speaker);
+});
+const microphone = questionBox.querySelector('[data-mic]');
+const microphoneStatus = questionBox.querySelector('[data-mic-status]');
+let voiceRequest;
+
 
 const bubble = document.createElement('div');
 bubble.className = 'leader-map-bubble';
@@ -172,6 +202,8 @@ function openQuestion(key) {
   questionBox.querySelector('[data-character-page]').href = LEADERS[key].bio;
   questionBox.querySelector('[data-world-prompt]').hidden = !board?.world?.leaders?.[key];
   input.value = '';
+  microphoneStatus.textContent = '';
+  memoryPanel.open(key);
   if (!questionBox.open) questionBox.showModal();
   input.focus();
 }
@@ -295,6 +327,33 @@ details.querySelector('[data-slow]').addEventListener('click', () => {
   if (leader && board.controls) openSlowdown(names.get(selected), leader, board.controls, false);
 });
 questionBox.querySelector('[data-cancel]').addEventListener('click', () => questionBox.close());
+questionBox.addEventListener('close', () => voiceRequest?.abort());
+microphone.addEventListener('click', async () => {
+  const account = window.waterfrontCompanionAccount;
+  if (!account) return;
+  if (voiceRequest) {
+    account.stopListening();
+    return;
+  }
+  const request = new AbortController();
+  voiceRequest = request;
+  microphone.textContent = 'Finish talking';
+  try {
+    const text = await account.listen({ signal: request.signal, onStatus(message) {
+      if (!request.signal.aborted) microphoneStatus.textContent = message;
+    } });
+    if (!request.signal.aborted) {
+      input.value = text.slice(0, 600);
+      microphoneStatus.textContent = 'Check the transcript, then select Send.';
+      input.focus();
+    }
+  } catch {
+    if (!request.signal.aborted) microphoneStatus.textContent = 'Couldn’t transcribe that. Try again or type your question.';
+  } finally {
+    voiceRequest = null;
+    microphone.textContent = 'Use microphone';
+  }
+});
 questionBox.querySelector('form').addEventListener('submit', async event => {
   event.preventDefault();
   const question = input.value.trim();
@@ -302,13 +361,16 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   const key = asking;
   const ticket = ++sequence;
   const owner = window.MOONBOYS_IDENTITY?.getTelegramId?.();
-  const historyKey = owner + ':' + key;
+  const memory = memoryPanel.snapshot();
+  const historyKey = owner + ':' + key + ':' + memory.speaker;
   const previous = histories.get(historyKey) ?? [];
   questionBox.close();
   mapViewport.setAttribute('data-leader-question-pending', '');
   showSpeech(key, 'Thinking…');
-  const result = await sendClanLeaderQuestion(key, question, previous);
-  if (result.ok) histories.set(historyKey, [...previous, { question, reply: result.reply }].slice(-2));
+  const result = await sendClanLeaderQuestion(key, question, previous, memory);
+  if (result.ok && !result.memory_turn && !result.waterfront_life) {
+    histories.set(historyKey, [...previous, { question, reply: result.reply }].slice(-2));
+  }
   if (ticket !== sequence) return;
   mapViewport.removeAttribute('data-leader-question-pending');
   if (result.ok) showSpeech(key, result.reply, result.sources, result.search_suggestions);
@@ -343,6 +405,9 @@ window.addEventListener('waterfront:access', () => {
     sequence++;
     mapViewport.removeAttribute('data-leader-question-pending');
     histories.clear();
+    memoryPanel.reset();
+    if (questionBox.open) questionBox.close();
+    if (replyBox.open) replyBox.close();
     clearSelection();
     reply = null;
     bubble.hidden = true;
