@@ -58,7 +58,7 @@ assert.ok(howTo.includes('Current Build In Moonpet OS'), 'How To Play must show 
 const currentBuildSection = sectionByHeading(howTo, 'Current Build In Moonpet OS');
 assert.ok(currentBuildSection, 'How To Play must include the current-build section body');
 assert.ok(currentBuildSection.includes('Pet, Care, Daily Journey, Weekly Journey, Jobs, Runs, Equipment, Arena, Kaiju and Progression'), 'How To Play current-build section must name the current gameplay priorities');
-assert.ok(howTo.includes('lucky_charm') && howTo.includes('consumed when it boosts a run'), 'How To Play must explain lucky_charm run consumption');
+assert.match(howTo, /Lucky Charm from the Bag can be consumed when it boosts a run\. The equipped Battle Loadout charm is permanent gear/, 'How To Play must distinguish consumable and permanent Lucky Charms');
 assert.ok(howTo.includes('game-only rewards') && howTo.includes('game currencies'), 'How To Play must keep rewards framed as game progression');
 assert.ok(!howTo.toLowerCase().includes('financial'), 'How To Play must avoid financial wording');
 assert.ok(!howTo.toLowerCase().includes('real-world value'), 'How To Play must avoid real-world value wording');

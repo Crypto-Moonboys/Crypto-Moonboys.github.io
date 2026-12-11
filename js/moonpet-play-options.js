@@ -311,26 +311,29 @@
     if (s.run) {
       var playableRun = runAvailability(s);
       if (s.run.settlement_pending && playableRun.extract) add('run', 'FINISH SAVED DAILY RUN', 'The final boss room is saved. Retry its reward and completion without another fight.');
-      else if (playableRun.step || playableRun.extract) add('run', playableRun.step ? 'CONTINUE ' + (s.run.daily ? 'DAILY RUN' : 'MOON RUN') : 'EXTRACT SAVED MOON RUN',
-        playableRun.step ? 'Choose the next room or extract after clearing a room. Finish this run before opening another.' : 'Your original run pet has no energy for another room. You can still extract and bank this saved run.');
+      else if (playableRun.step && s.run.daily) add('run', 'CONTINUE OFFICIAL DAILY RUN', 'Choose the next room. Extracting after a clear ends this account’s attempt for the UTC day.');
+      else if (playableRun.step || playableRun.extract) add('run', playableRun.step ? 'CONTINUE STANDARD MOON RUN' : 'EXTRACT SAVED MOON RUN',
+        playableRun.step ? 'Choose the next room or extract after a clear to bank this run’s loot.' : 'Your original run pet has no energy for another room. You can still extract and bank this saved run.');
     }
     else {
-      if (Number(s.pet && s.pet.energy) >= 12) add('run', 'MOON RUN', 'Repeatable risk / reward routes. Requires energy; server reward caps still apply.');
+      if (Number(s.pet && s.pet.energy) >= 12) add('run', 'STANDARD MOON RUN', 'Start a repeatable run with at least 12 energy. Bank your loot by extracting or completing the run.');
       if (s.daily_run && s.daily_run.available) add('daily_run', 'OFFICIAL DAILY RUN', 'One official attempt per account / UTC day. Advances Daily Journey.');
     }
-    if ((live.chains || []).some(function (x) { return x.available; })) add('event_chain', 'STORY CHOICES', 'Continue an available authored story. One rewarded step per chain / UTC day.');
-    if (s.adventure && s.adventure.available && (s.adventure.choices || []).some(function (choice) { return !choice.preview || choice.preview.available !== false; })) add('adventure', 'ADVENTURE CHOICES', 'Compare outcome odds and costs. One adventure every 30 minutes; entry requires ' + s.adventure.minimum_energy + ' energy.');
+    if ((live.chains || []).some(function (x) { return x.available; })) add('event_chain', 'STORY CHOICES', 'Continue a story with one rewarded step per pet, per chain, per UTC day.');
+    if (s.adventure && s.adventure.available && (s.adventure.choices || []).some(function (choice) { return !choice.preview || choice.preview.available !== false; })) add('adventure', 'ADVENTURE CHOICES', 'Compare the current encounter’s outcome odds and costs. Entry requires ' + s.adventure.minimum_energy + ' energy. The 30-minute cooldown is account-wide.');
     if (s.encounter && (s.encounter.choices || []).some(function (choice) { return !choice.preview || choice.preview.available !== false; })) add('random_event', 'STREET EVENT CHOICES', 'Compare rewards, costs and setbacks. Repeated-play scaling and daily reward caps apply.');
     if ((g.jobs || []).some(function (job) { return job.available; })) add('work', 'AVAILABLE PET JOBS', 'Choose among jobs your pet has unlocked; each job keeps its costs and reward rules.');
     if ((g.economy && g.economy.expedition_options || []).some(function (entry) { return entry.available; })) add('expedition', 'CHOOSE AN EXPEDITION', 'Compare unlocked destinations, energy costs and possible finds. Three shared attempts per UTC day.');
-    if ((s.regions || []).some(function (x) { return x.available; }) && Number(s.pet && s.pet.energy) >= 10) add('district', 'DISTRICT MISSIONS', 'Choose safe, balanced or bold approaches. Build mastery toward boss checkpoints.');
-    if (g.weekly_boss && g.weekly_boss.available) add('weekly_boss', g.weekly_boss.participation_available ? 'WEEKLY BOSS PARTICIPATION' : 'WEEKLY BOSS', g.weekly_boss.participation_available ? 'Spend 12 energy on this pet’s Weekly Journey attempt. No extra victory payout.' : 'Strike, outsmart or endure. One attack per UTC day.');
+    if ((s.regions || []).some(function (x) { return x.available; }) && Number(s.pet && s.pet.energy) >= 10) add('district', 'DISTRICT MISSIONS', 'Spend 10 energy on a safe, balanced or bold approach. Each pet can attempt each district once per UTC day.');
+    if (g.weekly_boss && g.weekly_boss.available) add('weekly_boss', g.weekly_boss.participation_available ? 'WEEKLY BOSS PARTICIPATION' : 'WEEKLY BOSS', g.weekly_boss.participation_available ? 'Spend 12 energy on this pet’s Weekly Journey attempt. No extra victory payout.' : 'Strike, outsmart or endure for 12 energy. Your account gets one attack per UTC day.');
     if (live.seasonal_boss && live.seasonal_boss.available && (live.seasonal_boss.pending_move && live.seasonal_boss.retry_energy_charged || (live.seasonal_boss.choices || [{ key: 'strike', energy: 18 }]).some(function (choice) { return (!live.seasonal_boss.pending_move || choice.key === live.seasonal_boss.pending_move) && Number(s.pet && s.pet.energy) >= choice.energy; }))) add('seasonal_boss', 'SEASONAL RAID', 'Conserve energy, strike steadily or counter the boss weakness. One attack per pet / UTC day.');
     var systems = s.capabilities && s.capabilities.systems || {};
     if (s.capabilities_version === 1) for (var name of ['arena', 'kaiju']) {
       var capability = systems[name];
       if (capability && capability.state === 'AVAILABLE' && capability.unlocked === true && capability.active === true) {
-        add(name, name === 'arena' ? 'ARENA CHOICES' : 'KAIJU CARDS', 'Open the battle panel for entry requirements, opponents and active matches.');
+        add(name, name === 'arena' ? 'PET ARENA' : 'KAIJU STICKER BATTLE', name === 'arena'
+          ? 'Find a player by pet rank, face the computer-controlled CRT rival or return to a saved battle.'
+          : 'Find a player, face the computer-controlled CRT rival or resume a match. Choose a card for the active category.');
       }
     }
     add('daily_journey', 'DAILY JOURNEY OBJECTIVES', 'See Growth Mark goals and the official Daily Run requirements.');
@@ -708,8 +711,8 @@
       if (region.pending_choice_key || region.settling) add('explore', 'district:' + region.key, region.title || 'DISTRICT CHOICE', region.settling ? 'SETTLING' : 'SAVED CHOICE // RESUME', region.settling ? 'waiting' : 'resume', 'districts', 'Resume only the original district choice. The panel shows whether energy is already paid.');
     });
     (live.chains || []).forEach(function (chain) {
-      if (chain.pending_choice_key || chain.settling) add('explore', 'story:' + chain.key, chain.title || 'STREET STORY', chain.settling ? 'SETTLING' : 'SAVED CHOICE // RESUME', chain.settling ? 'waiting' : 'resume', 'story-chains', 'Step ' + (Number(chain.step_index || 0) + 1) + '/' + (chain.steps || []).length + '. Resume the original choice; each chain allows one accepted choice per UTC day.');
-      else add('explore', 'story:' + chain.key, chain.title || 'STREET STORY', chain.used_today ? 'TODAY’S CHOICE COMPLETE' : 'NEXT STORY STEP', 'progress', 'story-chains', 'Next step ' + (Number(chain.step_index || 0) + 1) + '/' + (chain.steps || []).length + ' // ' + Number(chain.completed_cycles || 0) + ' full cycles finished. Each chain allows one accepted choice per UTC day.', { cooldown: chain.cooldown });
+      if (chain.pending_choice_key || chain.settling) add('explore', 'story:' + chain.key, chain.title || 'STREET STORY', chain.settling ? 'SETTLING' : 'SAVED CHOICE // RESUME', chain.settling ? 'waiting' : 'resume', 'story-chains', 'Step ' + (Number(chain.step_index || 0) + 1) + '/' + (chain.steps || []).length + '. Resume the original pet’s saved choice.');
+      else add('explore', 'story:' + chain.key, chain.title || 'STREET STORY', chain.used_today ? 'TODAY’S CHOICE COMPLETE' : 'NEXT STORY STEP', 'progress', 'story-chains', 'Next step ' + (Number(chain.step_index || 0) + 1) + '/' + (chain.steps || []).length + ' // ' + Number(chain.completed_cycles || 0) + ' full cycles finished. Each pet can complete one choice per chain each UTC day.', { cooldown: chain.cooldown });
     });
     if (raid.pending_move || raid.settling) add('explore', 'raid_attack', 'SEASONAL RAID ATTACK', raid.settling ? 'SETTLING' : 'SAVED ATTACK // RESUME', raid.settling ? 'waiting' : 'resume', 'seasonal-boss', 'Resume the original attack; the panel shows energy and source-pet requirements.');
     else if (raid.defeated_at) add('explore', 'raid_finished', 'CURRENT SEASONAL RAID', raid.reward_claimed_at ? 'VICTORY REWARD CLAIMED' : 'VICTORY SAVED', 'complete', 'seasonal-boss', 'This pet’s victory is recorded. Review any saved rewards; starting another attack is not required.');

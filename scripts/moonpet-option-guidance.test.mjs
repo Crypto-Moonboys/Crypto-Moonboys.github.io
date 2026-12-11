@@ -115,6 +115,22 @@ test('menus always explain navigation without implying an immediate purchase or 
   assert.match(ctx.routeButton('REVIEW', { screen: 'economy' }, '<unsafe>'), /&lt;unsafe&gt;/);
 });
 
+test('saved run shortcuts distinguish daily attempts, standard loot and saved settlement', () => {
+  const play = createRequire(import.meta.url)('../js/moonpet-play-options.js');
+  const state = { adopted: true, lifecycle: { phase: 'young' }, pet: { energy: 12 }, run: { depth: 1 } };
+  const shortcut = () => play.options(state).find(entry => entry.key === 'run');
+  const standard = shortcut();
+  assert.equal(standard.title, 'CONTINUE STANDARD MOON RUN');
+  assert.match(standard.detail, /bank this run’s loot/);
+  state.run.daily = true;
+  const daily = shortcut();
+  assert.equal(daily.title, 'CONTINUE OFFICIAL DAILY RUN');
+  assert.match(daily.detail, /ends this account’s attempt for the UTC day/);
+  assert.deepEqual([daily.screen, daily.focus], [standard.screen, standard.focus]);
+  state.run.settlement_pending = true;
+  assert.equal(shortcut().title, 'FINISH SAVED DAILY RUN');
+});
+
 test('care and delayed work controls distinguish their stat and reward effects', () => {
   const ctx = context();
   assert.match(ctx.button('SLEEP', 'sleep'), /Restore energy now/);
