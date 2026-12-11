@@ -22,6 +22,7 @@
   window.MOONPET_USE_BOT_ART = botArtModeEnabled;
   var seasonSnapshotReceivedAt = 0;
   var lastSeasonServerRefreshAt = 0;
+  var lastSharedHomeCheckAt = 0;
   var seasonRefreshBusy = false;
   var seasonRefreshPending = false;
   var seasonRefreshRetryAt = 0;
@@ -33,8 +34,9 @@
   var passiveRefreshInFlight = false;
   var lastCooldownRefreshKey = '';
   var SCREEN_ORDER = ['home', 'missions', 'explore', 'work', 'economy', 'profile'];
-  var requestedScreen = launchParameter('screen');
-  var requestedFocus = launchParameter('focus');
+  var pocketMode = launchParameter('mode') === 'pocket';
+  var requestedScreen = pocketMode ? 'home' : launchParameter('screen');
+  var requestedFocus = pocketMode ? '' : launchParameter('focus');
   var activeScreen = SCREEN_ORDER.includes(requestedScreen) ? requestedScreen : 'home';
   var HOME_ROOMS = Object.freeze(['main','kitchen','garden','gym']);
   var requestedFocusScreen = activeScreen;
@@ -111,6 +113,14 @@
   var canvasTools = document.getElementById('canvas-tools');
   var screen = document.getElementById('screen');
   var nav = document.getElementById('nav');
+  if (pocketMode) {
+    document.documentElement.setAttribute('data-moonpet-pocket', '');
+    document.title = 'Moonpet Pocket Mode';
+    var pocketSyncButton = canvasTools.querySelector('[data-utility="sync"]');
+    pocketSyncButton.setAttribute('aria-label', 'Sync Now');
+    pocketSyncButton.title = 'Sync Now';
+    pocketSyncButton.querySelector('.pocket-sync-caption').hidden = false;
+  }
   var output = document.getElementById('terminal-output');
   var outputText = document.createElement('span');
   outputText.className = 'terminal-output-text';
@@ -2170,6 +2180,27 @@
   }
   // TEST-EXPORT: companionWings:end
 
+  function renderVitals(pet) {
+    return meter('HEALTH', pet.health) + meter('ENERGY', pet.energy) + meter('FULLNESS', pet.hunger, true)
+      + meter('FUN', pet.happiness) + meter('CLEAN', pet.cleanliness);
+  }
+
+  function renderRoutineButtons() {
+    return button('FEED', 'feed') + button('PLAY', 'play') + button('CLEAN', 'clean');
+  }
+
+  function renderPocketHome() {
+    var heading = '<div class="pocket-heading"><h1>Moonpet Pocket Mode</h1><a href="/moonpet-game.html">Full game</a></div>';
+    if (!state.adopted || !state.pet || state.lifecycle && state.lifecycle.phase === 'egg') return heading + renderHome();
+    var pet = state.pet;
+    var lifecycle = state.lifecycle || {};
+    var displayName = resolveMoonpetDisplayName(lifecycle, state.guidance && state.guidance.identity);
+    return heading + '<div class="pocket-pet"><strong>' + escapeHtml(displayName) + '</strong><span>'
+      + escapeHtml(moonpetStageLabel(lifecycle, pet)) + ' · ' + number(pet.pet_xp) + ' XP</span></div>'
+      + '<div class="pocket-care" data-panel="care" role="group" aria-label="Care">' + renderRoutineButtons() + '</div>'
+      + '<div class="pocket-vitals">' + renderVitals(pet) + '</div>';
+  }
+
   function renderHome() {
     if (!state.adopted) {
       var entry = state.entry_requirement || {};
@@ -2200,9 +2231,9 @@
       renderPlayNow() +
       renderFoodCounter() + renderHomeStations() + renderPetEmotes() + renderRadioRequestPanel() +
       '<div class="button-grid one">' + routeButton('CUSTOMIZE HOME', { screen:'profile', focus:'pet-house' }, 'Edit the Home shown behind this pet. No cost.') + '</div>' +
-      panel('VITAL SYSTEMS', '<div class="line muted">Higher is better on every meter. Fullness is the opposite of hunger: Feed raises fullness.</div>' + meter('HEALTH', pet.health) + meter('ENERGY', pet.energy) + meter('FULLNESS', pet.hunger, true) + meter('FUN', pet.happiness) + meter('CLEAN', pet.cleanliness), 'vitals') +
+      panel('VITAL SYSTEMS', '<div class="line muted">Higher is better on every meter. Fullness is the opposite of hunger: Feed raises fullness.</div>' + renderVitals(pet), 'vitals') +
       panel('CARE CONSOLE', (dailyCache.withheld_today > 0 ? '<div class="line">Care Standing reduced today’s awards by ' + number(dailyCache.withheld_today) + ' Pet XP. Complete Feed, Play and Clean on the same pet to recover.</div>' : '') + '<div class="button-grid">' +
-        button('FEED', 'feed') + button('PLAY', 'play') + button('CLEAN', 'clean') + button('SLEEP', 'sleep') + button('TRAIN', 'train') +
+        renderRoutineButtons() + button('SLEEP', 'sleep') + button('TRAIN', 'train') +
         button('ENERGY DRINK', 'energy_drink') + button('DANCE', 'dance') + button('CUDDLES', 'cuddles') +
         button('DAILY CACHE', 'daily_chest', {}, { disabled: dailyCache.available !== true, statusLabel: dailyCache.claimed ? '✅ Completed // CLAIMED TODAY' : dailyCache.available ? '' : 'SYNCING', cooldown: dailyCache.claimed ? dailyCache.cooldown : null,
           detail: dailyCache.claimed ? number(dailyCache.receipt && dailyCache.receipt.pet_xp_awarded) + ' PET XP COLLECTED // One cache per account / UTC day.' : dailyCache.available ? '40 MOON GOLD + 2 STYLE // UP TO ' + number(dailyCache.available_pet_xp) + ' PET XP WITH TODAY’S CAP.' : 'Waiting for cache status.' }) + '<button class="terminal-button" type="button" data-pet-greet>SAY HELLO<span class="button-purpose">Wave to your pet. This is an animation, with no XP or stat change.</span></button>' +
@@ -4049,7 +4080,8 @@
             ? '<div class="line danger">MODULE STATE COULD NOT LOAD.</div><div class="line muted">Automatic retries stopped to protect the API. HOME is still available.</div><div class="button-grid"><button type="button" class="terminal-button" data-utility="module-retry">RETRY MODULE<span class="button-purpose">Read your saved menu again; no previous gameplay action is repeated.</span></button>' + routeButton('RETURN HOME', { screen: 'home', focus: 'care' }, 'Use lightweight care while the module is unavailable.') + '</div>'
             : '<div class="line signal">FETCHING SERVER-AUTHORITATIVE MODULE STATE...</div><div class="line muted">HOME remains usable while this module loads.</div>',
           'module-loading')
-        : renderMenuStatus() + renderRecommended() + renderRewardLifecycle() + screens[activeScreen]();
+        : pocketMode && activeScreen === 'home' ? renderPocketHome()
+          : renderMenuStatus() + renderRecommended() + renderRewardLifecycle() + screens[activeScreen]();
     screen.appendChild(nav);
     restoreEditableState(editableState);
     if (draftPetId === (state && state.pet && state.pet.pet_id)) Object.keys(routeDraft).forEach(function (id) {
@@ -5249,11 +5281,21 @@
   // TEST-EXPORT: passiveLiveRefresh:end
 
   // TEST-EXPORT: seasonalStateRefresh:start
-  async function refreshSeasonSnapshot(force) {
+  function sharedHomeSaveChanged(before, next) {
+    if (before.adopted !== next.adopted || !before.pet || !next.pet) return true;
+    return ['pet_id', 'season_key', 'updated_at', 'evolution_stage', 'callsign', 'pet_xp', 'hunger',
+      'happiness', 'cleanliness', 'energy', 'health', 'moon_gold', 'moon_crystals', 'style_tokens'].some(function (key) {
+      return before.pet[key] !== next.pet[key];
+    });
+  }
+
+  async function refreshSeasonSnapshot(force, options) {
     if (document.hidden) return;
     var monotonicNow = performance.now();
-    if (!state || !state.adopted) return;
-    if (!force && !seasonSnapshotRefreshDue()) return;
+    var homeSync = activeScreen === 'home' && options && options.homeSync;
+    if (!state || !state.adopted && !homeSync) return;
+    var seasonDue = seasonSnapshotRefreshDue();
+    if (!force && !homeSync && !seasonDue) return;
     seasonRefreshPending = true;
     if (!force && monotonicNow < seasonRefreshRetryAt) return;
     if (busy || noticesBusy || seasonRefreshBusy || passiveRefreshInFlight || fastActionStateRefreshInFlight || cooldownRefreshInFlight || fullStateHydrationPromise && !fullStateHydrationPromise.background) return;
@@ -5261,15 +5303,29 @@
     seasonVisibilityChanged = false;
     try {
       var requestGeneration = beginStateRequest();
-      var payload = activeScreen === 'home' && stateNeedsFullHydration(state) ? { mode: 'core' } : {};
+      var pocketHome = activeScreen === 'home' && options && options.pocket;
+      // Use a lightweight probe between normal Home refreshes. Keep the full
+      // Telegram Home projection until the server reports a changed pet.
+      var probeOnly = homeSync && !pocketHome && !seasonDue && state.adopted && !stateNeedsFullHydration(state);
+      var payload = activeScreen === 'home' && (pocketHome || probeOnly || !state.adopted || stateNeedsFullHydration(state)) ? { mode: 'core' } : {};
       var data = await post('/telegram-pets/app/state', payload, { passive: true });
-      if (document.hidden || seasonVisibilityChanged) return;
+      if (document.hidden || seasonVisibilityChanged || !stateRequestGate.isCurrent(requestGeneration) || !data.state) return;
+      if (probeOnly && stateNeedsFullHydration(data.state)) {
+        if (!sharedHomeSaveChanged(state, data.state)) {
+          seasonRefreshPending = false;
+          seasonRefreshRetryAt = 0;
+          return;
+        }
+        payload = {};
+        data = await post('/telegram-pets/app/state', payload, { passive: true });
+        if (document.hidden || seasonVisibilityChanged) return;
+      }
       if (!data.state || payload.mode !== 'core' && stateNeedsFullHydration(data.state)) return;
       if (!setStateSnapshot(data.state, requestGeneration)) return;
       seasonRefreshPending = false;
       seasonRefreshRetryAt = 0;
       // Resume the Home warmup only after authoritative foreground reconciliation.
-      if (payload.mode === 'core') queueBackgroundStateHydration();
+      if (payload.mode === 'core' && !pocketHome) queueBackgroundStateHydration();
       var scrollTop = screen.scrollTop;
       render();
       screen.scrollTop = scrollTop;
@@ -5279,11 +5335,18 @@
       seasonRefreshBusy = false;
       if (seasonVisibilityChanged) {
         seasonRefreshPending = true;
-        if (!document.hidden) window.setTimeout(function () { refreshSeasonSnapshot(true); }, 0);
+        if (!document.hidden) window.setTimeout(function () { refreshSeasonSnapshot(true, options); }, 0);
       }
       // A failed or superseded full read stays queued, with bounded retries.
       if (seasonRefreshPending) seasonRefreshRetryAt = performance.now() + 30000;
     }
+  }
+
+  function refreshSharedHome() {
+    if (document.hidden || activeScreen !== 'home' || navigator.onLine === false || authenticationFailure
+        || !(pocketMode || initData) || performance.now() - Math.max(lastSharedHomeCheckAt, lastSeasonServerRefreshAt) < 30000) return;
+    lastSharedHomeCheckAt = performance.now();
+    refreshSeasonSnapshot(false, { homeSync: true, pocket: pocketMode });
   }
 
   function tickSeasonDisplay() {
@@ -5983,7 +6046,7 @@
         performanceFrames = 0; performanceSlowFrames = 0; performanceStartedAt = 0; performanceLastFrameAt = 0;
         render();
       }
-      if (activeScreen === 'home') requestAnimationFrame(function () {
+      if (!pocketMode && activeScreen === 'home') requestAnimationFrame(function () {
         requestAnimationFrame(function () { queueBackgroundStateHydration(); });
       });
       if (radioRequestedOn) setRadioEnabled(true, false);
@@ -5992,7 +6055,10 @@
       if (!stateNeedsFullHydration(state)) await showPendingNotices();
       applyRequestedFocus();
       if (stateNeedsScreenHydration(state, activeScreen)) hydrateFullState(activeScreen);
-      window.setInterval(refreshLiveState, 5000);
+      window.setInterval(function () {
+        refreshLiveState();
+        refreshSharedHome();
+      }, 5000);
       window.setInterval(tickCooldownDom, 1000);
       window.setInterval(tickSeasonDisplay, 30000);
     } catch (error) {
@@ -6017,8 +6083,12 @@
   window.addEventListener('pageshow', function (event) {
     if (event.persisted && radioRequestedOn) setRadioEnabled(true, false);
     if (event.persisted && audioEnabled && !radioRequestedOn) syncMoonpetScore();
-    if (event.persisted) refreshSeasonSnapshot(true);
+    if (event.persisted) refreshSeasonSnapshot(true, { pocket: pocketMode });
   });
+  window.addEventListener('online', function () {
+    if ((pocketMode || initData) && activeScreen === 'home') refreshSeasonSnapshot(true, { pocket: pocketMode });
+  });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       if (noticesBusy) noticeVisibilityChanged = true;
@@ -6030,7 +6100,7 @@
       return;
     }
     if (authenticationFailure) { if (state) render(); return; }
-    refreshSeasonSnapshot(true);
+    refreshSeasonSnapshot(true, { pocket: pocketMode });
     if (performanceSent) return;
     performanceFrames = 0; performanceSlowFrames = 0; performanceStartedAt = 0; performanceLastFrameAt = 0;
   });

@@ -31,8 +31,8 @@ const originalFetch=globalThis.fetch;
 const blockedWorkerRequests=[];
 globalThis.fetch=async(input)=>{blockedWorkerRequests.push(String(input?.url || input));throw Error('sandbox_outbound_network_disabled');};
 let account=980400;
-async function setup({pets=1,recovery=false,website=false,delayMs=0,clock=false,blockAllFull=false,telegramDelay=0,websiteDelay=0,viewport={width:360,height:640},prepare=null,initScript=null,warm=true}={}){
-  const f=await performanceFixture({pets,delayMs,warm,owner:String(++account)});
+async function setup({pets=1,recovery=false,website=false,delayMs=0,clock=false,blockAllFull=false,telegramDelay=0,websiteDelay=0,viewport={width:360,height:640},prepare=null,initScript=null,warm=true,sharedFixture=null}={}){
+  const f=sharedFixture ?? await performanceFixture({pets,delayMs,warm,owner:String(++account)});
   if(recovery)seedRecoveryEvidence(f);
   if(prepare)await prepare(f);
   const token='123456:pr7-local-fixture';
@@ -80,8 +80,8 @@ async function setup({pets=1,recovery=false,website=false,delayMs=0,clock=false,
     blockedBrowserRequests.push(req.url());
     return route.abort();
   });
-  const open=async({waitForArt=true}={})=>{
-    await page.goto(origin+'/moonpet-game.html');
+  const open=async({waitForArt=true,pocket=false}={})=>{
+    await page.goto(origin+'/moonpet-game.html'+(pocket?'?mode=pocket':''));
     await page.waitForFunction(
       ()=>document.getElementById('boot-layer').classList.contains('is-hidden'),
       undefined,
@@ -112,7 +112,7 @@ async function setup({pets=1,recovery=false,website=false,delayMs=0,clock=false,
       const proof={id:Number(owner),first_name:'Other fixture',auth_date:Math.floor(Date.now()/1000)};
       proof.hash=createHmac('sha256',createHash('sha256').update(token).digest()).update(Object.entries(proof).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+'='+v).join('\n')).digest('hex');
       await page.evaluate(v=>{window.fixtureAuth=v;},proof);
-    },close:async()=>{releaseFull();await context.close();await Promise.allSettled([...inFlight]);f.close();}};
+    },close:async()=>{releaseFull();await context.close();await Promise.allSettled([...inFlight]);if(!sharedFixture)f.close();}};
 }
 return {setup,origin,browser,blockedWorkerRequests,async close(){try{await browser.close();await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}finally{globalThis.fetch=originalFetch;}}};
 }
