@@ -504,8 +504,9 @@ infoPanel.addEventListener("keydown", event => {
   }
 });
 
-viewport.addEventListener("wheel", event => {
-  if (infoPanel.contains(event.target) || event.target.closest('.clan-leader-dialog, .leader-map-details, .leader-map-bubble')) return;
+// Listen only on the map's own scroll surface. Sibling HUD panels,
+// companion dialogs, controls and future overlays retain native scrolling.
+mapScroll.addEventListener("wheel", event => {
   if (event.deltaY === 0) return;
   event.preventDefault();
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? mapScroll.clientHeight : 1;
