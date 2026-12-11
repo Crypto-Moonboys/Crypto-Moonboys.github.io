@@ -2227,7 +2227,10 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         if (loreBodies.length === 3) await holdAvatarReply;
         return route.fulfill({ json: {
           ok: true, reply: longReply,
-          sources: [{ title: 'Crypto Moonboys', path: '/wiki/crypto-moonboys.html' }],
+          sources: [
+            { title: 'Nine Toes Joe · Waterfront character profile', path: '/wiki/nine-toes-joe.html' },
+            { title: 'Crypto Moonboys', path: '/wiki/crypto-moonboys.html' },
+          ],
         } });
       }
       if (url.pathname === '/clan-operations/leader-slowdown') {
@@ -2676,6 +2679,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await full.getByText(longReply, { exact: true }).waitFor();
     await full.getByText(/From the Waterfront records:/).waitFor();
     assert.equal(await full.getByRole('link', { name: 'Crypto Moonboys' }).getAttribute('href'), '/wiki/crypto-moonboys.html');
+    assert.equal(await full.getByRole('link', { name: 'Character wiki' }).getAttribute('href'), '/wiki/nine-toes-joe.html');
+    assert.equal(await full.locator('a[href="/wiki/nine-toes-joe.html"]').count(), 1);
     await full.getByRole('button', { name: 'Close full reply' }).click();
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
 
