@@ -1,5 +1,7 @@
 import { verifyTelegramMiniAppInitData } from './pets/mini-app-auth.js';
 import { handleCrewAction, readCrewBoard } from './tag-digger-crews.js';
+import { readRouteBoard, verifyTagDiggerReplay } from './tag-digger-route-rankings.js';
+import { maxReplayTicks, rankedRunBytes, replayVersion } from './tag-digger-replay/ranking-rules.mjs';
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const RUN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -134,6 +136,34 @@ async function miniAppSignIn(request, env, now, digest, json) {
   return json({ token: key, expiresIn: SESSION_SECONDS });
 }
 
+async function postRankedRun(request, db, session, now, digest, json) {
+  const data = await readBody(request, rankedRunBytes);
+  if (typeof data?.runId !== 'string' || !RUN_RE.test(data.runId) ||
+      data.version !== replayVersion || typeof data.routeId !== 'string' || data.routeId.length > 32 ||
+      typeof data.replay !== 'string' || !data.replay.length || data.replay.length > maxReplayTicks) {
+    return json({ error: 'invalid_replay' }, 400);
+  }
+  const fingerprint = await digest(JSON.stringify([data.version, data.routeId, data.replay]));
+  const existingRun = () => db.prepare('SELECT replay_hash FROM tag_digger_runs WHERE telegram_id = ? AND run_id = ?')
+    .bind(session.telegram_id, data.runId).first();
+  const existing = await existingRun();
+  if (existing) return existing.replay_hash === fingerprint ? json({ accepted: true }) : json({ error: 'score_rejected' }, 409);
+  const ranked = verifyTagDiggerReplay(data);
+  if (!ranked) return json({ error: 'invalid_replay' }, 400);
+  const result = await db.prepare(`
+    INSERT INTO tag_digger_runs (telegram_id, run_id, score, submitted_at, crew_id,
+                                 route_id, elapsed_ticks, speed_bonus, replay_hash)
+    SELECT t.telegram_id, ?, ?, ?, (SELECT crew_id FROM tag_digger_crew_choices WHERE telegram_id = t.telegram_id),
+           ?, ?, ?, ?
+    FROM tag_digger_tokens t WHERE t.token_hash = ? AND t.expires_at > ?
+      AND NOT EXISTS (SELECT 1 FROM telegram_anticheat_state WHERE telegram_id = t.telegram_id AND is_blocked = 1)
+    ON CONFLICT (telegram_id, run_id) DO NOTHING
+  `).bind(data.runId, ranked.score, now, data.routeId, ranked.elapsedTicks, ranked.bonus, fingerprint, session.token_hash, now).run();
+  if (!result.success) throw new Error('Tag Digger ranked run unavailable');
+  if (!result.meta.changes && (await existingRun())?.replay_hash !== fingerprint) return json({ error: 'score_rejected' }, 409);
+  return json({ accepted: true });
+}
+
 export async function handleTagDigger(request, env, action, now, digest, headers) {
   const db = env.DB;
   headers.set('Content-Type', 'application/json; charset=utf-8');
@@ -168,12 +198,17 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return json({ entries: results.slice(0, 20), more: results.length > 20 });
   }
 
-  if (['board', 'crew-board'].includes(action) && request.method === 'GET') {
-    const period = new URL(request.url).searchParams.get('period') || 'global';
+  if (['board', 'crew-board', 'route-board'].includes(action) && request.method === 'GET') {
+    const params = new URL(request.url).searchParams;
+    const period = params.get('period') || 'global';
     const start = periodStart(period, now);
     if (start === null) return json({ error: 'invalid_period' }, 400);
+    if (action === 'route-board') {
+      const ranking = await readRouteBoard(db, params.get('route'), params.get('metric') || 'points', start);
+      return ranking ? json({ period, ...ranking }) : json({ error: 'invalid_ranking' }, 400);
+    }
     if (action === 'crew-board') {
-      const crewId = new URL(request.url).searchParams.get('crew');
+      const crewId = params.get('crew');
       const board = await readCrewBoard(db, start, crewId);
       return board ? json({ period, ...board }) : json({ error: 'crew_not_found' }, 404);
     }
@@ -225,7 +260,7 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     return await handleCrewAction({ env, action, request, now, json });
   }
 
-  const method = { session: 'GET', logout: 'POST', score: 'POST',
+  const method = { session: 'GET', logout: 'POST', score: 'POST', 'ranked-run': 'POST',
     'crew-register': 'POST', 'crew-join': 'POST' }[action];
   if (!method || request.method !== method) return json({ error: 'not_found' }, 404);
   const session = await getSession(request, db, now, digest);
@@ -247,6 +282,8 @@ export async function handleTagDigger(request, env, action, now, digest, headers
     const data = request.method === 'POST' ? await readBody(request) : null;
     return await handleCrewAction({ env, action, data, session, week: periodStart('week', now), now, json });
   }
+
+  if (action === 'ranked-run') return await postRankedRun(request, db, session, now, digest, json);
 
   const data = await readBody(request);
   if (typeof data?.runId !== 'string' || !RUN_RE.test(data.runId) ||

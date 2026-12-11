@@ -649,6 +649,82 @@ test('Tag Digger uses a one-time WAXP handoff and ranks scores from its own sess
   assert.deepEqual((await board('global')).entries, [{ player: 'Legacy Tagger', score: 350, crewName: null }]);
 });
 
+test('Tag Digger verifies route replays and ranks points, full-clear time and combined score', async () => {
+  const { env, sqlite } = fixture();
+  for (const migration of ['142_tag_digger_rankings', '143_tag_digger_crews']) {
+    sqlite.exec(readFileSync('workers/moonboys-api/migrations/' + migration + '.sql', 'utf8'));
+  }
+  // A saved score from before route data was introduced remains on the original board.
+  sqlite.prepare('INSERT INTO tag_digger_runs (telegram_id, run_id, score, submitted_at) VALUES (?, ?, ?, ?)')
+    .run(ID, 'historical', 7500, now());
+  sqlite.exec(readFileSync('workers/moonboys-api/migrations/154_tag_digger_route_rankings.sql', 'utf8'));
+
+  const token = 'p'.repeat(43);
+  sqlite.prepare('INSERT INTO tag_digger_tokens (token_hash, telegram_id, expires_at) VALUES (?, ?, ?)')
+    .run(await authDigest(token), ID, now() + 600);
+  const request = (path, options) => handleTelegramWebsiteAuth(
+    new Request(API + '/telegram/website/tag-digger/' + path, options), env);
+  const submit = (body, auth = token) => request('ranked-run', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth },
+    body: JSON.stringify(body),
+  });
+  const board = (course, metric, period = 'global') => request(
+    'route-board?' + new URLSearchParams({ route: course, metric, period })
+  ).then(response => response.json());
+  // Full Last Train clear from the WAXP game, encoded at the 100 ms tick cadence.
+  const replay = 'e0e0e0c2e0ehe0b1b1e0b1b1e0e0c2e0e0e0b1e0ejc2e0e0e0c2e0e2e0e0e02e0c2e0ejb1b1e0e0e0e0e0e0';
+  const won = { runId: crypto.randomUUID(), routeId: 'last-train', version: 'tag-digger-v1', replay };
+  assert.equal((await submit(won, 'x'.repeat(43))).status, 401);
+  for (const invalid of [
+    { replay: replay.slice(0, -1) }, { replay: replay + '0' }, { replay: replay + '\n' },
+    { replay: '0'.repeat(4201) }, { version: 'unknown' }, { routeId: 'ghost-terminus' },
+  ]) assert.equal((await submit({ ...won, ...invalid })).status, 400);
+  const saved = await submit({ ...won, score: 999999, elapsedTicks: 1 });
+  assert.equal(saved.status, 200, await saved.clone().text());
+  assert.equal((await submit(won)).status, 200);
+  const lost = { ...won, replay: 'a' + '0'.repeat(799) };
+  assert.equal((await submit(lost)).status, 409);
+  assert.equal((await submit({ ...lost, runId: crypto.randomUUID() })).status, 200);
+
+  const record = sqlite.prepare('SELECT score, elapsed_ticks, speed_bonus FROM tag_digger_runs WHERE run_id = ?').get(won.runId);
+  assert.equal(record.score, 3210);
+  assert.equal(record.elapsed_ticks, 87);
+  assert.equal(record.speed_bonus, 420);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM tag_digger_runs').get().total, 3);
+  assert.equal((await request('board').then(response => response.json())).entries[0].score, 7500);
+
+  const addUser = sqlite.prepare('INSERT INTO telegram_users (telegram_id, username) VALUES (?, ?)');
+  const addRun = sqlite.prepare(`
+    INSERT INTO tag_digger_runs (telegram_id, run_id, score, submitted_at, route_id, elapsed_ticks, speed_bonus)
+    VALUES (?, ?, ?, ?, 'last-train', ?, ?)
+  `);
+  const variants = [
+    ['987000001', 'High Points', 3600, 340, 0],
+    ['987000002', 'Fast Clear', 1000, 63, 460],
+    ['987000003', 'Failed High Score', 5000, 640, null],
+    ['987000004', 'Prior Day', 8000, 60, 480],
+    ['987000005', 'Blocked Score', 9000, 50, 500],
+  ];
+  for (const [id, name, points, ticks, bonus] of variants) {
+    addUser.run(id, name);
+    addRun.run(id, crypto.randomUUID(), points, now() - (name === 'Prior Day' ? 86400 : 0), ticks, bonus);
+  }
+  sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run('987000005');
+  assert.deepEqual((await board('last-train', 'points', 'day')).entries.map(row => row.player),
+    ['Failed High Score', 'High Points', 'original', 'Fast Clear']);
+  assert.deepEqual((await board('last-train', 'time', 'day')).entries.map(row => row.player),
+    ['Fast Clear', 'original', 'High Points']);
+  const both = await board('last-train', 'both', 'day');
+  assert.equal(both.parSeconds, 30);
+  assert.deepEqual(both.entries.map(row => [row.player, row.combined]),
+    [['original', 3630], ['High Points', 3600], ['Fast Clear', 1460]]);
+  assert.equal((await board('last-train', 'points')).entries[0].player, 'Prior Day');
+  assert.deepEqual((await board('ghost-terminus', 'points')).entries, []);
+  assert.equal((await request('route-board?route=last-train&metric=unknown')).status, 400);
+  sqlite.prepare('INSERT INTO telegram_anticheat_state (telegram_id, is_blocked) VALUES (?, 1)').run(ID);
+  assert.equal((await submit(won)).status, 403);
+});
+
 test('Telegram admins self-register a crew and its leaderboard counts each member’s best credited run', async t => {
   const { env, sqlite } = fixture();
   for (const migration of ['142_tag_digger_rankings', '143_tag_digger_crews']) {
