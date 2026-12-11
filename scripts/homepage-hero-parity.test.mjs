@@ -182,7 +182,9 @@ try {
   assert.equal(visitor.url(), origin + '/', 'First-time visitor arrives at homepage');
   assert.equal(await visitor.locator('#build-moonboy').count(), 0, 'Lightweight homepage does not mount the heavy avatar builder');
   assert.equal(await visitor.locator('iframe,video,.home-art-strip').count(), 0, 'Lightweight homepage does not load embeds, video or gallery');
-  assert.equal(await visitor.locator('a[href="/join-us-on-the-wax-blockchain.html"]').count(), 1, 'Homepage has one clear WAX entry link');
+  assert.match(await visitor.locator('main h1').textContent(), /YEAR 3008/);
+  await visitor.goto(origin + '/claim-moonboy.html', { waitUntil: 'domcontentloaded' });
+  assert.equal(await visitor.locator('a[href="/join-us-on-the-wax-blockchain.html"]').count(), 1, 'Claim Moonboy has one clear WAX entry link');
   await visitor.locator('a[href="/join-us-on-the-wax-blockchain.html"]').click();
   await visitor.waitForURL(origin + '/join-us-on-the-wax-blockchain.html');
   assert.equal(await visitor.locator('#build-moonboy').count(), 1, 'WAX experience retains the original builder');

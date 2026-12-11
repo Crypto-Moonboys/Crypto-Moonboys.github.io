@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = relative => readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
-const home = read('index.html');
+const claim = read('claim-moonboy.html');
 const experience = read('join-us-on-the-wax-blockchain.html');
 const account = read('my-moonboy.html');
 const games = read('games/index.html');
@@ -11,10 +11,9 @@ const manual = read('how-to-play.html');
 const community = read('gkniftyheads-incubator.html');
 const wiki = read('wiki/crypto-moonboys.html');
 
-// The slim homepage leads into the full WAX experience. The builder, mission,
-// academy and community sections live on that destination page.
-assert.match(home, /href="\/join-us-on-the-wax-blockchain\.html"/,
-  'Homepage opens the full WAX experience');
+// Claim Moonboy links to the builder, mission, academy and community.
+assert.match(claim, /href="\/join-us-on-the-wax-blockchain\.html"/,
+  'Claim Moonboy opens the full WAX experience');
 assert.match(experience, /<section\b[^>]*id="build-moonboy"[^>]*data-builder-context="homepage"/,
   'WAX experience provides the inline Moonboy identity builder');
 const mission = experience.match(/<div class="home-core-mission"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
@@ -77,9 +76,8 @@ for (const hook of [
 assert.match(chamber, /FACTIONS\. MISSIONS\. CLOUT\./);
 assert.doesNotMatch(chamber, /<h2>Choose the Correct Path<\/h2>/);
 
-for (const hook of ['arcade-games', 'telegram-games']) {
-  assert.ok(games.includes(`id="${hook}"`), `Arcade must retain ${hook}`);
-}
+assert.match(games, /<section id="arcade-games"[^>]*>[\s\S]*?href="\/games\/dead-run\/"[\s\S]*?<\/section>/,
+  'Arcade catalogue retains a playable Telegram Mini App');
 assert.doesNotMatch(games, /Bot menu setup\.|data-tg-sync-cta|roguelite-loop-board|roguelite-daily-digest-summary|arcade-status-panel/, 'Arcade focuses on playable games without duplicating player progression');
 const navSource = read('js/site-shell.js');
 assert.match(navSource, /label: 'MY MOONBOY', href: '\/my-moonboy\.html'/, 'Global navigation includes My Moonboy for all visitors');

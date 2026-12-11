@@ -69,7 +69,8 @@ try {
     assert.ok(rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'canvas fits viewport');
     const toolbar=await page.locator('#overlay-ctrl-bar').boundingBox(),pad=await page.locator('.overlay-touch-pad').boundingBox();
     assert.ok(rect.y>=toolbar.y+toolbar.height-1&&rect.y+rect.height<=pad.y+1,'canvas does not overlap toolbar or touch controls');
-    assert.ok(Math.abs(rect.width/rect.height-540/660)<0.02,'canvas keeps its aspect ratio');
+    const bufferRatio = await page.locator('#invCanvas').evaluate(canvas => canvas.width / canvas.height);
+    assert.ok(Math.abs(rect.width / rect.height - bufferRatio) < 0.02, 'canvas fits its native playfield without stretching');
     await start.tap();
     assert.equal(await radio.getAttribute('aria-pressed'), 'false', 'another Start respects Radio Off on this page');
     await page.evaluate(()=>window.__choices.showUpgrade());

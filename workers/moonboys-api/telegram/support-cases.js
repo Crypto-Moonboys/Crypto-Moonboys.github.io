@@ -8,7 +8,6 @@ const SECRET = /^[A-Za-z0-9_-]{32,256}$/;
 const WIKI_PATH = /^\/wiki\/[A-Za-z0-9][A-Za-z0-9_-]{0,119}\.html$/;
 const WIKI_PREFIX = 'wiki-link:';
 const WEBSITE_REPORT_PREFIX = 'web:';
-const OWNER_CONSOLE_PREFIX = 'admin-sparky:';
 const REQUEST_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const ART = new Set(['moonboy-builder.html', 'js/avatar-builder-core.mjs', 'js/avatar-builder-test.js', 'css/avatar-builder-test.css']);
 const POLL_STATES = "'look_requested','approved','tracking'";
@@ -367,7 +366,7 @@ async function handleOwnerConsoleAction(db, env, body) {
       return json({ error: 'invalid_report' }, 400);
     }
     const who = env.SUPPORT_OWNER_TELEGRAM_ID;
-    const row = await intakeReport(db, `${OWNER_CONSOLE_PREFIX}${who}:${body.request_id.toLowerCase()}`, who,
+    const row = await intakeReport(db, `admin-sparky:${who}:${body.request_id.toLowerCase()}`, who,
       redact(report), { web: true, owner: true });
     return row ? json({ case_id: row.id }, 202) : json({ error: 'report_rate_limited' }, 429);
   }
@@ -457,9 +456,8 @@ export async function handleSupportRequest(request, env) {
           row.id, row.revision).run();
       return result.meta.changes === 1 ? json({ ok: true }) : json({ error: 'stale_case' }, 409);
     }
-    // SPARKY submissions ask for investigation. The owner approves the proposed repair separately.
-    const standing = Number(Boolean(fix) && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID
-      && !row.intake_key.startsWith(OWNER_CONSOLE_PREFIX));
+    // Only the private owner's own reports can skip the individual Fix button.
+    const standing = fix && row.reporter_id === env.SUPPORT_OWNER_TELEGRAM_ID ? 1 : 0;
     const result = await db.prepare(`UPDATE support_cases
       SET state = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN 'approved' ELSE 'reviewed' END,
       approved_revision = CASE WHEN ? AND ${AUTO_MODE}='auto' THEN revision+1 ELSE approved_revision END,

@@ -119,6 +119,8 @@ function publicSitePages() {
     { path: '/search.html', changefreq: 'weekly', priority: '1.0' },
     { path: '/graph.html', changefreq: 'weekly', priority: '0.7' },
     { path: '/block-topia.html', changefreq: 'daily', priority: '0.9' },
+    { path: '/stickman-workshop.html', changefreq: 'monthly', priority: '0.7' },
+    { path: '/claim-moonboy.html', changefreq: 'weekly', priority: '0.9' },
   ];
 
   for (const page of APPROVED_ROOT_PAGES) {

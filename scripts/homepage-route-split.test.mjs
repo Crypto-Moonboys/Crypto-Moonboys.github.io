@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = relative => readFileSync(path.join(root, relative), 'utf8');
 const landing = read('index.html');
+const claim = read('claim-moonboy.html');
 const experience = read('join-us-on-the-wax-blockchain.html');
 const sitemap = read('sitemap.xml');
 const target = '/join-us-on-the-wax-blockchain.html';
@@ -14,14 +15,16 @@ const origin = 'https://cryptomoonboys.com';
 const landingHead = landing.split(/<\/head>/i)[0];
 const experienceHead = experience.split(/<\/head>/i)[0];
 const landingMain = landing.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+const claimMain = claim.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 const experienceMain = experience.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 
-assert.ok(landingMain && experienceMain, 'Both routes need accessible main content');
-assert.match(landingMain, /<h1\b[^>]*>STOP SWIPING\. GET UP\. START CREATING\.<\/h1>/);
+assert.ok(landingMain && claimMain && experienceMain, 'All three routes need accessible main content');
+assert.match(landingMain, /<h1\b[^>]*>CRYPTO MOONBOYS: YEAR 3008<\/h1>/);
+assert.match(claimMain, /<h1\b[^>]*>STOP SWIPING\. GET UP\. START CREATING\.<\/h1>/);
 assert.equal((landingMain.match(/<h1\b/g) || []).length, 1, 'Keep one main homepage heading');
-assert.match(landingMain, /<h2\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
-assert.match(landingMain, /<a\b[^>]*class="wax-entry-button"[^>]*href="\/join-us-on-the-wax-blockchain\.html"/);
-assert.equal((landingMain.match(/class="wax-entry-button"/g) || []).length, 1, 'Keep one primary WAX entry CTA');
+assert.match(claimMain, /<h2\b[^>]*>THE WORLD IS[\s\S]*YOUR CANVAS/);
+assert.match(claimMain, /<a\b[^>]*class="wax-entry-button"[^>]*href="\/join-us-on-the-wax-blockchain\.html"/);
+assert.equal((claimMain.match(/class="wax-entry-button"/g) || []).length, 1, 'Keep one primary WAX entry CTA');
 assert.doesNotMatch(landing, /home-explore|Project and artist guides/,
   'The removed homepage discovery cards, guide links and styles must stay removed');
 assert.match(experienceMain, /href="\/ai-user\.html"/,
@@ -30,8 +33,8 @@ assert.doesNotMatch(landing, /<iframe\b|<video\b|home-art-strip|homepage-avatar-
   'Entry route must not load the previous large videos, images or embedded builder');
 assert.doesNotMatch(landing, /src="\/js\/(?:home-widgets|price-ticker|index_stats_v2|battle-layer)\.js"/i,
   'Entry route must not load the heavy homepage-only scripts');
-assert.match(landing, /location\.replace\('\/join-us-on-the-wax-blockchain\.html' \+ window\.location\.hash\)/,
-  'Old section anchors must continue to reach their moved content');
+assert.match(claim, /location\.replace\('\/join-us-on-the-wax-blockchain\.html' \+ window\.location\.hash\)/,
+  'Claim Moonboy section anchors reach their moved content');
 assert.match(experienceMain, /id="home-top-message"/);
 assert.match(experienceMain, /id="build-moonboy"[^>]*class="homepage-avatar-builder avatar-builder-host"/);
 assert.match(experienceMain, /id="how-it-works"/);
@@ -61,4 +64,4 @@ assert.ok(sitemap.includes('<loc>' + origin + '/</loc>'), 'Original homepage rem
 const legacy = read('enter.html');
 assert.match(legacy, /http-equiv="refresh" content="0;url=\/"/);
 assert.match(legacy, /content="noindex, follow"/);
-console.log('WAX two-home route split PASSED: lightweight root, preserved experience, shell, SEO and deep links.');
+console.log('Homepage and Claim Moonboy route split passed, with the WAX experience, shell and SEO checks.');

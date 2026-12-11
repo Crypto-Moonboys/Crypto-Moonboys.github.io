@@ -95,11 +95,13 @@ assert.ok(!community.includes('data-crypto-pets-leaderboard'), 'community page m
 assert.ok(games.includes('Crypto Moonboy Pets — Telegram Game'), 'games index must list Pets as a Telegram Game');
 assert.ok(leaderboardClient.includes('export async function submitScore'), 'shared Arcade score submission remains available');
 assert.ok(games.includes('Score and XP are separate.'), 'games index keeps the essential score/XP distinction without redundant copy');
-const telegramGamesSection = games.slice(games.indexOf('<section id="telegram-games"'), games.indexOf('<section id="arcade-games"'));
-assert.ok(telegramGamesSection.includes('/wiki/crypto-moonboy-pets.html'), 'Games hub must keep the Pets card');
-assert.ok(telegramGamesSection.includes('/games/dead-run/'), 'Games hub must keep the Dead Run card');
-assert.ok(telegramGamesSection.includes('/community.html'), 'Games hub must keep the Battle Chamber card');
-assert.ok(telegramGamesSection.includes('/games/nbg-london-run/'), 'Games hub must keep the NBG London card');
+const arcadeCatalogue = games.match(/<section id="arcade-games"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+assert.ok(arcadeCatalogue.includes('href="/wiki/crypto-moonboy-pets.html"'), 'Games hub must keep the Pets card');
+assert.ok(arcadeCatalogue.includes('href="/games/dead-run/"'), 'Games hub must keep the Dead Run card');
+assert.ok(arcadeCatalogue.includes('href="/games/nbg-london-run/"'), 'Games hub must keep the NBG London card');
+const shell = fs.readFileSync(new URL('../js/site-shell.js', import.meta.url), 'utf8');
+assert.match(games, /src="\/js\/site-shell\.js"/, 'Games hub loads global navigation');
+assert.match(shell, /label: 'BATTLE CHAMBER', href: '\/community\.html'/, 'Global navigation keeps Battle Chamber accessible');
 
 assert.ok(petSurfaceScript.includes('<strong>Care Loadout</strong>'), 'pet summary must distinguish care equipment');
 assert.ok(petSurfaceScript.includes('<strong>Battle Loadout</strong>'), 'pet summary must distinguish arena equipment');

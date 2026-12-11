@@ -2,7 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cryptomoonboys.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://cryptomoonboys.com/ai-user.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://cryptomoonboys.com/stickman-workshop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/join-us-on-the-wax-blockchain.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://cryptomoonboys.com/moonboy-builder.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://cryptomoonboys.com/swarmsy.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -23,6 +22,8 @@
   <url><loc>https://cryptomoonboys.com/search.html</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://cryptomoonboys.com/graph.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/block-topia.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://cryptomoonboys.com/stickman-workshop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://cryptomoonboys.com/claim-moonboy.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://cryptomoonboys.com/about/graffiti-kings.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://cryptomoonboys.com/about/graffpunks-radio.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://cryptomoonboys.com/about/hodl-warriors.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -477,6 +478,7 @@
   <url><loc>https://cryptomoonboys.com/wiki/sneakar.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/snipey-d-man-sirus.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/solana.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://cryptomoonboys.com/wiki/sparky-creator-knowledge.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/spirit-borns.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/spraycode-writcode-mechanics.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/squeaky-pinks-enforcers.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -611,5 +613,4 @@
   <url><loc>https://cryptomoonboys.com/wiki/yo-listen-up-this-is-just-phase-one-medium-edition.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/yo-listen-up-this-is-just-phase-one.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://cryptomoonboys.com/wiki/zarah8.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://cryptomoonboys.com/claim-moonboy.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 </urlset>

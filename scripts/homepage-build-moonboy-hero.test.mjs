@@ -162,10 +162,11 @@ check(html.includes('rel="canonical" href="https://cryptomoonboys.com/join-us-on
   'Moved full experience publishes its own canonical URL');
 check(landing.includes('rel="canonical" href="https://cryptomoonboys.com/"'),
   'Short homepage preserves the root canonical URL');
-check(landing.includes('href="/join-us-on-the-wax-blockchain.html"') &&
+const claim = fs.readFileSync(path.join(ROOT, 'claim-moonboy.html'), 'utf8');
+check(claim.includes('href="/join-us-on-the-wax-blockchain.html"') &&
   !landing.includes('id="build-moonboy"') && !landing.includes('<iframe') && !landing.includes('<video') &&
   !landing.includes('home-art-strip') && !landing.includes('src="/js/avatar-builder-test.js"'),
-  'Short homepage links to the full experience without heavy builder, media or gallery');
+  'Claim Moonboy links to the full experience and the homepage keeps its lightweight layout');
 check(!html.includes('class="build-moonboy-hero"'),
   'Bad Days art never returns to the homepage');
 
