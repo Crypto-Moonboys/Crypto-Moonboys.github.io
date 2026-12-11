@@ -1,4 +1,4 @@
-# Moonpet on ESP32-S3
+# Moonpet on ESP32
 
 Moonpet uses your existing Telegram-linked pet, refreshes the selected pet every 30 seconds, and shows a compact animated face and the pet’s live name, level and care status. Voice uses the Moonpet service over Wi-Fi.
 
@@ -6,6 +6,15 @@ Moonpet uses your existing Telegram-linked pet, refreshes the selected pet every
 | --- | --- | --- |
 | M5Stack CoreS3 (K128) | `cores3` | External Talk button and the built-in touchscreen |
 | Diymore ESP32-S3 DevKitC-1 with an `ESP32-S3-WROOM-1-N16R8` module | `diymore_n16r8` | External screen, microphone, speaker, Talk and Confirm buttons |
+| Waveshare ESP32-S3-Touch-LCD-3.5 (SKU 30733) | `waveshare_s3_35` | Hold the touchscreen Talk button. Tap Confirm care or Cancel |
+| M5Stack Cardputer-Adv (K132-Adv) | `cardputer_adv` | Hold Space to talk, Enter to confirm, Backspace to cancel |
+| Waveshare ESP32-S31-Touch-LCD-4.3C | [Separate ESP-IDF project](waveshare_s31_43c/) | Touchscreen Talk, Confirm care and Cancel |
+
+## Waveshare 3.5 and Cardputer-Adv hardware
+
+- **Waveshare ESP32-S3-Touch-LCD-3.5:** use SKU 30733 and fit the speaker to the speaker connector if it came loose in the kit. Power the board through USB-C. [Board layout and download mode](https://docs.waveshare.com/ESP32-S3-Touch-LCD-3.5)
+- **Cardputer-Adv:** use the K132-Adv version. The keyboard, mic, speaker and battery are built in. Moonpet fits the 240×135 screen and records up to three seconds per Talk press. [Cardputer-Adv hardware and flashing](https://docs.m5stack.com/en/core/Cardputer-Adv)
+- **Waveshare ESP32-S31-Touch-LCD-4.3C:** follow its board-specific [ESP-IDF build and flashing instructions](waveshare_s31_43c/).
 
 ## CoreS3 hardware
 
@@ -40,44 +49,37 @@ The screen uses the full 240×320 panel in landscape. Wire only the SPI display 
 
 ## Build and flash
 
-Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). From the repository root, run:
+Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) for the four ESP32-S3 targets. From the repository root, run:
 
 ```sh
 cd firmware/moonpet-esp32s3
-cp include/moonpet_wifi.example.h include/moonpet_wifi.h
+pio run -e waveshare_s3_35 --target upload
 ```
 
-Set your Wi-Fi name and password in `include/moonpet_wifi.h`. Git ignores this file. Keep both the file and your configured firmware binary private because the binary contains your Wi-Fi settings.
+Replace `waveshare_s3_35` with the target for your board. Omit `--target upload` to compile without a connected board. On Diymore, connect to USB-to-UART. If upload stalls, hold BOOT, press and release RST, then release BOOT and retry. Use each board’s hardware guide for its download mode.
 
-```sh
-pio run -e cores3
-pio run -e cores3 --target upload
-```
+The optional `include/moonpet_wifi.h` still supports builds with preconfigured Wi-Fi. The phone setup flow works with a plain build. Keep preconfigured binaries private because they contain the network password.
 
-If the CoreS3 does not enter download mode, press and hold its reset button until the green LED lights, then release it and retry upload. [CoreS3 Arduino setup](https://docs.m5stack.com/en/arduino/m5cores3/program)
+## Set up Wi-Fi and pair
 
-For Diymore, connect the USB-to-UART port with a data cable and select its target.
+1. Flash and power on your board. When **Wi-Fi setup** appears, join the network shown on the pet screen from your phone. Use the password on that same screen.
+2. With your phone still on the board’s Wi-Fi, open **http://192.168.4.1** and enter your 2.4 GHz network details. Stay connected to the setup network if your phone says it has no internet.
+3. The board tests the Wi-Fi settings before saving them. After it connects, open the pairing page and sign in with the Telegram account that owns your pet. Enter the eight-character code from the board. [Pair Moonpet Device](https://cryptomoonboys.com/moonpet-device.html)
+4. The board stores its pairing token locally and retrieves the selected pet when it boots again.
 
-```sh
-pio run -e diymore_n16r8
-pio run -e diymore_n16r8 --target upload
-```
+To change Wi-Fi on the ESP32-S3 targets, tap **Wi-Fi**, then **Set up Wi-Fi** on a touchscreen board. You can also hold the physical **Talk** button on CoreS3 or Diymore, or **Space** on Cardputer-Adv, while powering on. Wi-Fi setup keeps the board paired to the same account. Restart if the setup window expires and you still need to connect.
 
-If upload stalls at **Connecting**, hold **BOOT**, press and release **RST**, then release **BOOT** and retry. [DevKitC-1 download mode](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)
+## Talk and approve care
 
-## Pair and talk
+Hold the board’s Talk control and release it to send. Try **“How are you?”**, **“What’s left today?”** or **“Do my daily care.”** The ESP32-S3 targets with PSRAM record for up to eight seconds. Cardputer-Adv records for up to three seconds.
 
-1. Power on the board. It shows an eight-character pairing code after connecting to the network.
-2. Open the pairing page on your phone and sign in with the Telegram account that owns your pet. Enter the code on the screen. [Pair Moonpet Device](https://cryptomoonboys.com/moonpet-device.html)
-3. Wait for the pet to appear. The board stores its device token locally and retrieves the same live pet when it boots again.
-4. Hold **Talk** for up to eight seconds and release to send the recording. Try **“How are you?”**, **“What’s left today?”**, or **“Do my recommended daily care.”**
-5. A care request previews the eligible Feed, Play, Clean and Daily Cache actions. After the reply finishes, tap **Confirm care** on the CoreS3 screen or press the physical **Confirm** button on Diymore once to approve the shown plan. To dismiss it, tap **Cancel** on CoreS3. On Diymore, hold **Talk** to ask something else or wait for the plan to expire. Asking what is left today only reads the save.
+A care request previews the eligible Feed, Play, Clean and Daily Cache actions. Read them, then confirm once using the control in the table. The board reports which actions saved or were skipped. Asking what is left today reads the save.
 
-To revoke either board, remove the device on the pairing page. The CoreS3 also has an **Unlink** button on its screen. The device returns to pairing after it next detects revocation. Use the pairing page to revoke server access for an offline or lost board.
+To revoke a board, remove the device on the pairing page. Touchscreen ESP32-S3 targets also offer **Unlink** on the pet screen. A device that detects revocation returns to pairing.
 
 ## Local release and verification
 
-Before connecting a board to production, review migration **144** under the existing D1 migration runbook. Verify the pending migration list, apply the reviewed migration from your local deployment machine, and deploy the updated `moonboys-api` Worker from the same revision. Publish the website containing the pairing page. [D1 migration runbook](../../docs/D1_MIGRATION_RUNBOOK.md) · [Worker deployment](../../docs/worker-deployment-provenance.md)
+The firmware uses the existing Moonpet pairing and voice API. A self-hosted API needs the device tables from migration **144** and the paired-device routes. [D1 migration runbook](../../docs/D1_MIGRATION_RUNBOOK.md) · [Worker deployment](../../docs/worker-deployment-provenance.md)
 
 For the first hardware check, pair a board with your own test account, power it off and on, and check that it reopens the selected pet. Ask what is left today to exercise the mic and speaker. Preview a care plan and confirm it once, then check the same care in Telegram. Switch pets in Telegram and wait for the board’s next refresh. Verify that the board refuses an old care plan after a switch and shows a fresh pairing code after revocation.
 

@@ -5,12 +5,13 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <esp_heap_caps.h>
-#include <mbedtls/base64.h>
+#include <algorithm>
 #include <memory>
 #include <time.h>
 
 #include "moonpet_board.h"
 #include "moonpet_roots.h"
+#include "moonpet_wifi_setup.h"
 
 #if __has_include("moonpet_wifi.h")
 #include "moonpet_wifi.h"
@@ -37,14 +38,34 @@ constexpr uint16_t lime = 0xAF64;
 constexpr size_t jsonLimit = 4096;
 constexpr time_t firstTrustedYear = 1735689600;  // Require SNTP before validating certificates.
 
-struct PsramDeleter {
+struct HeapDeleter {
   void operator()(uint8_t* bytes) const { heap_caps_free(bytes); }
 };
-using Buffer = std::unique_ptr<uint8_t[], PsramDeleter>;
+using Buffer = std::unique_ptr<uint8_t[], HeapDeleter>;
 
 Buffer psramBuffer(size_t size) {
   return Buffer(static_cast<uint8_t*>(heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)));
 }
+
+Buffer deviceBuffer(size_t size) {
+  auto buffer = psramBuffer(size);
+  if (!buffer) buffer.reset(static_cast<uint8_t*>(heap_caps_malloc(size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
+  return buffer;
+}
+
+class UploadStream final : public Stream {
+ public:
+  UploadStream(const uint8_t* bytes, size_t size) : json_(bytes, size) {}
+  int available() override { return json_.remaining(); }
+  int peek() override { return json_.peek(); }
+  int read() override { return json_.read(); }
+  size_t write(uint8_t) override { return 0; }
+  void flush() override {}
+  size_t size() const { return json_.size(); }
+
+ private:
+  moonpet::WavJson json_;
+};
 
 // HTTPClient also uses this bounded sink to decode chunked responses.
 class ResponseBuffer final : public Stream {
@@ -77,17 +98,13 @@ struct Reply {
 };
 
 struct Button {
-  explicit Button(unsigned gpio) : pin(gpio) {}
-
-  unsigned pin;
   bool pending = false;
   bool down = false;
   bool pressed = false;
   uint32_t lastEdge = 0;
 
-  void update(uint32_t now) {
+  void update(bool sample, uint32_t now) {
     pressed = false;
-    const bool sample = digitalRead(pin) == LOW;
     if (sample != pending) {
       pending = sample;
       lastEdge = now;
@@ -99,15 +116,17 @@ struct Button {
   }
 };
 
-enum class View { Startup, Pairing, Pet, Unlink };
+enum class View { Startup, Pairing, Pet, Unlink, NetworkConfirm };
 enum class Activity { Quiet, Listening, Thinking, Speaking };
 
 Preferences preferences;
-Button talk(board::talkPin);
-#ifdef MOONPET_DIYMORE_N16R8
-Button confirm(board::confirmPin);
+moonpet::WifiSetup wifi;
+Button talk;
+Button confirm;
+Button cancel;
 bool confirmArmed = false;
-#endif
+bool touchWasDown = false;
+bool touchTalk = false;
 View view = View::Startup;
 Activity activity = Activity::Quiet;
 moonpet::Approval approval;
@@ -122,6 +141,7 @@ int petLevel = 0;
 Buffer recording;
 Buffer speech;
 size_t recordedSamples = 0;
+size_t recordingCapacity = 0;
 uint32_t recordingProgressAt = 0;
 uint32_t pairExpires = 0;
 uint32_t nextPoll = 0;
@@ -131,9 +151,11 @@ bool preferencesReady = false;
 bool paired = false;
 bool online = false;
 bool finishRecording = false;
+bool wifiPortalShown = false;
+String wifiStatusShown;
 
-int post(const char* route, const uint8_t* payload, size_t size, ResponseBuffer& response,
-         bool audio = false, bool authenticated = true) {
+int post(const char* route, const uint8_t* payload, size_t size, Stream& response,
+         bool audio = false, bool authenticated = true, Stream* upload = nullptr) {
   if (WiFi.status() != WL_CONNECTED || time(nullptr) < firstTrustedYear) return 0;
   WiFiClientSecure connection;
   connection.setCACert(moonpetRootCertificates);
@@ -148,7 +170,7 @@ int post(const char* route, const uint8_t* payload, size_t size, ResponseBuffer&
   http.setTimeout(strcmp(route, "/confirm") == 0 ? 35000 : 16000);
   http.addHeader("Content-Type", "application/json");
   if (authenticated) http.addHeader("Authorization", String("Bearer ") + token);
-  const int status = http.POST(const_cast<uint8_t*>(payload), size);
+  const int status = upload ? http.sendRequest("POST", upload, size) : http.POST(const_cast<uint8_t*>(payload), size);
   const bool correctAudio = http.header("Content-Type").startsWith("application/octet-stream") &&
       http.header("X-Moonpet-Sample-Rate") == "16000";
   if (status > 0 && (!audio || status == 200)) {
@@ -157,12 +179,13 @@ int post(const char* route, const uint8_t* payload, size_t size, ResponseBuffer&
   return status;
 }
 
-Reply postJsonBytes(const char* route, const uint8_t* payload, size_t length, bool authenticated = true) {
-  auto bytes = psramBuffer(jsonLimit);
+Reply postJsonBytes(const char* route, const uint8_t* payload, size_t length, bool authenticated = true,
+                    Stream* upload = nullptr) {
+  auto bytes = deviceBuffer(jsonLimit);
   Reply result;
   if (!bytes) return result;
   ResponseBuffer stream(bytes.get(), jsonLimit);
-  result.status = post(route, payload, length, stream, false, authenticated);
+  result.status = post(route, payload, length, stream, false, authenticated, upload);
   if (stream.size() && deserializeJson(result.data, static_cast<const uint8_t*>(bytes.get()), stream.size())) {
     result.data.clear();
   }
@@ -195,74 +218,112 @@ void setMessage(const String& newTitle, const String& newMessage) {
   dirty = true;
 }
 
-void option(int x, const char* text, uint16_t color) {
-  board::display.fillRoundRect(x + 3, 209, 154, 28, 5, color);
+int controlHeight() { return board::display.width() >= 400 ? 44 : 30; }
+int controlTop() { return board::display.height() - controlHeight(); }
+
+void option(int x, int width, const char* text, uint16_t color) {
+  board::display.fillRoundRect(x + 3, controlTop() + 2, width - 6, controlHeight() - 4, 5, color);
   board::display.setTextColor(shade);
-  board::display.setTextSize(2);
-  board::display.drawCenterString(text, x + 80, 215);
+  board::display.setTextSize(board::display.height() < 160 ? 1 : 2);
+  board::display.drawCenterString(text, x + width / 2, controlTop() + (board::display.height() < 160 ? 12 : controlHeight() / 2 - 7));
 }
 
 void draw(uint32_t now) {
   if (!dirty && (activity == Activity::Quiet || !moonpet::deadlineReached(now, nextFrame))) return;
+  const int width = board::display.width();
+  const bool compact = board::display.height() < 160;
+  const bool desk = width >= 400;
+  const int center = width / 2;
+  const int faceY = compact ? 28 : desk ? 76 : 58;
+  const int header = compact ? 18 : 25;
+  const bool showControls = !wifi.inPortal() && (view == View::Unlink || view == View::NetworkConfirm
+    || (view == View::Pet && activity == Activity::Quiet && !approval.planId.empty()));
   if (dirty) {
     board::display.fillScreen(shade);
-    board::display.fillRect(0, 0, 320, 25, 0x120A);
-    board::display.setTextSize(2);
+    board::display.fillRect(0, 0, width, header, 0x120A);
+    board::display.setTextSize(compact ? 1 : 2);
     board::display.setTextColor(softWhite);
-    board::display.setCursor(8, 5);
-    board::display.print(title.substring(0, 21));
-    if (board::hasTouch && paired && view == View::Pet && activity == Activity::Quiet && approval.planId.empty()) {
+    board::display.setCursor(6, 5);
+    const int titleWidth = width - (board::hasTouch && !wifi.inPortal() ? 103 : 8);
+    board::display.print(title.substring(0, titleWidth / (compact ? 6 : 12)));
+    if (board::hasTouch && activity == Activity::Quiet
+        && (!wifi.inPortal() || wifi.canRetry()) && view != View::NetworkConfirm && view != View::Unlink) {
       board::display.setTextSize(1);
       board::display.setTextColor(cyan);
-      board::display.drawCenterString("UNLINK", 287, 8);
+      board::display.drawCenterString(wifi.inPortal() ? "Retry" : "Wi-Fi", width - 22, 6);
+      if (paired && view == View::Pet && approval.planId.empty() && !wifi.inPortal()) {
+        board::display.drawCenterString("Unlink", width - 71, 6);
+      }
     }
-    if (view == View::Pairing) {
-      board::display.setTextSize(3);
-      board::display.setTextColor(lime);
-      board::display.drawCenterString(pairCode, 160, 50);
+    if (wifi.inPortal()) {
       board::display.setTextSize(1);
       board::display.setTextColor(softWhite);
-      board::display.drawCenterString("Enter this code on your phone", 160, 112);
-      board::display.drawCenterString(pairingSite, 160, 129);
-      board::display.drawCenterString("Sign in with the Telegram account for your pet.", 160, 155);
-    } else {
+      board::display.setCursor(7, header + 8);
+      board::display.println(wifi.statusText());
+      if (wifi.portalAvailable()) {
+        board::display.println();
+        board::display.println(String("Network: ") + wifi.apName());
+        board::display.println(String("Password: ") + wifi.apPassword());
+        board::display.println(String("Open ") + wifi.portalAddress());
+      } else if (wifi.canRetry()) {
+        board::display.println("Restart to retry Wi-Fi setup.");
+      }
+    } else if (view == View::Pairing) {
+      board::display.setTextSize(compact ? 2 : 3);
+      board::display.setTextColor(lime);
+      board::display.drawCenterString(pairCode, center, compact ? 31 : 50);
+      board::display.setTextSize(1);
       board::display.setTextColor(softWhite);
-      board::display.setCursor(8, view == View::Pet ? 94 : 43);
-      board::display.setTextSize(message.length() > 140 ? 1 : 2);
+      board::display.drawCenterString("Enter this code on your phone", center, compact ? 66 : 112);
+      board::display.drawCenterString(pairingSite, center, compact ? 82 : 129);
+      board::display.drawCenterString("Sign in with the Telegram account for your pet.", center, compact ? 101 : 155);
+    } else {
+      const int textY = view == View::Pet ? (compact ? 43 : desk ? 130 : 94) : header + 14;
+      board::display.setTextColor(softWhite);
+      board::display.setCursor(8, textY);
+      board::display.setTextSize(compact || message.length() > 118 ? 1 : 2);
       board::display.print(message);
-      if (view == View::Unlink || (activity == Activity::Quiet && !approval.planId.empty())) {
+      if (showControls) {
         if (board::hasTouch) {
-          option(0, view == View::Unlink ? "Unlink" : "Confirm care", lime);
-          option(160, "Cancel", coral);
+          option(0, center, view == View::Unlink ? "Unlink" : view == View::NetworkConfirm ? "Set up Wi-Fi" : "Confirm care", lime);
+          option(center, width - center, "Cancel", coral);
         } else {
-          option(0, "Confirm care", lime);
-          option(160, "Hold Talk", coral);
+          option(0, center, board::keyboardControls ? "Enter: Confirm" : "Confirm care", lime);
+          option(center, width - center, board::keyboardControls ? "Backspace: Cancel" : "Hold Talk", coral);
         }
-      } else if (view == View::Pet && petId.size()) {
-        if (activity == Activity::Quiet) {
+      } else if (view == View::Pet && !petId.empty() && activity == Activity::Quiet) {
+        if (board::talkOnDisplay) {
+          option(0, width, "Hold to Talk", cyan);
+        } else {
           board::display.setTextSize(1);
           board::display.setTextColor(cyan);
-          board::display.drawCenterString("Hold Talk to speak. Release to send.", 160, 221);
+          board::display.drawCenterString(board::keyboardControls ? "Hold Space to talk. Release to send."
+              : "Hold Talk to speak. Release to send.", center, controlTop() + 11);
         }
       }
     }
   }
-  if (view == View::Pet && petId.size()) {
-    // Only redraw the avatar region each frame. The controls and care plan stay readable.
-    board::display.fillRect(130, 28, 60, 61, shade);
-    const bool blink = (now % 4200) < 140;
-    const int bob = activity == Activity::Speaking ? (now / 115) % 2 * 4 : 0;
+  if (view == View::Pet && !petId.empty() && !wifi.inPortal()) {
+    const int blink = (now % 4200) < 140;
+    const int bob = activity == Activity::Speaking ? (now / 115) % 2 * (compact ? 2 : 4) : 0;
     const int tilt = activity == Activity::Listening ? 2 + (now / 190) % 2 : 0;
+    const int x = center + tilt;
+    const int y = faceY - bob;
     const uint16_t accent = activity == Activity::Listening ? coral : activity == Activity::Speaking ? lime : cyan;
+    if (compact) board::display.fillRect(center - 16, 19, 32, 23, shade);
+    else if (desk) board::display.fillRect(center - 44, 29, 88, 96, shade);
+    else board::display.fillRect(center - 30, 28, 60, 61, shade);
     if (petPhase == "egg") {
-      board::display.fillEllipse(160 + tilt, 58 - bob, 17, 23, accent);
-      board::display.fillRect(152 + tilt, 57 - bob, 16, 3, shade);
-      board::display.fillRect(163 + tilt, 60 - bob, 4, 4, shade);
+      board::display.fillEllipse(x, y, compact ? 7 : desk ? 28 : 17, compact ? 7 : desk ? 36 : 23, accent);
+      board::display.fillRect(x - (compact ? 4 : 8), y - 1, compact ? 8 : 16, compact ? 2 : 3, shade);
     } else {
-      board::display.fillRoundRect(138 + tilt, 38 - bob, 44, 41, 10, accent);
-      board::display.fillRect(146 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
-      board::display.fillRect(167 + tilt, 51 - bob + (blink ? 5 : 0), 7, blink ? 2 : 9, shade);
-      board::display.fillRoundRect(153 + tilt, 66 - bob, 14, activity == Activity::Speaking && bob ? 8 : 3, 2, shade);
+      const int w = compact ? 20 : desk ? 70 : 44;
+      const int h = compact ? 15 : desk ? 62 : 41;
+      const int eye = compact ? 3 : desk ? 11 : 7;
+      board::display.fillRoundRect(x - w / 2, y - h / 2, w, h, compact ? 4 : 10, accent);
+      board::display.fillRect(x - w / 3, y - eye / 2, eye, blink ? 1 : eye, shade);
+      board::display.fillRect(x + w / 6, y - eye / 2, eye, blink ? 1 : eye, shade);
+      board::display.fillRect(x - eye / 2, y + h / 5, eye, activity == Activity::Speaking && bob ? eye : 2, shade);
     }
   }
   dirty = false;
@@ -281,6 +342,60 @@ void stopSpeech() {
   }
   if (activity == Activity::Speaking) setActivity(Activity::Quiet);
 }
+
+// Keep one block playing while the next response block is received.
+class SpeechStream final : public Stream {
+ public:
+  static constexpr size_t blockBytes = 4096;
+  explicit SpeechStream(uint8_t* buffer) : buffer_(buffer) {}
+  ~SpeechStream() { board::stopSpeech(); }
+  using Print::write;
+  size_t write(uint8_t byte) override { return write(&byte, 1); }
+  size_t write(const uint8_t* bytes, size_t length) override {
+    if (length > moonpet::maxReplyBytes - total_) return 0;
+    total_ += length;
+    size_t offset = 0;
+    while (offset < length) {
+      const size_t count = std::min(length - offset, blockBytes - used_);
+      memcpy(buffer_ + block_ * blockBytes + used_, bytes + offset, count);
+      used_ += count;
+      offset += count;
+      if (used_ == blockBytes && !playBlock()) return 0;
+    }
+    return length;
+  }
+  int available() override { return 0; }
+  int peek() override { return -1; }
+  int read() override { return -1; }
+  void flush() override {}
+  bool finish() {
+    return moonpet::validSpeech(total_) && (!used_ || playBlock()) && waitForSpeaker();
+  }
+
+ private:
+  bool waitForSpeaker() {
+    const uint32_t start = millis();
+    while (board::speaking()) {
+      if (millis() - start >= 1800) return false;
+      draw(millis());
+      delay(5);
+    }
+    return true;
+  }
+  bool playBlock() {
+    if (!waitForSpeaker() || !board::play(reinterpret_cast<int16_t*>(buffer_ + block_ * blockBytes), used_ / 2)) return false;
+    block_ ^= 1;
+    used_ = 0;
+    if (activity != Activity::Speaking) setActivity(Activity::Speaking);
+    draw(millis());
+    return true;
+  }
+
+  uint8_t* buffer_;
+  size_t total_ = 0;
+  size_t used_ = 0;
+  unsigned block_ = 0;
+};
 
 void clearIdentity() {
   stopSpeech();
@@ -305,12 +420,21 @@ bool handleRevocation(int status) {
 
 void speak(const String& text) {
   if (!paired || text.isEmpty()) return;
-  auto pcm = psramBuffer(moonpet::maxReplyBytes);
-  if (!pcm) return;
   JsonDocument doc;
   doc["text"] = text;
   String body;
   serializeJson(doc, body);
+  auto pcm = psramBuffer(moonpet::maxReplyBytes);
+  if (!pcm) {
+    auto blocks = deviceBuffer(2 * SpeechStream::blockBytes);
+    if (!blocks) return;
+    SpeechStream stream(blocks.get());
+    const int status = post("/speak", reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
+    if (handleRevocation(status)) return;
+    if (status == 200) stream.finish();
+    setActivity(Activity::Quiet);
+    return;
+  }
   ResponseBuffer stream(pcm.get(), moonpet::maxReplyBytes);
   const int status = post("/speak", reinterpret_cast<const uint8_t*>(body.c_str()), body.length(), stream, true);
   if (handleRevocation(status)) return;
@@ -401,20 +525,10 @@ void poll() {
 }
 
 Reply sendRecording() {
-  moonpet::writeWavHeader(recording.get(), recordedSamples);
+  if (!recording || !moonpet::writeWavHeader(recording.get(), recordedSamples)) return {};
   const size_t wavBytes = moonpet::wavHeaderBytes + recordedSamples * 2;
-  constexpr char jsonStart[] = "{\"mime_type\":\"audio/wav\",\"audio_base64\":\"";
-  constexpr size_t prefix = sizeof(jsonStart) - 1;
-  const size_t base64Bytes = 4 * ((wavBytes + 2) / 3);
-  auto payload = psramBuffer(prefix + base64Bytes + 2);
-  if (!payload) return {};
-  memcpy(payload.get(), jsonStart, prefix);
-  size_t written = 0;
-  if (mbedtls_base64_encode(payload.get() + prefix, base64Bytes + 1, &written, recording.get(), wavBytes) ||
-      written != base64Bytes) return {};
-  payload[prefix + written] = '"';
-  payload[prefix + written + 1] = '}';
-  return postJsonBytes("/transcribe", payload.get(), prefix + written + 2);
+  UploadStream upload(recording.get(), wavBytes);
+  return postJsonBytes("/transcribe", nullptr, upload.size(), true, &upload);
 }
 
 void requestCare(bool wantsPlan) {
@@ -448,6 +562,7 @@ void requestCare(bool wantsPlan) {
 void processRecording() {
   board::endMic();
   if (recordedSamples < moonpet::frameSamples * 5) {
+    recording.reset();
     showReply("Hold Talk a little longer, then let go.");
     return;
   }
@@ -455,6 +570,7 @@ void processRecording() {
   setMessage(petName, "Checking your request...");
   draw(millis());
   const Reply response = sendRecording();
+  recording.reset();
   if (handleRevocation(response.status)) return;
   const std::string transcript = response.data["text"] | "";
   if (!response.ok() || transcript.empty()) {
@@ -475,8 +591,11 @@ void processRecording() {
 void beginRecording() {
   approval = {};
   stopSpeech();
+  recordingCapacity = psramFound() ? moonpet::maxSamples : moonpet::sampleRate * 3;
+  recording = deviceBuffer(moonpet::wavHeaderBytes + recordingCapacity * 2);
   if (!recording || !board::beginMic()) {
-    setMessage("Microphone unavailable", "Check the CoreS3 microphone and try again.");
+    recording.reset();
+    setMessage("Microphone unavailable", "Check the microphone and try again.");
     return;
   }
   recordedSamples = 0;
@@ -487,9 +606,10 @@ void beginRecording() {
 }
 
 void updateRecording(uint32_t now) {
-  finishRecording = finishRecording || !talk.down || recordedSamples >= moonpet::maxSamples;
+  finishRecording = finishRecording || !talk.down || recordedSamples >= recordingCapacity;
   if (now - recordingProgressAt >= micFrameTimeoutMs) {
     board::endMic();
+    recording.reset();
     setActivity(Activity::Quiet);
     setMessage("Microphone stopped", "Try holding Talk again.");
     return;
@@ -524,12 +644,38 @@ void confirmCare() {
   showReply(responseSummary(response, "Care could not be confirmed. Check your pet before asking again."));
 }
 
-#ifndef MOONPET_DIYMORE_N16R8
+void cancelCare() {
+  approval = {};
+  setMessage(petName, "Care plan cancelled.");
+}
+
+void openWifiSetup() {
+  stopSpeech();
+  if (activity == Activity::Listening) board::endMic();
+  recording.reset();
+  approval = {};
+  online = false;
+  setActivity(Activity::Quiet);
+  view = View::Startup;
+  setMessage("Wi-Fi setup", "");
+  wifi.reconfigure();
+}
+
 void handleTouch() {
   int x, y;
-  if (activity != Activity::Quiet || !board::clicked(x, y)) return;
-  if (y >= 205 && view == View::Unlink) {
-    if (x < 160) {
+  if (!board::hasTouch || activity != Activity::Quiet || !board::clicked(x, y)) return;
+  const int width = board::display.width();
+  if (wifi.inPortal()) {
+    if (wifi.canRetry() && y < 25 && x >= width - 45) openWifiSetup();
+  } else if (y >= controlTop() && view == View::NetworkConfirm) {
+    if (x < width / 2) openWifiSetup();
+    else {
+      view = View::Startup;
+      nextPoll = millis();
+      setMessage("Moonpet", "Connecting...");
+    }
+  } else if (y >= controlTop() && view == View::Unlink) {
+    if (x < width / 2) {
       const Reply response = postJson("/unlink");
       if (response.ok() || response.status == 401) clearIdentity();
       else setMessage("Unlink unavailable", "Connect to Wi-Fi or unlink from the pairing page.");
@@ -537,88 +683,103 @@ void handleTouch() {
       view = View::Pet;
       refreshPet(true);
     }
-  } else if (y >= 205 && view == View::Pet && !approval.planId.empty()) {
-    if (x < 160) confirmCare();
-    else {
-      approval = {};
-      setMessage(petName, "Care plan cancelled.");
-    }
-  } else if (view == View::Pet && approval.planId.empty() && y < 26 && x >= 254) {
+  } else if (y >= controlTop() && view == View::Pet && !approval.planId.empty()) {
+    if (x < width / 2) confirmCare();
+    else cancelCare();
+  } else if (y < 25 && x >= width - 45 && view != View::Unlink && view != View::NetworkConfirm) {
+    approval = {};
+    view = View::NetworkConfirm;
+    setMessage("Change Wi-Fi?", "Open phone setup while keeping this pet paired.");
+  } else if (view == View::Pet && approval.planId.empty() && y < 25 && x >= width - 98 && x < width - 45) {
     view = View::Unlink;
     setMessage("Unlink this device?", "Pair again on your phone to restore access.");
   }
 }
-#endif
 
 }  // namespace
 
 void setup() {
   board::begin();
   board::display.setTextWrap(true);
-  pinMode(board::talkPin, INPUT_PULLUP);
-  recording = psramBuffer(moonpet::wavHeaderBytes + moonpet::maxSamples * 2);
+  board::update();
+  bool forceWifiSetup = false;
+  if (!board::talkOnDisplay && board::talkDown()) {
+    setMessage("Moonpet", "Keep holding Talk for Wi-Fi setup.");
+    draw(millis());
+    const uint32_t started = millis();
+    while (board::talkDown() && millis() - started < 2000) {
+      delay(10);
+      board::update();
+    }
+    forceWifiSetup = board::talkDown();
+  }
   preferencesReady = preferences.begin("moonpet", false);
   if (preferencesReady) token = preferences.getString("device");
   paired = token.length() >= 36 && token.length() <= 128;
   if (!paired) token = "";
-  if (!strlen(MOONPET_WIFI_SSID)) {
-    setMessage("Wi-Fi setup required", "Add your Wi-Fi settings and flash the firmware again.");
-    return;
-  }
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(MOONPET_WIFI_SSID, MOONPET_WIFI_PASSWORD);
+  setMessage("Connecting", "Waiting for Wi-Fi and a secure clock.");
+  wifi.begin(MOONPET_WIFI_SSID, MOONPET_WIFI_PASSWORD);
+  if (forceWifiSetup && !wifi.inPortal()) openWifiSetup();
   configTime(0, 0, "time.cloudflare.com", "pool.ntp.org");
 }
 
 void loop() {
   board::update();
   uint32_t now = millis();
-  talk.update(now);
-#ifdef MOONPET_DIYMORE_N16R8
-  confirm.update(now);
-  const bool canConfirm = online && view == View::Pet && activity == Activity::Quiet && approval.valid(petId, now);
-  const bool confirmed = moonpet::confirmButtonPressed(confirmArmed, canConfirm,
-      !confirm.pending && !confirm.down, confirm.pressed);
-#endif
-  draw(now);
-  if (!strlen(MOONPET_WIFI_SSID)) {
-    delay(50);
-    return;
+  wifi.update(now);
+  if (wifi.inPortal() != wifiPortalShown || (wifi.inPortal() && wifi.statusText() != wifiStatusShown)) {
+    wifiPortalShown = wifi.inPortal();
+    wifiStatusShown = wifi.statusText();
+    setMessage(wifiPortalShown ? "Wi-Fi setup" : "Connecting", "Waiting for Wi-Fi and a secure clock.");
   }
-  const bool connected = WiFi.status() == WL_CONNECTED && time(nullptr) >= firstTrustedYear;
+  int touchX, touchY;
+  const bool touched = board::talkOnDisplay && board::touchDown(touchX, touchY);
+  const bool releasedTouchTalk = !touched && touchTalk;
+  if (touched && !touchWasDown) {
+    touchTalk = online && view == View::Pet && activity == Activity::Quiet
+      && approval.planId.empty() && touchY >= controlTop();
+  } else if (!touched) {
+    touchTalk = false;
+  }
+  touchWasDown = touched;
+  talk.update(board::talkDown() || touchTalk, now);
+  confirm.update(board::confirmDown(), now);
+  cancel.update(board::cancelDown(), now);
+  draw(now);
+  const bool connected = wifi.connected() && time(nullptr) >= firstTrustedYear;
   if (online && !connected) {
     stopSpeech();
     if (activity == Activity::Listening) board::endMic();
+    recording.reset();
     approval = {};
     setActivity(Activity::Quiet);
     view = View::Startup;
-    setMessage("Reconnecting", "Waiting for Wi-Fi and a secure clock.");
+    if (!wifi.inPortal()) setMessage("Reconnecting", "Waiting for Wi-Fi and a secure clock.");
   }
   if (!online && connected) nextPoll = now;
   online = connected;
+  const bool canConfirm = online && view == View::Pet && activity == Activity::Quiet && approval.valid(petId, now);
+  const bool confirmed = moonpet::confirmButtonPressed(confirmArmed, canConfirm,
+      !confirm.pending && !confirm.down, confirm.pressed);
   if (online) {
     if (activity == Activity::Speaking && !board::speaking()) {
-      // Render the confirmation controls on the next frame before accepting touch.
       stopSpeech();
     } else if (activity == Activity::Listening) {
       updateRecording(now);
     } else if (activity == Activity::Quiet) {
-      if (view != View::Unlink && moonpet::deadlineReached(now, nextPoll)) poll();
+      if (view != View::Unlink && view != View::NetworkConfirm && moonpet::deadlineReached(now, nextPoll)) poll();
       now = millis();
       if (!approval.planId.empty() && !approval.valid(petId, now)) {
         approval = {};
         setMessage(petName, "Ask for a fresh care plan.");
       }
-      if (talk.pressed && paired && view == View::Pet && !petId.empty()) beginRecording();
-      else {
-#ifdef MOONPET_DIYMORE_N16R8
-        if (confirmed) confirmCare();
-#else
-        handleTouch();
-#endif
-      }
+      if (confirmed) confirmCare();
+      else if (cancel.pressed && !approval.planId.empty()) cancelCare();
+      else if (talk.pressed && paired && view == View::Pet && !petId.empty()) beginRecording();
+      else if (!releasedTouchTalk) handleTouch();
     }
+  } else if (!releasedTouchTalk) {
+    handleTouch();
   }
   delay(5);
 }

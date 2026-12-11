@@ -35,6 +35,26 @@ void audioTest() {
   assert(!moonpet::validSpeech(moonpet::maxReplyBytes + 2));
 }
 
+void audioUploadTest() {
+  const uint8_t data[] = {0x00, 0xEF, 0xEF, 0xFF};
+  const char* encoded[] = {"", "AA==", "AO8=", "AO/v", "AO/v/w=="};
+  for (size_t length = 0; length <= sizeof(data); ++length) {
+    moonpet::WavJson json(data, length);
+    const size_t size = json.size();
+    std::string output;
+    for (size_t i = 0; i < size; ++i) {
+      assert(json.remaining() == size - i);
+      const int expected = json.peek();
+      assert(expected >= 0);
+      assert(json.read() == expected);
+      output += static_cast<char>(expected);
+    }
+    assert(json.remaining() == 0);
+    assert(json.read() == -1);
+    assert(output == std::string(moonpet::wavJsonPrefix) + encoded[length] + "\"}");
+  }
+}
+
 void intentTest() {
   using moonpet::Intent;
   assert(moonpet::intentForTranscript("How are you?") == Intent::Status);
@@ -108,6 +128,7 @@ void petStatusRefreshTest() {
 
 int main() {
   audioTest();
+  audioUploadTest();
   intentTest();
   approvalTest();
   physicalConfirmationTest();
