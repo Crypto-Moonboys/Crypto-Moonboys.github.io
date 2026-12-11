@@ -637,6 +637,7 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const fetchSite = publishedSiteFetch(env);
   const leader = LEADERS[npc];
   const normalized = normal(question);
+  const answerLife = () => answerWaterfrontLife(env, npc, question).catch(() => null);
   if (/^(?:hi|hello|hey|hiya|yo|howdy|greetings|good (?:morning|afternoon|evening))(?: there)?$/.test(normalized)) {
     return { ok: true, reply: GREETINGS[npc], sources: [] };
   }
@@ -650,7 +651,8 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
       (facts ? ' ' + facts.reply : ''), sources: [characterSource(leader), ...factionSources(npc, leader)] };
   }
   if (agendaQuestion.test(normalized)) {
-    return { ok: true, reply: leader.intro + ' ' + leader.agenda, sources: [characterSource(leader)] };
+    return (await answerLife()) ??
+      { ok: true, reply: leader.intro + ' ' + leader.agenda, sources: [characterSource(leader)] };
   }
   if (factionRosterQuestion.test(normalized)) {
     const names = Object.values(LEADERS).map(leader => leader.name);
@@ -666,7 +668,7 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const canonReply = localClanCanonReply(normalized);
   if (canonReply) return { ...canonReply, local: true };
 
-  const lifeReply = await answerWaterfrontLife(env, npc, question).catch(() => null);
+  const lifeReply = await answerLife();
   if (lifeReply) return lifeReply;
 
   const recentTurns = (Array.isArray(history) ? history.slice(-2) : []).flatMap(turn => {

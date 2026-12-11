@@ -19,7 +19,7 @@
 #waterfront-companion [hidden] { display: none; }
 #waterfront-companion header,
 #waterfront-companion .companion-current,
-#waterfront-companion .companion-actions,
+#waterfront-companion .companion-actions:not([hidden]),
 #waterfront-companion .companion-request-row {
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@
 }
 #waterfront-companion #waterfront-companion-encounters { margin-bottom: .65rem; }
 #waterfront-companion #waterfront-companion-target { width: 100%; }
-#waterfront-companion .companion-activities {
+#waterfront-companion .companion-activities:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block: .45rem;

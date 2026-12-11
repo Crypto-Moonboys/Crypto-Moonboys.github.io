@@ -117,16 +117,25 @@ test('expired dialogue clears private text while a lease survives until acknowle
 
 test('the world keeps progressing on the schedule while existing signed lore can use the stored journal', async t => {
   const { env, sqlite, now, elapse } = setup(t);
+  env.CLAN_LEADER_LORE_ENABLED = 'true';
+  const currentWork = { npc, question: 'What are you working on?' };
+  const beforeJournal = await answerClanLeaderLore(env, '1', currentWork, new Date(now()));
+  assert.equal(beforeJournal.waterfront_life, undefined);
+  assert.match(beforeJournal.reply, /covered race hall/);
   await advanceWaterfrontOnSchedule(env, now());
   const before = await readWaterfrontLife(env);
   elapse(45 * 60_000);
   await advanceWaterfrontOnSchedule(env, now());
   assert.notEqual((await readWaterfrontLife(env)).updated_at, before.updated_at);
   assert.equal(sqlite.prepare('SELECT heartbeat_at FROM waterfront_npc_world').get().heartbeat_at, 0);
-  env.CLAN_LEADER_LORE_ENABLED = 'true';
-  const recorded = await answerClanLeaderLore(env, '1', { npc, question }, new Date(now()));
-  assert.equal(recorded.waterfront_life, true);
-  assert.match(recorded.reply, /Last recorded shift/);
+  for (const body of [currentWork, { npc, question }]) {
+    const recorded = await answerClanLeaderLore(env, '1', body, new Date(now()));
+    assert.equal(recorded.waterfront_life, true);
+    assert.match(recorded.reply, /Last recorded shift/);
+  }
+  const longTerm = await answerClanLeaderLore(env, '1', { npc, question: 'What are your plans?' }, new Date(now()));
+  assert.equal(longTerm.waterfront_life, undefined);
+  assert.match(longTerm.reply, /covered race hall/);
   const greeting = await answerClanLeaderLore(env, '1', { npc, question: 'hello' }, new Date(now()));
   assert.equal(greeting.waterfront_life, undefined);
   assert.match(greeting.reply, /Bulls/);
