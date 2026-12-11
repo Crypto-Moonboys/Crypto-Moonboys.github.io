@@ -87,8 +87,8 @@ function actors(left, right, x = 28, y = 20) {
 }
 
 function play(engine, pair, start = epoch, options = {}) {
-  const lines = [0, 6_000, 12_000].map(offset => engine.tick(pair, start + offset, { district, ...options })[0]);
-  assert.deepEqual(engine.tick(pair, start + 18_000, { district, ...options }), []);
+  const lines = [0, 6_000, 12_000, 18_000].map(offset => engine.tick(pair, start + offset, { district, ...options })[0]);
+  assert.deepEqual(engine.tick(pair, start + 24_000, { district, ...options }), []);
   assert.ok(pair.every(actor => !engine.holds(actor.id)));
   return lines;
 }
@@ -112,7 +112,9 @@ test('the packs cover every ambient speaker with complete, distinct exchanges an
   const byId = new Map(packs.map(pack => [pack[0], pack]));
   const counts = new Map();
   const lines = new Set();
+  const greetings = new Set();
   const records = new Map();
+  const salutation = /\b(?:yoo?|oi|yes|easy|morning|evening|afternoon|hello|hey|hi(?:ya)?|alright|what’s (?:happening|good)|you good|safe|mate|my man|checking in|how’s you|good to see you|you about|you on)\b/i;
   assert.equal(byId.size, packs.length);
   for (const [id, cast, zone, wikiSource, dialogue, preceding, event] of packs) {
     assert.equal(cast.length, 2, id);
@@ -122,7 +124,11 @@ test('the packs cover every ambient speaker with complete, distinct exchanges an
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
     assert.ok(zones.has(zone), id);
-    assert.ok(dialogue.length >= 3, id);
+    assert.equal(dialogue.length, 4, id);
+    const greeting = dialogue[0].match(/^.*?[.!?]/)?.[0] ?? '';
+    assert.match(greeting, salutation, id);
+    greetings.add(greeting.toLowerCase());
+    assert.match(dialogue[3], /[.!]$/, id);
     for (const line of dialogue) {
       assert.ok(line.trim() && line.length <= 125 && !lines.has(line), id + ': ' + line);
       lines.add(line);
@@ -141,6 +147,9 @@ test('the packs cover every ambient speaker with complete, distinct exchanges an
     }
     if (event) assert.ok(['kaiju', 'nessie'].includes(event), id);
   }
+  assert.ok(greetings.size >= 100);
+  assert.ok(greetings.has('you good, fam?'));
+  assert.ok(greetings.has('yes yes.'));
   for (const name of expected) assert.ok(counts.get(name) >= 4, name + ' has multiple scenes');
   const leaders = Object.keys(LEADERS);
   for (const [index, first] of leaders.entries()) {
@@ -162,7 +171,9 @@ test('leaders play the authored exchange in order and choose a different scene w
   assert.ok(pair.every(actor => engine.holds(actor.id)));
   const lines = play(engine, pair);
   assert.deepEqual(lines.map(line => line.text), original);
-  assert.deepEqual(lines.map(line => line.id), [pair[0].id, pair[1].id, pair[0].id]);
+  assert.deepEqual(lines.map(line => line.id), [pair[0].id, pair[1].id, pair[0].id, pair[1].id]);
+  assert.match(lines[0].text, /^YOO, Joe\. You good\?/);
+  assert.match(lines[3].text, /^Safe, Jack\. See you at the board\.$/);
   const restored = createWaterfrontConversations(memory);
   assert.notEqual(restored.tick(pair, epoch + 80_000, { district })[0].text, first.text);
 });

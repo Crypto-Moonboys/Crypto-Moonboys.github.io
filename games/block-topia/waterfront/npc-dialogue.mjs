@@ -1,6 +1,6 @@
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs?v=2';
-import { factionConversationPacks } from './faction-conversations.mjs?v=6';
-import { crewConversationPacks, streetConversationPacks } from './street-conversation-packs.mjs?v=1';
+import { factionConversationPacks } from './faction-conversations.mjs?v=7';
+import { crewConversationPacks, streetConversationPacks } from './street-conversation-packs.mjs?v=2';
 
 const STORAGE_KEY = 'waterfront.ambient-conversations.v2';
 const SCAN_MS = 250;

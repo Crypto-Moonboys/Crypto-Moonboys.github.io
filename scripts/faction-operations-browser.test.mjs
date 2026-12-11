@@ -2289,7 +2289,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         const pair = (left, right) => [{ id: left, x: 910, y: 660 }, { id: right, x: 918, y: 660 }];
         const run = actors => {
           const engine = make();
-          return [0, 6000, 12000].map(now => engine.tick(actors, now, { district })[0].text);
+          return [0, 6000, 12000, 18000].map(now => engine.tick(actors, now, { district })[0].text);
         };
         const leaders = pair('leader:0', 'leader:1');
         const roamers = pair('roamer:electric-blue', 'roamer:electric-green');
@@ -2300,10 +2300,11 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     });
     assert.equal(offlineDialogue.requests, 0);
     assert.match(offlineDialogue.street[0], /fitting buzz/);
-    assert.match(offlineDialogue.leaders[0], /slowest crossing time/);
+    assert.match(offlineDialogue.leaders[0], /^YOO, Joe\. You good\? .*slowest crossing time/);
+    assert.match(offlineDialogue.leaders[3], /^Safe, Jack\. See you at the board\.$/);
     assert.match(offlineDialogue.crew[0], /blue lantern/);
     for (const lines of [offlineDialogue.street, offlineDialogue.leaders, offlineDialogue.crew]) {
-      assert.equal(new Set(lines).size, 3);
+      assert.equal(new Set(lines).size, 4);
     }
     const pendingEncounterCast = await page.evaluate(() => {
       const canvas = document.createElement('canvas');
