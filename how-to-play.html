@@ -35,7 +35,7 @@
     .guide-faq summary{cursor:pointer;font-weight:800;color:var(--guide-cyan)}
     .guide-jumps{display:flex;flex-wrap:wrap;gap:.65rem 1.2rem}
     .guide-table-scroll{overflow-x:auto}
-    .howto-page :is(section,h2)[id]{scroll-margin-top:5rem}
+    .howto-page :is(section,h2,h3,li)[id]{scroll-margin-top:5rem}
     @media(max-width:700px){.howto-page .section{padding:26px 20px}.guide-table th,.guide-table td{padding:8px}}
   </style>
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -69,7 +69,7 @@
       <a href="#leaderboard-rules">Rankings and bonuses</a>
       <a href="#faction-boosts">Faction boosts and slowdowns</a>
       <a href="#battle-chamber-rewards">Battle Chamber games and rewards</a>
-      <a href="#waterfront-companions">Waterfront companions</a>
+      <a href="#waterfront">How to Play Waterfront</a>
       <a href="#game-help">Game-specific help</a>
     </nav>
 
@@ -163,6 +163,39 @@
       </details>
     </section>
 
+    <section class="section" id="waterfront" aria-labelledby="waterfront-title">
+      <h2 id="waterfront-title">How to Play Waterfront</h2>
+      <p>Lumina’s Waterfront is a shared harbor that keeps going 24/7. Come back after a shift and you might find the same crew still arguing, settling their differences, or working together. You can follow those stories, get to know the characters and take on activities with a companion.</p>
+      <p><a href="/games/block-topia/waterfront/">Open Lumina’s Waterfront</a>. Sign in with Telegram, join a faction if you need to, then choose <strong>Enter Waterfront</strong> when your faction seat is available.</p>
+      <nav class="guide-jumps" aria-label="Waterfront guide sections">
+        <a href="#waterfront-world">The 24/7 world</a>
+        <a href="#waterfront-npcs">Meet and talk to NPCs</a>
+        <a href="#waterfront-companions">Companion activities</a>
+      </nav>
+
+      <h3 id="waterfront-world">Follow the 24/7 world</h3>
+      <p>Waterfront has one live timeline. The server checks for due events every five minutes, even with nobody playing. Two stories can be underway at once. A missing crate, a painted-over name or a dark watch lamp can lead to a quick settlement, a feud lasting several shifts, a brief scuffle or a new alliance. NPCs act on what they’ve seen or been told. An old grudge, a promise or someone failing to show up can change what happens next.</p>
+      <ol>
+        <li>Open <strong>Info → Harbor log</strong> to see recent public events and their times, including what happened while you were away.</li>
+        <li>Choose a location button in the log to centre the map there. Click or tap a walkable tile to move there yourself. You can also drag or swipe to pan and scroll or pinch to zoom.</li>
+        <li>Watch NPCs leave their usual routes for a meeting. When a scene is underway, stay nearby to read what they say. Private plans and what individual characters believe can emerge through later encounters.</li>
+      </ol>
+
+      <h3 id="waterfront-npcs">Meet and talk to NPCs</h3>
+      <p>The nine faction leaders have shifts, jobs, meetings and relationships. Around them, patrols keep the streets moving, freight bots handle cargo, painters work on the seawall and other roamers go about their day. Some can witness an incident or pass on what they heard. You can <a href="/wiki/the-ninth-berth.html">meet the nine faction leaders</a> and <a href="/wiki/waterfront-roamers.html">read the Waterfront roamer profiles</a>.</p>
+      <ul>
+        <li><strong>Inspect a character.</strong> Hover on desktop or tap once on touch to pause an NPC where supported. Click or tap again for character details where available.</li>
+        <li id="waterfront-leader-lives"><strong>Follow a faction leader.</strong> Open their <strong>World journal</strong> for recent shifts, meetings and relationships. The faction leader picker under <strong>Info</strong> can open their details when they’re off duty.</li>
+        <li><strong>Ask a leader a question.</strong> Where <strong>Ask a question</strong> is available, try “What are you working on today?” or “Who did you meet?” The journal can inform those replies. Follow the Character Wiki link for the published biography.</li>
+        <li><strong>Take part with a companion.</strong> Walk up to a named NPC and open <strong>Companion → Nearby characters</strong>. Choose a character to see the activities they offer. NPC decisions drive the shared story outcomes. Companion activities build your own familiarity and progress with the characters.</li>
+      </ul>
+
+      <h3>Remember your own conversations</h3>
+      <p>NPCs keep their own memories of world events. If you want a leader to remember a question you submitted, open <strong>Conversation memory</strong> in their question panel and turn on <strong>Save my NPC conversations</strong>. New exchanges are saved for 90 days. <strong>Myself</strong>, <strong>My selected Moonpet</strong> and <strong>My Waterfront character</strong> each have a separate history with that leader. Return on the same Telegram account with the same speaker and ask “What did we talk about last time?”</p>
+      <p><strong>View conversation history</strong> shows saved exchanges. <strong>Clear this conversation</strong> removes the selected thread. Turning saving off stops new history and recall. If you dictate a question, check the transcript and select <strong>Send</strong> to include it in the conversation.</p>
+      <p>For optional desktop replies, <a href="https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/blob/main/games/block-topia/waterfront/README.md#ollama-on-your-pc">set up Ollama on your PC</a>. In the leader’s question panel, open <strong>Ollama on this PC</strong>, select <strong>Find local models</strong>, choose a model and turn on <strong>Use my PC for World Journal replies</strong>. The setting lasts for this page session. If the model is unavailable, the game returns the recorded journal reply.</p>
+    </section>
+
     <section class="section" id="waterfront-companions" aria-labelledby="waterfront-companions-title">
       <h2 id="waterfront-companions-title">Bring a companion to Waterfront</h2>
       <p>Sign in with Telegram, take your faction seat in <a href="/games/block-topia/waterfront/">Lumina’s Waterfront</a> and open <strong>Companion</strong>. Pick your selected Moonpet, the face of a paired ESP32, a portrait from Avatar Builder, your own art or an approved image from your published Community Wiki Profile. You can use a portrait or walking sprite without adopting a Moonpet or pairing a board.</p>
@@ -175,14 +208,6 @@
       <p>Open <strong>Companion profile and Wiki</strong> to see the bio from your linked, published Profile and equip its approved art. Add a line such as <code>Home district: East Harbor.</code> near the top of your published World page to show a home district. After a saved milestone, <strong>Draft latest milestone</strong> creates a private draft for you to review in GitHub before publishing it through your usual Wiki workflow. <a href="/my-moonboy.html#mm-community-wiki">Set up your Community Wiki</a></p>
       <h3>Meet other players’ companions</h3>
       <p>Under <strong>Other players’ companions</strong>, turn on <strong>Show my companion to other players</strong>. Nearby players who also opt in can wave or invite you to play or spar. The other player must accept, then both players submit three moves before the results appear. Shared companions show faction names and preset looks. Sharing expires with your presence or seat.</p>
-      <h3 id="waterfront-leader-lives">Follow the faction leaders’ lives</h3>
-      <p>Select a faction leader to see their current work and location. Open <strong>World journal</strong> to see recent shifts, meetings and relationships. The nine leaders share one Waterfront timeline, so their work progresses between visits. Use the faction leader picker in <strong>Info</strong> to read a leader’s journal when they are off duty.</p>
-      <p>Use <strong>Ask a question</strong> and try “What are you working on today?” or “Who did you meet?” Their answers draw on the shared world journal. The Character Wiki gives you the published biography.</p>
-      <p>For optional desktop replies, <a href="https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/blob/main/games/block-topia/waterfront/README.md#ollama-on-your-pc">set up Ollama on your PC</a>. In the leader’s question panel, open <strong>Ollama on this PC</strong>, select <strong>Find local models</strong>, choose a model and turn on <strong>Use my PC for World Journal replies</strong>. The setting lasts for this page session. If the model is unavailable, the game returns the recorded journal reply.</p>
-      <h3>Pick up a saved conversation</h3>
-      <p>Open <strong>Conversation memory</strong> in a leader’s question panel and turn on <strong>Save my NPC conversations</strong>. New, submitted exchanges are saved for 90 days. Choose <strong>Myself</strong>, <strong>My selected Moonpet</strong> or <strong>My Waterfront character</strong> for a separate history with that leader. Use the same Telegram account and speaker when you return, then ask “What did we talk about last time?”</p>
-      <p><strong>View conversation history</strong> shows saved exchanges. <strong>Clear this conversation</strong> removes the selected thread. Turning saving off stops new history and recall. If you dictate a question, check the transcript and select <strong>Send</strong> to include it in the conversation.</p>
-      <p><a href="/wiki/waterfront-roamers.html">Meet the Waterfront NPCs</a></p>
     </section>
 
     <section class="section guide-faq" id="game-help">
