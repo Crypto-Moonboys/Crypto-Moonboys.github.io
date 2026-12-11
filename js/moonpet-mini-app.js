@@ -4087,6 +4087,8 @@
   moonpetFrameDecoration.setAttribute('aria-hidden', 'true');
   moonpetFrameDecoration.innerHTML = '<span class="moonpet-frame-horizontal"></span><span class="moonpet-frame-vertical"></span>';
 
+  canvas.parentElement.appendChild(moonpetFrameDecoration.cloneNode(true));
+
   function renderMoonpetFrames() {
     if (!state || !state.pet || authenticationFailure) {
       delete app.dataset.moonpetFrameTheme;
@@ -4101,9 +4103,9 @@
       });
     }
 
-    screen.querySelectorAll('details.panel, .season-slot, .terminal-button, .terminal-link-button').forEach(function (element) {
+    screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button').forEach(function (element) {
       // A closed details element paints only its summary and its descendants.
-      var host = element.matches('details.panel') ? element.firstElementChild : element;
+      var host = element.matches('details') ? element.firstElementChild : element;
       host.appendChild(moonpetFrameDecoration.cloneNode(true));
     });
   }

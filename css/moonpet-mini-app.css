@@ -1530,7 +1530,7 @@ button, input, select, textarea {
   --moonpet-frame-scale: .125;
 }
 
-#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .season-slot, .terminal-button, .terminal-link-button) {
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button) {
   position: relative;
   border-radius: 4px;
 }
@@ -1546,6 +1546,14 @@ button, input, select, textarea {
 #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div {
   position: relative;
   border-radius: 4px;
+}
+
+#moonpet-app:not([data-moonpet-frame-theme]) > .viewport > .moonpet-frame-art {
+  display: none;
+}
+
+#moonpet-app[data-moonpet-frame-theme] > .viewport > .moonpet-frame-art {
+  z-index: 1;
 }
 
 #moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art,
