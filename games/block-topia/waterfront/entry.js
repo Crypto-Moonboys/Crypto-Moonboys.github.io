@@ -38,6 +38,7 @@ window.waterfrontAccess = Object.freeze({
 function showGate(message, button) {
   const wasAdmitted = admitted;
   admitted = false;
+  window.waterfrontCompanionAccount?.reset();
   for (const dialog of game.querySelectorAll('dialog[open]')) dialog.close();
   game.inert = true;
   game.hidden = true;
@@ -94,12 +95,21 @@ function bootMap(district) {
         { createFactionConversations },
         { createStreetEncounters },
         { createNpcDialogue, createCrewSpeech },
+        { createWaterfrontCompanion },
+        { createWaterfrontCompanionAccount },
       ] = await Promise.all([
         import('./nature-island.mjs?v=5'),
         import('./faction-conversations.mjs?v=5'),
         import('./street-encounters.mjs?v=3'),
         import('./npc-dialogue.mjs?v=1'),
+        import('./companion.mjs?v=1'),
+        import('./companion-account.mjs?v=1'),
       ]);
+      window.createWaterfrontCompanion = createWaterfrontCompanion;
+      window.waterfrontCompanionAccount = createWaterfrontCompanionAccount(() => {
+        if (!canPlay() || !proof || String(proof.id) !== String(identity.getTelegramId?.() ?? '')) return null;
+        return { owner: String(proof.id), telegramAuth: proof, lease };
+      });
       window.waterfrontDistrict = extendWaterfront(district);
       window.restoreWaterfrontLayout = restoreIslandLayout;
       window.waterfrontIslandPatrol = islandPatrol;
@@ -113,9 +123,9 @@ function bootMap(district) {
         };
       };
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor-companion-v1');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=27-walk-idle');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=28-companion');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=16');
     })().catch(error => {
@@ -238,7 +248,12 @@ window.addEventListener('pageshow', event => {
   checkSeat();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !admitted) return;
+  if (document.hidden) {
+    window.waterfrontCompanionAccount?.cancelListening();
+    window.waterfrontCompanionAccount?.stopSpeaking();
+    return;
+  }
+  if (!admitted) return;
   if (canPlay()) checkSeat('renew');
   else clearSeat('Your Waterfront seat expired.', 'retry');
 });

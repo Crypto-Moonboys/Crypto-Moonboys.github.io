@@ -1,0 +1,418 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { chromium } from 'playwright';
+import waterfrontDistrict from '../workers/moonboys-api/blocktopia/waterfront-district.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const origin = 'https://waterfront.test';
+const entrance = '/games/block-topia/waterfront/';
+const owner = '123';
+const issuedPet = { name: 'Harbor Scout', species_id: 'lantern_fox', art_identity_id: 'lantern_fox',
+  evolution: 3, phase: 'adult' };
+const seatEndpoint = '/blocktopia/waterfront/seat';
+const companionEndpoint = '/blocktopia/waterfront/companion';
+const transcribeEndpoint = '/telegram-pets/app/companion/transcribe';
+
+function voiceFixture() {
+  const fakeVoice = { name: 'Harbor Fixture', lang: 'en-GB', localService: true };
+  const result = window.waterfrontBrowserFixture = { microphoneStarts: 0, microphoneStops: 0, speech: [] };
+  Object.defineProperty(window, 'speechSynthesis', { value: {
+    getVoices: () => [fakeVoice],
+    addEventListener() {},
+    removeEventListener() {},
+    cancel() {},
+    speak(utterance) {
+      result.speech.push(utterance.text);
+      utterance.onstart?.();
+      queueMicrotask(() => utterance.onend?.());
+    },
+  } });
+  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {
+    constructor(text) { this.text = text; }
+  } });
+  Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async ({ audio }) => {
+    if (!audio) throw new Error('Expected microphone audio');
+    const context = new AudioContext();
+    await context.resume();
+    const oscillator = context.createOscillator();
+    const output = context.createMediaStreamDestination();
+    oscillator.connect(output);
+    oscillator.start();
+    const [track] = output.stream.getAudioTracks();
+    const stop = track.stop.bind(track);
+    track.stop = () => {
+      if (track.readyState === 'ended') return;
+      stop();
+      result.microphoneStops += 1;
+      void context.close();
+    };
+    result.microphoneStarts += 1;
+    return output.stream;
+  } });
+}
+
+function mapFixture() {
+  // Record the real painter's hit positions. The test still walks and interacts through the UI.
+  function clearPoint(hits, tileSize, tile) {
+    for (const offsetY of [0.78, 0.9, 0.55, 0.25]) {
+      for (const offsetX of [0.5, 0.16, 0.84]) {
+        const x = (tile.x + offsetX) * tileSize;
+        const y = (tile.y + offsetY) * tileSize;
+        const actor = hits.some(hit => hit.bounds
+          ? x >= hit.bounds.left && x <= hit.bounds.right && y >= hit.bounds.top && y <= hit.bounds.bottom
+          : Math.abs(hit.x - x) <= hit.spriteSize / 2 && y >= hit.y - hit.spriteSize && y <= hit.y + 3);
+        if (!actor) return { offsetX, offsetY };
+      }
+    }
+    return null;
+  }
+  Object.defineProperty(window, 'drawWaterfront', {
+    configurable: true,
+    set(draw) {
+      Object.defineProperty(window, 'drawWaterfront', { configurable: true, value: (...args) => {
+        const hits = [];
+        const inspection = args[10];
+        if (inspection) args[10] = { ...inspection, hit: actor => {
+          hits.push(actor);
+          inspection.hit(actor);
+        } };
+        const results = draw(...args);
+        const { x, y } = args[2];
+        window.waterfrontDrawFixture = { hits, player: { x, y },
+          clearPoint: tile => clearPoint(hits, args[3].tileSize, tile) };
+        return results;
+      } });
+    },
+  });
+}
+
+async function waterfrontBrowser(t, { voice = false, observeMap = false, viewport = { width: 980, height: 740 }, pet = issuedPet } = {}) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+    headless: true,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  page.setDefaultTimeout(6500);
+  if (voice) await page.addInitScript(voiceFixture);
+  if (observeMap) await page.addInitScript(mapFixture);
+  const requests = [];
+  const blockedWrites = [];
+  const errors = [];
+  let companion = { ok: true, pet, pet_eligible: true, pet_status: pet ? 'available' : 'none', device: null };
+  let transcript = 'Follow me';
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin) {
+      if (!['GET', 'HEAD'].includes(request.method())) blockedWrites.push({ path: url.href, method: request.method() });
+      return route.abort();
+    }
+    if (url.pathname === '/js/api-config.js') return route.fulfill({
+      contentType: 'text/javascript',
+      body: 'window.MOONBOYS_API={getApiBase:()=>location.origin,getApiBaseInfo:()=>({url:location.origin})};',
+    });
+    if (url.pathname === '/js/identity-gate.js') return route.fulfill({
+      contentType: 'text/javascript',
+      body: `const fixtureAuth=()=>window.waterfrontFixtureOwner?{id:window.waterfrontFixtureOwner,hash:'fixture-proof'}:null;
+window.MOONBOYS_IDENTITY={ready:Promise.resolve(),getTelegramId:()=>window.waterfrontFixtureOwner,
+  getSignedTelegramAuth:fixtureAuth,getTelegramAuth:fixtureAuth,getFreshTelegramAuth:async()=>fixtureAuth()};`,
+    });
+    if ([seatEndpoint, companionEndpoint, transcribeEndpoint].includes(url.pathname)) {
+      const body = request.postDataJSON();
+      requests.push({ path: url.pathname, body });
+      if (url.pathname === companionEndpoint) return route.fulfill({ json: companion });
+      if (url.pathname === transcribeEndpoint) return route.fulfill({ json: { ok: true, text: transcript } });
+      if (body.action === 'leave') return route.fulfill({ json: { ok: true } });
+      return route.fulfill({ json: {
+        ok: true, faction_id: 'graffpunks', occupied: false, expires_in: 75,
+        district: body.action === 'join' ? waterfrontDistrict : undefined,
+      } });
+    }
+    if (url.pathname === '/clan-operations/state') {
+      return route.fulfill({ json: { leaders: { chat_enabled: false, crews: [] } } });
+    }
+    if (!['GET', 'HEAD'].includes(request.method())) {
+      blockedWrites.push({ path: url.pathname, method: request.method() });
+      return route.fulfill({ status: 404 });
+    }
+    const relative = url.pathname === entrance ? entrance.slice(1) + 'index.html' : url.pathname.slice(1);
+    const filename = path.resolve(root, relative);
+    if (filename.startsWith(root) && existsSync(filename) && !url.pathname.endsWith('/')) return route.fulfill({ path: filename });
+    if (url.pathname === entrance) return route.fulfill({ path: filename });
+    return route.fulfill({ status: 404 });
+  });
+  const signIn = async (id = owner) => {
+    await page.evaluate(value => {
+      window.waterfrontFixtureOwner = value;
+      window.dispatchEvent(new Event('moonboys:identity-change'));
+    }, id);
+  };
+  const enter = async () => {
+    await page.getByRole('button', { name: 'Enter Waterfront' }).click();
+    await page.locator('#waterfront-game').waitFor();
+    await page.locator('#waterfront-companion-open').waitFor();
+  };
+  const open = () => page.locator('#waterfront-companion-open').click();
+  return {
+    page, errors, requests, blockedWrites, signIn, enter, open,
+    setCompanion: value => { companion = value; },
+    setTranscript: value => { transcript = value; },
+  };
+}
+
+function waitForText(page, selector, text) {
+  return page.waitForFunction(({ selector, text }) =>
+    document.querySelector(selector)?.textContent.includes(text), { selector, text });
+}
+
+function followingIs(page, following) {
+  return page.waitForFunction(value => window.waterfrontCompanionMap?.snapshot()?.following === value, following);
+}
+
+async function choosePet(page) {
+  const source = page.locator('#waterfront-companion-source');
+  await source.selectOption('moonpet');
+  await page.waitForFunction(() => Boolean(window.waterfrontCompanionMap?.snapshot()?.position));
+}
+
+async function walkTo(page, position) {
+  const click = await page.evaluate(({ x, y }) => {
+    const map = document.querySelector('#map');
+    const scroll = document.querySelector('.map-scroll');
+    const rows = window.waterfrontDistrict.rows;
+    const tileWidth = map.clientWidth / rows[0].length;
+    // The existing camera draws six decorative sea rows above the walkable grid.
+    const tileHeight = map.clientHeight / (rows.length + 6);
+    scroll.scrollLeft = tileWidth * (x + 0.5) - scroll.clientWidth / 2;
+    scroll.scrollTop = tileHeight * (y + 6.5) - scroll.clientHeight / 2;
+    const rect = map.getBoundingClientRect();
+    const point = window.waterfrontDrawFixture.clearPoint({ x, y });
+    if (!point) throw new Error('A character is blocking the walking square');
+    return { x: rect.left + tileWidth * (x + point.offsetX), y: rect.top + tileHeight * (y + 6 + point.offsetY) };
+  }, position);
+  await page.mouse.click(click.x, click.y);
+  try {
+    await page.waitForFunction(({ x, y }) => {
+      const player = window.waterfrontDrawFixture?.player;
+      return player?.x === x && player?.y === y;
+    }, position);
+  } catch (error) {
+    const actual = await page.evaluate(({ x, y }) => ({
+      clickTarget: document.elementFromPoint(x, y)?.id,
+      location: document.querySelector('#location')?.textContent,
+    }), click);
+    throw new Error(`Could not walk to ${position.x}, ${position.y}: ${JSON.stringify(actual)}`, { cause: error });
+  }
+}
+
+function townLeader(page) {
+  return page.evaluate(() => {
+    const { hits, player, clearPoint } = window.waterfrontDrawFixture;
+    const { rows, tiles, tileSize } = window.waterfrontDistrict;
+    const distance = (left, right) => Math.abs(left.x - right.x) + Math.abs(left.y - right.y);
+    const leaders = hits.filter(hit => /^leader:[0-8]$/u.test(hit.id)).map(hit => {
+      const x = Math.floor(hit.x / tileSize), y = Math.floor(hit.y / tileSize);
+      const alternatives = [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }];
+      const tile = alternatives.filter(point => tiles[rows[point.y]?.[point.x]]?.walkable && clearPoint(point))
+        .sort((left, right) => distance(player, left) - distance(player, right))[0];
+      return tile ? { id: hit.id, tile } : null;
+    }).filter(Boolean);
+    return leaders.sort((left, right) => distance(player, left.tile) - distance(player, right.tile))[0];
+  });
+}
+
+async function recordCommand(page) {
+  const mic = page.locator('#waterfront-companion-talk');
+  const starts = await page.evaluate(() => window.waterfrontBrowserFixture.microphoneStarts);
+  await mic.click();
+  await page.waitForFunction(count => window.waterfrontBrowserFixture.microphoneStarts > count, starts);
+  // MediaRecorder needs enough genuine samples to encode speech input.
+  await page.waitForTimeout(320);
+  await mic.click();
+}
+
+test('Waterfront loads the signed current pet after admission, refreshes it, and clears it on identity loss', { timeout: 30_000 }, async t => {
+  const { page, requests, errors, signIn, enter, open, setCompanion } =
+    await waterfrontBrowser(t, { viewport: { width: 390, height: 844 } });
+  await page.goto(origin + entrance);
+  const login = page.getByRole('button', { name: 'Sign in with Telegram' });
+  const panel = page.locator('#waterfront-companion');
+  await login.waitFor();
+  assert.equal(await page.locator('#waterfront-game').isVisible(), false);
+  assert.equal(await panel.isVisible(), false);
+  assert.equal(requests.filter(request => request.path === companionEndpoint).length, 0);
+
+  await signIn();
+  await enter();
+  await open();
+  await panel.waitFor();
+  await waitForText(page, '#waterfront-companion', issuedPet.name);
+  await choosePet(page);
+  const taskButton = panel.locator('[data-companion-action="task"]');
+  await taskButton.scrollIntoViewIfNeeded();
+  const paneBounds = await panel.boundingBox();
+  const taskBounds = await taskButton.boundingBox();
+  assert.ok(taskBounds.y >= paneBounds.y && taskBounds.y + taskBounds.height <= paneBounds.y + paneBounds.height,
+    'Mobile encounter controls fit inside the scrolled companion panel');
+  const join = requests.find(request => request.path === seatEndpoint && request.body.action === 'join').body;
+  const current = requests.find(request => request.path === companionEndpoint).body;
+  assert.equal(current.telegram_auth.id, owner);
+  assert.equal(current.lease_id, join.lease_id);
+  assert.match(join.lease_id, /^[a-f0-9-]{36}$/u);
+
+  const renamed = 'Harbor Scout II';
+  setCompanion({ ok: true, pet_eligible: true, pet_status: 'available', pet: { ...issuedPet, name: renamed }, device: null });
+  await page.locator('#waterfront-companion-sync').click();
+  await waitForText(page, '#waterfront-companion', renamed);
+  assert.equal(requests.filter(request => request.path === companionEndpoint).length >= 2, true);
+
+  const leave = page.waitForRequest(request => request.url() === origin + seatEndpoint &&
+    request.postDataJSON()?.action === 'leave');
+  await signIn('');
+  await leave;
+  await login.waitFor();
+  assert.equal(await panel.isVisible(), false);
+  assert.equal(await page.locator('#waterfront-game').isVisible(), false);
+  assert.equal(requests.some(request => request.path === seatEndpoint &&
+    request.body.action === 'leave' && request.body.lease_id === join.lease_id), true);
+  assert.deepEqual(errors, []);
+});
+
+test('Waterfront records a spoken command and mute keeps later local replies silent', { timeout: 30_000 }, async t => {
+  const { page, requests, errors, blockedWrites, signIn, enter, open, setTranscript } =
+    await waterfrontBrowser(t, { voice: true });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await waitForText(page, '#waterfront-companion', issuedPet.name);
+  await choosePet(page);
+  await page.locator('#waterfront-companion-follow').click();
+  await followingIs(page, true);
+  await page.locator('#waterfront-companion-stay').click();
+  await followingIs(page, false);
+  const beforeSpeech = await page.evaluate(() => window.waterfrontBrowserFixture.speech.length);
+  await recordCommand(page);
+  await followingIs(page, true);
+  await page.waitForFunction(count => window.waterfrontBrowserFixture.speech.length > count, beforeSpeech);
+  const voice = requests.find(request => request.path === transcribeEndpoint).body;
+  assert.equal(voice.telegram_auth.id, owner);
+  assert.equal(voice.mime_type, 'audio/wav');
+  const wav = Buffer.from(voice.audio_base64, 'base64');
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.readUInt32LE(24), 16_000);
+  assert.ok(wav.length > 100);
+  const spoken = await page.evaluate(() => window.waterfrontBrowserFixture.speech.length);
+  await page.locator('#waterfront-companion-mute').click();
+  setTranscript('Stay here');
+  await recordCommand(page);
+  await followingIs(page, false);
+  const result = await page.evaluate(() => window.waterfrontBrowserFixture);
+  assert.equal(result.microphoneStops, 2);
+  assert.equal(result.speech.length, spoken);
+
+  await page.locator('#waterfront-companion-talk').click();
+  await page.waitForFunction(() => window.waterfrontBrowserFixture.microphoneStarts === 3);
+  await signIn('');
+  await page.getByRole('button', { name: 'Sign in with Telegram' }).waitFor();
+  await page.waitForFunction(() => window.waterfrontBrowserFixture.microphoneStops === 3);
+  assert.equal(requests.filter(request => request.path === transcribeEndpoint).length, 2);
+  assert.deepEqual(blockedWrites, []);
+  assert.deepEqual(errors, []);
+});
+
+test('Waterfront practice requires visiting the map objective and reporting to the same nearby character', { timeout: 45_000 }, async t => {
+  const { page, errors, blockedWrites, requests, signIn, enter, open } = await waterfrontBrowser(t, {
+    observeMap: true, voice: true,
+  });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await waitForText(page, '#waterfront-companion', issuedPet.name);
+  await choosePet(page);
+  await page.locator('#waterfront-companion-stay').click();
+  await followingIs(page, false);
+  const parked = await page.evaluate(() => {
+    const { x, y } = window.waterfrontCompanionMap.snapshot().position;
+    return { x, y };
+  });
+  await page.waitForFunction(() => window.waterfrontDrawFixture?.hits.some(hit => /^leader:[0-8]$/u.test(hit.id)));
+  const leader = await townLeader(page);
+  assert.ok(leader, 'Rendered map includes a reachable faction leader');
+  await walkTo(page, leader.tile);
+  assert.equal(await page.evaluate(({ x, y }) => {
+    const current = window.waterfrontCompanionMap.snapshot().position;
+    return current?.x === x && current?.y === y;
+  }, parked), true);
+  await page.locator('#waterfront-companion-follow').click();
+  await followingIs(page, true);
+  await page.waitForFunction(({ x, y }) => {
+    const position = window.waterfrontCompanionMap.snapshot().position;
+    return position && Math.abs(x - position.x) + Math.abs(y - position.y) <= 1;
+  }, leader.tile);
+  const target = page.locator('#waterfront-companion-target');
+  await target.selectOption(leader.id);
+  await page.locator('[data-companion-action="task"]').click();
+  const report = page.locator('[data-companion-choice="report"]');
+  assert.equal(await report.isDisabled(), true);
+  const objective = await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective);
+  assert.equal(objective.visited, false);
+
+  await walkTo(page, objective);
+  await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.objective?.visited);
+  await walkTo(page, leader.tile);
+  await report.click();
+  await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.complete);
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.target.id), leader.id);
+
+  await target.selectOption(leader.id);
+  await page.locator('[data-companion-action="spar"]').click();
+  const moves = page.locator('[data-companion-choice]');
+  for (let round = 1; round <= 3; round++) {
+    await moves.first().click();
+    await page.waitForFunction(value => window.waterfrontCompanionMap.snapshot().encounter?.round === value, round);
+  }
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.complete), true);
+  assert.equal(await moves.count(), 0);
+  assert.ok((await page.evaluate(() => window.waterfrontBrowserFixture.speech)).some(reply => reply.includes('Finished with')));
+  assert.equal(requests.some(request => request.path === transcribeEndpoint), false);
+  assert.deepEqual(blockedWrites, []);
+  assert.deepEqual(errors, []);
+});
+
+test('Waterfront offers the paired ESP32 face and keeps an imported portrait scoped to the signed-in browser account', { timeout: 30_000 }, async t => {
+  const { page, requests, blockedWrites, errors, signIn, enter, open, setCompanion } = await waterfrontBrowser(t);
+  setCompanion({ ok: true, pet_eligible: true, pet_status: 'none', pet: null, device: { appearance: 'esp32' } });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await waitForText(page, '#waterfront-companion-source', 'My ESP32 companion');
+  const source = page.locator('#waterfront-companion-source');
+  await source.selectOption('esp32');
+  await page.waitForFunction(() => Boolean(window.waterfrontCompanionMap?.snapshot()?.position));
+
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jD1sAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#waterfront-companion-import').setInputFiles({ name: 'portrait.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => document.querySelector('#waterfront-companion-source')?.value === 'pfp');
+  await waitForText(page, '#waterfront-companion-source', 'My PFP');
+
+  await signIn('');
+  await page.getByRole('button', { name: 'Sign in with Telegram' }).waitFor();
+  setCompanion({ ok: true, pet_eligible: true, pet_status: 'none', pet: null, device: null });
+  await signIn('456');
+  await enter();
+  await open();
+  await waitForText(page, '#waterfront-companion-source', 'No companion');
+  assert.equal(await source.locator('option[value="pfp"]').count(), 0);
+  assert.equal(await source.locator('option[value="esp32"]').count(), 0);
+  assert.equal(requests.some(request => request.path === companionEndpoint && request.body.telegram_auth.id === '456'), true);
+  assert.deepEqual(blockedWrites, []);
+  assert.deepEqual(errors, []);
+});

@@ -63,6 +63,13 @@ for (const [tile, { name }] of Object.entries(tiles)) {
 select.value = "p";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const companion = window.createWaterfrontCompanion?.({
+  findRoute, canWalk: (x, y) => walkable(rows[y]?.[x]),
+});
+let companionAppearance = null;
+let companionPosition = null;
+let companionCatchup;
+let companionCatchupStalls = 0;
 let sceneTime = null;
 let discussionElapsed = 0;
 let publishedDiscussion = "";
@@ -192,10 +199,18 @@ function paintMap() {
   ctx.imageSmoothingEnabled = false;
 
   npcHits = [];
+  const showCompanion = companion && companionAppearance && !editing && !document.hidden;
+  companionPosition = showCompanion
+    ? companion.step(player, performance.now(), { reducedMotion: reducedMotion.matches })
+    : null;
+  const companionView = companionPosition && {
+    position: companionPosition, appearance: companionAppearance, encounter: companion.active,
+  };
+  scheduleCompanionCatchup();
   factionHits = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, sceneTime,
     reducedMotion.matches ? null : discussionElapsed, leaderStates, selectedAvatar,
     editing || document.hidden ? null : factionConversations, visibleTiles(), inspection,
-    streamDetailArt ? requestMapPaint : null) ?? [];
+    streamDetailArt ? requestMapPaint : null, companionView) ?? [];
   kaijuWarning.hidden = !window.harborKaijuActive(rows);
   if (compactArtReady && !streamDetailArt) {
     streamDetailArt = true;
@@ -213,6 +228,32 @@ function paintMap() {
 function draw() {
   paintMap();
   locationLabel.textContent = tiles[rows[player.y][player.x]].name + " · " + (player.x + 1) + ", " + (player.y + 1);
+}
+
+function stopCompanionCatchup() {
+  clearTimeout(companionCatchup);
+  companionCatchup = undefined;
+  companionCatchupStalls = 0;
+}
+
+function scheduleCompanionCatchup() {
+  if (!reducedMotion.matches || !companionPosition || !companion.following ||
+      Math.abs(player.x - companionPosition.x) + Math.abs(player.y - companionPosition.y) <= 1) {
+    stopCompanionCatchup();
+    return;
+  }
+  if (companionCatchup !== undefined) return;
+  // Reduced motion omits the ambient paint loop. Start each comparison here,
+  // so movement from an intervening paint counts even if the next step is cooling down.
+  const before = companionPosition;
+  companionCatchup = setTimeout(() => {
+    companionCatchup = undefined;
+    paintMap();
+    if (companionCatchup === undefined) return;
+    const moved = companionPosition && (companionPosition.x !== before.x || companionPosition.y !== before.y);
+    companionCatchupStalls = moved ? 0 : companionCatchupStalls + 1;
+    if (companionCatchupStalls >= 3) stopCompanionCatchup();
+  }, 150);
 }
 
 function findRoute(start, goal, canWalk) {
@@ -598,6 +639,9 @@ window.addEventListener("waterfront:access", () => {
     tappedNpc = null;
     npcPauses.clear();
     clearTimeout(inspectionTimer);
+    stopCompanionCatchup();
+    companion?.reset();
+    companionAppearance = companionPosition = null;
   }
   syncAnimation();
 });
@@ -673,3 +717,62 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.waterfrontMapLoaded = true;
+if (companion) {
+  const available = () => Boolean(companionAppearance && !editing && window.waterfrontAccess.canPlay());
+  function nearbyCompanionTargets() {
+    if (!available()) return [];
+    return npcHits.flatMap(hit => {
+      const actions = companion.actionsFor(hit, player, tileSize);
+      const target = actions.length ? companion.targetFor(hit) : null;
+      return target ? [{ ...target, actions }] : [];
+    });
+  }
+
+  window.waterfrontCompanionMap = Object.freeze({
+    setAppearance(option) {
+      if (!window.waterfrontAccess.canPlay()) return;
+      const appearance = option?.id && option.id !== "off" ? option : null;
+      if (appearance?.id !== companionAppearance?.id) {
+        const wasFollowing = companionAppearance ? companion.following : true;
+        companion.reset();
+        companion.setFollowing(wasFollowing);
+        companionPosition = null;
+      }
+      companionAppearance = appearance;
+      requestMapPaint();
+    },
+    setFollowing(following) {
+      if (!available()) return false;
+      companion.setFollowing(following);
+      requestMapPaint();
+      return true;
+    },
+    snapshot() {
+      return {
+        following: companion.following, encounter: companion.active,
+        position: companionPosition ? { ...companionPosition } : null,
+        targets: nearbyCompanionTargets(),
+      };
+    },
+    perform(action, id) {
+      if (!available()) return { ok: false, code: "companion_unavailable" };
+      const hit = npcHits.find(actor => actor.id === id);
+      const result = companion.interact(action, hit, player, tileSize, performance.now());
+      if (result.ok && (action === "play" || action === "spar")) pauseNpc(hit.id);
+      requestMapPaint();
+      return result;
+    },
+    advance(choice) {
+      if (!available()) return { ok: false, code: "companion_unavailable" };
+      const hit = npcHits.find(actor => actor.id === companion.active?.target.id);
+      const result = companion.advance(choice, player, tileSize, performance.now(), hit);
+      requestMapPaint();
+      return result;
+    },
+    dismiss() {
+      companion.cancel();
+      requestMapPaint();
+    },
+  });
+  window.dispatchEvent(new Event("waterfront:companion-map-ready"));
+}

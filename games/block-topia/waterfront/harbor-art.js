@@ -817,7 +817,7 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
 }
 
 const roamerMotion = new Map();
-window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null) {
+window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null) {
   const { tileSize: size, tiles } = district;
   const width = rows[0].length;
   const rect = (color, x, y, w, h) => {
@@ -845,7 +845,9 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   const buildingShadows = [];
   const beacons = [];
   const queue = (depth, draw) => objects.push({ depth, draw });
+  let companionTarget;
   function markNpc(id, x, y, spriteSize, details) {
+    if (id === companionView?.encounter?.target?.id) companionTarget = { x, y, spriteSize };
     if (!inspection) return;
     inspection.hit({ id, x, y, spriteSize, ...details });
     if (!inspection.held(id)) return;
@@ -1642,6 +1644,49 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     }
   }
 
+  function drawCompanion(x, y, position, appearance) {
+    const lift = position.frame === 2 && time !== null ? 1 : 0;
+    const bottom = y - lift;
+    rect("#080e19ac", x - 7, y - 1, 14, 3);
+    const image = appearance.image;
+    if (image) {
+      const isPfp = appearance.type === "pfp";
+      const imageWidth = image.naturalWidth || image.width;
+      const imageHeight = image.naturalHeight || image.height;
+      const scale = 21 / Math.max(imageWidth, imageHeight);
+      const width = isPfp ? 15 : Math.max(1, Math.round(imageWidth * scale));
+      const height = isPfp ? 15 : Math.max(1, Math.round(imageHeight * scale));
+      if (isPfp) rect("#091925", x - 9, bottom - 17, 18, 17);
+      ctx.drawImage(image, x - Math.floor(width / 2), bottom - height, width, height);
+      return;
+    }
+    const eyeOffset = position.facing === 1 ? -1 : position.facing === 2 ? 1 : 0;
+    if (appearance.type === "esp32") {
+      rect("#102638", x - 8, bottom - 16, 16, 15);
+      if (appearance.egg) {
+        rect("#80f5ff", x - 3, bottom - 15, 6, 2);
+        rect("#80f5ff", x - 5, bottom - 13, 10, 9);
+        rect("#80f5ff", x - 4, bottom - 4, 8, 2);
+        rect("#102638", x - 4, bottom - 9, 8, 1);
+      } else {
+        rect("#80f5ff", x - 6, bottom - 13, 12, 9);
+        rect("#80f5ff", x - 5, bottom - 14, 10, 11);
+        rect("#102638", x - 4 + eyeOffset, bottom - 11, 2, 2);
+        rect("#102638", x + 2 + eyeOffset, bottom - 11, 2, 2);
+        rect("#102638", x - 1 + eyeOffset, bottom - 7, 3, 1);
+      }
+      return;
+    }
+    const face = appearance.type === "pfp" ? "#ffd2aa" : "#f9a3dc";
+    rect("#0d1e2e", x - 7, bottom - 12, 14, 11);
+    rect("#78608e", x - 6, bottom - 11, 12, 8);
+    rect("#0b2130", x - 5, bottom - 10, 10, 5);
+    rect(face, x - 3 + eyeOffset, bottom - 9, 2, 2);
+    rect(face, x + 1 + eyeOffset, bottom - 9, 2, 2);
+    rect("#233849", x - 5, bottom - 2, 3, 2);
+    rect("#233849", x + 2, bottom - 2, 3, 2);
+  }
+
   const islandLoop = district.natureIsland ? natureRoute(rows, district) : null;
   let nearestFaction;
   const entrances = time === null ? null : pedestrianDoors(rows, district);
@@ -1676,7 +1721,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
       const frame = paused || holding || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 / pedestrianPaceMultiplier + index) % 3;
       queue(y, () => {
-        if (!door) markNpc(id, x, y, factionSpriteSize, { index });
+        if (!door) markNpc(id, x, y, factionSpriteSize, { index, name });
         factionCharacter(index, x, y, facing, frame);
       });
       if (door) return;
@@ -1884,6 +1929,23 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       ctx.restore();
     });
   }
+  let companionFeet;
+  if (companionView) {
+    const { position, appearance, encounter } = companionView;
+    const objective = encounter?.objective;
+    if (objective && !objective.visited) {
+      const centerX = (objective.x + 0.5) * size;
+      const centerY = (objective.y + 0.55) * size;
+      polygon("#152c3c", [[centerX, centerY - 9], [centerX + 13, centerY],
+        [centerX, centerY + 9], [centerX - 13, centerY]]);
+      polygon("#7aefe1", [[centerX, centerY - 6], [centerX + 9, centerY],
+        [centerX, centerY + 6], [centerX - 9, centerY]]);
+    }
+    const x = Math.round(position.x * size + 16);
+    const y = Math.round(position.y * size + 22);
+    companionFeet = { x, y, spriteSize: 21 };
+    queue(y, () => drawCompanion(x, y, position, appearance));
+  }
   queue(player.y * size + 22, actor);
   objects.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());
   beacons.forEach(([x, y]) => beacon(x, y, true));
@@ -1917,6 +1979,22 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       for (const line of street.tick(cast, now, id => conversations.holds(leaderIds.get(id)))) {
         bubbles.push({ text: line.text, speaker: byId.get(line.id) });
       }
+    }
+  }
+  if (companionTarget) {
+    const { x, y, spriteSize } = companionTarget;
+    rect("#0e151f", x - 3, y - spriteSize - 10, 6, 7);
+    rect("#95f3e2", x - 1, y - spriteSize - 9, 2, 3);
+    rect("#95f3e2", x - 1, y - spriteSize - 5, 2, 1);
+  }
+  const encounter = companionView?.encounter;
+  if (encounter && companionView.position.pose === encounter.action) {
+    const speaker = companionTarget ?? companionFeet;
+    const text = companionTarget ? encounter.message : encounter.companionMessage;
+    if (speaker && text) {
+      const overlap = bubbles.findIndex(bubble => bubble.speaker?.x === speaker.x && bubble.speaker?.y === speaker.y);
+      if (overlap !== -1) bubbles.splice(overlap, 1);
+      bubbles.push({ speaker, text: text.length > 105 ? text.slice(0, 102) + "…" : text });
     }
   }
   for (const { speaker, text } of bubbles) {

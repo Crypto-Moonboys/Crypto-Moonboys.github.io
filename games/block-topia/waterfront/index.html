@@ -8,6 +8,7 @@
 <title>Lumina’s Waterfront | Block Topia</title>
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="/css/clan-leader-dialog.css?lore=3">
+<link rel="stylesheet" href="companion-ui.css?v=1">
 <style>
 :root{color-scheme:dark;background:#13131c;color:#f5edf5;font:1rem system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}
@@ -96,6 +97,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
 <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
 <button id="map-info" type="button" aria-controls="map-tools" aria-expanded="false">Info</button>
+<button id="waterfront-companion-open" type="button" aria-controls="waterfront-companion" aria-expanded="false" hidden>Companion</button>
 <button id="map-fullscreen" type="button" hidden>Fullscreen</button>
 </div>
 </div>
@@ -154,11 +156,69 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </details>
 </div>
 </div>
+<dialog id="waterfront-companion" aria-labelledby="waterfront-companion-title">
+  <header>
+    <h2 id="waterfront-companion-title">Waterfront Companion</h2>
+    <button id="waterfront-companion-close" type="button" aria-label="Close companion">Close</button>
+  </header>
+  <p id="waterfront-companion-status" role="status">Checking your companion…</p>
+  <div class="companion-source">
+    <canvas id="waterfront-companion-portrait" width="48" height="48" aria-hidden="true" hidden></canvas>
+    <div>
+      <label for="waterfront-companion-source">Appearance</label>
+      <select id="waterfront-companion-source"></select>
+      <p id="waterfront-companion-description" hidden></p>
+    </div>
+  </div>
+  <div class="companion-actions">
+    <button id="waterfront-companion-follow" type="button" aria-pressed="false">Follow</button>
+    <button id="waterfront-companion-stay" type="button" aria-pressed="false">Stay</button>
+    <button id="waterfront-companion-sync" type="button">Sync Now</button>
+  </div>
+  <details id="waterfront-companion-custom" hidden>
+    <summary>Use an Avatar Builder portrait</summary>
+    <p><a href="/moonboy-builder.html" target="_blank" rel="noopener noreferrer">Open Avatar Builder</a></p>
+    <label for="waterfront-companion-import">Add a portrait to this browser</label>
+    <input id="waterfront-companion-import" type="file" accept="image/png,image/webp,image/jpeg">
+    <button id="waterfront-companion-clear" type="button" hidden>Remove portrait</button>
+  </details>
+  <fieldset id="waterfront-companion-commands">
+    <legend>Ask your companion</legend>
+    <form id="waterfront-companion-request">
+      <div class="companion-actions">
+        <button id="waterfront-companion-talk" type="button" aria-pressed="false">Talk</button>
+        <button id="waterfront-companion-mute" type="button" aria-pressed="false">Mute voice</button>
+      </div>
+      <div class="companion-request-row">
+        <input id="waterfront-companion-input" maxlength="180" autocomplete="off" aria-label="Companion command" placeholder="Try “follow me”">
+        <button type="submit">Send</button>
+      </div>
+    </form>
+  </fieldset>
+  <fieldset id="waterfront-companion-encounters">
+    <legend>Nearby characters</legend>
+    <p id="waterfront-companion-nearby">Walk near a Waterfront character to interact.</p>
+    <label for="waterfront-companion-target">Character</label>
+    <select id="waterfront-companion-target"></select>
+    <div class="companion-actions">
+      <button type="button" data-companion-action="talk">Talk to NPC</button>
+      <button type="button" data-companion-action="task">Task</button>
+      <button type="button" data-companion-action="play">Play</button>
+      <button type="button" data-companion-action="spar">Spar</button>
+    </div>
+    <p id="waterfront-companion-reaction" role="status"></p>
+    <p id="waterfront-companion-reply" role="status"></p>
+    <p id="waterfront-companion-objective" role="status"></p>
+    <div id="waterfront-companion-choices" class="companion-actions"></div>
+    <button id="waterfront-companion-dismiss" type="button" hidden>End interaction</button>
+  </fieldset>
+</dialog>
 </div>
 </main>
 <script data-cfasync="false" src="/js/api-config.js"></script>
 <script data-cfasync="false" src="/js/identity-gate.js"></script>
-<script data-cfasync="false" type="module" src="entry.js?v=64-walk-idle"></script>
+<script data-cfasync="false" type="module" src="entry.js?v=65-companion"></script>
+<script data-cfasync="false" type="module" src="companion-ui.js?v=1"></script>
 <script type="module" src="/js/arcade/core/radio.js?v=arcade-audio-20261125"></script>
 </body>
 </html>
