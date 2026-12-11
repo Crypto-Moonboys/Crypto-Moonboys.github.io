@@ -18,7 +18,7 @@ function context(full = false) {
     state: { adopted: true, pet: { pet_id: 'saved-pet-3', season_key: 'current-quarter', level: 1 },
       lifecycle: { phase: 'egg', incubation: {} }, hydration: { full, modules: [] },
       season_slots: { hydrated: full, slots, arcade_xp_available: 0, max_slots: 3 } },
-    selectedRouteScreen: '', selectedRoutePanel: '', activeScreen: 'home', petActionRefreshRequired: false, MOONPET_IDENTITY_REVEAL_STAGE: 3,
+    selectedRouteScreen: '', selectedRoutePanel: '', activeScreen: 'home', pocketMode: false, petActionRefreshRequired: false, MOONPET_IDENTITY_REVEAL_STAGE: 3,
     escapeHtml: value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;'),
     number: value => Number(value || 0).toLocaleString('en-US'), words: value => String(value || '').replaceAll('_', ' '),
     careActionButtonOptions: (_, options) => options, actionCooldownButtonOptions: (_, options) => options,

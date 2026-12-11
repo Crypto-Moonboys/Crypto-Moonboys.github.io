@@ -4103,6 +4103,7 @@
     }
     if (reducedMotion) drawWorld(0);
     applyRequestedFocus();
+    if (pocketMode) window.dispatchEvent(new Event('moonpet:pocket-status'));
   }
 
   // TEST-EXPORT: actionResultFeedback:start
@@ -6116,5 +6117,242 @@
     getBackgroundArtState: function () { return backgroundArtState; }
   };
 
+  // TEST-EXPORT: pocketCare:start
+  function installPocketCare() {
+    var dailyTasks = Object.freeze([
+      { action: 'feed', label: 'Feed' },
+      { action: 'play', label: 'Play' },
+      { action: 'clean', label: 'Clean' },
+      { action: 'daily_chest', label: 'Daily Cache' },
+    ]);
+    var pending = null;
+    var generation = 0;
+
+    function available() {
+      return Boolean(pocketMode && activeScreen === 'home' && !authenticationFailure
+        && (initData || telegramAuth) && state && state.adopted && state.pet && state.pet.pet_id);
+    }
+
+    function cancel() {
+      generation += 1;
+      pending = null;
+    }
+
+    function status() {
+      if (!available()) return { summary: 'Open your signed-in Moonpet to check its status.' };
+      var lifecycle = state.lifecycle || {};
+      if (lifecycle.phase === 'egg') return { summary: 'I am still in my egg. Daily care unlocks after I hatch.' };
+      var name = resolveMoonpetDisplayName(lifecycle, state.guidance && state.guidance.identity);
+      var pet = state.pet;
+      function percent(value) {
+        return Math.round(Math.max(0, Math.min(100, Number(value) || 0))) + ' percent';
+      }
+      return {
+        summary: (name === 'UNKNOWN' ? 'I am your Moonpet' : 'I am ' + name) + ', level ' + number(pet.level)
+          + '. My health is ' + percent(pet.health) + ', energy ' + percent(pet.energy)
+          + ', fullness ' + percent(100 - Number(pet.hunger)) + ', fun ' + percent(pet.happiness)
+          + ', and cleanliness ' + percent(pet.cleanliness) + '.'
+      };
+    }
+
+    async function refresh() {
+      var requestGeneration = beginStateRequest();
+      var data = await post('/telegram-pets/app/state', { mode: 'core', pocket_care: true });
+      if (document.hidden || !setStateSnapshot(data && data.state, requestGeneration)) throw new Error('Pocket save unavailable');
+      render();
+      return state;
+    }
+
+    function readiness(snapshot, task) {
+      var care = snapshot.pocket_care;
+      if (task.action === 'daily_chest') {
+        var cache = snapshot.guidance && snapshot.guidance.daily_cache;
+        if (cache && cache.claimed) return 'done';
+        return cache && cache.available === true ? 'ready' : 'unavailable';
+      }
+      if (care.completed.includes(task.action)) return 'done';
+      var entries = snapshot.cooldowns && snapshot.cooldowns.entries;
+      if (!Array.isArray(entries)) return 'unavailable';
+      return entries.some(function (entry) {
+        return entry && entry.key === 'action:' + task.action && cooldownRemainingSeconds(entry, serverNowMs()) > 0;
+      }) ? 'cooldown' : 'ready';
+    }
+
+    function ownsDay(snapshot, readyPlan) {
+      return Boolean(snapshot && snapshot.pet && snapshot.pet.pet_id === readyPlan.petId
+        && snapshot.lifecycle && snapshot.lifecycle.phase && snapshot.lifecycle.phase !== 'egg'
+        && snapshot.pocket_care && snapshot.pocket_care.utc_day === readyPlan.day
+        && Array.isArray(snapshot.pocket_care.completed));
+    }
+
+    async function plan() {
+      if (!available() || document.hidden || busy || lifecycleCeremonyActive()) {
+        return { tasks: [], summary: 'Wait for your pet to finish syncing, then try again.' };
+      }
+      cancel();
+      var sourceGeneration = generation;
+      var petId = state.pet.pet_id;
+      busy = true;
+      try {
+        var snapshot = await refresh();
+        if (sourceGeneration !== generation) return { tasks: [], summary: 'Daily care cancelled.' };
+        if (!snapshot.pet || snapshot.pet.pet_id !== petId) {
+          return { tasks: [], summary: 'Your selected pet changed. Ask again for the pet on screen.' };
+        }
+        if (snapshot.lifecycle && snapshot.lifecycle.phase === 'egg') {
+          return { tasks: [], summary: 'I am still in my egg. I need to hatch before I can do daily care.' };
+        }
+        var care = snapshot.pocket_care;
+        if (!snapshot.lifecycle || !snapshot.lifecycle.phase || !care || !/^\d{4}-\d{2}-\d{2}$/.test(care.utc_day)
+            || !Array.isArray(care.completed)) {
+          return { tasks: [], summary: 'Daily care status is unavailable. Try again after syncing.' };
+        }
+        var tasks = [];
+        var cooling = [];
+        var unavailable = [];
+        dailyTasks.forEach(function (task) {
+          var ready = readiness(snapshot, task);
+          if (ready === 'ready') tasks.push(task);
+          else if (ready === 'cooldown') cooling.push(task.label);
+          else if (ready === 'unavailable') unavailable.push(task.label);
+        });
+        var notes = (cooling.length ? ' On cooldown: ' + cooling.join(', ') + '.' : '')
+          + (unavailable.length ? ' Unavailable: ' + unavailable.join(', ') + '.' : '');
+        if (!tasks.length) {
+          return {
+            tasks: [],
+            summary: notes ? 'No daily care tasks are ready.' + notes : 'Today’s daily care is already complete.'
+          };
+        }
+        var id = crypto.randomUUID();
+        pending = { id: id, petId: petId, day: care.utc_day, tasks: tasks, expiresAt: Date.now() + 120000 };
+        return {
+          planId: id,
+          tasks: tasks.map(function (task) { return { action: task.action, label: task.label }; }),
+          summary: 'Ready for daily care: ' + tasks.map(function (task) { return task.label; }).join(', ')
+            + '. Confirm to do these for your current pet.' + notes
+        };
+      } catch (_) {
+        return { tasks: [], summary: 'I could not read the live save. Try again after syncing.' };
+      } finally {
+        busy = false;
+      }
+    }
+
+    async function confirm(planId) {
+      var approved = pending;
+      if (!approved || approved.id !== planId) return { summary: 'There is no matching daily care plan to confirm.' };
+      pending = null;
+      if (!available() || !approved.petId || approved.petId !== state.pet.pet_id || document.hidden
+          || Date.now() > approved.expiresAt || busy || lifecycleCeremonyActive()) {
+        return { summary: 'Daily care needs a fresh confirmation for your current pet.' };
+      }
+
+      var completionGeneration = generation;
+      var saved = [];
+      var skipped = [];
+      var stopped = '';
+      var activeTask = null;
+      var mutationInFlight = false;
+      var actionRequested = false;
+      busy = true;
+      try {
+        for (var task of approved.tasks) {
+          activeTask = task;
+          if (!available() || document.hidden || completionGeneration !== generation || Date.now() > approved.expiresAt) {
+            stopped = 'Daily care stopped. Ask again to review what is left.';
+            break;
+          }
+          var snapshot = await refresh();
+          if (!ownsDay(snapshot, approved) || !available() || document.hidden
+              || completionGeneration !== generation || Date.now() > approved.expiresAt) {
+            stopped = 'Daily care stopped because the pet, UTC day, or confirmation changed.';
+            break;
+          }
+          var ready = readiness(snapshot, task);
+          if (ready !== 'ready') {
+            skipped.push(task.label + (ready === 'done' ? ' already completed' : ready === 'cooldown' ? ' on cooldown' : ' unavailable'));
+            continue;
+          }
+
+          mutationInFlight = true;
+          actionRequested = true;
+          var result = await post('/telegram-pets/app/action', {
+            action: task.action,
+            displayed_pet_id: approved.petId,
+            pocket_care_day: approved.day,
+            // A repeated confirmed request for this pet and day uses the same receipt.
+            request_id: 'pocket-' + approved.day + '-' + approved.petId,
+            response_mode: 'result_only',
+          });
+          var receipt = result && result.result;
+          if (!receipt || typeof receipt.accepted !== 'boolean') throw new Error('Pocket care receipt unavailable');
+          mutationInFlight = false;
+          if (receipt.accepted && !receipt.duplicate) {
+            saved.push(task.label);
+            if (sleepLatched) setSleepLatch(false, snapshot);
+            try {
+              window.dispatchEvent(new CustomEvent('moonpet:action-accepted', {
+                detail: Object.freeze({ source: 'moonpet', action: task.action })
+              }));
+            } catch (_) {}
+          } else {
+            skipped.push(task.label + (receipt.duplicate || receipt.reason === 'daily_claimed'
+              ? ' already completed' : receipt.reason === 'cooldown' ? ' on cooldown' : ' unavailable'));
+          }
+          if (receipt.refresh_state || receipt.pet && receipt.pet.pet_id && receipt.pet.pet_id !== approved.petId) {
+            stopped = 'Daily care stopped because the pet or UTC day changed.';
+            break;
+          }
+        }
+      } catch (_) {
+        stopped = mutationInFlight && activeTask
+          ? 'I could not confirm ' + activeTask.label + '. It may have saved. Check Sync Now before trying again.'
+          : 'I could not read the live save. The remaining tasks were stopped.';
+      } finally {
+        if (actionRequested) {
+          try {
+            if (document.hidden || !available()) throw new Error('Pocket save unavailable');
+            await refresh();
+          } catch (_) {
+            petActionRefreshRequired = true;
+            stopped += ' Tap Sync Now to refresh the save.';
+            if (!document.hidden && state) render();
+          }
+        }
+        busy = false;
+      }
+      var summary = (saved.length ? 'Saved: ' + saved.join(', ') + '. ' : '')
+        + (skipped.length ? 'Skipped: ' + skipped.join(', ') + '. ' : '') + stopped;
+      return { summary: summary.trim() || 'No daily care changes were needed.' };
+    }
+
+    async function transcribe(audioBase64, mimeType) {
+      if (!available() || document.hidden) throw new Error('Open your signed-in Moonpet before recording.');
+      var petId = state.pet.pet_id;
+      var data = await post('/telegram-pets/app/transcribe', { audio_base64: audioBase64, mime_type: mimeType });
+      if (!available() || document.hidden || state.pet.pet_id !== petId || !data || data.ok !== true || typeof data.text !== 'string') {
+        throw new Error('I could not hear a command. Try speaking again.');
+      }
+      return data.text;
+    }
+
+    async function speak(reply) {
+      if (!available() || document.hidden) throw new Error('Speech unavailable.');
+      var petId = state.pet.pet_id;
+      var data = await post('/telegram-pets/app/speak', { text: reply });
+      if (!available() || document.hidden || state.pet.pet_id !== petId || !data || data.ok !== true
+          || typeof data.audio_base64 !== 'string' || !data.audio_base64) throw new Error('Speech unavailable.');
+      return data.audio_base64;
+    }
+
+    window.addEventListener('pagehide', cancel);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); });
+    return Object.freeze({ available: available, status: status, plan: plan, confirm: confirm, cancel: cancel,
+      transcribe: transcribe, speak: speak });
+  }
+  // TEST-EXPORT: pocketCare:end
+
+  if (pocketMode) window.MoonpetPocketCare = installPocketCare();
   start();
 }());

@@ -150,6 +150,17 @@ name = "TAG_DIGGER_CREW_LIMIT"
 namespace_id = "26121001"
 simple = { limit = 10, period = 60 }
 
+# Shared speech quotas per Cloudflare location, across Pocket transcription and replies.
+[[ratelimits]]
+name = "MOONPET_VOICE_USER_LIMIT"
+namespace_id = "26121110"
+simple = { limit = 12, period = 60 }
+
+[[ratelimits]]
+name = "MOONPET_VOICE_SITE_LIMIT"
+namespace_id = "26121111"
+simple = { limit = 60, period = 60 }
+
 [ai]
 binding = "SWARMSY_SEARCH_AI"
 

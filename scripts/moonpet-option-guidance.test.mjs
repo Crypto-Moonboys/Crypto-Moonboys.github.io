@@ -314,20 +314,24 @@ test('recommendations omit fully blocked adventures and unquoted or locked upgra
 test('inverted hunger is presented as accessible fullness and clamped to 100', () => {
   const ctx = context();
   vm.runInContext(between('  function meter(', '  function renderCanvasTools('), ctx);
-  assert.match(ctx.meter('FULLNESS', 75, true), /aria-label="FULLNESS".*aria-valuenow="25"/);
-  assert.match(ctx.meter('FULLNESS', 75, true), /25\/100/);
-  assert.match(ctx.meter('FULLNESS', -20, true), /aria-valuenow="100"/);
-  assert.match(ctx.meter('FULLNESS', 130, true), /aria-valuenow="0"/);
+  vm.runInContext(between('  function renderVitals(', '  function renderRoutineButtons('), ctx);
+  const renderedVitals = ctx.renderVitals({ hunger: 75 });
+  assert.match(renderedVitals, /aria-label="FULLNESS"[^>]*aria-valuenow="25"/);
+  assert.match(renderedVitals, /25\/100/);
+  assert.match(ctx.renderVitals({ hunger: -20 }), /aria-label="FULLNESS"[^>]*aria-valuenow="100"/);
+  assert.match(ctx.renderVitals({ hunger: 130 }), /aria-label="FULLNESS"[^>]*aria-valuenow="0"/);
   ctx.activeScreen = 'home';
   vm.runInContext(between('  var panelOpenState', '  function meter('), ctx);
-  const vitals = ctx.panel('VITAL SYSTEMS', ctx.meter('FULLNESS', 75, true), 'vitals');
+  const vitals = ctx.panel('VITAL SYSTEMS', renderedVitals, 'vitals');
   const summary = vitals.match(/<summary\b[^>]*>[\s\S]*?<\/summary>/)[0];
   assert.match(summary, /Check health, energy, fullness, fun and cleanliness\./);
   assert.doesNotMatch(summary, /\bhunger\b/i);
-  const home = between('  function renderHome()', '  // TEST-EXPORT: coreStateHydration:start');
-  assert.ok(home.includes("meter('FULLNESS', pet.hunger, true)"));
+  const home = between('  function renderHome()', '  // TEST-EXPORT: stateRequestGate:start');
+  assert.match(home, /panel\('VITAL SYSTEMS',[^\n]+renderVitals\(pet\)/);
+  const pocketHome = between('  function renderPocketHome()', '  function renderHome()');
+  assert.match(pocketHome, /class="pocket-vitals">[^\n]+renderVitals\(pet\)/);
   const care = home.slice(home.indexOf("panel('CARE CONSOLE'"), home.indexOf('      renderSeasonSlots()'));
-  assert.doesNotMatch(care, /meter\(/, 'Care actions do not duplicate the vital bars');
+  assert.doesNotMatch(care, /(?:meter|renderVitals)\(/, 'Care actions do not duplicate the vital bars');
 });
 
 test('confirmed choice feedback stays with its source pet, hides duplicate gains, and escapes text', () => {

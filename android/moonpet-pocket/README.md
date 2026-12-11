@@ -24,3 +24,19 @@ bash android/moonpet-pocket/build-apk.sh preview
 The build compiles the launcher with warnings treated as errors, signs the APK, verifies its signature and alignment, and prints package metadata. The manual **Moonpet Pocket APK** workflow produces the preview as an Actions artifact.
 
 For a release, store the Android release keystore outside the checkout. Set `MOONPET_ANDROID_KEYSTORE` to the keystore path, `MOONPET_ANDROID_KEY_ALIAS` to the alias, and export `MOONPET_ANDROID_STORE_PASSWORD` and `MOONPET_ANDROID_KEY_PASSWORD` from your secret store. Run `bash android/moonpet-pocket/build-apk.sh release` to build and verify `android/moonpet-pocket/build/release/moonpet-pocket.apk` for package `com.cryptomoonboys.moonpet`. Keep the same release key for subsequent updates.
+
+## Talk to your pet on Android or Raspberry Pi
+
+Open Pocket Mode and sign in with the Telegram account that owns your pet. On Android, grant microphone access to the browser when prompted. Tap **Talk to pet**, speak, then tap **Finish talking**. Recording stops after 12 seconds. The text field also works with the microphone off.
+
+Ask **“How are you?”** for a status reply or **“Do my recommended daily care”** to review the currently eligible Feed, Play, Clean and Daily Cache tasks. Tap **Confirm care** or record **“Confirm care”** once the plan appears. Each action uses the same live save and existing game rules. The result lists what saved or was skipped. Use **Sync Now** to refresh on either device.
+
+Pocket sends each finished recording to the Moonboys API for transcription. The browser speaks the reply when it has an English voice. Otherwise, Pocket requests audio from the Moonboys API. Text replies remain available if voice is unavailable.
+
+On a Pi 4 with Raspberry Pi OS, connect a display, mic and speaker. Open [Pocket Mode](https://cryptomoonboys.com/moonpet-game.html?mode=pocket) in Chromium and sign in once. To start a desk display, use the same Chromium profile in kiosk mode.
+
+```sh
+chromium --kiosk 'https://cryptomoonboys.com/moonpet-game.html?mode=pocket'
+```
+
+For boot-to-Pocket, follow the [Raspberry Pi kiosk setup](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/) with that URL. Keep a keyboard or touchscreen available for the first Telegram sign-in and microphone permission prompt.
