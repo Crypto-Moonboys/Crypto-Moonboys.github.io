@@ -1524,3 +1524,96 @@ button, input, select, textarea {
   [data-moonpet-desk-screen]:not([data-moonpet-desk-screen="moonpet"]):not([data-moonpet-desk-pet])
     :is(.pocket-desk-actions, .pocket-voice, .moonpet-desk-content) { grid-column: 1 / -1; }
 }
+
+/* Moonpet stage frames use fixed-size corners with a repeating rail on each edge. */
+#moonpet-app[data-moonpet-frame-theme] {
+  --moonpet-frame-scale: .125;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .season-slot, .terminal-button, .terminal-link-button) {
+  position: relative;
+  border-radius: 4px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.panel, .season-slot)::before {
+  display: none;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #screen :is(.terminal-button, .terminal-link-button, .season-status-grid > div, .pet-instance-grid > div) {
+  --moonpet-frame-scale: .0833333333;
+}
+
+#moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div {
+  position: relative;
+  border-radius: 4px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art,
+#moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after {
+  --moonpet-corner-width: calc(184px * var(--moonpet-frame-scale));
+  --moonpet-corner-height: calc(168px * var(--moonpet-frame-scale));
+  --moonpet-rail-repeat: calc(32px * var(--moonpet-frame-scale));
+  --moonpet-rail-width: calc(48px * var(--moonpet-frame-scale));
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    var(--moonpet-corner-top-left) top left,
+    var(--moonpet-corner-top-right) top right,
+    var(--moonpet-corner-bottom-left) bottom left,
+    var(--moonpet-corner-bottom-right) bottom right;
+  background-repeat: no-repeat;
+  background-size: var(--moonpet-corner-width) var(--moonpet-corner-height);
+}
+
+#moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after {
+  content: "";
+}
+
+.moonpet-frame-art :is(.moonpet-frame-horizontal, .moonpet-frame-vertical)::before,
+.moonpet-frame-art :is(.moonpet-frame-horizontal, .moonpet-frame-vertical)::after {
+  content: "";
+  position: absolute;
+}
+
+.moonpet-frame-horizontal::before,
+.moonpet-frame-horizontal::after {
+  inset-inline: var(--moonpet-corner-width);
+  height: var(--moonpet-rail-width);
+  background: var(--moonpet-rail-horizontal) left top / var(--moonpet-rail-repeat) var(--moonpet-rail-width) repeat-x;
+}
+
+.moonpet-frame-horizontal::before { top: 0; }
+.moonpet-frame-horizontal::after { bottom: 0; transform: scaleY(-1); }
+
+.moonpet-frame-vertical::before,
+.moonpet-frame-vertical::after {
+  inset-block: var(--moonpet-corner-height);
+  width: var(--moonpet-rail-width);
+  background: var(--moonpet-rail-vertical) left top / var(--moonpet-rail-width) var(--moonpet-rail-repeat) repeat-y;
+}
+
+.moonpet-frame-vertical::before { left: 0; }
+.moonpet-frame-vertical::after { right: 0; transform: scaleX(-1); }
+
+#moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary {
+  padding-top: 21px;
+}
+
+#moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary::after {
+  content: "";
+  position: absolute;
+  inset: 1px 0 auto;
+  height: 19px;
+  background: var(--moonpet-crest-overlay) center / contain no-repeat;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  #moonpet-app[data-moonpet-frame-theme] .moonpet-frame-art,
+  #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div::after,
+  #moonpet-app[data-moonpet-frame-theme] [data-panel="recommended"] > .panel-summary::after {
+    display: none;
+  }
+}
