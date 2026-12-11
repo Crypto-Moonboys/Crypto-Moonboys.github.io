@@ -2965,6 +2965,90 @@
       "height": 32,
       "savingsPercent": 27.64,
       "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/bears-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/bears-master.png",
+      "sourceSha256": "5a95561cfede7a610b9b0626ff93891c4bed370413c37410edea8ccdd705537c",
+      "configSha256": "d03ea3e36380c1762f7b1eab576fd06688fb1b9f86675fbf9fa4c17482dcc079",
+      "outputSha256": "5bdd898ca631633b8337c8cc58aede4058300f4483570a3ae78e14ea18682070",
+      "sourceBytes": 20066,
+      "outputBytes": 7394,
+      "width": 768,
+      "height": 864,
+      "savingsPercent": 63.15,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/bots-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/bots-master.png",
+      "sourceSha256": "a413872a4427a71341a4eb13e7f50a84329e9fae09389d2049bfb7fc706a700e",
+      "configSha256": "1a7804544df41fd923568fca057a5e891c630ef1dad51a12549dd3677e3d32f0",
+      "outputSha256": "1a9e41ce2a339919f56c97e6f4c1630f877e6ca11eed50a34a92c1ad67927417",
+      "sourceBytes": 23815,
+      "outputBytes": 8752,
+      "width": 768,
+      "height": 1056,
+      "savingsPercent": 63.25,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/interface-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/interface-master.png",
+      "sourceSha256": "02150bba5c5b5283420ab22349137612c32556001d8234e66ec39e05507ceb06",
+      "configSha256": "275869f774e4477af540c37fbf7684c6386dc1a5730ed1935fed784838559c08",
+      "outputSha256": "08acefb9334062cbc8c3ef03d55229bccfbe9562060aeb379f833ffc0070767b",
+      "sourceBytes": 17919,
+      "outputBytes": 6132,
+      "width": 768,
+      "height": 1152,
+      "savingsPercent": 65.78,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/leaders-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/leaders-master.png",
+      "sourceSha256": "026ebade75e3b4b8171dd4d7f0bc6fd2f619225e5c013edf57978579c353af84",
+      "configSha256": "d03ea3e36380c1762f7b1eab576fd06688fb1b9f86675fbf9fa4c17482dcc079",
+      "outputSha256": "979c036129cab9204cf5ad0eb06148d0def5ac3b91b9957066679dc903c49b4b",
+      "sourceBytes": 147335,
+      "outputBytes": 139274,
+      "width": 768,
+      "height": 864,
+      "savingsPercent": 5.47,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/movement-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/movement-master.png",
+      "sourceSha256": "187ebe7158efded141f461bb5fadfde48460d43fade45a679f8c53520c3733f9",
+      "configSha256": "b39d677ba5240c69d27e39ba1a14c721b1939f427292fa3d5598e2f988ba8c0e",
+      "outputSha256": "da4705b73a439b77ebbc038104da42241ccd6757e6a4469abf87a0935e2cca5c",
+      "sourceBytes": 28695,
+      "outputBytes": 10160,
+      "width": 768,
+      "height": 1248,
+      "savingsPercent": 64.59,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/npc-shared-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/npc-shared-master.png",
+      "sourceSha256": "dd20e800028076223fd4b7afa6a09f182a3046968a5223fe7b390a243ea3b8b7",
+      "configSha256": "5238b60f4584a17e438e7c1458aab4be609137845ee5bed3555cfafafade6d46",
+      "outputSha256": "62b8957a4d29426d5ed2280b1726c600306aec9339af86c2abc624520267dedd",
+      "sourceBytes": 26312,
+      "outputBytes": 10096,
+      "width": 768,
+      "height": 1344,
+      "savingsPercent": 61.63,
+      "psnr": null
+    },
+    "games/block-topia/waterfront/assets/effects/results-runtime.webp": {
+      "source": "games/block-topia/waterfront/assets/effects/results-master.png",
+      "sourceSha256": "a4e41faa6eace213354cbe527e0d7c524810ac610f7a3609297bc8c874809385",
+      "configSha256": "275869f774e4477af540c37fbf7684c6386dc1a5730ed1935fed784838559c08",
+      "outputSha256": "903c143d13cfedcf518a243e1f382fcd75b6198eb03fe4dda4a12e638897f1c7",
+      "sourceBytes": 50972,
+      "outputBytes": 19008,
+      "width": 768,
+      "height": 1152,
+      "savingsPercent": 62.71,
+      "psnr": null
     }
   }
 }

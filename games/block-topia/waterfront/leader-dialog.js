@@ -423,6 +423,7 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   questionBox.close();
   mapViewport.setAttribute('data-leader-question-pending', '');
   showSpeech(key, 'Thinking…');
+  window.waterfrontFx?.playUi('npc-think', bubble, { impact: true });
   replyRequest?.abort();
   const request = new AbortController();
   replyRequest = request;
@@ -443,6 +444,8 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   const replyMode = result.desktop_generated ? 'On this PC' : result.desktop_dialogue ? 'Recorded journal' : '';
   if (result.ok) showSpeech(key, result.reply, result.sources, result.search_suggestions, replyMode);
   else showSpeech(key, clanLeaderQuestionError(result.error));
+  const fx = window.waterfrontFx;
+  fx?.playUi(result.ok ? fx.actorEffect('', keys.indexOf(key)) : 'blocked', bubble, { impact: true });
 });
 bubble.querySelector('[data-dismiss]').addEventListener('click', () => {
   replyRequest?.abort();
