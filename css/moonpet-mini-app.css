@@ -1112,6 +1112,21 @@ button, input, select, textarea {
 [data-panel="equipment"],
 [data-panel="equipment-sets"],
 [data-panel="materials"],
+/* The stacked game shares one centred column inside the scroll gutters. */
+:root:not([data-moonpet-pocket], [data-moonpet-desk], [data-moonpet-desk-screen]) #moonpet-app > .screen {
+  padding-inline: 0;
+  scrollbar-gutter: stable both-edges;
+}
+
+:root:not([data-moonpet-pocket], [data-moonpet-desk], [data-moonpet-desk-screen]) #moonpet-app > .screen > * {
+  width: min(100%, var(--moonpet-canvas-max-width));
+  margin-inline: auto;
+}
+
+:root:not([data-moonpet-pocket], [data-moonpet-desk], [data-moonpet-desk-screen]) #moonpet-app > .viewport {
+  width: min(calc(100% - var(--moonpet-screen-scrollbar-gutters, 0px)), var(--moonpet-canvas-max-width));
+}
+
 [data-panel="crafting"],
 [data-panel="relics"],
 [data-panel="bounties"],
