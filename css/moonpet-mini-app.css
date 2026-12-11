@@ -1244,3 +1244,39 @@ button, input, select, textarea {
 .kaiju-card-option .terminal-button { width: 100%; }
 .kaiju-best-active .terminal-button { border-color: var(--ui-text); box-shadow: inset 3px 0 0 var(--ui-text); }
 .kaiju-help { padding: 0 10px; border: 1px solid var(--ui-border-strong); }
+
+[data-moonpet-pocket] .terminal-shell { width: min(100%, 480px); }
+[data-moonpet-pocket] .viewport { max-width: min(var(--moonpet-canvas-max-width), 55dvh); }
+[data-moonpet-pocket] .dock { display: none; }
+[data-moonpet-pocket] .canvas-tool-refresh {
+  width: auto;
+  min-width: 80px;
+  grid-auto-flow: column;
+  gap: 6px;
+  padding-inline: 8px;
+  background: #161922;
+  color: #daf7ff;
+  font: 700 12px/1.2 var(--font-mono);
+}
+[data-moonpet-pocket] .canvas-tool .pocket-sync-caption { width: auto; height: auto; }
+[data-moonpet-pocket] .canvas-tool-refresh:focus-visible { outline: 2px solid #daf7ff; outline-offset: -2px; }
+.pocket-heading, .pocket-pet {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+}
+.pocket-heading h1 { margin: 0; color: #f1f6fa; font-size: 17px; }
+.pocket-heading a { padding-block: 8px; color: #a9e8fd; }
+.pocket-pet { color: #dce7ed; }
+.pocket-pet span { color: var(--ui-text-secondary); }
+.pocket-vitals { display: grid; gap: 4px; }
+.pocket-care {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+  margin-block: 12px;
+}
+.pocket-care .terminal-button { min-height: 44px; }

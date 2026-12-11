@@ -395,7 +395,7 @@ assert.match(client, /roadmap\.finalForm[\s\S]*FINAL EVOLUTION COMPLETE/,
   'final-form dashboard must replace next-evolution instructions with lifetime play');
 assert.match(client, /roadmap\.finalForm \? 'FINAL EVOLUTION' : 'NEXT EVOLUTION'/,
   'final-form dashboard must label the completed final evolution truthfully');
-assert.ok(html.includes('/js/moonpet-mini-app.js?v=20261126-runtime-webp-v1'));
+assert.ok(html.includes('/js/moonpet-mini-app.js?v=20261211-pocket-v1'));
 
 // Execute the shipped fast-path handler with the refresh response held open.
 // A transaction race must refresh immediately and block a second mutation.
@@ -669,7 +669,7 @@ assert.match(bountyContext.renderEconomy().match(/<button\b[^>]*data-action="bou
 // Execute both shipped hydration and rendering: the last failed request must
 // replace the loading screen with the manual retry, without clearing action locks.
 const hydrationSource = client.split('// TEST-EXPORT: coreStateHydration:start')[1].split('// TEST-EXPORT: coreStateHydration:end')[0];
-const renderSource = 'var authenticationFailure = false;\n' + client.slice(client.indexOf('  function render(options)'), client.indexOf('  // TEST-EXPORT: actionResultFeedback:start'));
+const renderSource = 'var authenticationFailure = false, pocketMode = false;\n' + client.slice(client.indexOf('  function render(options)'), client.indexOf('  // TEST-EXPORT: actionResultFeedback:start'));
 const refreshPayloadContext = vm.createContext({});
 vm.runInContext(hydrationSource, refreshPayloadContext);
 for (const moduleScreen of ['profile', 'economy', 'explore', 'work', 'missions']) {

@@ -22,7 +22,7 @@ function context(overrides = {}) {
   const calls = [], pending = [], messages = [], haptics = [], timers = [];
   const ctx = { Date: { now: () => now, parse: Date.parse }, Number, Boolean, String, Math,
     performance: { now: () => now }, lastSeasonServerRefreshAt: now, seasonRefreshPending: false, seasonRefreshRetryAt: 0,
-    state: base(), activeScreen: 'explore', busy: false, noticesBusy: false,
+    state: base(), activeScreen: 'explore', pocketMode: false, initData: '', busy: false, noticesBusy: false,
     lastPassiveRefreshAt: 0, passiveRefreshInFlight: false, cooldownRefreshInFlight: false, seasonRefreshBusy: false,
     fastActionStateRefreshInFlight: false, fastActionStateDirty: false, fastActionStateRefreshTimer: 0,
     fastActionStateRefreshFailures: 0, fastActionStateRefreshRetryAt: 0, FAST_ACTION_STATE_MAX_AUTO_RETRIES: 3,

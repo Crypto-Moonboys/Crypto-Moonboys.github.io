@@ -1,0 +1,26 @@
+# Moonpet Pocket for Android
+
+Moonpet Pocket opens [Moonpet OS in Pocket Mode](https://cryptomoonboys.com/moonpet-game.html?mode=pocket) in an Android Custom Tab. Sign in through the website with the Telegram account that owns the pet. The browser manages the session and the game reads the live save. Browsers without Custom Tabs open the same page as a regular browser tab.
+
+## Install the signed preview
+
+The signed preview is in `artifacts/moonpet-pocket-preview.apk`. Install on Android 7.0 or newer. To install with USB debugging enabled, run:
+
+```sh
+adb install android/moonpet-pocket/artifacts/moonpet-pocket-preview.apk
+```
+
+The preview opens the live website, so the Pocket Mode page needs to be published for the new layout and sync controls to appear. The preview package is `com.cryptomoonboys.moonpet.preview`. Each preview build uses a disposable signing key. Uninstall a preview signed by a different key before installing the replacement. Your pet save stays with your Telegram account.
+
+## Build from source
+
+Install JDK 17 and the Android command-line SDK on Linux or macOS. Set `ANDROID_HOME`, then run:
+
+```sh
+sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+bash android/moonpet-pocket/build-apk.sh preview
+```
+
+The build compiles the launcher with warnings treated as errors, signs the APK, verifies its signature and alignment, and prints package metadata. The manual **Moonpet Pocket APK** workflow produces the preview as an Actions artifact.
+
+For a release, store the Android release keystore outside the checkout. Set `MOONPET_ANDROID_KEYSTORE` to the keystore path, `MOONPET_ANDROID_KEY_ALIAS` to the alias, and export `MOONPET_ANDROID_STORE_PASSWORD` and `MOONPET_ANDROID_KEY_PASSWORD` from your secret store. Run `bash android/moonpet-pocket/build-apk.sh release` to build and verify `android/moonpet-pocket/build/release/moonpet-pocket.apk` for package `com.cryptomoonboys.moonpet`. Keep the same release key for subsequent updates.
