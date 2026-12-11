@@ -4103,7 +4103,7 @@
       });
     }
 
-    screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button').forEach(function (element) {
+    screen.querySelectorAll('.panel, .menu-status, .season-slot, .terminal-button, .terminal-link-button, #nav > button:is([data-screen="home"], [data-screen="profile"])').forEach(function (element) {
       // A closed details element paints only its summary and its descendants.
       var host = element.matches('details') ? element.firstElementChild : element;
       host.appendChild(moonpetFrameDecoration.cloneNode(true));

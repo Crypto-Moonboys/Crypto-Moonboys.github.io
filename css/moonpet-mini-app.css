@@ -718,7 +718,7 @@ button, input, select, textarea {
   text-transform: uppercase;
 }
 
-.dock button span {
+.dock button > span:first-child {
   display: block;
   margin-bottom: 2px;
   color: inherit;
@@ -1541,6 +1541,11 @@ button, input, select, textarea {
 
 #moonpet-app[data-moonpet-frame-theme] #screen :is(.terminal-button, .terminal-link-button, .season-status-grid > div, .pet-instance-grid > div) {
   --moonpet-frame-scale: .0833333333;
+}
+
+#moonpet-app[data-moonpet-frame-theme] #nav > button:is([data-screen="home"], [data-screen="profile"]) {
+  --moonpet-frame-scale: .0833333333;
+  border-radius: 4px;
 }
 
 #moonpet-app[data-moonpet-frame-theme] :is(.season-status-grid, .pet-instance-grid) > div {
