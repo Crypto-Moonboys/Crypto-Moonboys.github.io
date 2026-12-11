@@ -97,7 +97,7 @@ function bootMap(district) {
         { createWaterfrontCompanionAccount },
       ] = await Promise.all([
         import('./nature-island.mjs?v=5'),
-        import('./npc-dialogue.mjs?v=3'),
+        import('./npc-dialogue.mjs?v=4'),
         import('./companion.mjs?v=2'),
         import('./companion-account.mjs?v=3'),
       ]);

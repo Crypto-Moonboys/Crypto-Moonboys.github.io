@@ -178,6 +178,36 @@ test('leaders play the authored exchange in order and choose a different scene w
   assert.notEqual(restored.tick(pair, epoch + 80_000, { district })[0].text, first.text);
 });
 
+test('the map can play a scene from every expanded section for all nine leaders', () => {
+  const location = {
+    waterfront: [28, 21], wall: [28, 12], market: [41, 21], landing: [22, 11],
+    lighthouse: [22, 12], garden: [20, 22], crossing: [45, 19], south: [29, 27],
+    yard: [35, 12], island: [59, 25],
+  };
+  for (const [key, leader] of Object.entries(LEADERS)) {
+    const path = leader.bio.replace(/^\/wiki\//, '').replace(/\.html$/, '');
+    const html = readFileSync(new URL('../../..' + leader.bio, import.meta.url), 'utf8');
+    const biography = html.split('<h2 id="sources">', 1)[0];
+    const expanded = [...biography.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].slice(-6);
+    assert.equal(expanded.length, 6, key);
+    assert.equal(expanded.filter(([, , title]) => title.startsWith('Short lore · ')).length, 2, key);
+    for (const [, section] of expanded) {
+      const scene = factionConversationPacks.find(([, cast, , source]) =>
+        cast.includes(key) && source === path + '#' + section);
+      assert.ok(scene, key + ': ' + section);
+      const [id, names, place, , lines] = scene;
+      const memory = browserStorage();
+      memory.setItem('waterfront.ambient-conversations.v2', JSON.stringify(
+        Object.fromEntries(packs.filter(pack => pack[0] !== id).map(pack => [pack[0], epoch])),
+      ));
+      const pair = actors(...names, ...location[place]);
+      const actual = play(createWaterfrontConversations(memory), pair);
+      assert.deepEqual(actual.map(turn => turn.text), lines);
+      assert.equal(actual[0].id, waterfrontSpeakerId(key));
+    }
+  }
+});
+
 test('location tags select a landmark scene and prevent it at a distant spot', () => {
   const create = () => createWaterfrontConversations();
   const text = create().tick(actors('all-city-bulls', 'nomad-bears', 22, 12), epoch, { district })[0].text;

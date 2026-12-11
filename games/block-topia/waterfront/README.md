@@ -95,6 +95,8 @@ The [Waterfront Roamers wiki](../../../wiki/waterfront-roamers.html) lists the 2
 
 Each scene opens with a greeting in the first speaker’s voice and ends with the other NPC’s own sign-off. The pack records a public Wiki page or section for each exchange, such as [The Ninth Berth](../../../wiki/the-ninth-berth.html), a cast biography or [The First Witness](../../../wiki/the-first-witness.html). Give each new scene a stable ID and use the appropriate map location. For a continuation, reference the earlier scene ID with the same two speakers.
 
+Each of the nine leader biographies has six expanded sections covering motives, earlier life, skills, habits and two short stories. All 54 sections supply a scene to the faction pack. Players can overhear Jack and Danny discuss the practice hour with no winner at the landing, or catch ZARAH8 and Joe comparing the waterline by the lighthouse.
+
 The browser downloads the dialogue with the game’s static modules. [The local selector](npc-dialogue.mjs) considers the visible cast and nearby places. Walking out of view interrupts the scene and releases the speakers. An autonomous conversation makes zero network or model calls and spends no player chat allowance. Typed questions to faction leaders use the signed Worker chat. Validate close encounters, arrival crew, location, source and replay behavior with the Waterfront conversation tests and the focused Waterfront Chromium check.
 
 
