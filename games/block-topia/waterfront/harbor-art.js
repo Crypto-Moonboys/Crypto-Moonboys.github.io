@@ -17,6 +17,8 @@ const harborCastle = {
 };
 
 const harborBoulders = { file: "gk-boulders-runtime.webp?v=1" };
+const waterfrontSpeechFrame = { file: "emerald-warrior-ui-frame-runtime.webp" };
+const speechFrames = new Map();
 const harborCastleFloors = [2, 3, 4].map(variant => ({ file: `gk-natural-floor-${variant}-runtime.webp?v=1` }));
 
 const waterfrontAtlasBase = new URL("assets/atlases/", document.currentScript?.src || document.baseURI);
@@ -593,6 +595,44 @@ function loadDetailedAtlas(atlas, priority, repaint) {
   }, () => {
     // Keep compact sprites or skip unavailable guest art for this visit.
   });
+}
+
+function speechFrame(width, height) {
+  if (!waterfrontSpeechFrame.image) return null;
+  const key = width + ":" + height;
+  const cached = speechFrames.get(key);
+  if (cached) return cached;
+  const frame = document.createElement("canvas");
+  frame.width = width;
+  frame.height = height;
+  const ctx = frame.getContext("2d");
+  const image = waterfrontSpeechFrame.image;
+  // Match the game shell's 220px corner slices and repeating joins.
+  const slice = 220;
+  const end = image.naturalWidth - slice;
+  const corner = Math.min(9, Math.floor(width / 2), Math.floor(height / 2));
+  for (const [sx, x] of [[0, 0], [end, width - corner]]) {
+    for (const [sy, y] of [[0, 0], [end, height - corner]]) {
+      ctx.drawImage(image, sx, sy, slice, slice, x, y, corner, corner);
+    }
+  }
+  const join = end - slice;
+  const step = Math.max(1, Math.round(join * corner / slice));
+  for (let x = corner; x < width - corner; x += step) {
+    const span = Math.min(step, width - corner - x);
+    for (const [sy, y] of [[0, 0], [end, height - corner]]) {
+      ctx.drawImage(image, slice, sy, join * span / step, slice, x, y, span, corner);
+    }
+  }
+  for (let y = corner; y < height - corner; y += step) {
+    const span = Math.min(step, height - corner - y);
+    for (const [sx, x] of [[0, 0], [end, width - corner]]) {
+      ctx.drawImage(image, sx, slice, slice, join * span / step, x, y, corner, span);
+    }
+  }
+  if (speechFrames.size >= 48) speechFrames.delete(speechFrames.keys().next().value);
+  speechFrames.set(key, frame);
+  return frame;
 }
 
 window.loadWaterfrontSprites = function loadWaterfrontSprites() {
@@ -2223,6 +2263,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     }
   }
   const drawnBubbles = [];
+  if (bubbles.some(({ speaker }) => speaker)) loadDetailedAtlas(waterfrontSpeechFrame, 'auto', repaintArt);
   for (const { speaker, text } of bubbles) {
     if (!speaker) continue;
     ctx.save();
@@ -2249,11 +2290,33 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       continue;
     }
     drawnBubbles.push(bounds);
-    rect('#0e151f', left - 1, top - 1, boxWidth + 2, boxHeight + 2);
-    rect('#d9efea', left, top, boxWidth, boxHeight);
+    const bottom = top + boxHeight;
     const tail = Math.max(left + 4, Math.min(speaker.x, left + boxWidth - 4));
-    polygon('#d9efea', [[tail - 3, top + boxHeight], [tail + 3, top + boxHeight], [tail, top + boxHeight + 5]]);
-    ctx.fillStyle = '#131926';
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left + boxWidth, top);
+    ctx.lineTo(left + boxWidth, bottom);
+    ctx.lineTo(tail + 3, bottom);
+    ctx.lineTo(tail, bottom + 5);
+    ctx.lineTo(tail - 3, bottom);
+    ctx.lineTo(left, bottom);
+    ctx.closePath();
+    ctx.fillStyle = '#0d131bc4';
+    ctx.shadowColor = '#000b';
+    ctx.shadowOffsetY = 3;
+    ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.shadowOffsetY = ctx.shadowBlur = 0;
+    const frame = speechFrame(boxWidth, boxHeight);
+    if (frame) ctx.drawImage(frame, left, top);
+    else {
+      ctx.strokeStyle = '#d0a74f';
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 2;
     lines.forEach((segment, index) => ctx.fillText(segment, left + 6, top + 10 + index * 11));
     ctx.restore();
   }

@@ -65,6 +65,18 @@
 }
 
 #waterfront-game .companion-current { padding: .45rem; }
+#waterfront-game .leader-map-bubble {
+  background: #0d131bc4;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+#waterfront-game .leader-map-bubble::after {
+  border-top-color: #0d131bc4;
+  filter: drop-shadow(0 2px 2px #0009);
+}
+#waterfront-game .leader-map-bubble a {
+  color: #fff;
+}
 #waterfront-game #waterfront-companion header {
   margin-inline: 0;
   padding-inline: .2rem;
@@ -103,6 +115,8 @@
     border-color: CanvasText;
   }
   #waterfront-game select { appearance: auto; background-image: none; }
+  #waterfront-game .leader-map-bubble { background: Canvas; color: CanvasText; text-shadow: none; }
+  #waterfront-game .leader-map-bubble::after { border-top-color: CanvasText; filter: none; }
   #waterfront-game :is(button, select, textarea, #waterfront-companion-input):focus-visible { outline-color: Highlight; }
 }
 
