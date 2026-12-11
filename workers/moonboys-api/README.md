@@ -20,48 +20,15 @@ Cloudflare `TELEGRAM_WEBHOOK_SECRET` secret. Before deployment, complete
 The production wrapper verifies that this secret binding exists; a missing or
 unreadable binding blocks deployment. Never store its value in Wrangler variables.
 
-## Automatic Cloudflare validation and release
+## Manual validation and release
 
-A ready PR from a branch in this repo that changes `workers/moonboys-api/`
-automatically starts Cloudflare validation for its exact head SHA. The job
-builds the Worker and runs Worker/API tests. If the PR adds SQL, a separate
-trusted job reads the production schema and migration names. The test runner
-applies the SQL to disposable D1 without production rows or credentials.
-Add a focused API regression test for the fix to the PR.
+The Pages workflow publishes site files. The API Worker has a separate release, and merging its PR leaves the current Worker serving traffic. Start with focused checks for the affected feature.
 
-For these PRs, approving and merging to `main` also authorizes release of the
-reviewed Worker and any forward migrations in the PR. GitHub verifies the
-pre-merge run, validates merged code, checks the migration ledger and applies
-only approved pending migrations. It then publishes through the provenance
-wrapper and checks the live Worker health and commit.
+For the local release, update your clean `main` checkout, follow the production preflight above, and confirm the expected commit in [production deployment metadata](https://api.cryptomoonboys.com/deployment-info). If Wrangler reports drift in routes, triggers or dashboard settings, cancel and reconcile the differences before a full deployment.
 
-For Worker-only changes, the schema job is expected to show **Skipped**.
-Confirm that **release** ran and passed. The overall run can show success
-when a conditional job was skipped. Confirm the merge SHA against
-[production deployment metadata](https://api.cryptomoonboys.com/deployment-info).
+The optional **Cloudflare PR validation and release** workflow runs by manual dispatch from `main`. Use **validate** with the PR number and exact reviewed head. Then use **release** with the current merge SHA and successful validation run ID. Select **apply_d1** only for the reviewed pending migrations. The SQL check compares the production schema and migration names and rehearses pending SQL in disposable D1. The schema job is skipped for Worker-only changes.
 
-One-time GitHub setup:
-
-- Keep the existing repository secrets `CLOUDFLARE_D1_READ_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID` for migration validation.
-- Set up the `cloudflare-production` environment with a deployment branch
-  restriction for `main`, the `CLOUDFLARE_RELEASE_API_TOKEN` environment
-  secret scoped to the target account's Workers and D1, and the
-  `CLOUDFLARE_ACCOUNT_ID` environment variable. Required reviewers on this
-  environment add an extra release click. Keep sign-off in the PR approval
-  workflow for unattended release after the merge.
-
-The **Cloudflare PR validation and release** workflow also supports manual
-dispatch from `main` for recovery or API-agent requests outside the path
-filter. For manual release, supply the successful validation run ID and
-explicitly select **apply_d1** if the release includes pending migrations.
-For fork contributions, review the change and use a branch in this repo
-for the automated path.
-
-Release fails closed if a test fails, the merge is no longer current
-`main`, or applying this PR's migrations would apply unrelated pending
-files. A release may be retried after a partial failure. It checks for
-already applied migrations. A Worker rollback does not roll back D1.
+For this optional workflow, keep the read-only `CLOUDFLARE_D1_READ_TOKEN` and its account ID in repository secrets. Use the protected `cloudflare-production` environment on `main` for the scoped release token and account ID. A Worker rollback leaves applied D1 migrations in place.
 
 ## D1 migrations
 

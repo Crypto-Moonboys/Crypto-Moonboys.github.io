@@ -375,6 +375,16 @@ Content must clearly identify whether it is historical fact, sourced guidance, j
 
 Authority must come from useful, maintained content with named responsibility, sources, dates, jurisdiction, revision history, correction routes and specialist review where appropriate.
 
+### Player guides and connected games
+
+| What you want to do | Where to start |
+| --- | --- |
+| Build a Moonboy or bring your existing character | Open [Claim Your Moonboy](https://cryptomoonboys.com/claim-moonboy.html) from the homepage. It leads to Avatar Builder, the five-page Community Wiki setup, Moonpet and SWARMSY. |
+| Claim and publish five Community Wiki pages | Sign in to [My Moonboy](https://cryptomoonboys.com/my-moonboy.html#mm-community-wiki). Verified GKniftyHEADS Telegram group members link GitHub and edit Profile, Timeline, World, Gallery and Sources. Checked member edits publish through the Brain bridge. The published directory updates with the site release. |
+| Use your Moonboys account on a phone, desk or ESP32 | The [Moonpet and device guide](https://cryptomoonboys.com/how-to-play-crypto-moonboy-pets.html#moonboys-companion) links the signed Android preview, browser Desk Mode and firmware setup. Desk and supported ESP32 devices have Today, Moonpet, Games, Wiki and My World. Sign in or pair through Telegram. You can use the account screens without a pet. |
+| Meet companions or faction leaders | Start with the [Waterfront guide](https://cryptomoonboys.com/how-to-play.html#waterfront-companions). The [Waterfront README](games/block-topia/waterfront/README.md) covers appearance, paired devices, the World Journal, private history and optional Ollama replies on your PC. |
+| Play Tag Digger or join a crew | [Play on WAXP](https://waxpblockchain.com/games/tag-digger/) or use the Tag Digger menu in [@HODLWARS_bot](https://t.me/HODLWARS_bot) when available. Use [WAXP’s leaderboard and Crew Directory](https://waxpblockchain.com/games/tag-digger/leaderboard.html). The WAXP client handles play and rankings views. This repository provides their Telegram identity and ranking API. |
+
 ### Public Wiki search, Telegram and the Brain feed
 
 [Ask SWARMSY](https://cryptomoonboys.com/search.html) opens a fullscreen chat from the search page. The regular search field and category browsing remain available. The public `POST /swarmsy/wiki-search` route on `moonboys-api` uses native Cloudflare Workers AI with published Wiki excerpts and links to its sources. The GKniftyHEADS Wiki bot, `@FCUKDABOT`, uses the same endpoint and answer budget through a Worker service binding. [SWARMSY-Ai owns the bot, its portraits and the daily welcome](https://github.com/Crypto-Moonboys/SWARMSY-Ai/blob/master/cloud-deployments/telegram-wiki-bot/README.md). The website's `@WIKICOMSBOT` handles private editorial approvals and support cases.
@@ -404,9 +414,9 @@ Community reports go to `@WIKICOMSBOT`. Brain coordinates the private review and
 
 ### Cloudflare validation and release
 
-Set up `cloudflare-production` in this repository's GitHub Environments, with `main` as the sole deployment branch. Store the scoped Workers Scripts and D1 write token as the environment secret `CLOUDFLARE_RELEASE_API_TOKEN` and the Cloudflare account ID as the environment variable `CLOUDFLARE_ACCOUNT_ID`. D1 rehearsals use the separate repository secrets `CLOUDFLARE_D1_READ_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keep approval at the PR for unattended releases after merge. A qualifying Worker or D1 PR is still needed to verify the automatic production path end to end.
+The Pages workflow publishes the website after merge. Release `moonboys-api` separately from the approved local checkout using the [Worker runbook](workers/moonboys-api/README.md). Check live commit provenance after release. Apply reviewed pending D1 migrations only when the release calls for them.
 
-[The Cloudflare PR workflow](.github/workflows/cloudflare-pr-release.yml) validates the exact head of ready Worker PRs. After approval and merge, its production release checks the D1 ledger, applies reviewed migrations, deploys the Worker and checks live provenance. The Brain can request validation for a SAM Wiki PR when Codex or a maintainer flags it. See the [Worker runbook](workers/moonboys-api/README.md).
+The optional [Cloudflare PR workflow](.github/workflows/cloudflare-pr-release.yml) is manual. It can validate a reviewed PR head and release the approved merge using the protected `cloudflare-production` environment. The Brain can request validation for a SAM Wiki PR when Codex or a maintainer flags it.
 
 ## 1/1 Ownership, Royalties and Community Canon
 
