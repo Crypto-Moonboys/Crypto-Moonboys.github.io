@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -16,7 +17,11 @@ REQUIRED_PAGES = {
     "gallery.md",
     "sources.md",
 }
-ALLOWED_ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+IMAGE_MANIFEST = "data/runtime-image-manifest.json"
+IMAGE_LOCK = "data/runtime-image-lock.json"
+IMAGE_METADATA = {IMAGE_MANIFEST, IMAGE_LOCK}
+MASTER_SUFFIX = re.compile(r"-master\.(?:png|jpe?g|webp)$", re.IGNORECASE)
+RUNTIME_SUFFIX = "-runtime.webp"
 MAX_PAGE_BYTES = 64 * 1024
 MAX_ASSET_BYTES = 8 * 1024 * 1024
 MAX_ASSET_COUNT = 30
@@ -187,22 +192,24 @@ def markdown_image_paths(text: str, page: Path | str = "page") -> set[str]:
             len(relative.parts) != 2
             or relative.parts[0] != "assets"
             or not ASSET_NAME_RE.fullmatch(relative.parts[1])
+            or not relative.parts[1].endswith(RUNTIME_SUFFIX)
+            or ".." in relative.parts[1]
         ):
             raise ValidationFailure(
-                f"Markdown image path is not an allowed asset filename: {destination}"
+                f"Markdown images must use a generated *-runtime.webp: {destination}"
             )
         references.add(destination)
     return references
 
 
-def _validate_assets(member_dir: Path) -> None:
+def _validate_assets(member_dir: Path) -> set[str]:
     assets_dir = member_dir / "assets"
     if not assets_dir.exists():
-        return
+        return set()
     if assets_dir.is_symlink() or not assets_dir.is_dir():
         raise ValidationFailure(f"assets path is not a regular directory: {assets_dir}")
 
-    count = 0
+    names = set()
     total = 0
     for path in sorted(assets_dir.rglob("*")):
         if path.is_dir() and not path.is_symlink():
@@ -212,23 +219,101 @@ def _validate_assets(member_dir: Path) -> None:
         relative = path.relative_to(assets_dir)
         if len(relative.parts) != 1 or path.name.startswith("."):
             raise ValidationFailure(f"nested or hidden asset is not allowed: {path}")
-        if path.suffix.lower() not in ALLOWED_ASSET_SUFFIXES:
-            raise ValidationFailure(f"unsupported asset type: {path}")
-        if not ASSET_NAME_RE.fullmatch(path.name):
-            raise ValidationFailure(f"asset filename is not allowed: {path}")
+        if not ASSET_NAME_RE.fullmatch(path.name) or ".." in path.name or not (
+            MASTER_SUFFIX.search(path.name) or path.name.endswith(RUNTIME_SUFFIX)
+        ):
+            raise ValidationFailure(f"expected a *-master image or *-runtime.webp: {path}")
         size = path.stat().st_size
         if size == 0:
             raise ValidationFailure(f"asset is empty: {path}")
         if size > MAX_ASSET_BYTES:
             raise ValidationFailure(f"asset exceeds {MAX_ASSET_BYTES} bytes: {path}")
-        count += 1
+        names.add(path.name)
         total += size
-    if count > MAX_ASSET_COUNT:
-        raise ValidationFailure(f"asset count exceeds {MAX_ASSET_COUNT}")
+    if len(names) > MAX_ASSET_COUNT * 2:
+        raise ValidationFailure(f"asset count exceeds {MAX_ASSET_COUNT} master and runtime pairs")
     if total > MAX_TOTAL_ASSET_BYTES:
         raise ValidationFailure(
             f"total asset size exceeds {MAX_TOTAL_ASSET_BYTES} bytes"
         )
+    return names
+
+
+def _read_image_metadata(repo_root: Path, ref: str, name: str, *, lock: bool) -> tuple[dict, list | dict]:
+    revision = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-tree", ref, "--", name],
+        capture_output=True, check=True,
+    )
+    if not revision.stdout.startswith(b"100644 blob "):
+        raise ValidationFailure(f"runtime image metadata must be a regular Git blob: {name}")
+    source = subprocess.run(
+        ["git", "-C", str(repo_root), "show", f"{ref}:{name}"],
+        capture_output=True, check=True,
+    )
+    data = json.loads(source.stdout)
+    if not isinstance(data, dict) or data.get("version") != 1:
+        raise ValidationFailure(f"invalid runtime image metadata: {name}")
+    assets = data.pop("assets", None)
+    if lock and isinstance(assets, dict) and all(isinstance(entry, dict) for entry in assets.values()):
+        return data, assets
+    if not lock and isinstance(assets, list) and all(
+        isinstance(entry, dict) and isinstance(entry.get("source"), str) and isinstance(entry.get("output"), str)
+        for entry in assets
+    ):
+        return data, assets
+    raise ValidationFailure(f"invalid runtime image entries: {name}")
+
+
+def _validate_runtime_pairs(repo_root: Path, source_dir: str, names: set[str], base_ref: str | None) -> None:
+    prefix = f"{source_dir}/assets/"
+    manifest_info, entries = _read_image_metadata(repo_root, "HEAD", IMAGE_MANIFEST, lock=False)
+    lock_info, locks = _read_image_metadata(repo_root, "HEAD", IMAGE_LOCK, lock=True)
+
+    def own_entry(entry: dict) -> bool:
+        return entry["source"].startswith(prefix) and entry["output"].startswith(prefix)
+
+    def own_lock(output: str, entry: dict) -> bool:
+        return output.startswith(prefix) and str(entry.get("source", "")).startswith(prefix)
+
+    member_entries = [entry for entry in entries if own_entry(entry)]
+    member_locks = {output: entry for output, entry in locks.items() if own_lock(output, entry)}
+    if base_ref:
+        base_manifest, base_entries = _read_image_metadata(repo_root, base_ref, IMAGE_MANIFEST, lock=False)
+        base_lock, base_locks = _read_image_metadata(repo_root, base_ref, IMAGE_LOCK, lock=True)
+        if (
+            manifest_info != base_manifest or lock_info != base_lock
+            or [entry for entry in entries if not own_entry(entry)]
+                != [entry for entry in base_entries if not own_entry(entry)]
+            or {output: entry for output, entry in locks.items() if not own_lock(output, entry)}
+                != {output: entry for output, entry in base_locks.items() if not own_lock(output, entry)}
+        ):
+            raise ValidationFailure("runtime image metadata changes must stay within the assigned member folder")
+
+    registered_paths: set[str] = set()
+    outputs: set[str] = set()
+    for entry in member_entries:
+        source = entry["source"]
+        output = entry["output"]
+        source_name = source.removeprefix(prefix)
+        output_name = output.removeprefix(prefix)
+        if (
+            source_name not in names or output_name not in names
+            or not MASTER_SUFFIX.search(source_name)
+            or output_name != MASTER_SUFFIX.sub(RUNTIME_SUFFIX, source_name)
+            or source in registered_paths or output in registered_paths
+        ):
+            raise ValidationFailure(f"invalid or duplicate member runtime image pair: {source}")
+        locked = member_locks.get(output)
+        if (
+            not locked or locked["source"] != source
+            or locked.get("sourceSha256") != hashlib.sha256((repo_root / source).read_bytes()).hexdigest()
+            or locked.get("outputSha256") != hashlib.sha256((repo_root / output).read_bytes()).hexdigest()
+        ):
+            raise ValidationFailure(f"runtime image lock is missing or stale: {output}")
+        registered_paths.update((source, output))
+        outputs.add(output)
+    if registered_paths != {prefix + name for name in names} or outputs != member_locks.keys():
+        raise ValidationFailure("register each member artwork master and build its matching runtime WebP")
 
 
 def _validate_git_modes(repo_root: Path, source_dir: str) -> None:
@@ -259,6 +344,7 @@ def validate_submission(
     repo_root: Path,
     *,
     enforce_git_modes: bool = False,
+    base_ref: str | None = None,
 ) -> None:
     if not LOGIN_RE.fullmatch(author or ""):
         raise ValidationFailure("pull request author is not a valid GitHub login")
@@ -277,7 +363,10 @@ def validate_submission(
 
     source_dir = member["source_dir"]
     prefix = source_dir + "/"
+    metadata_changed = bool(IMAGE_METADATA.intersection(changed_paths))
     for path in changed_paths:
+        if path in IMAGE_METADATA and base_ref:
+            continue
         if not path.startswith(prefix):
             raise ValidationFailure(f"changed path is outside the assigned folder: {path}")
         relative = path[len(prefix) :]
@@ -294,7 +383,9 @@ def validate_submission(
     for page in sorted(REQUIRED_PAGES):
         page_path = member_dir / page
         referenced_assets.update(markdown_image_paths(_read_markdown(page_path), page_path))
-    _validate_assets(member_dir)
+    names = _validate_assets(member_dir)
+    if names or metadata_changed:
+        _validate_runtime_pairs(repo_root, source_dir, names, base_ref if metadata_changed else None)
     for relative in sorted(referenced_assets):
         asset = member_dir / relative
         if asset.is_symlink() or not asset.is_file():

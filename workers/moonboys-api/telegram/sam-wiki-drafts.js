@@ -147,6 +147,8 @@ export function validCommunityBundle(body, communitySourceRepository) {
         || asset.source_path.includes('..') || asset.source_url !== expectedUrl
         || !HASH.test(asset.sha256 || '') || !Number.isInteger(asset.bytes)
         || asset.bytes < 1 || asset.bytes > 8_388_608 || !COMMUNITY_MIME_TYPES.has(asset.mime_type)
+        || (source.repository !== COMMUNITY_REPOSITORY
+            && (!asset.source_path.endsWith('-runtime.webp') || asset.mime_type !== 'image/webp'))
         || assets.has(asset.source_path)) return false;
     assets.set(asset.source_path, asset);
     totalAssetBytes += asset.bytes;

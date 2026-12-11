@@ -8,9 +8,21 @@
 
 The five pages are reserved during signup. After a moderator accepts an edit, the existing Wiki review process prepares it for the public website. Keep account credentials, contact details and other private information out of public issues and pull requests.
 
+## Add artwork
+
+Save your original under your assigned `assets/` folder as `name-master.png`, `name-master.jpg`, `name-master.jpeg`, or `name-master.webp`. From your checkout of the source branch, use the existing runtime image tools:
+
+```bash
+npm ci
+node scripts/build-runtime-images.mjs --register community-wikis/YOUR-SLUG/assets/name-master.png
+npm run images:runtime
+```
+
+Commit the master, generated `name-runtime.webp`, and both runtime image metadata files with your Markdown. Reference the runtime file as `![Alt text](assets/name-runtime.webp)`. Your PR can update image registrations and lock entries for your own folder. The required Runtime Image Policy check still runs. Published Wiki pages use the reviewed, commit-pinned runtime files from the public source branch.
+
 ## Set up the review topic
 
 - The website Worker deployment needs migration `147_community_wiki_access.sql` and the existing SAM Wiki Worker configuration. The website repository’s Actions must have the same `SAM_WIKI_DRAFT_TOKEN` used by the Worker. Set it as an Actions secret.
 - Add @WIKICOMSBOT to the review group. From the dedicated group or forum topic, the configured Wiki owner sends `/wikireviewchannel@WIKICOMSBOT`. Keep the bot an administrator in GKniftyHEADS so it can verify members.
-- Keep source PRs on `community-wiki` and review them before merging. For moderation, a maintainer can review a registry change that sets the author’s `active` flag to `false`. Keep the existing folder and account binding so a member cannot re-enrol with a fresh slot.
+- Before merging a source PR on `community-wiki`, dispatch **Process a Community Wiki PR** from `main` with the PR number. Confirm that the validated SHA matches the PR head. Submission notices are automatic, and the merged edit is checked again before it is queued for publication. For moderation, a maintainer can review a registry change that sets the author’s `active` flag to `false`. Keep the existing folder and account binding so a member cannot re-enrol with a fresh slot.
 - For a failed GitHub signup run, rerun the same issue’s action after resolving the error. A verified claim is bound to that original issue. If a review message could not be delivered, rerun the source PR’s review action after fixing the topic.

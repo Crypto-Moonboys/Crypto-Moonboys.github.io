@@ -159,7 +159,7 @@ def enrol(event: dict, repo: Path) -> None:
                     "--comment", body], check=True)
 
 
-def review(event: dict, repo: Path) -> None:
+def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
     pr = event["pull_request"]
     if pr["base"]["ref"] != BRANCH or pr["base"]["repo"]["full_name"] != SOURCE_REPOSITORY:
         raise ValidationFailure("unexpected Community Wiki target")
@@ -179,24 +179,30 @@ def review(event: dict, repo: Path) -> None:
     merged = event["action"] == "closed"
     if merged and not pr["merged"]:
         return
-    notice_status = 200 if merged else queue({
-        "community_wiki_event": "announce_pr", "repository": SOURCE_REPOSITORY,
-        "pr": int(pr_number), "sha": head, "login": login,
-    })
+    if not validate_only and not merged:
+        status = queue({
+            "community_wiki_event": "announce_pr", "repository": SOURCE_REPOSITORY,
+            "pr": int(pr_number), "sha": head, "login": login,
+        })
+        if status != 200:
+            raise ValidationFailure(f"the Telegram review notice could not be sent (HTTP {status})")
+        return
 
     git(repo, "fetch", "--filter=blob:none", "--no-tags", "origin", f"refs/pull/{pr_number}/head")
-    paths = git(repo, "diff", "--no-renames", "--name-only", "-z", f"{base}...{head}").stdout
+    if merged:
+        merged_sha = commit(pr["merge_commit_sha"])
+        git(repo, "merge-base", "--is-ancestor", merged_sha, source_head)
+        base = git(repo, "rev-parse", f"{merged_sha}^1").stdout.decode().strip()
+    fork_point = git(repo, "merge-base", base, head).stdout.decode().strip()
+    paths = git(repo, "diff", "--no-renames", "--name-only", "-z", fork_point, head).stdout
     changed_paths = [p.decode("utf-8") for p in paths.split(b"\0") if p]
     if not changed_paths:
         raise ValidationFailure("there are no member page or asset edits")
     git(repo, "checkout", "-q", "--detach", head)
-    validate_submission(registry, login, changed_paths, repo, enforce_git_modes=True)
-    if notice_status != 200:
-        raise ValidationFailure(f"the Telegram review notice could not be sent (HTTP {notice_status})")
+    validate_submission(registry, login, changed_paths, repo, enforce_git_modes=True, base_ref=fork_point)
+    print(f"Validated Community Wiki PR #{pr_number} at {head}.")
 
     if merged:
-        merged_sha = commit(pr["merge_commit_sha"])
-        git(repo, "merge-base", "--is-ancestor", merged_sha, source_head)
         git(repo, "checkout", "-q", "--detach", merged_sha)
         bundle = build_bundle(repo, member["slug"], merged_sha, enforce_git_modes=True)
         website_base = commit(git(ROOT, "rev-parse", "HEAD").stdout.decode().strip())
@@ -209,9 +215,18 @@ if __name__ == "__main__":
     try:
         mode, = sys.argv[1:]
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        if mode == "validate":
+            pr_number = number(os.environ["WIKI_PR_NUMBER"])
+            pull = subprocess.check_output(["gh", "api", f"repos/{SOURCE_REPOSITORY}/pulls/{pr_number}"])
+            event = {**event, "pull_request": json.loads(pull), "action": "validate"}
         if event["repository"]["full_name"] != SOURCE_REPOSITORY:
             raise ValidationFailure("unexpected GitHub repository")
         with tempfile.TemporaryDirectory(prefix="community-wiki-") as source:
-            {"enrol": enrol, "review": review}[mode](event, Path(source))
+            if mode == "enrol":
+                enrol(event, Path(source))
+            elif mode in {"review", "validate"}:
+                review(event, Path(source), validate_only=mode == "validate")
+            else:
+                raise ValidationFailure("unknown Community Wiki event mode")
     except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Community Wiki event failed: {exc}")

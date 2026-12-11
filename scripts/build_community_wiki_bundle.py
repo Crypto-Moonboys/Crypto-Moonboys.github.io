@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import hashlib
-import mimetypes
 import re
 import sys
 from pathlib import Path
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.validate_community_wiki_pr import (  # noqa: E402
-    REQUIRED_PAGES,
+    RUNTIME_SUFFIX,
     ValidationFailure,
     load_registry,
     markdown_image_paths,
@@ -102,16 +101,15 @@ def build_bundle(
     assets_by_relative: dict[str, dict] = {}
     assets_dir = member_dir / "assets"
     if assets_dir.exists():
-        for asset in sorted(path for path in assets_dir.iterdir() if path.is_file()):
+        for asset in sorted(path for path in assets_dir.glob(f"*{RUNTIME_SUFFIX}") if path.is_file()):
             relative = f"assets/{asset.name}"
             source_path = f"{member['source_dir']}/{relative}"
-            mime_type = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
             entry = {
                 "source_path": source_path,
                 "source_url": _raw_url(source_ref, source_path),
                 "sha256": _sha256(asset),
                 "bytes": asset.stat().st_size,
-                "mime_type": mime_type,
+                "mime_type": "image/webp",
             }
             assets.append(entry)
             assets_by_relative[relative] = entry

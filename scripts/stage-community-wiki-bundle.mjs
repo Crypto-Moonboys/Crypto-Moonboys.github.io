@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { renderPageFromTemplate } from './import-website-publish-payloads.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PUBLIC_SOURCE_REPOSITORY = 'Crypto-Moonboys/Crypto-Moonboys.github.io';
 const SOURCE_REPOSITORIES = new Set([
   'HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE',
-  'Crypto-Moonboys/Crypto-Moonboys.github.io',
+  PUBLIC_SOURCE_REPOSITORY,
 ]);
 const KINDS = ['profile', 'timeline', 'world', 'gallery', 'sources'];
 const SAFE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -203,26 +204,34 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
 
   const totalAssetBytes = bundle.asset_manifest.reduce((total, asset) => total + Number(asset?.bytes || 0), 0);
   if (totalAssetBytes > 40 * 1024 * 1024) throw new CommunityWikiStageError('Community asset manifest exceeds 40 MiB.');
-  const assetDirectory = path.join(rootDir, 'images', 'community-wikis', memberSlug);
-  fs.mkdirSync(assetDirectory, { recursive: true });
+  const publicSource = bundle.source.repository === PUBLIC_SOURCE_REPOSITORY;
+  const assetDirectory = publicSource ? null : path.join(rootDir, 'images', 'community-wikis', memberSlug);
+  if (assetDirectory) fs.mkdirSync(assetDirectory, { recursive: true });
   const assetUrls = new Map();
   const expectedAssetNames = new Set();
 
   for (const asset of bundle.asset_manifest) {
     const name = path.posix.basename(asset.source_path);
     if (!SAFE_ASSET.test(name) || asset.source_path !== `${bundle.source.member_dir}/assets/${name}`
-        || !HASH.test(asset.sha256 || '')) throw new CommunityWikiStageError(`Invalid asset path: ${asset.source_path}`);
+        || !HASH.test(asset.sha256 || '')
+        || (publicSource && (!name.endsWith('-runtime.webp') || asset.mime_type !== 'image/webp'))) throw new CommunityWikiStageError(`Invalid asset path: ${asset.source_path}`);
     const bytes = await sourceBytes(bundle, asset.source_path, sourceRoot);
     if (bytes.length !== asset.bytes || sha256(bytes) !== asset.sha256) {
       throw new CommunityWikiStageError(`Asset does not match its commit-pinned manifest: ${asset.source_path}`);
     }
-    fs.writeFileSync(path.join(assetDirectory, name), bytes);
-    expectedAssetNames.add(name);
-    assetUrls.set(`assets/${name}`, `/images/community-wikis/${memberSlug}/${name}`);
+    if (assetDirectory) {
+      fs.writeFileSync(path.join(assetDirectory, name), bytes);
+      expectedAssetNames.add(name);
+      assetUrls.set(`assets/${name}`, `/images/community-wikis/${memberSlug}/${name}`);
+    } else {
+      assetUrls.set(`assets/${name}`, `https://raw.githubusercontent.com/${PUBLIC_SOURCE_REPOSITORY}/${bundle.source.commit_sha}/${asset.source_path}`);
+    }
   }
-  for (const name of fs.readdirSync(assetDirectory)) {
-    const target = path.join(assetDirectory, name);
-    if (!expectedAssetNames.has(name) && fs.statSync(target).isFile()) fs.unlinkSync(target);
+  if (assetDirectory) {
+    for (const name of fs.readdirSync(assetDirectory)) {
+      const target = path.join(assetDirectory, name);
+      if (!expectedAssetNames.has(name) && fs.statSync(target).isFile()) fs.unlinkSync(target);
+    }
   }
 
   const written = [];
@@ -265,7 +274,7 @@ export async function stageCommunityWikiBundle(bundle, { rootDir = ROOT, sourceR
   websiteRegistry.members.sort((left, right) => left.slug.localeCompare(right.slug));
   fs.mkdirSync(path.dirname(registryPath), { recursive: true });
   fs.writeFileSync(registryPath, JSON.stringify(websiteRegistry, null, 2) + '\n');
-  return { pages: written, assetDirectory: path.relative(rootDir, assetDirectory).split(path.sep).join('/') };
+  return { pages: written, assetDirectory: assetDirectory ? path.relative(rootDir, assetDirectory).split(path.sep).join('/') : null };
 }
 
 async function main(argv) {
