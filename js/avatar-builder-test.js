@@ -53,6 +53,7 @@ host.innerHTML = `
         <button class="action action-danger" type="button" id="clear-all">Clear All</button>
       </div>
       <p class="download-helper">A download is not ownership of a Moonboy YET. For fun only till LIVE SOON.</p>
+      ${isHomepage ? '' : '<a class="back-link" href="/how-to-play.html#waterfront-companions">Use your PNG in Waterfront</a>'}
       <a class="back-link" href="${isHomepage ? '/moonboy-builder.html' : '/'}">${isHomepage ? 'Open standalone builder' : 'Back to Crypto Moonboys'}</a>
     </aside>
   </div>
