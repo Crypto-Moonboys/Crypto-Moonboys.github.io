@@ -80,13 +80,18 @@ test('a conflicting page blocks the full artifact operation before any writes', 
   }
 });
 
-test('lightweight homepage introduces Year 3008 and the forty Moonboy factions', () => {
+test('lightweight homepage includes the Graffiti Kings introduction and Year 3008', () => {
   const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.equal([...html.matchAll(/<h1\b/gi)].length, 1);
   assert.match(html, /<h1\b[^>]*>CRYPTO MOONBOYS: YEAR 3008<\/h1>/);
   assert.match(html, /<h2\b[^>]*>THE 40 MOONBOY FACTIONS<\/h2>/);
+  assert.match(html, /WRITING ON WALLS WILL SAVE YOU/);
+  assert.match(html, /\/img\/home\/writing-on-walls-leave-your-mark-runtime\.webp/);
+  assert.match(html, /THE GKniftyHEADS LIFT THE CRYPTO VEIL/);
+  assert.match(html, /The Street Kingdoms[\s\S]*?#GraffPUNKS[\s\S]*?\/img\/home\/graffpunks-bitcoin-kid-army-runtime\.webp/);
+  assert.ok(html.indexOf('id="home-build-world"') < html.indexOf('id="home-gk-intro"'));
   assert.match(html, /<body\b[^>]*\bdata-hide-market-ticker\b/);
-  assert.doesNotMatch(html, /graffiti|gk[-_ ]?nifty|<iframe\b|<video\b|id="build-moonboy"|home-art-strip/i);
+  assert.doesNotMatch(html, /<iframe\b|<video\b|id="build-moonboy"|home-art-strip/i);
 });
 
 test('moved WAX experience keeps one H1 and all three original supporting slogans', () => {
