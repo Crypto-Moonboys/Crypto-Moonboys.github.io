@@ -179,10 +179,17 @@ function followingIs(page, following) {
   return page.waitForFunction(value => window.waterfrontCompanionMap?.snapshot()?.following === value, following);
 }
 
+async function openAppearance(page) {
+  const settings = page.locator('#waterfront-companion-settings');
+  if ((await settings.getAttribute('open')) === null) await settings.locator('summary').first().click();
+}
+
 async function choosePet(page) {
+  await openAppearance(page);
   const source = page.locator('#waterfront-companion-source');
   await source.selectOption('moonpet');
   await page.waitForFunction(() => Boolean(window.waterfrontCompanionMap?.snapshot()?.position));
+  await page.locator('#waterfront-companion-settings > summary').click();
 }
 
 async function walkTo(page, position) {
@@ -215,12 +222,12 @@ async function walkTo(page, position) {
   }
 }
 
-function townLeader(page) {
-  return page.evaluate(() => {
+function townLeader(page, excludedId = null) {
+  return page.evaluate(excludedId => {
     const { hits, player, clearPoint } = window.waterfrontDrawFixture;
     const { rows, tiles, tileSize } = window.waterfrontDistrict;
     const distance = (left, right) => Math.abs(left.x - right.x) + Math.abs(left.y - right.y);
-    const leaders = hits.filter(hit => /^leader:[0-8]$/u.test(hit.id)).map(hit => {
+    const leaders = hits.filter(hit => hit.id !== excludedId && /^leader:[0-8]$/u.test(hit.id)).map(hit => {
       const x = Math.floor(hit.x / tileSize), y = Math.floor(hit.y / tileSize);
       const alternatives = [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }];
       const tile = alternatives.filter(point => tiles[rows[point.y]?.[point.x]]?.walkable && clearPoint(point))
@@ -228,7 +235,7 @@ function townLeader(page) {
       return tile ? { id: hit.id, tile } : null;
     }).filter(Boolean);
     return leaders.sort((left, right) => distance(player, left.tile) - distance(player, right.tile))[0];
-  });
+  }, excludedId);
 }
 
 async function recordCommand(page) {
@@ -258,12 +265,13 @@ test('Waterfront loads the signed current pet after admission, refreshes it, and
   await panel.waitFor();
   await waitForText(page, '#waterfront-companion', issuedPet.name);
   await choosePet(page);
-  const taskButton = panel.locator('[data-companion-action="task"]');
-  await taskButton.scrollIntoViewIfNeeded();
+  assert.equal(await panel.locator('#waterfront-companion-settings').getAttribute('open'), null);
+  assert.equal(await panel.locator('#waterfront-companion-voice').getAttribute('open'), null);
+  const characterPicker = panel.locator('#waterfront-companion-target');
   const paneBounds = await panel.boundingBox();
-  const taskBounds = await taskButton.boundingBox();
-  assert.ok(taskBounds.y >= paneBounds.y && taskBounds.y + taskBounds.height <= paneBounds.y + paneBounds.height,
-    'Mobile encounter controls fit inside the scrolled companion panel');
+  const pickerBounds = await characterPicker.boundingBox();
+  assert.ok(pickerBounds.y >= paneBounds.y && pickerBounds.y + pickerBounds.height <= paneBounds.y + paneBounds.height,
+    'The nearby character picker fits on the first screen of the mobile companion panel');
   const join = requests.find(request => request.path === seatEndpoint && request.body.action === 'join').body;
   const current = requests.find(request => request.path === companionEndpoint).body;
   assert.equal(current.telegram_auth.id, owner);
@@ -272,6 +280,7 @@ test('Waterfront loads the signed current pet after admission, refreshes it, and
 
   const renamed = 'Harbor Scout II';
   setCompanion({ ok: true, pet_eligible: true, pet_status: 'available', pet: { ...issuedPet, name: renamed }, device: null });
+  await openAppearance(page);
   await page.locator('#waterfront-companion-sync').click();
   await waitForText(page, '#waterfront-companion', renamed);
   assert.equal(requests.filter(request => request.path === companionEndpoint).length >= 2, true);
@@ -307,6 +316,7 @@ test('Waterfront uses egg artwork only before hatching, even with no evolution u
   await page.waitForFunction(() => window.waterfrontArtStages.includes(0));
 
   setCompanion({ ok: true, pet: { ...egg, phase: 'young', name: 'Moonpet' }, device: null });
+  await openAppearance(page);
   await page.locator('#waterfront-companion-sync').click();
   await page.waitForFunction(() => window.waterfrontArtStages.at(-1) === 1);
 });
@@ -325,6 +335,7 @@ test('Waterfront records a spoken command and mute keeps later local replies sil
   await page.locator('#waterfront-companion-stay').click();
   await followingIs(page, false);
   const beforeSpeech = await page.evaluate(() => window.waterfrontBrowserFixture.speech.length);
+  await page.getByText('Voice and typed commands', { exact: true }).click();
   await recordCommand(page);
   await followingIs(page, true);
   await page.waitForFunction(count => window.waterfrontBrowserFixture.speech.length > count, beforeSpeech);
@@ -386,14 +397,26 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   }, leader.tile);
   const target = page.locator('#waterfront-companion-target');
   await target.selectOption(leader.id);
+  const leaderName = await target.locator('option:checked').textContent();
+  await page.locator('[data-companion-action="talk"]').click();
+  await waitForText(page, '#waterfront-companion-encounter-title', `Chat with ${leaderName}`);
+  assert.equal(await page.locator('#waterfront-companion-talk').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.waterfrontBrowserFixture.microphoneStarts), 0);
   await page.locator('[data-companion-action="task"]').click();
   const report = page.locator('[data-companion-choice="report"]');
+  await waitForText(page, '#waterfront-companion-encounter-title', `Task with ${leaderName}`);
+  assert.equal(await target.isDisabled(), true);
   assert.equal(await report.isDisabled(), true);
   const objective = await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective);
   assert.equal(objective.visited, false);
 
   await walkTo(page, objective);
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.objective?.visited);
+  await page.waitForFunction(id => !window.waterfrontCompanionMap.snapshot().targets.some(npc => npc.id === id), leader.id);
+  assert.equal(await target.inputValue(), leader.id);
+  assert.match(await target.locator('option:checked').textContent(), /out of range/i);
+  assert.equal(await report.isDisabled(), true, 'Checking the marker does not enable reporting from out of range');
+  await waitForText(page, '#waterfront-companion-objective', leaderName);
   await walkTo(page, leader.tile);
   await report.click();
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.complete);
@@ -409,6 +432,13 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.complete), true);
   assert.equal(await moves.count(), 0);
   assert.ok((await page.evaluate(() => window.waterfrontBrowserFixture.speech)).some(reply => reply.includes('Finished with')));
+  const otherLeader = await townLeader(page, leader.id);
+  assert.ok(otherLeader, 'The rendered map offers another reachable character');
+  await walkTo(page, otherLeader.tile);
+  assert.equal(await target.inputValue(), leader.id, 'A nearby character cannot silently replace a selection');
+  await target.selectOption(otherLeader.id);
+  assert.equal(await page.locator('#waterfront-companion-encounter-title').isVisible(), false);
+  assert.equal(await page.locator('#waterfront-companion-reaction').isVisible(), false);
   assert.equal(requests.some(request => request.path === transcribeEndpoint), false);
   assert.deepEqual(blockedWrites, []);
   assert.deepEqual(errors, []);
@@ -422,6 +452,7 @@ test('Waterfront offers the paired ESP32 face and keeps an imported portrait sco
   await enter();
   await open();
   await waitForText(page, '#waterfront-companion-source', 'My ESP32 companion');
+  await openAppearance(page);
   const source = page.locator('#waterfront-companion-source');
   await source.selectOption('esp32');
   await page.waitForFunction(() => Boolean(window.waterfrontCompanionMap?.snapshot()?.position));
@@ -476,6 +507,7 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   await signIn();
   await enter();
   await open();
+  await openAppearance(page);
   await page.getByText('Use an Avatar Builder portrait', { exact: true }).click();
   await page.locator('#waterfront-companion-sprite').setInputFiles({ name: 'walker.png', mimeType: 'image/png', buffer: png });
   await waitForText(page, '#waterfront-companion-status', 'Walking sprite ready');
