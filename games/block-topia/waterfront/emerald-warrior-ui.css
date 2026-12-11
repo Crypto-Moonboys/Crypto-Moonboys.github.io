@@ -1,0 +1,107 @@
+/* GK-approved emerald/gold Bitcoin samurai artwork.
+ * The 536px alpha atlas is composed of four 220px corner slices and
+ * 96px repeating join slices. The interior is empty. Fixed CSS-pixel
+ * corner sizes preserve the artwork as panels grow in either direction.
+ * The PNG master is retained by the runtime image pipeline; only WebP
+ * is referenced by the browser. Do not stretch complete frame images.
+ */
+#waterfront-game {
+  --wf-warrior-frame: url("assets/atlases/emerald-warrior-ui-frame-runtime.webp");
+  --wf-warrior-corner: 13px;
+  --wf-warrior-gold: #d0a74f;
+}
+
+/* Small interactive controls and badges. Keep native hit targets,
+   existing hidden states, button fills, and focus behavior intact. */
+#waterfront-game :is(button, select, textarea, #waterfront-companion-input, #location, #leader-presence-notices p, #waterfront-companion-portrait) {
+  border-style: solid;
+  border-color: var(--wf-warrior-gold);
+  border-radius: 0;
+  border-image-source: var(--wf-warrior-frame);
+  border-image-slice: 220;
+  border-image-width: var(--wf-warrior-corner);
+  border-image-outset: 0;
+  border-image-repeat: repeat;
+}
+
+#waterfront-game .map-controls button {
+  --wf-warrior-corner: 11px;
+}
+
+/* The radio module injects its own border shorthand later. These
+   scoped selectors intentionally outrank its unscoped radio rules. */
+#waterfront-game :is(#arcade-radio-toggle, #arcade-sound-toggle) {
+  --wf-warrior-corner: 11px;
+  border-radius: 0;
+  border-image-source: var(--wf-warrior-frame);
+  border-image-slice: 220;
+  border-image-width: var(--wf-warrior-corner);
+  border-image-outset: 0;
+  border-image-repeat: repeat;
+}
+
+/* Main panels and dynamic leader dialogs share the identical atlas. */
+#waterfront-game :is(#map-tools, #waterfront-companion, .clan-leader-dialog, .leader-map-details) {
+  --wf-warrior-corner: 34px;
+  border: 6px solid var(--wf-warrior-gold);
+  border-radius: 0;
+  border-image-source: var(--wf-warrior-frame);
+  border-image-slice: 220;
+  border-image-width: var(--wf-warrior-corner);
+  border-image-outset: 0;
+  border-image-repeat: repeat;
+}
+
+/* Small nested cards. Do not frame the map canvas or avatar artwork. */
+#waterfront-game :is(#waterfront-companion-encounter, .companion-current, .leader-map-bubble, .leader-question-form [data-memory]) {
+  --wf-warrior-corner: 20px;
+  border: 1px solid var(--wf-warrior-gold);
+  border-radius: 0;
+  border-image-source: var(--wf-warrior-frame);
+  border-image-slice: 220;
+  border-image-width: var(--wf-warrior-corner);
+  border-image-outset: 0;
+  border-image-repeat: repeat;
+}
+
+#waterfront-game .companion-current { padding: .45rem; }
+#waterfront-game #waterfront-companion header {
+  margin-inline: 0;
+  padding-inline: .2rem;
+}
+#waterfront-game .leader-map-details { padding: .75rem .85rem; }
+
+/* Keep the native select interaction and supply a visible arrow where
+   the browser's native painted border would hide the artwork. */
+#waterfront-game select {
+  appearance: none;
+  padding-inline-end: 1.8rem;
+  background-color: #1b2d33;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #f2d58a 50%),
+    linear-gradient(135deg, #f2d58a 50%, transparent 50%);
+  background-position: right 15px center, right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+#waterfront-game :is(button, select, textarea, #waterfront-companion-input):focus-visible {
+  outline: 2px solid #ffdd90;
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  #waterfront-game :is(#map-tools, #waterfront-companion, .clan-leader-dialog, .leader-map-details) {
+    --wf-warrior-corner: 25px;
+    border-width: 5px;
+  }
+  #waterfront-game .companion-current { padding: .35rem; }
+}
+
+@media (forced-colors: active) {
+  #waterfront-game :is(button, select, textarea, #waterfront-companion-input, #location, #leader-presence-notices p, #waterfront-companion-portrait, #map-tools, #waterfront-companion, .clan-leader-dialog, .leader-map-details, #waterfront-companion-encounter, .companion-current, .leader-map-bubble, .leader-question-form [data-memory], #arcade-radio-toggle, #arcade-sound-toggle) {
+    border-image: none;
+    border-color: CanvasText;
+  }
+  #waterfront-game select { appearance: auto; background-image: none; }
+  #waterfront-game :is(button, select, textarea, #waterfront-companion-input):focus-visible { outline-color: Highlight; }
+}

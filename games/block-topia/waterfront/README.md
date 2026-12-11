@@ -10,6 +10,14 @@ The entry is `/games/block-topia/waterfront/`. A verified Telegram player with a
 - The PNG compact atlases and high-detail WebP sheets remain the preserved masters. Runtime `*-runtime.webp` derivatives keep the same transparent canvas and frame layout. Compact art is lossless; the four largest detailed sheets use the measured high-fidelity derivative only where it saves more than 20%. Detailed characters, roamers, creatures, fish and mining art retain the existing staged/in-view loading path.
 - [map.js](map.js) handles walking, camera and terrain edits. The camera renders the visible area at display resolution and lets players zoom from a full-island overview to a bounded close-up. The joined map saves to `block-topia.waterfront.v9`. It restores valid older harbor edits and carries forward island edits on surviving land. Earlier saves remain in their original slots.
 
+## Emerald Bitcoin warrior interface
+
+The Waterfront-only `emerald-warrior-ui.css` skin uses the approved green/gold samurai artwork on the Info and Companion panels, leader dialogs, nested cards, HUD badges, audio controls, buttons and dropdowns. It uses a transparent 536 × 536 nine-slice atlas: four fixed 220 × 220 source corners and 96-pixel repeating edge joins. CSS draws the corners at fixed sizes (smaller on buttons and mobile); the joining strips repeat, never stretching the corner artwork. Existing gameplay, camera, focus, native select behavior, disabled states and responsive panel placement are unchanged by design.
+
+Image source: `assets/atlases/emerald-warrior-ui-frame-master.png`. The browser must load only `assets/atlases/emerald-warrior-ui-frame-runtime.webp`, generated and registered by the required runtime image pipeline. The center tile has zero alpha. Do not flatten the artwork over a panel background or commit a manually generated runtime file. The master must be present, its declared derivative and lock generated, and Runtime Image Policy green before merging the skin.
+
+For review, open Info and Companion at desktop and narrow mobile sizes, resize the viewport, check dropdown selection and keyboard focus, and inspect a faction leader's card and dialog. Confirm corner geometry is constant, rails repeat, text does not overlap artwork, and scrolling, fullscreen, map clicks, audio controls, and reduced/forced-colour behavior remain functional.
+
 ## Preserve the restored harbor
 
 The last pre-expansion harbor is commit `f28a360ac3b3d5d8a3ffaf7616b83a629631592e` (#2021). PR #2028 restored it after the nature-only map in #2027. Review production changes against current `main`, which includes the restoration and later camera, NPC inspection and character-art fixes. Use the pre-expansion commit to verify the harbor, and #2028 to locate the restoration. Apply later work on top of the current production map.
