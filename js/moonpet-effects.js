@@ -324,7 +324,7 @@
     (fullscreen?.contains(app) ? fullscreen : document.body).append(fx);
     // A quiet fallback acknowledges a first tap while its sprite is loading.
     if (options.anchor) fx.classList.add('moonpet-vfx-loading');
-    timer = setTimeout(job.clear, 1100);
+    timer = setTimeout(job.clear, options.anchor ? 1100 : 3500);
     sprite(id).then(art => {
       if (!fx.isConnected) return;
       clearTimeout(timer);
