@@ -115,34 +115,11 @@ function requireSuccessfulValidation(pull, number, validationRun) {
     'The run must include a successful validate job.');
 }
 
-export function selectAutomaticPull(pulls, target, repository) {
-  const matches = pulls.filter(pull => pull.merged_at && pull.merge_commit_sha === target
-    && pull.base?.ref === 'main' && pull.base.repo?.full_name === repository
-    && pull.head?.repo?.full_name === repository);
-  requireCheck(matches.length === 1, 'Automatic release requires one same-repository PR merged to main.');
-  return String(matches[0].number);
-}
-
-export function requireAutomaticPush(before, parent, checkout, target) {
-  requireCheck(sha.test(before ?? '') && parent === before && checkout === target,
-    'Automatic release requires a main push containing one merge or squash commit.');
-}
-
-function automaticPullNumber(target) {
-  const checkout = git('rev-parse', 'HEAD');
-  const parent = git('rev-parse', 'HEAD^1');
-  requireAutomaticPush(process.env.PUSH_BEFORE, parent, checkout, target);
-  const pulls = gh(`repos/{owner}/{repo}/commits/${target}/pulls?per_page=100`);
-  return selectAutomaticPull(pulls, target, process.env.GITHUB_REPOSITORY);
-}
-
 function plan() {
-  const { STAGE: stage, VALIDATION_RUN: validationRun, GITHUB_OUTPUT: output } = process.env;
+  const { PR_NUMBER: number, STAGE: stage, VALIDATION_RUN: validationRun, GITHUB_OUTPUT: output } = process.env;
+  requireCheck(process.env.GITHUB_EVENT_NAME === 'workflow_dispatch', 'Start the release workflow manually.');
   const target = checkedCommit();
-  const automatic = process.env.GITHUB_EVENT_NAME === 'push';
-  requireCheck(automatic || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch', 'Unsupported release trigger.');
   requireCheck(process.env.GITHUB_REF === 'refs/heads/main', 'Run the release workflow from main.');
-  const number = automatic ? automaticPullNumber(target) : process.env.PR_NUMBER;
   requireCheck(numericId.test(number ?? ''), 'Supply a pull request number.');
   requireCheck(stage === 'validate' || stage === 'release', 'Choose validate or release.');
   const pull = gh('repos/{owner}/{repo}/pulls/' + number);
@@ -162,22 +139,14 @@ function plan() {
     const checkout = git('rev-parse', 'HEAD');
     requireCheck(pull.merged && sha.test(merge ?? ''), 'Release requires a merged PR.');
     requireCheck(checkout === target, 'Release requires a checkout at the requested main commit.');
-    if (automatic) {
-      requireCheck(merge === target, 'Automatic release requires the exact PR merge commit.');
-      const changedMigrations = git('diff', '--name-only', '--no-renames', 'HEAD^1', 'HEAD', '--', migrationDir);
-      const reviewedMigrations = migrations.map(name => migrationDir + name);
-      requireCheck(changedMigrations === reviewedMigrations.join('\n'),
-        'The merged D1 changes differ from the reviewed PR changes.');
-    } else {
-      if (merge !== target) {
-        requireDescendant(merge, target);
-        git('fetch', '--no-tags', '--depth=1', 'origin', merge);
-        requireRecoveryTree(merge, target);
-        if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-          `Manual recovery at \`${target}\` for reviewed merge \`${merge}\`. The Worker release files match.\n\n`);
-      }
-      requireSuccessfulValidation(pull, number, validationRun);
+    if (merge !== target) {
+      requireDescendant(merge, target);
+      git('fetch', '--no-tags', '--depth=1', 'origin', merge);
+      requireRecoveryTree(merge, target);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+        `Manual recovery at \`${target}\` for reviewed merge \`${merge}\`. The Worker release files match.\n\n`);
     }
+    requireSuccessfulValidation(pull, number, validationRun);
     for (const name of migrations) {
       const file = files.find(entry => entry.filename === migrationDir + name);
       requireCheck(git('hash-object', migrationDir + name) === file.sha,
@@ -187,8 +156,6 @@ function plan() {
   appendFileSync(output, `migrations=${migrations.join(',')}\n`);
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) appendFileSync(summary, `## Cloudflare ${stage}\n\nPR #${number} · \`${target}\`\n\nD1 migrations in this PR: ${migrations.join(', ') || 'none'}\n`);
-  if (summary && automatic && migrations.length) appendFileSync(summary,
-    'Automatic deployment is paused. Use the manual validation and release workflow with explicit D1 approval.\n');
 }
 
 function queryD1(sql) {

@@ -10,7 +10,7 @@ The broad validation workflows are intentionally manual-only. That saves GitHub 
 2. Inspect current `main` and list every changed path before editing.
 3. Map every changed path to **all** matching protected areas below. One change can require several groups of checks.
 4. Make the smallest scoped patch. Do not weaken, delete, bypass, or silently skip a test to obtain a pass.
-5. Run the focused checks for each matching area. Use the complete domain runner when behavior or contracts change.
+5. Run the focused checks for each matching area. Use an affected domain runner when focused coverage cannot verify the changed behavior.
 6. Report the exact commands and results. If a check was not run, state that clearly with the reason and remaining risk.
 7. Keep merge, deployment, migration, payout, key use, and other irreversible actions pending until GK explicitly approves them.
 
@@ -26,7 +26,7 @@ Passing local checks does not prove production deployment, live blockchain behav
 | Arcade, games, XP and leaderboards | `games/**`, game scripts/assets, leaderboard clients, Arcade identity and progression | Preserve signed auth, server authority, score/XP separation, anti-cheat, replay protection, course/version compatibility and existing player identity. | Relevant game test; `npm run test:nbg-level1` for NBG Level 1; `npm run test:invaders-ship` for Invaders ship assets | `npm run ci:arcade` |
 | WAX, NFT metadata, feeds and rarity | Collection/NFT pages, WAX scripts/data, metadata, feed registries, rarity and ownership logic | Keep contract, symbol and precision exact. Preserve provenance and ownership semantics. Never sign or broadcast a real transaction as a test. | Relevant metadata/feed/audit test(s) | `npm run ci:wax` |
 | Public shell, homepage, navigation, SEO and visual behavior | Public HTML, shared CSS/JS shell, homepage, navigation, sitemap and metadata | Preserve accessibility, canonical URLs, live-vs-planned truth, working links, responsive behavior and runtime mounts. Cosmetic work must not alter unrelated auth or gameplay. | `npm run test:shell-parity`; `npm run seo:test`; `npm run seo:audit`; relevant page/browser test | `npm run ci:visual` |
-| CI, workflows and test harnesses | `.github/workflows/**`, `scripts/ci-*.mjs`, domain runners and package scripts | Validation remains manual-only unless GK approves exact automatic triggers. Preserve all five Full Linux domains and the final all-domains gate. Do not manufacture green statuses. | Relevant workflow/domain-runner tests; run each affected `npm run ci:<domain>` command | Full Linux Test Suite |
+| CI, workflows and test harnesses | `.github/workflows/**`, `scripts/ci-*.mjs`, domain runners and package scripts | Validation remains manual-only unless GK approves exact automatic triggers. Preserve all five Full Linux domains and the final all-domains gate. Do not manufacture green statuses. | Relevant workflow and domain-runner tests | Affected domain runners when needed |
 | Deployment, migrations and provenance | Pages/Worker deployment workflows, `wrangler*`, deploy helpers, migration files | Preserve Pages compatibility gates, version/provenance records and documented deployment order. A dry run is not a deployment. | Appropriate build/dry-run and migration verification | Relevant domain plus manual release verification |
 | Secrets, custody, rewards and payouts | Keys, permissions, WAX custody, TAG RUN draws/rewards, payout code and production flags | No secret disclosure, real signing, payout, approval expansion, custody change or production enablement without explicit GK authority. Preserve deterministic accounting and duplicate-payment protection. | Focused reward/payout/auth tests | `npm run ci:worker-api` and, where WAX contracts/metadata change, `npm run ci:wax` |
 
@@ -45,16 +45,9 @@ For a change that affects generated Wiki state:
 
 Do not hand-edit hashes to make a check pass. A shallow clone may not contain historical objects needed by canon tests; fetch the required history before treating missing objects as a product defect.
 
-## When the full suite is required
+## On-demand full suite
 
-Dispatch **Actions → Full Linux Test Suite → Run workflow** for the intended branch when:
-
-- GK requests a final or comprehensive check;
-- a release candidate or high-risk merge needs all-domain evidence;
-- changes span multiple protected domains;
-- auth, security, scoring, rewards, payouts, migrations or deployment gates change;
-- CI/domain grouping or shared test infrastructure changes; or
-- focused results show possible cross-domain effects.
+Dispatch **Actions → Full Linux Test Suite → Run workflow** for the intended branch when GK explicitly requests comprehensive validation. Use the focused checks above for PRs and releases by default.
 
 The suite runs Wiki, Worker/API, Arcade, WAX and Visual. Its final gate is green only when all five succeed for the displayed commit. It does not deploy anything.
 

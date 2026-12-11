@@ -1,11 +1,7 @@
 name: Cloudflare PR validation and release
-run-name: "Cloudflare ${{ github.event_name == 'push' && format('automatic release {0}', github.sha) || format('{0} PR #{1} {2}', inputs.stage, inputs.pr, inputs.commit) }}"
+run-name: "Cloudflare ${{ format('{0} PR #{1} {2}', inputs.stage, inputs.pr, inputs.commit) }}"
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'workers/moonboys-api/**'
   workflow_dispatch:
     inputs:
       stage:
@@ -32,8 +28,8 @@ permissions:
   contents: read
 
 env:
-  CF_STAGE: ${{ inputs.stage || 'release' }}
-  CF_TARGET: ${{ inputs.commit || github.sha }}
+  CF_STAGE: ${{ inputs.stage }}
+  CF_TARGET: ${{ inputs.commit }}
 
 jobs:
   plan:
@@ -55,7 +51,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pr }}
-          PUSH_BEFORE: ${{ github.event.before }}
           TARGET_COMMIT: ${{ env.CF_TARGET }}
           STAGE: ${{ env.CF_STAGE }}
           VALIDATION_RUN: ${{ inputs.validation_run }}
@@ -126,9 +121,7 @@ jobs:
     needs: [plan, validate]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
-      (inputs.stage == 'release' || (github.event_name == 'push' &&
-      needs.plan.outputs.migrations == '')) &&
-      needs.validate.result == 'success'
+      inputs.stage == 'release' && needs.validate.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: cloudflare-production
