@@ -8,7 +8,7 @@ const MAX_TEXT_LENGTH = 420;
 const MAX_PCM_BYTES = 12 * 16_000 * 2;
 const WAV_HEADER_BYTES = 44;
 const MAX_BASE64_LENGTH = Math.ceil((WAV_HEADER_BYTES + MAX_PCM_BYTES) / 3) * 4;
-const MAX_MP3_BYTES = 640 * 1024;
+const MAX_SPEECH_BYTES = 640 * 1024;
 const PROVIDER_TIMEOUT_MS = 10_000;
 
 export function isMoonpetVoicePath(path) {
@@ -41,7 +41,7 @@ function validatedText(body) {
   return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() || null;
 }
 
-async function encodeAudioOutput(stream, signal) {
+async function readAudioOutput(stream, signal) {
   if (typeof stream?.getReader !== 'function') throw new Error('invalid voice stream');
   const reader = stream.getReader();
   const cancel = () => { reader.cancel().catch(() => {}); };
@@ -55,17 +55,25 @@ async function encodeAudioOutput(stream, signal) {
       if (done) break;
       if (!(value instanceof Uint8Array)) throw new Error('invalid voice chunk');
       size += value.byteLength;
-      if (size > MAX_MP3_BYTES) throw new Error('voice output too large');
-      for (let offset = 0; offset < value.byteLength; offset += 8192) {
-        chunks.push(String.fromCharCode(...value.subarray(offset, offset + 8192)));
-      }
+      if (size > MAX_SPEECH_BYTES) throw new Error('voice output too large');
+      chunks.push(value);
     }
     if (!size) throw new Error('empty voice output');
-    return btoa(chunks.join(''));
+    return { chunks, size };
   } finally {
     signal.removeEventListener('abort', cancel);
     cancel();
   }
+}
+
+function encodeAudioOutput(chunks) {
+  const encoded = [];
+  for (const chunk of chunks) {
+    for (let offset = 0; offset < chunk.byteLength; offset += 8192) {
+      encoded.push(String.fromCharCode(...chunk.subarray(offset, offset + 8192)));
+    }
+  }
+  return btoa(encoded.join(''));
 }
 
 async function withVoiceDeadline(run) {
@@ -132,10 +140,19 @@ export async function handleMoonpetVoice(request, env, path, cors, options) {
       if (text.length > MAX_TEXT_LENGTH) return respond({ error: 'voice_transcript_too_long' }, 422);
       return respond({ ok: true, text });
     }
-    const audioBase64 = await withVoiceDeadline(async (signal) => encodeAudioOutput(
-      await ai.run(SPEAK_MODEL, { text: input, encoding: 'mp3' }), signal,
+    const pcm = options.speechEncoding === 'linear16';
+    const settings = pcm ? { encoding: 'linear16', sample_rate: 16_000, container: 'none' } : { encoding: 'mp3' };
+    const { chunks, size } = await withVoiceDeadline(async (signal) => readAudioOutput(
+      await ai.run(SPEAK_MODEL, { text: input, ...settings }), signal,
     ));
-    return respond({ ok: true, audio_base64: audioBase64 });
+    if (pcm) {
+      if (size % 2 !== 0) return unavailable();
+      return new Response(new Blob(chunks), {
+        headers: { ...headers, 'Content-Type': 'application/octet-stream',
+          'Content-Length': String(size), 'X-Moonpet-Sample-Rate': '16000' },
+      });
+    }
+    return respond({ ok: true, audio_base64: encodeAudioOutput(chunks) });
   } catch {
     // Provider exception messages can contain private input.
     return unavailable();
