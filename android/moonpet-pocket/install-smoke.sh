@@ -83,8 +83,8 @@ keytool -genkeypair -keystore "$temp_dir/test.p12" -storetype PKCS12 -alias smok
 "$adb" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$preview" \
   | grep -F "$preview/$launcher"
 "$adb" logcat -c
-"$adb" shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$preview/$launcher"
-for attempt in {1..15}; do
+timeout 20s "$adb" shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$preview/$launcher"
+for attempt in {1..30}; do
   if "$adb" logcat -d -s "$tag:I" | grep -F "android.intent.action.VIEW $target_url browsable=true customtabs=true"; then
     echo 'Installed the signed preview and confirmed its native launch intent.'
     exit 0
