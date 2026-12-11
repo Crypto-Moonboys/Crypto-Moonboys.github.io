@@ -96,8 +96,8 @@ function bootMap(district) {
         { createWaterfrontCompanion },
         { createWaterfrontCompanionAccount },
       ] = await Promise.all([
-        import('./nature-island.mjs?v=5'),
-        import('./npc-dialogue.mjs?v=4'),
+        import('./nature-island.mjs?v=6'),
+        import('./npc-dialogue.mjs?v=5'),
         import('./companion.mjs?v=2'),
         import('./companion-account.mjs?v=3'),
       ]);
@@ -112,7 +112,7 @@ function bootMap(district) {
       window.waterfrontIslandSeed = islandSeed;
       window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=87-seawall-artists');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=88-pedestrian-checkpoints');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
       if (!window.waterfrontMapLoaded) await script('map.js?v=30-conversation-packs');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');

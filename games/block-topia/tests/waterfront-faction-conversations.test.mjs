@@ -261,6 +261,16 @@ test('arrival crew can speak across spawn and silently rest between complete exc
   assert.match(play(engine, crew, epoch + 80_000)[0].text, /chipped nine/);
 });
 
+test('ambient conversations reserve space around both speakers and can still start farther apart', () => {
+  const first = actors('all-city-bulls', 'nomad-bears', 24, 20);
+  const second = actors('hard-fork-rockers', 'rugpull-miners', 29, 20);
+  const engine = createWaterfrontConversations();
+  assert.equal(engine.tick([...first, ...second], epoch, { district }).length, 1);
+  assert.equal(second.some(actor => engine.holds(actor.id)), false);
+  for (const actor of second) actor.x += 3 * district.tileSize;
+  assert.equal(engine.tick([...first, ...second], epoch + 1_000, { district }).length, 2);
+});
+
 test('pairs with no suitable authored scene stay silent and cameras release actors who leave', () => {
   const engine = createWaterfrontConversations({ getItem() { throw Error('optional storage'); } });
   const unmatched = actors('electric-blue', 'sailor-bear');

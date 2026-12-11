@@ -2276,10 +2276,27 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     const atlasPaths = await page.evaluate(() => [...new Set(waterfrontRoamers.map(({ atlas }) =>
       new URL(atlas.file, waterfrontAtlasBase).pathname))].sort());
     assert.equal(atlasPaths.length, 9, 'three resident and six guest atlases');
-    assert.ok(requestedRoamers().filter(file => !file.includes('/roamers-guest-')).length < 3,
-      'the opening view defers offscreen resident atlas groups');
-    assert.ok(requestedRoamers().length < atlasPaths.length,
-      'the opening camera does not request every roamer group');
+    const culledAtlasGroups = await page.evaluate(() => {
+      const requested = new Set();
+      const art = loadDetailedAtlas;
+      loadDetailedAtlas = atlas => {
+        if (atlas.file.startsWith('roamers-')) requested.add(atlas.file);
+      };
+      try {
+        const context = document.createElement('canvas').getContext('2d');
+        const { x, y } = player;
+        window.drawWaterfront(context, rows, player, district, null, 0, [], null, null,
+          { left: x - 1, top: y - 1, right: x + 2, bottom: y + 2 });
+        const close = requested.size;
+        requested.clear();
+        window.drawWaterfront(context, rows, player, district);
+        return { close, overview: requested.size };
+      } finally {
+        loadDetailedAtlas = art;
+      }
+    });
+    assert.equal(culledAtlasGroups.overview, atlasPaths.length, 'overview requests the dispersed cast');
+    assert.ok(culledAtlasGroups.close < culledAtlasGroups.overview, 'close view defers offscreen atlas groups');
     const offlineDialogue = await page.evaluate(() => {
       const make = () => window.createWaterfrontConversations();
       const nativeFetch = window.fetch;
@@ -2555,6 +2572,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         profiles: idle.hits.map(({ profile }) => profile),
         frames,
         harborActors: harbor.hits.length,
+        walkingRegions: new Set(idle.hits.filter(({ id }) => pedestrianSlots.has(id)).map(({ x, y }) =>
+          Math.floor(x / (district.tileSize * 6)) + ',' + Math.floor(y / (district.tileSize * 6)))).size,
         routeRegions: new Set(route.map(({ x, y }) => Math.floor(x / 8) + ',' + Math.floor(y / 8))).size,
         onPath,
         advances: walking.hits.length === idle.hits.length && walking.hits.every(actor => {
@@ -2580,6 +2599,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     }
     assert.equal(roaming.frames, 50 * 16);
     assert.ok(roaming.harborActors > 0 && roaming.harborActors < roaming.actors.length, 'cast spans both map areas');
+    assert.ok(roaming.walkingRegions >= 15, 'pedestrians start across at least 15 harbor and island regions');
     assert.equal(roaming.routeRegions, walkableRegions,
       'the patrol visits every walkable region of the compact island');
     assert.ok(roaming.onPath, 'walking actors stay on accessible terrain');
@@ -2621,6 +2641,18 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       crewLines.length = 0;
       window.drawWaterfront(context, rows, player, district, null, null, [], null, crew, extent);
       const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
+      const bubbleBoxes = [];
+      const fillRect = context.fillRect.bind(context);
+      context.fillRect = (x, y, width, height) => {
+        if (context.fillStyle === '#d9efea') bubbleBoxes.push({ x, y, width, height });
+        fillRect(x, y, width, height);
+      };
+      const text = 'Both speakers have a wide line of dialogue that would overlap on the same street.';
+      window.drawWaterfront(context, rows, player, district, 0, 0, [], null, {
+        holds: () => false,
+        tick: () => [{ id: 'crew:0', text }, { id: 'crew:1', text }],
+      }, extent);
+      context.fillRect = fillRect;
       const quay = district.harborOffset.y + 2;
       const start = district.harborOffset.x + 13;
       const end = district.harborOffset.x + 24;
@@ -2652,7 +2684,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         });
         cycle.set(stage, count === 3 && expected);
       }
-      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, paintCycle: [...cycle], staticArtists: drawArtists(null),
+      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, bubbleCount: bubbleBoxes.length,
+        paintCycle: [...cycle], staticArtists: drawArtists(null),
         botSizes: [...botSizes], factionSizes: [...factionSizes],
         detailedSourceSizes: [...detailedSourceSizes], assertDetailedSampling };
     });
@@ -2664,6 +2697,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(harborLife.delivered, true, 'freight robots run their original delivery routes');
     assert.equal(harborLife.crewSpoke, true, 'the build crew’s local dialogue is rendered near spawn');
     assert.equal(harborLife.staticCrewSpoke, true, 'reduced-motion users retain a static crew speech bubble');
+    assert.equal(harborLife.bubbleCount, 1, 'overlapping ambient bubbles render only one readable box');
     assert.deepEqual(harborLife.paintCycle, [['paint', true], ['walk', true], ['break', true], ['return', true]],
       'all three painters are drawn at their positions through a full painting cycle');
     assert.equal(harborLife.staticArtists, 0, 'the still map keeps the mural without animated painters');

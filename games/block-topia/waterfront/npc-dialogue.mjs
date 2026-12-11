@@ -121,7 +121,7 @@ export function createWaterfrontConversations(storage) {
     tick(actors, now, { district, events }) {
       const byId = new Map(actors.map(actor => [actor.id, actor]));
       const visibleTurns = [];
-      const occupiedPlaces = [];
+      const occupiedSpeakers = [];
       const size = district.tileSize;
 
       for (const pair of active.values()) {
@@ -139,7 +139,7 @@ export function createWaterfrontConversations(storage) {
           pair.nextAt = now + turnTime(pair.scene.turns[pair.turn].text);
         }
         visibleTurns.push(pair.scene.turns[pair.turn]);
-        occupiedPlaces.push(midpoint(left, right));
+        occupiedSpeakers.push(left, right);
       }
 
       if (now < nextScan) return visibleTurns;
@@ -159,7 +159,7 @@ export function createWaterfrontConversations(storage) {
           const tile = { x: Math.floor(position.x / size), y: Math.floor(position.y / size) };
           const locations = waterfrontConversationPlaces(tile.x, tile.y, district);
           const scene = choose(scenes, locations, events, tile, now);
-          if (scene) candidates.push({ key, scene, actors: [left.id, right.id], position,
+          if (scene) candidates.push({ key, scene, actors: [left.id, right.id],
             range: crew ? proximity : size * 2.1 });
         }
       }
@@ -168,11 +168,14 @@ export function createWaterfrontConversations(storage) {
         (heard.get(a.scene.id) ?? -1) - (heard.get(b.scene.id) ?? -1));
       for (const pair of candidates) {
         if (pair.actors.some(id => held.has(id))) continue;
-        if (occupiedPlaces.some(place => distance(place, pair.position) < size * 4)) continue;
+        const speakers = pair.actors.map(id => byId.get(id));
+        // Allow either partner to take the next turn without crossing a nearby bubble.
+        if (speakers.some(speaker => occupiedSpeakers.some(other =>
+          Math.abs(speaker.x - other.x) < 192 && Math.abs(speaker.y - other.y) < 64))) continue;
         for (const id of pair.actors) held.add(id);
         const first = pair.scene.turns[0];
         active.set(pair.key, { ...pair, turn: 0, nextAt: now + turnTime(first.text) });
-        occupiedPlaces.push(pair.position);
+        occupiedSpeakers.push(...speakers);
         visibleTurns.push(first);
       }
       return visibleTurns;

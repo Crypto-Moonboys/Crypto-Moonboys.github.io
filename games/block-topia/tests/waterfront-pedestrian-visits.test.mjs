@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import waterfrontDistrict from "../../../workers/moonboys-api/blocktopia/waterfront-district.js";
-import { extendWaterfront } from "../waterfront/nature-island.mjs";
+import { extendWaterfront, islandPatrol } from "../waterfront/nature-island.mjs";
 
 const source = name => readFileSync(new URL("../waterfront/" + name, import.meta.url), "utf8");
 const mapScript = source("map.js");
@@ -14,7 +14,7 @@ function scene() {
   let random = 0;
   math.random = () => random;
   const renderer = runInNewContext(findRoute + "\n" + source("harbor-art.js") +
-    "\n({ pedestrianPosition, pedestrianDoors, pedestrianMotion, pedestrianPaceMultiplier, isPedestrianRoamer, waterfrontRoamers, seawallArtistsFor, seawallArtistPosition })", {
+    "\n({ findRoute, pedestrianPosition, pedestrianDoors, pedestrianMotion, pedestrianPaceMultiplier, isPedestrianRoamer, waterfrontRoamers, seawallArtistsFor, seawallArtistPosition })", {
       URL, Math: math, directions: { up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0] },
       window: {}, document: { baseURI: "https://localhost/" },
     });
@@ -82,6 +82,53 @@ test("vehicles, mechanical roamers and flyers are excluded from pedestrian motio
   for (const name of ["police-car", "police-bike", "police-robot", "electric-blue", "allcity-bulls-mech",
     "gregz-robot-chef", "sticker-bot", "gold-winged-eyeball"]) assert.equal(classification.get("roamer:" + name), false, name);
   for (const name of ["samurai", "burglar-bear", "charlie-buster"]) assert.equal(classification.get("roamer:" + name), true, name);
+});
+
+test("both pedestrian circuits place walkable checkpoints across all reachable harbor and island regions", () => {
+  const { findRoute } = scene();
+  const district = extendWaterfront(waterfrontDistrict);
+  const { rows, spawn, tiles } = district;
+  const key = ({ x, y }) => x + "," + y;
+  const region = ({ x, y }) => Math.floor(x / 6) + "," + Math.floor(y / 6);
+  const reachable = new Map([[key(spawn), spawn]]);
+  for (const { x, y } of reachable.values()) {
+    for (const next of [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }]) {
+      if (tiles[rows[next.y]?.[next.x]]?.walkable && !reachable.has(key(next))) reachable.set(key(next), next);
+    }
+  }
+  const regions = new Set([...reachable.values()].map(region));
+  const routes = [0, 1].map(track => islandPatrol(rows, district, findRoute, track));
+  for (const route of routes) {
+    const checkpoints = route.filter(point => point.checkpoint);
+    assert.deepEqual(new Set(checkpoints.map(region)), regions);
+    assert.equal(checkpoints.length, regions.size);
+    assert.ok(checkpoints.some(({ x }) => x >= district.harborWidth));
+    assert.ok(checkpoints.some(({ y }) => y >= district.harborHeight));
+    for (const [index, { x, y }] of route.entries()) {
+      const next = route[(index + 1) % route.length];
+      assert.ok(reachable.has(key({ x, y })));
+      assert.equal(Math.abs(next.x - x) + Math.abs(next.y - y), 1);
+    }
+  }
+  assert.notDeepEqual(routes[0].filter(point => point.checkpoint).map(key),
+    routes[1].filter(point => point.checkpoint).map(key));
+});
+
+test("a walker pauses at an invisible checkpoint and keeps going past a remote door", () => {
+  const { pedestrianPosition, pedestrianMotion } = scene();
+  const route = Array.from({ length: 6 }, (_, x) => ({ x, y: 0, checkpoint: x === 1 }));
+  route.push(...route.slice(1, -1).reverse().map(({ x, y }) => ({ x, y })));
+  const entrances = { doors: [{ x: 12, y: 0 }], canWalk: (x, y) => x >= 0 && x <= 12 && y === 0 };
+  let stopped = 0;
+  let reachedEnd = false;
+  for (let frame = 0; frame <= 400; frame++) {
+    const pose = pedestrianPosition("walker", route, 0, false, 1, frame / 10, false, entrances);
+    if (pose.x === 1 && pose.dx === 0) stopped++;
+    reachedEnd ||= pose.x >= 4.9;
+    assert.ok(!pedestrianMotion.get("walker").visit);
+  }
+  assert.ok(stopped >= 14);
+  assert.ok(reachedEnd);
 });
 
 test("the seawall crew staggers its shifts, keeps paint on the wall and returns without jumps", () => {
