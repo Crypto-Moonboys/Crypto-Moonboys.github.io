@@ -1729,6 +1729,9 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const route = islandLoop ?? routes[index];
       const paused = state?.pausedUntil > now;
       const id = "leader:" + index;
+      const encounter = companionView?.encounter;
+      const finishingEncounter = encounter?.target.id === id && !encounter.complete;
+      if (state?.offDutyUntil > now && !paused && !finishingEncounter) return;
       const holding = inspection?.held(id) || conversations?.holds(index) || street?.holds(id);
       const startingPoint = islandLoop ? Math.floor(index * route.length / waterfrontCharacterNames.length) : 0;
       const position = pedestrianPosition(id, route, startingPoint, Boolean(islandLoop && index % 2),

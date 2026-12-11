@@ -6,6 +6,7 @@ import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
 import { matchClanLeaderSlowdownQuestion, publicLeaderRoutes } from './clan-leader-presence.js';
 import { localClanCanonReply } from './clan-leader-canon-library.js';
 import { runSparkyBackup } from './sparky-backup.mjs';
+import { answerWaterfrontLife } from '../routes/waterfront-npc-brain.js';
 import {
   DETERMINISTIC_KNOWLEDGE_PATH,
   composeKnowledgeReply,
@@ -636,6 +637,7 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   const fetchSite = publishedSiteFetch(env);
   const leader = LEADERS[npc];
   const normalized = normal(question);
+  const answerLife = () => answerWaterfrontLife(env, npc, question).catch(() => null);
   if (/^(?:hi|hello|hey|hiya|yo|howdy|greetings|good (?:morning|afternoon|evening))(?: there)?$/.test(normalized)) {
     return { ok: true, reply: GREETINGS[npc], sources: [] };
   }
@@ -649,7 +651,8 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
       (facts ? ' ' + facts.reply : ''), sources: [characterSource(leader), ...factionSources(npc, leader)] };
   }
   if (agendaQuestion.test(normalized)) {
-    return { ok: true, reply: leader.intro + ' ' + leader.agenda, sources: [characterSource(leader)] };
+    return (await answerLife()) ??
+      { ok: true, reply: leader.intro + ' ' + leader.agenda, sources: [characterSource(leader)] };
   }
   if (factionRosterQuestion.test(normalized)) {
     const names = Object.values(LEADERS).map(leader => leader.name);
@@ -664,6 +667,9 @@ async function answerChat(env, npc, question, history, day, gemini, endpoint) {
   if (local) return { ok: true, reply: local, sources: [] };
   const canonReply = localClanCanonReply(normalized);
   if (canonReply) return { ...canonReply, local: true };
+
+  const lifeReply = await answerLife();
+  if (lifeReply) return lifeReply;
 
   const recentTurns = (Array.isArray(history) ? history.slice(-2) : []).flatMap(turn => {
     const prompt = typeof turn === 'string' ? turn : turn?.question;

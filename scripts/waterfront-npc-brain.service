@@ -1,0 +1,24 @@
+[Unit]
+Description=Moonboys Waterfront NPC brain
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=moonboys-waterfront
+Group=moonboys-waterfront
+WorkingDirectory=/opt/moonboys-waterfront
+EnvironmentFile=/etc/moonboys-waterfront.env
+Environment=WATERFRONT_BRAIN_BENCHMARK=/var/lib/moonboys-waterfront/benchmark.json
+ExecStart=/usr/bin/env node /opt/moonboys-waterfront/scripts/waterfront-npc-brain.mjs
+Restart=on-failure
+RestartSec=15s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=moonboys-waterfront
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

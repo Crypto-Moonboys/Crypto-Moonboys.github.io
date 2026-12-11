@@ -403,8 +403,10 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   assert.equal(await page.locator('#waterfront-companion-talk').isVisible(), false);
   assert.equal(await page.evaluate(() => window.waterfrontBrowserFixture.microphoneStarts), 0);
   await page.locator('[data-companion-action="task"]').click();
+  const actions = page.locator('#waterfront-companion-actions');
   const report = page.locator('[data-companion-choice="report"]');
   await waitForText(page, '#waterfront-companion-encounter-title', `Task with ${leaderName}`);
+  assert.equal(await actions.isVisible(), false, 'Starting a task hides the available actions');
   assert.equal(await target.isDisabled(), true);
   assert.equal(await report.isDisabled(), true);
   const objective = await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective);
@@ -421,6 +423,7 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   await report.click();
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.complete);
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.target.id), leader.id);
+  await actions.waitFor({ state: 'visible' });
 
   await target.selectOption(leader.id);
   await page.locator('[data-companion-action="spar"]').click();

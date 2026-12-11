@@ -53,10 +53,26 @@
 }
 .leader-map-details {
   inset: auto .65rem .85rem auto;
-  width: min(15rem, calc(100% - 1.3rem));
+  width: min(19rem, calc(100% - 1.3rem));
+  max-height: min(70dvh, calc(100% - 1.7rem));
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .leader-map-details h2 { font-size: 1rem; margin: 0 2rem .25rem 0; }
 .leader-map-details p { margin: .25rem 1.2rem .4rem 0; }
+.leader-world-life {
+  margin-block: .55rem;
+  padding: .35rem .6rem;
+  background: #202434;
+  border-inline-start: 2px solid #87b7b0;
+  overflow-wrap: anywhere;
+}
+.leader-world-life p { margin-right: 0; }
+.leader-world-life summary { padding-block: .45rem; cursor: pointer; }
+.leader-world-life h3 { margin: .55rem 0 .15rem; font-size: .88rem; }
+.leader-world-life ul { margin: .15rem 0 .5rem; padding-inline-start: 1.15rem; }
+.leader-world-life li + li { margin-top: .25rem; }
 .leader-map-details a, .leader-map-details [data-ask], .leader-map-details [data-slow] {
   display: block;
   margin-block: .25rem;

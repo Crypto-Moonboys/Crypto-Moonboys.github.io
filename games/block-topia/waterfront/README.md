@@ -59,6 +59,10 @@ Before calling Gemini, the Worker also uses the public site index to match simpl
 
 Each signed player gets 10 chat questions per UTC day across all nine leaders. Local replies and Gemini replies use the same allowance. A rejected or failed Gemini response restores the player’s question. Worker logs record acceptance, provider latency, and available token counts without chat text. AI Gateway still receives authenticated requests with payload logging and response caching disabled. Confirm a successful signed, grounded chat on the deployed version before judging production speed and cost.
 
+### Shared faction lives
+
+When enabled, the nine representatives have scheduled work, meetings and off-duty periods recorded in D1. The World journal shows current work, recent events and relationship history. Live journal questions use one shared Ollama model on the VPS, with the saved journal available during timeouts or outages. The author of each representative’s existing Wiki biography remains the source for their backstory. [VPS benchmark and deployment](../../../docs/waterfront-npc-vps.md).
+
 ### Faction identities and street conversations
 
 The [shared profiles](../../../js/waterfront-faction-identities.mjs) define the nine playable Waterfront representatives, their published names, role titles, personal wiki links, and values. The map and chat use the character name as the label and show the role in the character details. Local introductions and personal agendas come from the character biographies. Gemini receives live excerpts from the speaker’s personal wiki, faction wiki and Battle Chamber pages alongside relevant matches from the published site index. The public-site allowlist and the existing search pipeline still govern retrieval.

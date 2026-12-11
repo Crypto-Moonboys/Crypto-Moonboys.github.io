@@ -4,6 +4,7 @@ import { crewWeek, readCrewStandings } from '../shared/clan-crew-standings.js';
 import { readFactionLeaders } from '../shared/clan-faction-leaders.js';
 import { clanLeaderStart, LEADER_POINTS_PER_ROUND, readClanLeaderPresence, slowClanLeader } from '../shared/clan-leader-presence.js';
 import { answerClanLeaderLore, clanLeaderLoreEnabled } from '../shared/clan-leader-lore.js';
+import { readWaterfrontLife } from './waterfront-npc-brain.js';
 import { clanPeriodStart, readClanPeriodResults, readClanPeriodRewards } from '../shared/clan-period-rewards.js';
 import { clanCampaignReversesRoute, readClanCampaign, readClanCampaignCollectibles, readClanCampaignEligibility } from '../shared/clan-campaigns.js';
 import { CLAN_SIGNAL_XP, clanSignalXpStart } from '../shared/clan-signal-xp.js';
@@ -302,6 +303,10 @@ export async function handleClanOperations(request, env, helpers) {
           progress.leaders = await readFactionLeaders(env.DB, progress.week_start, progress.utc_day,
             progress.final_results ?? []);
           if (clanLeaderLoreEnabled(env)) progress.leaders.chat_enabled = true;
+          if (params.get('waterfront_life') === '1') {
+            const world = await readWaterfrontLife(env).catch(() => null);
+            if (world) progress.leaders.world = world;
+          }
           const start = clanLeaderStart(env);
           if (start !== null && time.getTime() / 1000 >= start) {
             const presence = await readClanLeaderPresence(env.DB, progress.week_start, time);
