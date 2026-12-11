@@ -117,6 +117,7 @@
   var canvasTools = document.getElementById('canvas-tools');
   var screen = document.getElementById('screen');
   var nav = document.getElementById('nav');
+  var pocketVoicePanel = pocketMode ? document.getElementById('moonpet-pocket-voice') : null;
   if (pocketMode) {
     document.documentElement.setAttribute('data-moonpet-pocket', '');
     document.title = 'Moonpet Pocket Mode';
@@ -5401,13 +5402,29 @@
   }
 
   function drawPet(time) {
-    var pet = state && state.pet;
     var renderTime = reducedMotion ? performance.now() : time;
     var active = sleepLatched || animationUntil > renderTime;
     var x = BOT_RENDER_CENTER_X;
     var y = BOT_RENDER_BASELINE_Y;
     var styledVictory = !active && state && state.lifecycle && state.lifecycle.phase !== 'egg' && (state.style_loadout && state.style_loadout.equipped || []).includes('victory_pose');
-    if (drawSelectedBotSprite(renderTime, styledVictory ? 'victory' : animationMode, active || styledVictory, x, y, 1)) return;
+    var deskActivity = !reducedMotion && pocketVoicePanel && document.documentElement.hasAttribute('data-moonpet-desk')
+      ? pocketVoicePanel.dataset.activity : '';
+    var reactsToVoice = deskActivity === 'listening' || deskActivity === 'speaking';
+    if (reactsToVoice) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (deskActivity === 'listening') {
+        ctx.rotate(0.04 + Math.sin(time / 410) * 0.02);
+      } else {
+        var bounce = (1 + Math.sin(time / 87)) / 2;
+        ctx.translate(0, -3 * bounce);
+        ctx.scale(1 - 0.025 * bounce, 1 + 0.035 * bounce);
+      }
+      ctx.translate(-x, -y);
+    }
+    var drewPet = drawSelectedBotSprite(renderTime, styledVictory ? 'victory' : animationMode, active || styledVictory, x, y, 1);
+    if (reactsToVoice) ctx.restore();
+    if (drewPet) return;
     if (!botArtFallbackLogged) {
       botArtFallbackLogged = true;
       console.info('[Moonpet] bot art unavailable; suppressing retired procedural pet fallback', botArtRendererState);
@@ -6185,11 +6202,11 @@
         && Array.isArray(snapshot.pocket_care.completed));
     }
 
-    async function plan() {
+    async function reviewDailyCare(createPlan) {
       if (!available() || document.hidden || busy || lifecycleCeremonyActive()) {
         return { tasks: [], summary: 'Wait for your pet to finish syncing, then try again.' };
       }
-      cancel();
+      if (createPlan) cancel();
       var sourceGeneration = generation;
       var petId = state.pet.pet_id;
       busy = true;
@@ -6218,6 +6235,9 @@
         });
         var notes = (cooling.length ? ' On cooldown: ' + cooling.join(', ') + '.' : '')
           + (unavailable.length ? ' Unavailable: ' + unavailable.join(', ') + '.' : '');
+        if (!createPlan && tasks.length) {
+          return { summary: 'You still have ' + tasks.map(function (task) { return task.label; }).join(', ') + ' left today.' + notes };
+        }
         if (!tasks.length) {
           return {
             tasks: [],
@@ -6348,7 +6368,9 @@
 
     window.addEventListener('pagehide', cancel);
     document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); });
-    return Object.freeze({ available: available, status: status, plan: plan, confirm: confirm, cancel: cancel,
+    return Object.freeze({ available: available, status: status, confirm: confirm, cancel: cancel,
+      petId: function () { return available() ? state.pet.pet_id : null; },
+      plan: function () { return reviewDailyCare(true); }, remaining: function () { return reviewDailyCare(false); },
       transcribe: transcribe, speak: speak });
   }
   // TEST-EXPORT: pocketCare:end
