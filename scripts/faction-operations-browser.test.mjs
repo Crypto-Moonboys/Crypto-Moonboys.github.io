@@ -2595,6 +2595,12 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
           const before = beforeWalk.hits.find(({ id }) => id === actor.id);
           return before && (actor.x !== before.x || actor.y !== before.y);
         }),
+        impactCoverage: [0.45, 0.95].map(age => {
+          context.clearRect(0, 0, cell, cell);
+          drawRoamerDebris(context, mechDebris, 0, age, 62, 60, 1, 0, dirtDebris);
+          return context.getImageData(0, 0, cell, cell).data.filter((alpha, index) =>
+            index % 4 === 3 && alpha >= 200).length;
+        }),
         groundEffects: [...new Set([beforeWalk, walking, sample(20.48), sample(21), sample(24)]
           .flatMap(view => view.debris))].sort(),
         stoppedEffects: [...idle.debris, ...held.debris],
@@ -2624,6 +2630,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.ok(roaming.advances, 'each roamer advances');
     assert.ok(roaming.idleFrames && roaming.heldFrames && roaming.walkFrames);
     assert.deepEqual(roaming.groundEffects, ['bike', 'car', 'feet']);
+    assert.ok(roaming.impactCoverage[0] >= 60, 'the mech impact keeps a dense dust and gravel core');
+    assert.equal(roaming.impactCoverage[1], 0, 'the burst fades near the end');
     assert.deepEqual(roaming.stoppedEffects, [], 'still and held roamers emit no ground debris');
     const harborLife = await page.evaluate(() => {
       const display = document.createElement('canvas');

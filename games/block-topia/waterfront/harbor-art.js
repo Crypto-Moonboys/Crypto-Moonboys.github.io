@@ -766,19 +766,21 @@ function patrolPosition(route, distance, start, reverse) {
   return { x: from.x + dx * blend, y: from.y + dy * blend, dx, dy, checkpoint: from.checkpoint };
 }
 
-const mechDebris = { cadence: 3 / 7, life: 0.35, rear: 3, tracks: [0], kick: 9 };
+const mechDebris = { cadence: 3 / 7, life: 0.35, rear: 5, tracks: [0], kick: 15, chips: 6 };
 const patrolDebris = {
   "roamer:police-robot": mechDebris,
-  "roamer:police-car": { cadence: 0.22, life: 0.2, rear: 11, tracks: [-5, 5], kick: 8 },
-  "roamer:police-bike": { cadence: 0.27, life: 0.24, rear: 8, tracks: [0], kick: 6 },
+  "roamer:police-car": { cadence: 0.22, life: 0.2, rear: 11, tracks: [-5, 5], kick: 12, chips: 3 },
+  "roamer:police-bike": { cadence: 0.27, life: 0.24, rear: 8, tracks: [0], kick: 10, chips: 4 },
 };
-const dirtDebris = ["#917951", "#68543c", "#b8a07a"];
-const roadDebris = ["#75757c", "#4d515a", "#acaa9e"];
+const dirtDebris = ["#ab8a5f", "#674b34", "#e0bc89"];
+const roadDebris = ["#949398", "#41454e", "#cfcbc0"];
 
 function drawRoamerDebris(ctx, style, beat, age, x, y, dx, dy, colors) {
   const [dust, darkRock, lightRock] = colors;
   const drift = age * style.kick;
-  const spread = 1 + age * 3;
+  const heavy = style === mechDebris;
+  const spread = Math.round((heavy ? 4 : 2) + age * (heavy ? 7 : 5));
+  const fade = 1 - age * age * age;
   const fan = beat % 2 ? 1 : -1;
   const alpha = ctx.globalAlpha;
   ctx.save();
@@ -788,21 +790,24 @@ function drawRoamerDebris(ctx, style, beat, age, x, y, dx, dy, colors) {
     const contactY = y - dy * style.rear * 0.55 + dx * side * 0.4;
     const puffX = Math.round(contactX - dx * drift);
     const puffY = Math.round(contactY - dy * drift * 0.55 - age * 3);
-    ctx.globalAlpha = alpha * 0.55 * (1 - age);
+    ctx.globalAlpha = alpha * 0.88 * fade;
     ctx.fillStyle = dust;
-    ctx.fillRect(puffX - spread, puffY - 1, spread * 2 + 1, 2);
-    ctx.fillRect(puffX - spread + 1, puffY - 2, spread * 2 - 1, 4);
-    ctx.globalAlpha = alpha * 0.88 * (1 - age);
-    for (let chip = 0; chip < 3; chip++) {
-      const scatter = (chip - 1) * fan * spread;
-      const hop = 4 * age * (1 - age) * (3 + chip * 2);
-      const throwBack = drift * (0.75 + chip * 0.35);
+    ctx.fillRect(puffX - spread, puffY - 1, spread * 2 + 1, 3);
+    ctx.fillRect(puffX - spread + 2, puffY - (heavy ? 4 : 3), spread * 2 - 3, heavy ? 7 : 5);
+    ctx.fillStyle = lightRock;
+    ctx.fillRect(puffX - fan * (spread - 1), puffY - 2, heavy ? 3 : 2, 1);
+    ctx.globalAlpha = alpha * fade;
+    for (let chip = 0; chip < style.chips; chip++) {
+      const scatter = (chip / (style.chips - 1) * 2 - 1) * fan * spread;
+      const hop = 4 * age * (1 - age) * (4 + (chip % 3) * (heavy ? 4 : 2));
+      const throwBack = drift * (0.65 + chip * 0.25);
       const px = Math.round(contactX - dx * throwBack - dy * scatter);
       const py = Math.round(contactY - dy * throwBack * 0.55 + dx * scatter * 0.45 - hop);
+      const width = chip % 3 ? 2 : heavy ? 4 : 3;
       ctx.fillStyle = darkRock;
-      ctx.fillRect(px, py, chip ? 2 : 3, 2);
+      ctx.fillRect(px, py, width, width > 2 ? 3 : 2);
       ctx.fillStyle = lightRock;
-      ctx.fillRect(px + 1, py, 1, 1);
+      ctx.fillRect(px + 1, py, width - 1, 1);
     }
   }
   ctx.restore();
