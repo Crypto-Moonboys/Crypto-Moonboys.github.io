@@ -362,7 +362,7 @@ assert.match(
 );
 assert.match(
   stateRoute,
-  /body\.mode === 'core'[\s\S]*buildPetMiniAppCoreState\(env\.DB, verified\.telegramId, \{ timings \}\)[\s\S]*buildPetMiniAppState/,
+  /body\.mode === 'core'[\s\S]*buildPetMiniAppCoreState\(env\.DB, verified\.telegramId, \{ timings, pocketCare: body\.pocket_care === true \}\)[\s\S]*buildPetMiniAppState/,
   '/telegram-pets/app/state must support a lightweight core bootstrap while retaining full state hydration',
 );
 const actionRoute = routeBlock('/telegram-pets/app/action');
@@ -413,6 +413,13 @@ for (const heavy of ['contracts','live_systems','leaderboard','arena','kaiju','d
 }
 const directCore = await buildPetMiniAppCoreState(routeDb, '200004');
 assert.equal(directCore.pet.pet_id, coreStateSmoke.body.state.pet.pet_id, 'route core state matches direct core authority');
+
+assert.equal(coreStateSmoke.body.state.pocket_care, undefined, 'ordinary core reads do not include Pocket care data');
+const pocketCore = await postAppRoute('/telegram-pets/app/state', routeDb, '200004', { mode: 'core', pocket_care: true });
+assert.equal(pocketCore.status, 200);
+assert.equal(pocketCore.body.state.pet.pet_id, coreStateSmoke.body.state.pet.pet_id);
+assert.deepEqual(pocketCore.body.state.pocket_care.completed, [], 'an egg has no accepted daily care');
+assert.match(pocketCore.body.state.pocket_care.utc_day, /^\d{4}-\d{2}-\d{2}$/);
 
 const missionsSmoke = await postAppRoute('/telegram-pets/app/state', routeDb, '200004', { mode: 'missions' });
 assert.equal(missionsSmoke.status, 200);

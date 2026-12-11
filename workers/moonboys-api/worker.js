@@ -46,6 +46,7 @@ import { getOrCreateBlockTopiaProgression, hasBlockTopiaFactionColumns } from '.
 import { handleBlockTopiaProgressionRoute } from './blocktopia/routes.js';
 import { buildDailyLoopState, handleDailyLoopStateRoute } from './routes/daily-loop-state.js';
 import { handlePlayerActionPlanRoute } from './routes/player-action-plan.js';
+import { handleMoonpetVoice, isMoonpetVoicePath } from './routes/moonpet-voice.js';
 import { clanOperationsEnabled, handleClanOperations } from './routes/clan-operations.js';
 import { handleClanPfpRoll } from './routes/clan-pfp-roll.js';
 import { handleWaterfrontSeat } from './routes/waterfront-seat.js';
@@ -241,6 +242,7 @@ const PET_SPECIAL_ACTION_POLICIES = Object.freeze({
 const PET_SPECIAL_STAT_ONLY_ACTIONS = new Set(['energy_drink', 'dance', 'cuddles']);
 const PET_CARE_BEHAVIOUR_ACTIONS = new Set(['feed', 'play', 'clean', 'sleep', 'energy_drink', 'dance', 'cuddles']);
 const PET_DAILY_CHALLENGE_ACTIONS = new Set(['feed', 'play', 'clean', 'sleep']);
+const POCKET_DAILY_CARE_ACTIONS = new Set(['feed', 'play', 'clean', 'daily_chest']);
 const PET_REPEAT_REWARD_RULES = Object.freeze({
   event: Object.freeze({ full_rewarded: 6, reduced_rewarded: 10, reduced_multiplier: 0.5 }),
   kaiju: Object.freeze({ full_rewarded: 5, reduced_rewarded: 10, reduced_multiplier: 0.5 }),
@@ -10685,6 +10687,13 @@ function assertPetProjectionPeriods(now, { guidance, missions, slots, journey, f
   same(finales?.competition_season_key, season); same(leaderboard?.season?.key, season);
 }
 
+async function readPocketDailyCare(db, telegramId, petId, dayKey) {
+  const rows = await db.prepare(`SELECT DISTINCT event_type FROM telegram_pet_events
+    WHERE telegram_id=? AND pet_id=? AND day_key=? AND status='accepted'
+      AND event_type IN ('feed','play','clean')`).bind(telegramId, petId, dayKey).all().then(requirePetReadResult);
+  return { utc_day: dayKey, completed: rows.results.map(row => row.event_type) };
+}
+
 async function buildPetMiniAppCoreState(db, telegramId, options = {}) {
   const now = options.now || new Date();
   const timings = options.timings || NO_PET_STATE_TIMINGS;
@@ -10718,7 +10727,7 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
     .catch(error => { throw normalizePetProjectionError(error); });
   const activityPromise = getActivePetActivitySession(db, telegramId, now)
     .then((active) => active || getRecoverablePetActivitySession(db, telegramId));
-  const [rawLifecycle, activity, seasonSlots, specialActions, recentCare, dailyCache, dailyPetXpRow, petHouse, petFurniture, petGarden] = await Promise.all([
+  const [rawLifecycle, activity, seasonSlots, specialActions, recentCare, dailyCache, dailyPetXpRow, petHouse, petFurniture, petGarden, pocketCare] = await Promise.all([
     lifecyclePromise,
     activityPromise,
     buildPetSeasonSlotCoreSummary(db, telegramId, now),
@@ -10742,6 +10751,7 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
       .catch(() => ({ available: false, pet_id: petRaw.pet_id })),
     options.skipHouse ? Promise.resolve(undefined) : readPetGardenState(lifecycleScope.singleReads, telegramId, petRaw, now)
       .catch(() => ({ available: false, pet_id: petRaw.pet_id })),
+    options.pocketCare ? readPocketDailyCare(lifecycleScope.singleReads, telegramId, petRaw.pet_id, dayKey) : null,
   ]);
   // Match the full-state privacy contract: stage-1 identity stays hidden, while
   // the internal stage-2 art handoff may be exposed only through the existing
@@ -10810,6 +10820,7 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
   return {
     adopted: true,
     hydration: { mode: 'core', full: false },
+    ...(pocketCare ? { pocket_care: pocketCare } : {}),
     pet_house: petHouse,
     pet_furniture: petFurniture,
     pet_garden: petGarden,
@@ -11469,6 +11480,11 @@ async function processPetMiniAppAction(database, telegramId, user, body, botToke
 
 async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
   const action = String(body?.action || '').trim().toLowerCase();
+  // A Pocket confirmation covers this UTC day only, even if a request arrives after reset.
+  const pocketCareNow = body?.pocket_care_day == null ? null : new Date();
+  if (pocketCareNow && (!POCKET_DAILY_CARE_ACTIONS.has(action) || body.pocket_care_day !== getPetDayKey(pocketCareNow))) {
+    return { accepted: false, reason: 'pocket_care_day_changed', refresh_state: true };
+  }
   const eventKey = petMiniAppEventKey(telegramId, action, body?.request_id);
   const source = 'telegram_mini_app';
   const displayedPetId = String(body?.displayed_pet_id || '').trim();
@@ -11534,7 +11550,7 @@ async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
   if (action === 'buy_pet_slot') return buyPetSeasonSlot(db, telegramId, body.slot_number, { event_key: eventKey, switch_active: body.switch_active });
   if (action === 'switch_pet_slot') return switchActivePetSeasonSlot(db, telegramId, body.pet_id || body.slot_number);
   if (['feed', 'play', 'clean', 'sleep', 'train', 'energy_drink', 'dance', 'cuddles'].includes(action)) {
-    const result = await processPetAction(db, telegramId, action, { event_key: eventKey, source, pet_id: displayedPetId });
+    const result = await processPetAction(db, telegramId, action, { event_key: eventKey, source, pet_id: displayedPetId, now: pocketCareNow });
     return recoverPetMiniAppRuntimeAwards(db, telegramId, result, action);
   }
   if (action === 'rename') return processPetAction(db, telegramId, 'rename', { event_key: eventKey, pet_name: body.pet_name, source, pet_id: displayedPetId });
@@ -11547,7 +11563,7 @@ async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
     return recoverPetMiniAppRuntimeAwards(db, telegramId, result, 'job');
   }
   if (action === 'daily_chest') {
-    const result = await processPetDailyChest(db, telegramId, { event_key: eventKey, source });
+    const result = await processPetDailyChest(db, telegramId, { event_key: eventKey, source, now: pocketCareNow });
     return recoverPetMiniAppRuntimeAwards(db, telegramId, result, 'daily_chest');
   }
   if (action === 'event_recover' && !String(body.event_id || '').trim()) return { accepted: false, reason: 'street_event_source_missing' };
@@ -12514,6 +12530,15 @@ export default {
         headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
       });
     }
+    if (isMoonpetVoicePath(path)) {
+      return handleMoonpetVoice(request, env, path, corsHeaders, {
+        limitIp: (voiceRequest, headers) => enforcePublicRateLimit(
+          voiceRequest, env, '/telegram-pets/app/voice', null, headers, { ipLimit: 60 },
+        ),
+        authenticate: authenticatePetMiniApp,
+        requireMembership: requirePetGroupMembership,
+      });
+    }
     if (path === '/telegram-pets/app/state' && request.method === 'POST') {
       const timings = createPetStateTimings({ env, colo: request.cf?.colo });
       let outcome = 'failed';
@@ -12530,7 +12555,7 @@ export default {
         await timings.measure('user_bootstrap', () => upsertTelegramUser(env.DB, verified.user)).catch(() => {});
         try {
           const state = body.mode === 'core'
-            ? await buildPetMiniAppCoreState(env.DB, verified.telegramId, { timings })
+            ? await buildPetMiniAppCoreState(env.DB, verified.telegramId, { timings, pocketCare: body.pocket_care === true })
             : body.mode === 'live' ? await timings.measure('pet_state_projection', () => buildPetMiniAppLiveState(env.DB, verified.telegramId, new Date(), { timings }))
             : await buildPetMiniAppState(env.DB, verified.telegramId, env.TELEGRAM_BOT_TOKEN, { mode: body.mode, timings });
           const response = await timings.measure('response_serialization', () => json({ ok: true, state }));

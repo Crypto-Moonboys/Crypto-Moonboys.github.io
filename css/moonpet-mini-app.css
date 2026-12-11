@@ -1280,3 +1280,33 @@ button, input, select, textarea {
   margin-block: 12px;
 }
 .pocket-care .terminal-button { min-height: 44px; }
+
+[data-moonpet-pocket] .terminal-shell {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+[data-moonpet-pocket] .screen { grid-row: 4; }
+[data-moonpet-pocket] .viewport { max-width: min(var(--moonpet-canvas-max-width), 46dvh); }
+.pocket-voice {
+  max-height: 28dvh;
+  padding: 8px 12px;
+  overflow: auto;
+  border-block-end: 1px solid var(--ui-border);
+}
+.pocket-voice-form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.pocket-voice-form:has(#moonpet-pocket-talk[hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
+.pocket-voice-form input {
+  min-width: 0;
+  padding-inline: 8px;
+  border: 1px solid var(--ui-border);
+  background: #11131a;
+  color: #fff;
+  font-size: 16px;
+}
+.pocket-voice .terminal-button { min-height: 44px; padding-inline: 8px; }
+.pocket-voice p { color: #dce7ed; margin: 7px 0 0; font-size: 13px; line-height: 1.4; }
+.pocket-voice-approval { display: flex; gap: 6px; margin-top: 6px; }
+.pocket-voice-approval[hidden] { display: none; }
