@@ -45,7 +45,8 @@ export async function handleWaterfrontCompanion(request, env, {
   }
   const ipLimited = await limitIp(request, headers, PATH, 60);
   if (ipLimited) return ipLimited;
-  const body = await readBoundedJson(request, 16_384);
+  // The largest shared look is a 64 x 64 RGBA sheet encoded as base64.
+  const body = await readBoundedJson(request, 40_960);
   if (!body || typeof body.lease_id !== 'string' || !LEASE_ID.test(body.lease_id) || Object.hasOwn(body, 'telegram_id')) {
     return respond({ error: 'invalid_companion_request' }, 400);
   }
@@ -67,6 +68,9 @@ export async function handleWaterfrontCompanion(request, env, {
       FROM waterfront_seats s WHERE s.telegram_id = ? AND s.lease_id = ? AND s.expires_at > ?
     `).bind(owner, body.lease_id, currentTime).first();
     if (!seat) return respond({ error: 'seat_lost' }, 403);
+    if (body.op === 'share' && body.art && body.appearance === 'esp32' && seat.paired_device !== 1) {
+      return respond({ error: 'device_not_paired' }, 403);
+    }
     if (body.op !== undefined) return await companionProfileOperation(env, { owner, lease: body.lease_id, body, now: currentTime, respond });
 
     const membership = env.MOONPET_PAUSED === 'true'
@@ -77,6 +81,7 @@ export async function handleWaterfrontCompanion(request, env, {
     const petStatus = pet ? 'available' : petEligible ? 'none' : membership?.status === 403 ? 'membership_required' : 'unavailable';
     return respond({
       ok: true, pet_eligible: petEligible, pet_status: petStatus, pet,
+      shared_art: true,
       device: seat.paired_device === 1 ? { appearance: 'esp32' } : null,
     });
   } catch {

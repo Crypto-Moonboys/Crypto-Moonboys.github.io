@@ -1,4 +1,4 @@
-import { setupCompanionProfile } from './companion-profile-ui.mjs?v=1';
+import { setupCompanionProfile } from './companion-profile-ui.mjs?v=2';
 
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const panel = document.getElementById('waterfront-companion');
@@ -217,6 +217,7 @@ function applyProfile(result, current) {
       appearance = { ...selected, image };
       drawPortrait(image);
       map().setAppearance(appearance);
+      progression.changed(appearance);
     }).catch(() => { /* The map uses its companion fallback drawing. */ });
   }
 }
@@ -250,6 +251,7 @@ const syncProfile = (manual = false) => updateProfile(signal => account().load({
 
 const progression = setupCompanionProfile({
   account, map, isActive: accountReady, appearance: () => appearance,
+  canShareArt: () => profile?.sharedArt === true,
   apply: result => applyProfile(result, session), speak,
 });
 

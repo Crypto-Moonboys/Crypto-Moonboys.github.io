@@ -1,3 +1,5 @@
+import { captureSharedArt, renderSharedArt } from './companion-shared-art.mjs';
+
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const profilePanel = byId('profile');
 const profileStatus = byId('profile-status');
@@ -28,7 +30,7 @@ function labelFaction(faction) {
   return faction.split('-').map(part => part[0]?.toUpperCase() + part.slice(1)).join(' ');
 }
 
-export function setupCompanionProfile({ account, map, isActive, appearance, apply, speak }) {
+export function setupCompanionProfile({ account, map, isActive, appearance, canShareArt, apply, speak }) {
   let journal;
   let wiki;
   let nearbyNPC;
@@ -37,6 +39,10 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
   let journalRequested = false;
   let savedRecord = 0;
   let heartbeatPending = false;
+  let refreshAfterHeartbeat = false;
+  let capturedActor;
+  let capturedArt;
+  let displayArt = new Map();
   let pending = Promise.resolve();
   let interval;
   let presenceKey = '';
@@ -128,10 +134,11 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
     pending = pending.catch(() => {}).then(async () => {
       if (run !== epoch || !isActive() || write !== revision) return;
       try {
-        const state = await account().operation(op, payload);
+        const state = await account().operation(op, { ...payload, known_art: [...displayArt.keys()] });
         if (run !== epoch || write !== revision || !isActive()) return;
         if (share.checked) {
-          if (op !== 'share') sharedStatus.textContent = op === 'wave' ? 'Wave sent.' : 'Encounter updated.';
+          if (op === 'share') sharedStatus.textContent = 'Your selected look is shared.';
+          else if (op !== 'unshare') sharedStatus.textContent = op === 'wave' ? 'Wave sent.' : 'Encounter updated.';
           renderShared(state);
         }
       } catch {
@@ -142,7 +149,17 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
   }
 
   function renderShared({ players = [], matches: board = [] }) {
-    map()?.setShared(players);
+    const currentArt = new Map();
+    const drawn = [];
+    for (const player of players) {
+      if (!player.art_revision) continue;
+      const look = displayArt.get(player.art_revision) ?? renderSharedArt(player.appearance, player.art);
+      if (!look) continue;
+      currentArt.set(player.art_revision, look);
+      drawn.push({ ...player, look });
+    }
+    displayArt = currentArt;
+    map()?.setShared(drawn);
     const visible = players.filter(player => player.nearby || player.waving);
     const waves = new Set(visible.filter(player => player.waving).map(player => player.id));
     const newWave = visible.find(player => player.waving && !waveSeen.has(player.id));
@@ -216,11 +233,27 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
   function heartbeat() {
     if (heartbeatPending || !share.checked || document.hidden || !isActive()) return;
     const actor = appearance();
+    if (!actor || actor.id === 'off') return;
+    if (capturedActor !== actor) {
+      capturedActor = actor;
+      try { capturedArt = captureSharedArt(actor); }
+      catch { capturedArt = null; }
+      if (!capturedArt) {
+        sharedStatus.textContent = 'Waiting for the selected artwork. Sharing resumes when it is ready.';
+        void update('unshare');
+      }
+    }
     const point = map()?.snapshot().position;
-    if (!point || !actor || actor.id === 'off') return;
+    if (!point || !capturedArt) return;
     heartbeatPending = true;
-    void update('share', { x: point.x, y: point.y, facing: point.facing, appearance: actor.type })
-      .finally(() => { heartbeatPending = false; });
+    void update('share', { x: point.x, y: point.y, facing: point.facing, appearance: actor.type, art: capturedArt })
+      .finally(() => {
+        heartbeatPending = false;
+        if (refreshAfterHeartbeat) {
+          refreshAfterHeartbeat = false;
+          heartbeat();
+        }
+      });
   }
 
   function stopSharing(notify) {
@@ -228,6 +261,9 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
     interval = undefined;
     revision++;
     share.checked = false;
+    refreshAfterHeartbeat = false;
+    capturedActor = capturedArt = null;
+    displayArt.clear();
     presenceKey = matchesKey = '';
     seen = new Set();
     waveSeen = new Set();
@@ -240,14 +276,20 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
 
   share.addEventListener('change', () => {
     if (!share.checked) { stopSharing(true); return; }
+    if (!canShareArt()) {
+      share.checked = false;
+      sharedStatus.textContent = 'Sharing is unavailable. Sync your companion and try again.';
+      return;
+    }
     if (!appearance() || appearance().id === 'off') {
       share.checked = false;
       sharedStatus.textContent = 'Equip a companion to share it.';
       return;
     }
-    sharedStatus.textContent = 'Other faction seats can now see your companion.';
+    sharedStatus.textContent = 'Sharing your selected look…';
     revision++;
-    heartbeat();
+    if (heartbeatPending) refreshAfterHeartbeat = true;
+    else heartbeat();
     if (!heartbeatPending) setTimeout(heartbeat, 250);
     interval = setInterval(heartbeat, 11_000);
   });
@@ -291,7 +333,14 @@ export function setupCompanionProfile({ account, map, isActive, appearance, appl
       renderRelationship();
     },
     changed(option) {
-      if (share.checked && (!option || option.id === 'off')) stopSharing(true);
+      if (share.checked && (!option || option.id === 'off' || !canShareArt())) stopSharing(true);
+      else if (share.checked) {
+        if (heartbeatPending) refreshAfterHeartbeat = true;
+        else {
+          heartbeat();
+          if (!heartbeatPending) requestAnimationFrame(heartbeat);
+        }
+      }
       void loadJournal();
       if (profilePanel.open) void load();
     },

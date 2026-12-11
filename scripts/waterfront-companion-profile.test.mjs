@@ -7,7 +7,8 @@ import { handleWaterfrontCompanion } from '../workers/moonboys-api/routes/waterf
 function setup(t) {
   const { sqlite, env } = fixture();
   t.after(() => sqlite.close());
-  for (const file of ['131_waterfront_seats.sql', '144_moonpet_devices.sql', '147_community_wiki_access.sql', '149_waterfront_companion_profiles.sql']) {
+  for (const file of ['131_waterfront_seats.sql', '144_moonpet_devices.sql', '147_community_wiki_access.sql',
+    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql']) {
     sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + file, import.meta.url), 'utf8'));
   }
   const now = 1_800_000_000;
@@ -108,4 +109,33 @@ test('presence expires independently of the Waterfront seat', async t => {
   await share(1, 1);
   assert.equal((await share(2, 2, now + 20)).players.length, 1);
   assert.equal((await share(2, 2, now + 36)).players.length, 0);
+});
+
+test('shared artwork is bounded, versioned and available only to active opted-in seats', async t => {
+  const { call, sqlite } = setup(t);
+  const upload = { x: 1, y: 3, facing: 0, appearance: 'pfp', art: {
+    width: 1, height: 1, pixels: Buffer.from([20, 40, 60, 255]).toString('base64'),
+    source: 'https://private.example/original.png',
+  } };
+  const watch = { x: 2, y: 3, facing: 0, appearance: 'moonpet', known_art: [] };
+  assert.equal((await call(1, 'share', { ...upload, art: { ...upload.art, width: 49 } })).status, 400);
+  assert.equal((await call(1, 'share', { ...upload, art: { ...upload.art, pixels: 'broken' } })).status, 400);
+  assert.equal((await call(1, 'share', { ...upload, appearance: 'esp32', art: { variant: 'egg' } })).status, 403);
+  assert.deepEqual((await call(1, 'share', upload)).players, []);
+  const [first] = (await call(2, 'share', watch)).players;
+  assert.deepEqual(first.art, { width: 1, height: 1, pixels: upload.art.pixels });
+  assert.equal(first.owner, undefined);
+  assert.equal((await call(3, 'wave', { target: first.id, known_art: [] })).status, 409);
+  await call(1, 'share', { ...upload, x: 3 });
+  const [cached] = (await call(2, 'share', { ...watch, known_art: [first.art_revision] })).players;
+  assert.equal(cached.art, undefined);
+  assert.equal(cached.art_revision, first.art_revision);
+  const newLook = { width: 1, height: 1, pixels: Buffer.from([4, 5, 6, 255]).toString('base64') };
+  await call(1, 'share', { ...upload, appearance: 'moonpet', art: newLook });
+  const [updated] = (await call(2, 'share', { ...watch, known_art: [first.art_revision] })).players;
+  assert.notEqual(updated.art_revision, first.art_revision);
+  assert.deepEqual(updated.art, newLook);
+  await call(1, 'unshare');
+  assert.deepEqual((await call(2, 'share', watch)).players, []);
+  assert.equal(sqlite.prepare('SELECT art FROM waterfront_companion_presence WHERE owner = ?').get('1'), undefined);
 });

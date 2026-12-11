@@ -55,9 +55,9 @@ Under **Voice and typed commands**, **Use microphone** records up to eight secon
 
 Open **Companion profile and Wiki** to see the bio from your published Community Wiki Profile. You can equip the page’s approved image. Add a line such as `Home district: East Harbor.` near the top of your World page to show a home district. **Draft latest milestone** makes a private World page draft for you to review in GitHub before publishing.
 
-Open **Other players’ companions** and turn on sharing to see opted-in faction companions on the map. Near another companion you can wave, invite it to play or invite it to spar. The other player must accept, then both players choose three moves before the results appear. Shared companions use preset appearances and faction names. Sharing expires when your seat or presence expires.
+Open **Other players’ companions** and turn on sharing to show your equipped Moonpet, PFP, paired ESP32 face, walking sprite or Wiki art and your faction to other players who opt in. Changing appearance updates the shared look. Near another companion you can wave, invite it to play or invite it to spar. The other player must accept, then both players choose three moves before the results appear. Turn sharing off to remove your companion from other players’ maps on their next refresh. Sharing also ends when your seat or presence expires.
 
-Apply `149_waterfront_companion_profiles.sql` before deploying `moonboys-api`, then verify the website release uses the matching companion UI.
+Apply pending migrations through `153_waterfront_companion_art.sql` before deploying `moonboys-api`, then verify the website release uses the matching companion UI.
 
 ## Faction leader chat
 

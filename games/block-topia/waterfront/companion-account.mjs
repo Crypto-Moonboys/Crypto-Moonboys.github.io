@@ -21,9 +21,10 @@ function writeSetting(owner, key, value) {
   } catch { /* The open session still works without browser storage. */ }
 }
 
-function readImage(src) {
+function readImage(src, crossOrigin) {
   return new Promise((resolve, reject) => {
     const image = new Image();
+    if (crossOrigin) image.crossOrigin = crossOrigin;
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error('Could not read that image.'));
     image.src = src;
@@ -116,7 +117,7 @@ async function loadWikiArt(wiki) {
     wiki.slug + '/assets/' + assetName + '$', 'u');
   const image = [...doc.querySelectorAll('.community-wiki-mascot, main img')].map(el => el.getAttribute('src'))
     .find(src => src && (local.test(src) || remote.test(src)));
-  return image ? readImage(image) : null;
+  return image ? readImage(image, remote.test(image) ? 'anonymous' : undefined) : null;
 }
 
 export function createWaterfrontCompanionAccount(session) {
@@ -153,7 +154,7 @@ export function createWaterfrontCompanionAccount(session) {
   }
 
   function profile() {
-    return { options: Object.values(current.options), selected: current.selected };
+    return { options: Object.values(current.options), selected: current.selected, sharedArt: current.sharedArt };
   }
 
   async function load({ signal } = {}) {
@@ -199,7 +200,7 @@ export function createWaterfrontCompanionAccount(session) {
     if (!options.pfp && previous?.options.pfp) addPortrait(options, previous.options.pfp.image);
     if (!options.sprite && previous?.options.sprite) options.sprite = previous.options.sprite;
     const choice = previous?.selected ?? stored ?? (options.moonpet ? 'moonpet' : options.esp32 ? 'esp32' : 'off');
-    current = { ...turn, options, selected: Object.hasOwn(options, choice) ? choice : 'off' };
+    current = { ...turn, options, selected: Object.hasOwn(options, choice) ? choice : 'off', sharedArt: data.shared_art === true };
     return profile();
   }
 
