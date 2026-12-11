@@ -114,7 +114,7 @@ function bootMap(district) {
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
       if (!window.drawWaterfront) await script('harbor-art.js?v=88-pedestrian-checkpoints');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=30-conversation-packs');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=31-panel-wheel');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=22');
     })().catch(error => {
