@@ -92,16 +92,12 @@ function bootMap(district) {
     mapStartup = (async () => {
       const [
         { extendWaterfront, restoreIslandLayout, islandPatrol, islandSeed },
-        { createFactionConversations },
-        { createStreetEncounters },
-        { createNpcDialogue, createCrewSpeech },
+        { createWaterfrontConversations },
         { createWaterfrontCompanion },
         { createWaterfrontCompanionAccount },
       ] = await Promise.all([
         import('./nature-island.mjs?v=5'),
-        import('./faction-conversations.mjs?v=5'),
-        import('./street-encounters.mjs?v=3'),
-        import('./npc-dialogue.mjs?v=1'),
+        import('./npc-dialogue.mjs?v=2'),
         import('./companion.mjs?v=2'),
         import('./companion-account.mjs?v=3'),
       ]);
@@ -114,18 +110,11 @@ function bootMap(district) {
       window.restoreWaterfrontLayout = restoreIslandLayout;
       window.waterfrontIslandPatrol = islandPatrol;
       window.waterfrontIslandSeed = islandSeed;
-      window.createWaterfrontFactionConversations ??= storage => {
-        const dialogue = createNpcDialogue(storage);
-        return {
-          ...createFactionConversations(storage, dialogue),
-          street: createStreetEncounters(Math.random, dialogue),
-          crewSpeech: createCrewSpeech(dialogue),
-        };
-      };
+      window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor-south-point-lamp');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=86-conversation-packs');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=29-companion-profile');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=30-conversation-packs');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=22');
     })().catch(error => {

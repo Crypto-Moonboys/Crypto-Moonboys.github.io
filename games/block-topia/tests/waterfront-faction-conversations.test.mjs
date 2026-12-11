@@ -1,12 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
-import { createFactionConversations } from '../waterfront/faction-conversations.mjs';
-import { createCrewSpeech, createNpcDialogue, DIALOGUE_VARIANTS, loreTopics, npcLine } from '../waterfront/npc-dialogue.mjs';
-import { npcVoices } from '../waterfront/npc-voices.mjs';
-import { createStreetEncounters } from '../waterfront/street-encounters.mjs';
-import { streetProfiles } from '../waterfront/street-dialogue.mjs';
+import { createWaterfrontConversations, waterfrontConversationPlaces, waterfrontSpeakerId } from '../waterfront/npc-dialogue.mjs';
+import { factionConversationPacks } from '../waterfront/faction-conversations.mjs';
+import { crewConversationPacks, streetConversationPacks } from '../waterfront/street-conversation-packs.mjs';
 import { localClanCanonReply } from '../../../workers/moonboys-api/shared/clan-leader-canon-library.js';
 
 test('the nine representatives each have distinct identities, owning pages', () => {
@@ -22,67 +20,6 @@ test('the nine representatives each have distinct identities, owning pages', () 
     assert.ok(existsSync(new URL('../../../battle-chamber/factions/' + id + '.html', import.meta.url)), id);
     assert.equal(localClanCanonReply(voice.name.toLowerCase())?.sources[0].path, voice.wiki);
   }
-});
-
-test('a pair can start, pass and resume across reloads and an avatar handoff', () => {
-  const data = new Map();
-  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  const now = Date.UTC(2026, 10, 24);
-  const actors = [{ index: 0, x: 2, y: 3 }, { index: 1, x: 9, y: 3 }];
-  const engine = createFactionConversations(storage);
-  const first = engine.tick(actors, now)[0];
-  const topic = loreTopics.findLast(topic => first.text.includes(topic));
-  assert.ok(topic);
-  assert.ok(engine.holds(0) && engine.holds(1));
-  assert.match(engine.tick(actors, now + 4500)[0].text, /\.$/);
-  assert.equal(engine.tick(actors, now + 9000)[0].actor, 0);
-  assert.ok(engine.tick(actors, now + 13500)[0].text.includes(topic));
-  assert.equal(engine.tick(actors, now + 18000)[0], undefined);
-  assert.equal(engine.tick(actors, now + 20001)[0], undefined, 'stationary pairs do not retrigger');
-  const restored = createFactionConversations(storage);
-  const withAvatar = [{ ...actors[0], controlled: true }, actors[1]];
-  const passing = restored.tick(withAvatar, now + 21000)[0];
-  assert.equal(passing.actor, 1);
-  assert.ok(passing.text.includes(topic));
-  assert.match(passing.text, /\.$/);
-  assert.equal(restored.tick(withAvatar, now + 25501)[0], undefined);
-  restored.tick([], now + 27502);
-  const resumed = restored.tick(withAvatar, now + 29000)[0];
-  assert.ok(resumed.text.includes(topic));
-  assert.notEqual(resumed.text, first.text);
-  restored.tick(withAvatar, now + 43000);
-  const tomorrow = createFactionConversations(storage).tick(actors, now + 86_400_000)[0];
-  assert.notEqual(tomorrow.text, first.text);
-});
-
-test('a conversation aborted by a departing actor does not create a remembered exchange', () => {
-  let writes = 0;
-  const engine = createFactionConversations({ getItem: () => '{bad', setItem: key => { if (key === 'waterfront.faction-encounters.v1') writes++; } });
-  const actors = [{ index: 5, x: 2, y: 3 }, { index: 7, x: 9, y: 3 }];
-  assert.ok(engine.tick(actors, 0)[0]);
-  assert.deepEqual(engine.tick(actors.slice(1), 1000), []);
-  assert.equal(writes, 0);
-  assert.ok(engine.tick(actors, 4000)[0].text.endsWith('?'));
-});
-
-test('separate pairs start and finish encounters at the same time', () => {
-  const engine = createFactionConversations();
-  const actors = [{ index: 0, x: 0, y: 0 }, { index: 1, x: 2, y: 0 },
-    { index: 6, x: 150, y: 0 }, { index: 8, x: 152, y: 0 }];
-  assert.deepEqual(engine.tick(actors.slice(0, 2), 0).map(line => line.actor), [0]);
-  assert.deepEqual(engine.tick(actors, 1000).map(line => line.actor), [0, 6]);
-  assert.ok(actors.every(actor => engine.holds(actor.index)));
-  assert.deepEqual(engine.tick(actors, 19000), []);
-});
-
-test('a third leader waits for a busy pair and gets its own encounter', () => {
-  const engine = createFactionConversations();
-  const actors = [{ index: 0, x: 0, y: 0 }, { index: 1, x: 30, y: 0 },
-    { index: 2, x: 60, y: 0 }];
-  engine.tick(actors.slice(0, 2), 0);
-  assert.deepEqual(engine.tick(actors, 1000).map(line => line.actor), [0]);
-  assert.ok(engine.holds(2));
-  assert.deepEqual(engine.tick(actors, 18000).map(line => line.actor), [1]);
 });
 
 test('Gemini receives the character bio, faction pages and a named page while local biographies spend no fetches', async t => {
@@ -138,99 +75,157 @@ test('Gemini receives the character bio, faction pages and a named page while lo
   assert.ok(calls.includes(home) && calls.includes(leader.wiki) && calls.includes(guide));
 });
 
-test('all 37 voices have 240 distinct lines per phase, with no repeated sentences between phases or speakers', () => {
-  assert.equal(Object.keys(streetProfiles).length, 35);
-  assert.equal(Object.keys(npcVoices).length, 37);
-  assert.equal(DIALOGUE_VARIANTS, 240);
-  const all = new Set();
-  for (const id of Object.keys(npcVoices)) {
-    assert.equal(npcVoices[id].length, 6, id);
-    for (const phase of ['open', 'middle', 'end']) {
-      const lines = Array.from({ length: DIALOGUE_VARIANTS }, (_, i) => npcLine(id, phase, i));
-      assert.equal(new Set(lines).size, 240, id + ' ' + phase);
-      for (const line of lines) {
-        assert.match(line, phase === 'open' ? /^[^.!?]+\?$/u : /^[^.!?]+\.$/u, id + ' ' + phase);
-        assert.ok(!all.has(line), 'Repeated line: ' + line);
-        all.add(line);
-      }
-    }
-  }
-});
+const packs = [...factionConversationPacks, ...streetConversationPacks, ...crewConversationPacks];
+const district = { tileSize: 32, natureIsland: true, harborWidth: 56, harborHeight: 34 };
+const epoch = Date.UTC(2026, 11, 11);
 
-test('police checks, bear deals, and lookout questions also have 240 distinct lines per role', () => {
-  for (const [id, role] of Object.entries(streetProfiles)) {
-    const scenes = role === 'bear' ? ['offer', 'watch'] : role === 'police' ? ['patrol'] : [];
-    for (const scene of scenes) {
-      const lines = Array.from({ length: DIALOGUE_VARIANTS }, (_, index) => npcLine(id, 'open', index, scene));
-      assert.equal(new Set(lines).size, 240, id + ' ' + scene);
-      assert.ok(lines.every(line => (scene === 'offer' ? /buy|buying/i : scene === 'watch' ? /police|coppers/i : /\?$/).test(line)));
-    }
-  }
-});
+function actors(left, right, x = 28, y = 20) {
+  return [left, right].map((name, index) => ({
+    id: waterfrontSpeakerId(name), x: (x + 0.3) * district.tileSize + index * 8,
+    y: (y + 0.6) * district.tileSize,
+  }));
+}
 
-test('the local dialogue library rotates every opening and each reply on a shared topic across reloads', () => {
+function play(engine, pair, start = epoch, options = {}) {
+  const lines = [0, 6_000, 12_000].map(offset => engine.tick(pair, start + offset, { district, ...options })[0]);
+  assert.deepEqual(engine.tick(pair, start + 18_000, { district, ...options }), []);
+  assert.ok(pair.every(actor => !engine.holds(actor.id)));
+  return lines;
+}
+
+function browserStorage() {
   const data = new Map();
-  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  let dialogue = createNpcDialogue(storage);
-  const opening = dialogue.take('leader:1', 'open', 'lore');
-  const reply = dialogue.take('leader:1', 'middle', 'lore', opening.topic);
-  dialogue.save();
-  dialogue = createNpcDialogue(storage);
-  const openings = new Set([opening.text]);
-  for (let i = 1; i < DIALOGUE_VARIANTS; i++) openings.add(dialogue.take('leader:1', 'open', 'lore').text);
-  assert.equal(openings.size, DIALOGUE_VARIANTS);
-  const replySet = new Set([reply.text]);
-  for (let i = 1; i < 10; i++) replySet.add(dialogue.take('leader:1', 'middle', 'lore', opening.topic).text);
-  assert.equal(replySet.size, 10);
-  assert.equal(dialogue.take('leader:1', 'open', 'lore').text, opening.text);
+  return { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+}
+
+test('the packs cover every ambient speaker with complete, distinct exchanges and public sources', () => {
+  const source = readFileSync(new URL('../waterfront/harbor-art.js', import.meta.url), 'utf8');
+  const residents = source.slice(source.indexOf('const waterfrontRoamers = ['), source.indexOf('{ file: "roamers-guest'));
+  const expected = new Set([
+    ...Object.keys(LEADERS),
+    ...[...residents.matchAll(/\["([a-z0-9-]+)", "[^"]+", \d+/g)].map(match => match[1]),
+    'crew:0', 'crew:1',
+  ]);
+  assert.equal(expected.size, 37);
+  const zones = new Set(['waterfront', 'arrival', 'landing', 'lighthouse', 'wall', 'yard', 'market',
+    'garden', 'south', 'crossing', 'island']);
+  const byId = new Map(packs.map(pack => [pack[0], pack]));
+  const counts = new Map();
+  const lines = new Set();
+  const records = new Map();
+  assert.equal(byId.size, packs.length);
+  for (const [id, cast, zone, wikiSource, dialogue, preceding, event] of packs) {
+    assert.equal(cast.length, 2, id);
+    assert.notEqual(cast[0], cast[1], id);
+    for (const name of cast) {
+      assert.ok(expected.has(name), id + ': ' + name);
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    assert.ok(zones.has(zone), id);
+    assert.ok(dialogue.length >= 3, id);
+    for (const line of dialogue) {
+      assert.ok(line.trim() && line.length <= 125 && !lines.has(line), id + ': ' + line);
+      lines.add(line);
+    }
+    const [slug, anchor] = wikiSource.split('#');
+    assert.match(slug, /^[a-z0-9-]+$/);
+    if (!records.has(slug)) {
+      records.set(slug, readFileSync(new URL('../../../wiki/' + slug + '.html', import.meta.url), 'utf8'));
+    }
+    if (anchor) assert.ok(records.get(slug).includes('id="' + anchor + '"'), wikiSource);
+    if (preceding) {
+      const original = byId.get(preceding);
+      assert.ok(original, preceding);
+      assert.deepEqual([...original[1]].sort(), [...cast].sort(), id);
+      assert.ok(!original[5] && !original[6], 'Follow-ups have an independent, non-event opener');
+    }
+    if (event) assert.ok(['kaiju', 'nessie'].includes(event), id);
+  }
+  for (const name of expected) assert.ok(counts.get(name) >= 4, name + ' has multiple scenes');
+  const leaders = Object.keys(LEADERS);
+  for (const [index, first] of leaders.entries()) {
+    for (const second of leaders.slice(index + 1)) {
+      assert.ok(factionConversationPacks.some(([, cast, , , , previous, event]) =>
+        cast.includes(first) && cast.includes(second) && !previous && !event), first + '/' + second);
+    }
+  }
 });
 
-test('build crew alternates who starts and ends, pauses, and keeps its dialogue local', t => {
-  t.mock.method(globalThis, 'fetch', () => { throw Error('NPCs must not make network requests'); });
-  const speech = createCrewSpeech(createNpcDialogue());
-  assert.equal(speech(null).speaker, 0);
-  const first = speech(0);
-  assert.equal(speech(1), first);
-  assert.equal(speech(12).speaker, 1);
-  assert.equal(speech(24).speaker, 0);
-  assert.equal(speech(36), null);
-  assert.equal(speech(48).speaker, 1);
-  assert.notEqual(speech(96).text, first.text);
+test('leaders play the authored exchange in order and choose a different scene when they meet again', t => {
+  t.mock.method(globalThis, 'fetch', () => { throw Error('Ambient dialogue must work locally'); });
+  const memory = browserStorage();
+  const pair = actors('all-city-bulls', 'nomad-bears');
+  const original = factionConversationPacks.find(([id]) => id === 'the-slowest-crossing')[4];
+  const engine = createWaterfrontConversations(memory);
+  const first = engine.tick(pair, epoch, { district })[0];
+  assert.equal(first.text, original[0]);
+  assert.ok(pair.every(actor => engine.holds(actor.id)));
+  const lines = play(engine, pair);
+  assert.deepEqual(lines.map(line => line.text), original);
+  assert.deepEqual(lines.map(line => line.id), [pair[0].id, pair[1].id, pair[0].id]);
+  const restored = createWaterfrontConversations(memory);
+  assert.notEqual(restored.tick(pair, epoch + 80_000, { district })[0].text, first.text);
 });
 
-test('local patrol stops and bear chats obey pairing, chance and release', () => {
-  const actor = (id, x = 0) => ({ id, x, y: 0 });
-  const bear = actor('roamer:graff-bear');
-  const witness = actor('roamer:boombox');
-  const otherBear = actor('roamer:camo-bear', 10);
-  const cop = actor('roamer:police-bike', 10);
-  const engine = createStreetEncounters(() => 0);
-  assert.deepEqual(engine.tick([bear, actor('patrol:0'), actor('crew:1'), actor('freight:0')], 0), []);
-  assert.equal(engine.tick([bear, witness], 1)[0].id, bear.id);
-  assert.ok(engine.holds(witness.id));
-  assert.match(engine.tick([bear, witness], 2701)[0].text, /passing on the deal/);
-  assert.deepEqual(engine.tick([bear, witness], 10801), []);
-  assert.equal(engine.holds(bear.id), false);
-  engine.tick([], 27000);
-  assert.deepEqual(engine.tick([cop, witness], 27001, () => true), []);
-  engine.tick([], 27002);
-  assert.equal(engine.tick([cop, witness], 27003)[0].id, cop.id);
-  assert.equal(engine.tick([cop, witness], 29703)[0].id, witness.id);
-  assert.deepEqual(createStreetEncounters(() => 0.99).tick([cop, witness], 0), []);
-  const values = [0.8, 0, 0];
-  const reversed = createStreetEncounters(() => values.shift());
-  assert.equal(reversed.tick([cop, bear], 0)[0].id, bear.id);
-  assert.match(reversed.tick([cop, bear], 2700)[0].text, /logging that offer/);
-  assert.equal(reversed.tick([cop, bear], 8100)[0].id, cop.id);
-  assert.equal(createStreetEncounters(() => 0).tick([bear, otherBear], 0)[0].id, bear.id);
+test('location tags select a landmark scene and prevent it at a distant spot', () => {
+  const create = () => createWaterfrontConversations();
+  const text = create().tick(actors('all-city-bulls', 'nomad-bears', 22, 12), epoch, { district })[0].text;
+  assert.match(text, /bend I meant for the shelter/);
+  const elsewhere = create().tick(actors('all-city-bulls', 'nomad-bears', 59, 25), epoch, { district })[0].text;
+  assert.match(elsewhere, /slowest crossing time/);
+  assert.deepEqual([...waterfrontConversationPlaces(59, 25, district)].sort(),
+    ['crossing', 'island', 'waterfront']);
 });
 
-test('civilian roamers can start their own exchanges while NPC dialogue never fetches', t => {
-  t.mock.method(globalThis, 'fetch', () => { throw Error('NPCs must not make network requests'); });
-  const actors = [{ id: 'roamer:samurai', x: 0, y: 0 }, { id: 'roamer:electric-green', x: 4, y: 0 }];
-  const engine = createStreetEncounters(() => 0);
-  assert.equal(engine.tick(actors, 0)[0].id, actors[0].id);
-  assert.equal(engine.tick(actors, 2700)[0].id, actors[1].id);
-  assert.equal(engine.tick(actors, 8100)[0].id, actors[0].id);
-  assert.equal(engine.tick(actors, 10800).length, 0);
+test('follow-ups require the preceding exchange to finish and survive a reload', () => {
+  const memory = browserStorage();
+  const names = ['all-city-bulls', 'crypto-moongirls'];
+  const initial = createWaterfrontConversations(memory);
+  const pair = actors(...names);
+  const opener = initial.tick(pair, epoch, { district })[0];
+  assert.match(opener.text, /paid for one shift/);
+  assert.deepEqual(initial.tick(pair.slice(1), epoch + 1000, { district }), []);
+  assert.ok(pair.every(actor => !initial.holds(actor.id)));
+  assert.notEqual(initial.tick(pair, epoch + 1500, { district })[0]?.text, opener.text,
+    'an interrupted opener does not loop');
+  assert.equal(memory.getItem('waterfront.ambient-conversations.v2'), undefined);
+  const afterReload = createWaterfrontConversations(memory);
+  const landing = actors(...names, 22, 12);
+  assert.match(play(afterReload, landing, epoch + 80_000)[0].text, /paid for one shift/);
+  const completed = createWaterfrontConversations(memory);
+  assert.match(play(completed, landing, epoch + 180_000)[0].text, /found room on the crossing sheet/);
+});
+
+test('sea sightings use matching actors and event context, with independent scenes farther apart', () => {
+  const engine = createWaterfrontConversations();
+  const sailors = actors('sailor-bear', 'police-robot', 21, 10);
+  const guides = actors('nomad-bears', 'police-bike', 42, 22);
+  const both = sailors.concat(guides);
+  const report = engine.tick(both, epoch, { district, events: (event, tile) =>
+    event === 'nessie' && tile.x === 21 || event === 'kaiju' && tile.x === 42 });
+  assert.equal(report.length, 2);
+  assert.match(report[0].text, /dark line moving past the marker/);
+  assert.match(report[1].text, /raised the Kaiju warning/);
+  const ordinary = createWaterfrontConversations().tick(sailors, epoch, { district })[0].text;
+  assert.match(ordinary, /one animal/);
+});
+
+test('arrival crew can speak across spawn and silently rest between complete exchanges', () => {
+  const engine = createWaterfrontConversations();
+  const crew = actors('crew:0', 'crew:1', 20, 14);
+  crew[1].x = crew[0].x + 4 * district.tileSize;
+  assert.match(engine.staticCrewLine().text, /Lumina’s blue lantern/);
+  assert.match(play(engine, crew)[0].text, /Lumina’s blue lantern/);
+  assert.deepEqual(engine.tick(crew, epoch + 30_000, { district }), []);
+  assert.match(play(engine, crew, epoch + 80_000)[0].text, /chipped nine/);
+});
+
+test('pairs with no suitable authored scene stay silent and cameras release actors who leave', () => {
+  const engine = createWaterfrontConversations({ getItem() { throw Error('optional storage'); } });
+  const unmatched = actors('electric-blue', 'sailor-bear');
+  assert.deepEqual(engine.tick(unmatched, epoch, { district }), []);
+  const pair = actors('electric-blue', 'electric-green');
+  assert.match(engine.tick(pair, epoch + 500, { district })[0].text, /fitting buzz/);
+  assert.deepEqual(engine.tick([], epoch + 600, { district }), []);
+  assert.ok(pair.every(actor => !engine.holds(actor.id)));
 });

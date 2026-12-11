@@ -39,7 +39,7 @@ viewport.addEventListener("pointerdown", resetIdleWalk, { passive: true });
 viewport.addEventListener("keydown", resetIdleWalk);
 let browserStorage;
 try { browserStorage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
-const factionConversations = window.createWaterfrontFactionConversations(browserStorage);
+const ambientConversations = window.createWaterfrontConversations(browserStorage);
 avatar.addEventListener("change", () => {
   if (!window.waterfrontAccess.canPlay()) return;
   selectedAvatar = avatar.value === "" ? null : Number(avatar.value);
@@ -72,7 +72,6 @@ let sharedCompanions = [];
 let companionCatchup;
 let companionCatchupStalls = 0;
 let sceneTime = null;
-let discussionElapsed = 0;
 let publishedDiscussion = "";
 let recordedDiscussion = [];
 let discussionRequest = 0;
@@ -117,7 +116,6 @@ async function loadBuildDiscussion() {
     // A temporary fetch failure leaves the last published discussion available.
   }
 }
-let previousDiscussionFrame = null;
 
 let factionHits = [];
 let leaderStates = [];
@@ -209,8 +207,8 @@ function paintMap() {
   };
   scheduleCompanionCatchup();
   factionHits = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, sceneTime,
-    reducedMotion.matches ? null : discussionElapsed, leaderStates, selectedAvatar,
-    editing || document.hidden ? null : factionConversations, visibleTiles(), inspection,
+    null, leaderStates, selectedAvatar,
+    editing || document.hidden ? null : ambientConversations, visibleTiles(), inspection,
     streamDetailArt ? requestMapPaint : null, companionView) ?? [];
   kaijuWarning.hidden = !window.harborKaijuActive(rows);
   if (compactArtReady && !streamDetailArt) {
@@ -655,8 +653,6 @@ window.loadWaterfrontSprites().then(() => {
 
 let frameId;
 function animateHarbor(now) {
-  if (previousDiscussionFrame !== null) discussionElapsed += (now - previousDiscussionFrame) / 1000;
-  previousDiscussionFrame = now;
   if (sceneTime === null || now / 1000 - sceneTime >= 1 / 18) {
     sceneTime = now / 1000;
     paintMap();
@@ -666,7 +662,6 @@ function animateHarbor(now) {
 
 function syncAnimation() {
   cancelAnimationFrame(frameId);
-  previousDiscussionFrame = null;
   if (!window.waterfrontAccess.canPlay() || document.hidden || reducedMotion.matches) {
     sceneTime = null;
     paintMap();
@@ -677,7 +672,7 @@ function syncAnimation() {
 setInterval(() => {
   if (selectedAvatar === null || !window.waterfrontAccess.canPlay() || document.hidden || editing ||
       reducedMotion.matches || performance.now() - avatarIdleSince < 25_000 ||
-      player.frame || factionConversations.holds(selectedAvatar) || !infoPanel.hidden ||
+      player.frame || ambientConversations.holds("leader:" + selectedAvatar) || !infoPanel.hidden ||
       viewport.querySelector("dialog[open], .leader-map-details:not([hidden])") ||
       viewport.hasAttribute("data-leader-question-pending")) return;
   const route = natureRoute(rows, district);

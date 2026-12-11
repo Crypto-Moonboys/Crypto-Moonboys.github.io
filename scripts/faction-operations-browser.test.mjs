@@ -2281,38 +2281,41 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.ok(requestedRoamers().length < atlasPaths.length,
       'the opening camera does not request every roamer group');
     const offlineDialogue = await page.evaluate(() => {
-      const make = () => window.createWaterfrontFactionConversations();
+      const make = () => window.createWaterfrontConversations();
       const nativeFetch = window.fetch;
-      const random = Math.random;
       let requests = 0;
       window.fetch = () => { requests++; throw new Error('Autonomous dialogue must be offline'); };
       try {
-        const leaders = [{ index: 0, x: 0, y: 0 }, { index: 1, x: 8, y: 0 }];
-        const roamers = [{ id: 'roamer:police-bike', x: 0, y: 0 }, { id: 'roamer:boombox', x: 8, y: 0 }];
-        Math.random = () => 0;
-        const dialogue = make();
-        const streetStart = dialogue.street.tick(roamers, 0)[0];
-        const leaderLines = [0, 4500, 9000, 13500].map(now => dialogue.tick(leaders, now)[0].text);
-        const crewLines = [0, 12, 24].map(now => dialogue.crewSpeech(now).text);
-        return { requests, street: streetStart.text, leaderLines, crewLines };
-      } finally { window.fetch = nativeFetch; Math.random = random; }
+        const pair = (left, right) => [{ id: left, x: 910, y: 660 }, { id: right, x: 918, y: 660 }];
+        const run = actors => {
+          const engine = make();
+          return [0, 6000, 12000].map(now => engine.tick(actors, now, { district })[0].text);
+        };
+        const leaders = pair('leader:0', 'leader:1');
+        const roamers = pair('roamer:electric-blue', 'roamer:electric-green');
+        const crew = [{ id: 'crew:0', x: 20 * 32 + 16, y: 14 * 32 + 13 },
+          { id: 'crew:1', x: 24 * 32 + 16, y: 14 * 32 + 13 }];
+        return { requests, street: run(roamers), leaders: run(leaders), crew: run(crew) };
+      } finally { window.fetch = nativeFetch; }
     });
     assert.equal(offlineDialogue.requests, 0);
-    assert.match(offlineDialogue.street, /\?$/);
-    assert.equal(new Set(offlineDialogue.leaderLines).size, 4);
-    assert.equal(new Set(offlineDialogue.crewLines).size, 3);
+    assert.match(offlineDialogue.street[0], /fitting buzz/);
+    assert.match(offlineDialogue.leaders[0], /slowest crossing time/);
+    assert.match(offlineDialogue.crew[0], /blue lantern/);
+    for (const lines of [offlineDialogue.street, offlineDialogue.leaders, offlineDialogue.crew]) {
+      assert.equal(new Set(lines).size, 3);
+    }
     const pendingEncounterCast = await page.evaluate(() => {
-      const render = document.createElement('canvas').getContext('2d');
+      const canvas = document.createElement('canvas');
+      canvas.width = rows[0].length * district.tileSize;
+      canvas.height = rows.length * district.tileSize;
+      const render = canvas.getContext('2d');
       let cast;
       window.drawWaterfront(render, rows, player, district, 0, 0, [], null, {
         holds: () => false,
-        tick: () => [],
-        street: {
-          holds: () => false,
-          tick: actors => {
-            cast = actors.map(({ id }) => id);
-            return [];
-          },
+        tick: actors => {
+          cast = actors.map(({ id }) => id);
+          return [];
         },
       });
       return cast;
@@ -2583,6 +2586,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.ok(roaming.idleFrames && roaming.heldFrames && roaming.walkFrames);
     const harborLife = await page.evaluate(() => {
       const display = document.createElement('canvas');
+      display.width = district.harborWidth * district.tileSize;
+      display.height = district.harborHeight * district.tileSize;
       const context = display.getContext('2d');
       const drawImage = context.drawImage.bind(context);
       let sprites = 0;
@@ -2601,8 +2606,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       };
       const crewLines = [];
       context.fillText = text => crewLines.push(text);
-      const { crewSpeech } = window.createWaterfrontFactionConversations();
-      const crew = { tick: () => [], holds: () => false, crewSpeech };
+      const crew = window.createWaterfrontConversations();
+      const firstCrewLine = crew.staticCrewLine().text;
       const extent = { left: 0, top: 0, right: district.harborWidth, bottom: district.harborHeight };
       let maxRobots = 0;
       for (let time = 1; time <= 20; time++) {
@@ -2611,10 +2616,10 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         maxRobots = Math.max(sprites, maxRobots);
       }
       const delivered = harborFreight.bots.some(bot => bot.carrying || bot.point !== district.spawn && bot.started > 1);
-      const crewSpoke = crewLines.join(' ').includes(crewSpeech(0).text);
+      const crewSpoke = crewLines.join(' ').includes(firstCrewLine);
       crewLines.length = 0;
       window.drawWaterfront(context, rows, player, district, null, null, [], null, crew, extent);
-      const staticCrewSpoke = crewLines.join(' ').includes(crewSpeech(null).text);
+      const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
       return { maxRobots, delivered, crewSpoke, staticCrewSpoke,
         botSizes: [...botSizes], factionSizes: [...factionSizes],
         detailedSourceSizes: [...detailedSourceSizes], assertDetailedSampling };
@@ -2784,15 +2789,20 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await page.getByRole('button', { name: 'Info', exact: true }).click();
     const avatarChecks = await page.evaluate(() => {
       const original = window.drawWaterfront;
+      const display = document.createElement('canvas');
+      display.width = rows[0].length * district.tileSize;
+      display.height = rows.length * district.tileSize;
+      const render = display.getContext('2d');
       const checks = [];
       window.drawWaterfront = (ctx, rows, player, district, time, discussion, states, selected, encounters, visible, inspection) => {
         let participants;
-        const hits = original(ctx, rows, player, district, 0, discussion, [], selected, {
+        const hits = original(render, rows, player, district, 0, discussion, [], selected, {
           holds: () => false,
           tick: actors => { participants = actors; return []; },
         }, visible, inspection);
         checks.push({ selected, skin: player.faction, walkers: hits.map(hit => hit.index),
-          participants: participants.map(actor => actor.index) });
+          participants: participants.filter(actor => actor.id.startsWith('leader:'))
+            .map(actor => Number(actor.id.slice(7))) });
         return hits;
       };
       try {
