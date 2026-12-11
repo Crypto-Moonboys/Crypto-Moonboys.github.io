@@ -1258,7 +1258,6 @@ button, input, select, textarea {
   color: #daf7ff;
   font: 700 12px/1.2 var(--font-mono);
 }
-.canvas-tool .pocket-sync-caption[hidden] { display: none; }
 [data-moonpet-pocket] .canvas-tool .pocket-sync-caption { width: auto; height: auto; }
 [data-moonpet-pocket] .canvas-tool-refresh:focus-visible { outline: 2px solid #daf7ff; outline-offset: -2px; }
 .pocket-heading, .pocket-pet {

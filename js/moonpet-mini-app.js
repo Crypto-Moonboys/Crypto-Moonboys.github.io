@@ -35,8 +35,12 @@
   var lastCooldownRefreshKey = '';
   var SCREEN_ORDER = ['home', 'missions', 'explore', 'work', 'economy', 'profile'];
   var pocketMode = launchParameter('mode') === 'pocket';
-  var requestedScreen = pocketMode ? 'home' : launchParameter('screen');
-  var requestedFocus = pocketMode ? '' : launchParameter('focus');
+  var requestedScreen = launchParameter('screen');
+  var requestedFocus = launchParameter('focus');
+  if (pocketMode) {
+    requestedScreen = 'home';
+    requestedFocus = '';
+  }
   var activeScreen = SCREEN_ORDER.includes(requestedScreen) ? requestedScreen : 'home';
   var HOME_ROOMS = Object.freeze(['main','kitchen','garden','gym']);
   var requestedFocusScreen = activeScreen;
@@ -119,7 +123,10 @@
     var pocketSyncButton = canvasTools.querySelector('[data-utility="sync"]');
     pocketSyncButton.setAttribute('aria-label', 'Sync Now');
     pocketSyncButton.title = 'Sync Now';
-    pocketSyncButton.querySelector('.pocket-sync-caption').hidden = false;
+    var pocketSyncCaption = document.createElement('span');
+    pocketSyncCaption.className = 'pocket-sync-caption';
+    pocketSyncCaption.textContent = 'Sync Now';
+    pocketSyncButton.appendChild(pocketSyncCaption);
   }
   var output = document.getElementById('terminal-output');
   var outputText = document.createElement('span');
@@ -6055,10 +6062,8 @@
       if (!stateNeedsFullHydration(state)) await showPendingNotices();
       applyRequestedFocus();
       if (stateNeedsScreenHydration(state, activeScreen)) hydrateFullState(activeScreen);
-      window.setInterval(function () {
-        refreshLiveState();
-        refreshSharedHome();
-      }, 5000);
+      window.setInterval(refreshLiveState, 5000);
+      if (pocketMode || initData) window.setInterval(refreshSharedHome, 5000);
       window.setInterval(tickCooldownDom, 1000);
       window.setInterval(tickSeasonDisplay, 30000);
     } catch (error) {
