@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { handleSwarmsyWebChat } from '../workers/moonboys-api/routes/swarmsy-web-chat.js';
 import { publishBrainFeed } from './publish-brain-feed.mjs';
+import { answerClanLeaderLore } from '../workers/moonboys-api/shared/clan-leader-lore.js';
 
 const origin = 'https://cryptomoonboys.com';
 const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
@@ -134,6 +135,44 @@ test('does not follow upstream redirects with the bridge token', async context =
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: 'chat_unavailable' });
   assert.equal(upstream.mock.callCount(), 1);
+});
+
+test('SPARKY uses its backup after an upstream outage and preserves the bridge rate limit', async context => {
+  let status = 503;
+  context.mock.method(globalThis, 'fetch', async () => new Response(null, { status }));
+  const run = context.mock.fn(async (_model, options) => {
+    assert.deepEqual(JSON.parse(options.messages[1].content), { question: 'Plan a campaign.', publishedExcerpts: [] });
+    return { response: 'Start with a single wall and a crew brief.' };
+  });
+  const config = env({ SWARMSY_SEARCH_AI: { run }, DB: { prepare: () => ({ bind: () => ({ first: async () => ({ questions: 1 }) }) }) } });
+  const fallback = await handleSwarmsyWebChat(request(chat()), config, cors);
+  assert.equal(fallback.status, 200);
+  assert.match((await fallback.json()).reply, /^Start with a single wall/);
+  status = 429;
+  const limited = await handleSwarmsyWebChat(request(chat()), config, cors);
+  assert.equal(limited.status, 429);
+  assert.equal(run.mock.callCount(), 1);
+});
+
+test('an NPC finishes in character through the backup after a provider failure', async context => {
+  let primaryCalls = 0;
+  context.mock.method(globalThis, 'fetch', async url => {
+    if (String(url).includes('hermes.example')) primaryCalls++;
+    return new Response(null, { status: 503 });
+  });
+  let sawCharacter = false;
+  const config = env({ CLAN_LEADER_LORE_ENABLED: 'true', CLAN_LEADER_HERMES_TOKEN: 'fixture',
+    CLAN_LEADER_HERMES_URL: 'https://hermes.example/v1/chat/completions',
+    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ questions: 1 }) }) }) },
+    SWARMSY_SEARCH_AI: { run: async (_model, options) => {
+      sawCharacter = /Jack the Bull/i.test(options.messages[0].content);
+      return { response: JSON.stringify({ mode: 'chat', reply: 'Pull up a crate.', sources: [] }) };
+    } },
+  });
+  const result = await answerClanLeaderLore(config, 'player', { npc: 'all-city-bulls', question: 'What is your favourite colour?' }, new Date());
+  assert.equal(primaryCalls, 1);
+  assert.equal(sawCharacter, true);
+  assert.equal(result.reply, 'Pull up a crate.');
 });
 
 test('deeper lookup sends published wiki excerpts and rejects private, redirect and noindex sources', async context => {
