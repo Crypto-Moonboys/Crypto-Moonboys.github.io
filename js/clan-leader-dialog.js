@@ -19,9 +19,10 @@ export async function getClanLeaderBoard({ waterfrontLife = false } = {}) {
   return (await response.json()).leaders ?? null;
 }
 
-export async function sendClanLeaderQuestion(npc, question, previous, memory) {
+export async function sendClanLeaderQuestion(npc, question, previous, memory, { preferDesktop = false } = {}) {
   return sendClanLeaderRequest({ npc, question,
     previous: previous.map(turn => typeof turn === 'string' ? turn : turn.question), recent_turns: previous, memory,
+    ...(preferDesktop && { prefer_desktop: true }),
   });
 }
 

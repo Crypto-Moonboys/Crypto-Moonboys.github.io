@@ -63,6 +63,16 @@ Each signed player gets 10 chat questions per UTC day across all nine leaders. L
 
 When enabled, the nine representatives have scheduled work, meetings and off-duty periods recorded in D1. The World journal shows current work, recent events and relationship history. Live journal questions use one shared Ollama model on the VPS, with the saved journal available during timeouts or outages. The author of each representative’s existing Wiki biography remains the source for their backstory. [VPS benchmark and deployment](../../../docs/waterfront-npc-vps.md).
 
+### Ollama on your PC
+
+Install [Ollama](https://ollama.com/download) on your PC and run `ollama pull qwen3:4b` for a small starting model. In the Ollama service or app environment, set `OLLAMA_ORIGINS=https://cryptomoonboys.com,https://www.cryptomoonboys.com` to allow these exact site origins, and `OLLAMA_NO_CLOUD=1` to keep model use on the PC. Restart Ollama after saving the settings. Keep its listener on the default loopback address. [Ollama setup by operating system](https://docs.ollama.com/faq#how-do-i-configure-ollama-server).
+
+In Waterfront, open a faction leader’s question dialog. Expand **Ollama on this PC**, select **Find local models**, allow loopback access if the browser asks, choose your model and turn on **Use my PC for World Journal replies**. Ask about the leader’s current work, recent events or colleagues. The **On this PC** label appears when the local model answers. The setting is for the current page session.
+
+A desktop reply uses one question from the same signed daily allowance. The game sends only the question, public character instructions and public journal data to the local model. On timeout or failure, the Worker’s recorded journal answer appears without another question charge. Lore lookups, slowdowns and saved conversations use their existing routes. The PC generates dialogue text only. Game progress and world events are still applied by the server.
+
+This works alongside the desktop companion and a paired ESP32 appearance. The ESP32’s physical Talk feature still uses its Moonpet firmware flow. Use the Waterfront question dialog’s microphone or text input to ask a faction leader from your PC.
+
 ### Private conversation history
 
 The Waterfront leader question panel offers an account opt-in for 90 days of submitted typed or transcribed exchanges. The same signed Telegram account can resume separate threads as itself, its selected Moonpet or its account’s Waterfront character. Recent turns can identify the subject of a public lore follow-up. Explicit recall quotes a source turn from the player’s history. Private excerpts can enter the VPS brain queue for a relevant current-life question or private follow-up. Clearing a thread or turning saving off scrubs pending recall content. Generic lore and the public World journal use their existing published or in-game sources.

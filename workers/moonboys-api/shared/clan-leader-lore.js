@@ -644,7 +644,8 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
     const relevant = recall.filter(entry => entry.relevance > 0);
     let answer = wantsRecall
       ? recordedWaterfrontReply(recall) ?? { ok: true, local: true, sources: [], reply: 'I don’t have a saved exchange for this conversation yet.' }
-      : await answerChat(env, npc, question, memory ? recent : history, day, gemini, endpoint, memory, relevant);
+      : await answerChat(env, npc, question, memory ? recent : history, day, gemini, endpoint, memory, relevant,
+        body.prefer_desktop === true);
     if (memory && (wantsRecall || relevant.length || recent.length) && !await memoryStillCurrent(env.DB, memory).catch(() => false)) {
       answer = { ok: true, local: true, sources: [], reply: 'Your saved conversation changed. Ask again to continue.' };
     }
@@ -659,11 +660,11 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
   }
 }
 
-async function answerChat(env, npc, question, history, day, gemini, endpoint, memory, relevant) {
+async function answerChat(env, npc, question, history, day, gemini, endpoint, memory, relevant, preferDesktop) {
   const fetchSite = publishedSiteFetch(env);
   const leader = LEADERS[npc];
   const normalized = normal(question);
-  const answerLife = () => answerWaterfrontLife(env, npc, question, { memory, relevant }).catch(() => null);
+  const answerLife = () => answerWaterfrontLife(env, npc, question, { memory, relevant, preferDesktop }).catch(() => null);
   if (/^(?:hi|hello|hey|hiya|yo|howdy|greetings|good (?:morning|afternoon|evening))(?: there)?$/.test(normalized)) {
     return { ok: true, reply: GREETINGS[npc], sources: [] };
   }

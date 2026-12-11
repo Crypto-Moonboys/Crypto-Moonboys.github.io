@@ -257,7 +257,7 @@ async function awaitReply(db, id, time, runtime) {
 }
 
 export async function answerWaterfrontLife(env, npc, question, {
-  now = Date.now, sleep = pause, waitMs = 18_000, memory, relevant, followUp = false,
+  now = Date.now, sleep = pause, waitMs = 18_000, memory, relevant, followUp = false, preferDesktop = false,
 } = {}) {
   if (!waterfrontBrainEnabled(env) || !Object.hasOwn(LEADERS, npc) ||
       !(followUp ? memory && relevant?.length : isWaterfrontLifeQuestion(question))) return null;
@@ -267,13 +267,19 @@ export async function answerWaterfrontLife(env, npc, question, {
   const current = projectWaterfrontLife(JSON.parse(row.state)).leaders[npc];
   if (!current) return null;
   const online = clock - row.heartbeat_at < HEARTBEAT_FRESHNESS;
-  const reply = online ? await awaitReply(env.DB, await queueDialogue(env.DB, npc, question, current, clock, memory, relevant, followUp),
-    clock, { now, sleep, waitMs }).catch(() => '') : '';
+  const desktop = preferDesktop && !memory && !followUp;
+  const reply = online && !desktop
+    ? await awaitReply(env.DB, await queueDialogue(env.DB, npc, question, current, clock, memory, relevant, followUp),
+      clock, { now, sleep, waitMs }).catch(() => '')
+    : '';
   const recorded = current.timeline[0]?.text;
   const source = { title: LEADERS[npc].character + ' · Waterfront character profile', path: LEADERS[npc].bio };
   if (reply) return { ok: true, reply, sources: [source], waterfront_life: true };
   if (followUp) return null;
   const shift = `${current.job.title} · ${current.job.phase} · ${current.job.location}.`;
   return { ok: true, reply: [online ? 'Current shift: ' + shift : 'Last recorded shift: ' + shift,
-    recorded ? 'Latest journal entry: ' + recorded : ''].filter(Boolean).join('\n\n'), sources: [source], waterfront_life: true, local: true };
+    recorded ? 'Latest journal entry: ' + recorded : ''].filter(Boolean).join('\n\n'), sources: [source],
+    waterfront_life: true, local: true,
+    ...(desktop && { desktop_dialogue: brainMessages(npc, { ...lifeContext(current), question }, 'dialogue') }),
+  };
 }
