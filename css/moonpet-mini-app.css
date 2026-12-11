@@ -1868,65 +1868,40 @@ body.page-standalone-tool {
   --moonpet-surface: #0a1a13;
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-art {
-    --moonpet-gold-shine: transparent, #e9be6955 34%, #fff0ba 50%, #e9be6955 66%, transparent;
-  }
+@property --moonpet-gold-reflection {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
 
-  /* Jade Mint rails are 48 source pixels thick. Keep the glints inside their two gold bands. */
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-horizontal::before,
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-horizontal::after {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* A soft reflection from above and to the left, confined to the top rail's gold bands. */
+  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-horizontal::before {
     --moonpet-gold-outer: calc(14px * var(--moonpet-frame-scale));
     --moonpet-gold-inner: calc(28px * var(--moonpet-frame-scale));
     --moonpet-gold-band: calc(5px * var(--moonpet-frame-scale));
-    background-image: linear-gradient(90deg, var(--moonpet-gold-shine)),
-      linear-gradient(90deg, var(--moonpet-gold-shine)), var(--moonpet-rail-horizontal);
-    background-size: 44px var(--moonpet-gold-band), 44px var(--moonpet-gold-band),
+    --moonpet-reflection-width: clamp(8px, 18%, 28px);
+    --moonpet-reflection-stops: transparent, var(--moonpet-gold-reflection), transparent;
+    background-image: linear-gradient(90deg, var(--moonpet-reflection-stops)),
+      linear-gradient(90deg, var(--moonpet-reflection-stops)), var(--moonpet-rail-horizontal);
+    background-size: var(--moonpet-reflection-width) var(--moonpet-gold-band),
+      var(--moonpet-reflection-width) var(--moonpet-gold-band),
       var(--moonpet-rail-repeat) var(--moonpet-rail-width);
     background-repeat: no-repeat, no-repeat, repeat-x;
     background-blend-mode: screen, screen, normal;
-    animation: moonpet-gold-shine-horizontal 8s linear infinite;
-  }
-
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-vertical::before,
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-vertical::after {
-    --moonpet-gold-outer: calc(13px * var(--moonpet-frame-scale));
-    --moonpet-gold-inner: calc(28px * var(--moonpet-frame-scale));
-    --moonpet-gold-band: calc(5px * var(--moonpet-frame-scale));
-    background-image: linear-gradient(180deg, var(--moonpet-gold-shine)),
-      linear-gradient(180deg, var(--moonpet-gold-shine)), var(--moonpet-rail-vertical);
-    background-size: var(--moonpet-gold-band) 44px, var(--moonpet-gold-band) 44px,
-      var(--moonpet-rail-width) var(--moonpet-rail-repeat);
-    background-repeat: no-repeat, no-repeat, repeat-y;
-    background-blend-mode: screen, screen, normal;
-    animation: moonpet-gold-shine-vertical 9s linear -3s infinite;
-  }
-
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-horizontal::after {
-    animation-delay: -4s;
-  }
-
-  [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-vertical::after {
-    animation-delay: -7s;
+    animation: moonpet-gold-reflection 7s ease-in-out infinite alternate;
   }
 }
 
-@keyframes moonpet-gold-shine-horizontal {
-  0%, 58% {
-    background-position: -44px var(--moonpet-gold-outer), -44px var(--moonpet-gold-inner), left top;
+@keyframes moonpet-gold-reflection {
+  from {
+    --moonpet-gold-reflection: rgb(255 220 146 / .08);
+    background-position: calc(24% - 3px) var(--moonpet-gold-outer),
+      calc(24% - 3px) var(--moonpet-gold-inner), left top;
   }
-  100% {
-    background-position: calc(100% + 44px) var(--moonpet-gold-outer),
-      calc(100% + 44px) var(--moonpet-gold-inner), left top;
-  }
-}
-
-@keyframes moonpet-gold-shine-vertical {
-  0%, 58% {
-    background-position: var(--moonpet-gold-outer) -44px, var(--moonpet-gold-inner) -44px, left top;
-  }
-  100% {
-    background-position: var(--moonpet-gold-outer) calc(100% + 44px),
-      var(--moonpet-gold-inner) calc(100% + 44px), left top;
+  to {
+    --moonpet-gold-reflection: rgb(255 220 146 / .28);
+    background-position: calc(24% + 3px) var(--moonpet-gold-outer),
+      calc(24% + 3px) var(--moonpet-gold-inner), left top;
   }
 }
