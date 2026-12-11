@@ -7,6 +7,7 @@ import { ensurePublishedCanonicals } from './seo-publish-canonicals.mjs';
 import { publishDirectWikiLinks, publishWikiRelatedData } from './publish-direct-wiki-links.mjs';
 import { publishWikiSearchIndex } from './publish-wiki-search-index.mjs';
 import { publishBrainFeed } from './publish-brain-feed.mjs';
+import { publishCommunityWikiDirectory } from './publish-community-wiki-directory.mjs';
 
 const artifactDir = process.argv[2] || 'public-site';
 const repoRoot = path.resolve('.');
@@ -199,6 +200,7 @@ async function main() {
   await publishWikiRelatedData(resolvedArtifactDir);
   await publishWikiSearchIndex(resolvedArtifactDir);
   await publishDashboardSummary(resolvedArtifactDir);
+  await publishCommunityWikiDirectory(repoRoot, resolvedArtifactDir);
   await publishLeaderLoreSources(resolvedArtifactDir);
   const brain = await publishBrainFeed(resolvedArtifactDir);
   console.log(`Brain feed: ${brain.records.length} published records for ${brain.revision}.`);
