@@ -1,106 +1,778 @@
-import { LEADERS } from '../../../js/waterfront-faction-identities.mjs?v=2';
+// Original exchanges for the map, adapted from the public article or section on each entry.
+// Row: scene ID, speakers in turn order, place, Wiki slug/anchor, dialogue, optional preceding scene.
+const jack = 'all-city-bulls';
+const joe = 'nomad-bears';
+const nobby = 'hard-fork-rockers';
+const jimmy = 'rugpull-miners';
+const zarah = 'crypto-moongirls';
+const danny = 'blockchain-furies';
+const eddie = 'graffpunks';
+const chada = 'crypto-stoned-boys';
+const teddy = 'blockstars';
+const berth = section => 'the-ninth-berth#' + section;
 
-import { createNpcDialogue, DIALOGUE_VARIANTS, loreTopics } from './npc-dialogue.mjs?v=1';
+export const factionConversationPacks = [
+  ['the-slowest-crossing', [jack, joe], 'waterfront', berth('the-trial-at-the-upper-landing'), [
+    'YOO, Joe. You good? Sailor gave me the slowest crossing time. It looked bloody awful on my board.',
+    'That was the load with another pair of hands on it. Try carrying it on your own.',
+    'I’ll leave the time up. Put the two names next to it.',
+    'Safe, Jack. See you at the board.',
+  ]],
+  ['two-clocks', [jack, nobby], 'waterfront', 'jack-the-bull#the-heat-he-kept-rerunning', [
+    'Oi, Nobby. Look at this. I reran a qualifier once. Same carts, same track. Less grip by the second heat.',
+    'Then take the grip reading before you bring anybody back to the line.',
+    'And let the other coach hold the clock. I can manage that much.',
+    'Sound. I’ll bring the other clock.',
+  ]],
+  ['sponsor-money', [jimmy, jack], 'waterfront', 'jimmy-rugpull#receipts-from-the-night-shift', [
+    'Easy, Jack. Got a minute? The porters heard you announce tonnage. I’d booked them on money that hadn’t arrived.',
+    'I remember. You gave me twenty minutes to find my backer.',
+    'You found him. Next time I want the money before the microphone.',
+    'Yeah, course. I’ll sort it before the next show.',
+  ]],
+  ['what-the-count-misses', [zarah, jack], 'waterfront', berth('the-trial-at-the-upper-landing'), [
+    'Morning, Jack. Quick one. The depot paid for one shift at the upper landing. They wanted a count of who got across.',
+    'My clock could give them that before dinner.',
+    'And the people who turned back? I need room for them on the sheet.',
+    'Got you. I’ll leave a space on the sheet.',
+  ]],
+  ['the-second-column', [danny, jack], 'waterfront', berth('the-table-that-stayed-open'), [
+    'Alright, Jack? Before you go. A worker stayed late so her colleague could speak to me. Your clock had already stopped.',
+    'We put the claims-table hours in a second column. Jimmy paid the shift.',
+    'Good. Leave that column on the board for the next one.',
+    'Nice one, Danny. I’ll get back to you with the hours.',
+  ]],
+  ['names-on-the-board', [jack, eddie], 'waterfront', 'jack-the-bull#nine-names-at-the-top-of-the-bill', [
+    'Yo, Stax. You’ll laugh. I put my name at the top of the new results board again.',
+    'What were you doing while the crew put the bollards out?',
+    'Looking for a pen. Give me the eraser first.',
+    'Here you go. Catch you when the board’s up.',
+  ]],
+  ['outside-the-frame', [jack, chada], 'waterfront', 'jack-the-bull#what-he-does-off-the-clock', [
+    'Yes yes. Clock this, fam. Watch the edge of this racing tape. Someone loses a cart just outside the frame.',
+    'I heard a second pair of shoes double back before the crowd cheered.',
+    'Wind it back. I want to see who came off the track to help.',
+    'I’m on it. See you at the rewind.',
+  ]],
+  ['cut-the-show', [teddy, jack], 'waterfront', 'teddy-boi-jones#the-night-the-lights-went-out', [
+    'What’s happening, Jack? Come here a sec. I cut your exhibition feed when Zarah shut the lower walk.',
+    'I spent half a minute looking for someone to shout at. Where did you find the directions?',
+    'Eddie’s wall. I read them slower the second time. People had to carry things.',
+    'Fair enough. I’ll hear you out next time, too.',
+  ]],
+  ['the-wheel-width', [joe, nobby], 'waterfront', berth('the-dark-turn-by-the-garden'), [
+    'Oi. Good to catch you. My cart took the garden bend in the dry. The pair with the depot crate couldn’t get round it.',
+    'Bring the crate for the next trial. I’ll measure with both carriers hanging on.',
+    'Leave room for one to set it down without blocking the turn.',
+    'Deal. I’ll get the tape out and find you.',
+  ]],
+  ['the-guide-wage', [joe, jimmy], 'waterfront', 'nine-toes-joe#a-route-someone-else-can-take', [
+    'Easy there, Jimmy. You got a sec? I need two relief guides. Someone to walk people home when I’m out of the district.',
+    'Give me their hours, including the walk back after the last passenger.',
+    'Put the wet-weather rate on the same page. They’ll be out in it twice.',
+    'Sorted. I’ll work it out and come find you.',
+  ]],
+  ['gauge-and-boot', [zarah, joe], 'waterfront', 'zarah8#first-light-at-the-ninth-berth', [
+    'Joe, hey. Walk with me. The gauge came back from a power cut showing exactly what it had before.',
+    'The oily line on the stone didn’t go back down with it.',
+    'I want a second person to walk the whole inspection with me. Bring your boots.',
+    'Alright. I’ll meet you with the boots on.',
+  ]],
+  ['three-at-the-stretcher', [joe, danny], 'waterfront', berth('the-north-cut-burns'), [
+    'Evening, Danny. You about? I stood in the depot driver’s headlights. Three people came through with the stretcher.',
+    'Could you see the freight office from there?',
+    'Only the road. Put the watch clerk down for the office. She had the angle.',
+    'Cheers, Joe. I’ll speak to her myself.',
+  ]],
+  ['arrows-in-the-rain', [joe, eddie], 'waterfront', 'nine-toes-joe#the-way-above-the-water', [
+    'Yo, Eddie. Glad I caught you. On flood night I walked your new turn twice with a load.',
+    'Which arrow did you see first, the one on the turn or the one up the wall?',
+    'The turn. A person carrying a crate hasn’t got much sky in their view.',
+    'Got it. Give me a shout when you’re carrying again.',
+  ]],
+  ['quiet-return', [chada, joe], 'waterfront', 'nine-toes-joe#the-quiet-return-with-two-teapots', [
+    'Easy, Joe. Hows you? Would you leave the recorder on or off for a Quiet Return?',
+    'Off for mine. Tell my cousin I’m on the way, though. I made her wait three evenings once.',
+    'I can do that without keeping a tape of it.',
+    'Ta, Chada. I’ll let you know when I get in.',
+  ]],
+  ['the-way-home-on-air', [teddy, joe], 'waterfront', 'teddy-boi-jones#the-night-the-lights-went-out', [
+    'Safe, Joe. Hear me out. I’ll read the alternate route twice. How long do you want between repeats?',
+    'Long enough for someone to turn a loaded cart.',
+    'I’ll count with the mic down. Give me a hand when the last wheel clears.',
+    'Yeah, no problem. I’ll see you at the last wheel.',
+  ]],
+  ['the-sunday-rate', [nobby, jimmy], 'waterfront', 'nobby#a-fork-that-earned-its-rent', [
+    'Oi, mate. Fancy a word? At the Mosh Pit we let anyone volunteer. Den ended up with every job nobody wanted.',
+    'Give her the key and the Sunday rate. Write both down.',
+    'I can promise the key. Help me work out the rate before I open the room.',
+    'Leave it with me. We’ll talk before you open up.',
+  ]],
+  ['two-keys', [nobby, zarah], 'waterfront', berth('the-repair-bay-and-the-spare-key'), [
+    'Alright, Zarah? Good timing. Burglar had both custodians try their keys while the shifts were there.',
+    'Good. The lamp receipt named the closed service room. We fixed that in front of them too.',
+    'Let’s show both of them where the damaged fitting is. They’re the ones opening up tomorrow.',
+    'All good. I’ll catch you at their handover.',
+  ]],
+  ['the-apron-estimate', [nobby, danny], 'waterfront', 'harbor-kaiju#after-the-fire', [
+    'Alright there, Danny. Got a second? The reopening estimate uses what the apron could carry before the fire.',
+    'They also filed the death as offshore. Can you mark where the office stood?',
+    'I’ll mark the office and the peg that moved after breakfast. The bench stays uphill.',
+    'I’ll be uphill when you’re ready. See you there.',
+  ]],
+  ['letter-under-the-fixing', [eddie, nobby], 'waterfront', berth('the-ink-that-stayed'), [
+    'Yes, Nobby. Look at this bit. The arrow board needs to come off when the route changes. The sign underneath stays.',
+    'Give me a fixing I can undo with a cold hand.',
+    'And keep it clear of that last letter. It’s all the old painter left us.',
+    'Course. I’ll show you where I’ve put the fixing.',
+  ]],
+  ['bracket-provenance', [chada, nobby], 'waterfront', 'chada-boi#the-quiet-auction', [
+    'What’s happening, mate? Someone brought a hinge from a door that never existed. I nearly made him the evening’s act.',
+    'What did the machinist call it?',
+    'A refuse-truck bracket. I owe her a cut if I sell seats to hear the story.',
+    'Right then. Come and tell me how the show goes.',
+  ]],
+  ['eleven-thursdays', [teddy, nobby], 'waterfront', 'nobby#the-thursday-noise', [
+    'Yoo. You about Thursday? Eleven years of Thursday rehearsal and two gigs. Let me record the third.',
+    'First find one Thursday all three of us will turn up.',
+    'I’ll put the date on the notice. You can argue about the bass pedal after.',
+    'Fair play. See you on whatever Thursday we manage.',
+  ]],
+  ['the-signed-ticket', [jimmy, zarah], 'waterfront', berth('the-repair-bay-and-the-spare-key'), [
+    'Hello, Zarah. You all good? Whose name is on the spare lamp? The depot sent it for a room nobody can open.',
+    'I corrected the room with both shifts there. The old entry’s still legible.',
+    'Good. Leave me a copy the incoming shift can claim against.',
+    'Will do. I’ll have one ready for you.',
+  ]],
+  ['original-invoice', [jimmy, danny], 'waterfront', 'jimmy-rugpull#his-next-handover', [
+    'Danny, mate. Any chance of a word? You still have my first Berth invoice. The wages on it are paid.',
+    'The invoice shows who waited for them and who’d promised the money.',
+    'Keep it, then. I still want to read the fucking thing.',
+    'Anytime, Jim. I’ll leave a copy out.',
+  ]],
+  ['morning-wage', [eddie, jimmy], 'waterfront', berth('the-ink-that-stayed'), [
+    'Oi, Jimmy. Hold up a sec. The shutter owner offered Graff a morning’s wage to make the arrow permanent.',
+    'And what happens when you need to move it?',
+    'The owner paid for a removable board. I left a strip for the next shift to write on.',
+    'Good shout. I’ll swing back and see the board.',
+  ]],
+  ['washer-on-the-board', [jimmy, chada], 'waterfront', 'chada-boi#pocket-museum', [
+    'You good, fam? Your clock’s running. You’ve spent fifteen minutes deciding if that washer is a pawn.',
+    'You keep moving the bead and calling it an innocent man.',
+    'It’ll be innocent in my pocket in about thirty seconds. Your move.',
+    'Easy, Jimmy. I’ll see you after this move.',
+  ]],
+  ['the-second-till', [teddy, jimmy], 'waterfront', 'teddy-boi-jones#the-room-he-wants-to-fill', [
+    'Yoo. Check this out. I’ve drawn a second till in the theatre plan, just for the backstage wages.',
+    'Who’s allowed to count it when the first till comes up short?',
+    'The stagehands. They’re the ones I want holding its keys.',
+    'Fair. Bring me the plan when it’s ready.',
+  ]],
+  ['the-first-signature', [danny, zarah], 'waterfront', 'zarah8#a-plan-with-room-for-a-person', [
+    'Zarah, hi. You got a moment? At the fish counter I asked who signed the first inspection.',
+    'I said my name. Then I tried to hide in the form. I hated you for a week.',
+    'Your second walk is a better answer than anything you could have said that day.',
+    'Thanks, Danny. I’ll come back after the walk.',
+  ]],
+  ['read-back-the-arrow', [zarah, eddie], 'waterfront', berth('the-north-cut-burns'), [
+    'Eddie, hey. How are you? I wrote the closure by hand and read it back before I rang the depot.',
+    'I had enough light to paint a new arrow. People could still see the board at the turn.',
+    'If it changes again, come and get me. Both directions have to agree.',
+    'Say less. I’ll knock if I have to turn it again.',
+  ]],
+  ['the-bell-clock', [chada, zarah], 'waterfront', 'chada-boi#two-bells-one-cold-night', [
+    'Easy. Have a listen to this. The two warnings are the same interval apart on my tape. My recorder clock was wrong.',
+    'The gauge repeated a reading as the power came back. That’s what I could verify.',
+    'I’ll keep the sound and write down which clock it came from.',
+    'Good. Let me hear it again when you’ve labelled it.',
+  ]],
+  ['the-second-announcement', [zarah, teddy], 'waterfront', 'teddy-boi-jones#the-night-the-lights-went-out', [
+    'Hi, Teddy. Glad you’re here. I didn’t know if the first closure announcement had got through.',
+    'It got through to the people nearest the speaker. I left longer gaps on the repeat.',
+    'Next time I’ll stand at the back. I’ll tell you how much of it carries.',
+    'Nice. I’ll catch your eye before I read it.',
+  ]],
+  ['no-name-on-the-wall', [danny, eddie], 'waterfront', berth('a-hearing-beside-the-ice'), [
+    'Alright, Eddie. Here’s what I’ve got. I’ve got the sums still owing. Some claimants asked to keep their names off the board.',
+    'I can fit the sums. Will they be able to find their own entry?',
+    'I’ll keep the matching slips behind the counter. Ask before you show one to anybody.',
+    'Done. I’ll send anyone who asks your way.',
+  ]],
+  ['two-envelopes', [chada, danny], 'waterfront', berth('the-black-tow'), [
+    'Oi, Danny. Listen to this bit. On the launch recording: motor cuts, timber breaks, someone calls for a knife.',
+    'And the bell from the flood?',
+    'Different tape. Two bells and a power fault. Put the two in separate envelopes.',
+    'Will do, Chada. I’ll call when both are filed.',
+  ]],
+  ['the-empty-chair', [danny, teddy], 'waterfront', 'teddy-boi-jones#the-audience-for-an-empty-chair', [
+    'Hey, Teddy. Can we talk a sec? You lit an empty chair after your singer asked you to leave her first song out.',
+    'The room loved it. She still had to sit backstage and listen.',
+    'If you’re calling her again, ask what she’d like the audience to know.',
+    'Yeah. I’ll let you know what she wants.',
+  ]],
+  ['a-drawer-of-marks', [eddie, chada], 'waterfront', 'the-first-witness', [
+    'Yo. You got a second to look at this? If I rub a mark off an old board, I keep a slip with where it came from.',
+    'Do you keep the owner’s version if it disagrees with the slip?',
+    'I keep both. A rubbing can’t tell me why the painter put it there.',
+    'Safe. Bring that slip when you come round.',
+  ]],
+  ['permission-to-keep', [eddie, teddy], 'waterfront', 'eddie-stax#whose-lettering-survives', [
+    'Yoo, Teddy. Got news for you. Our first volunteer wanted the photo in the catalogue and the credit taken out.',
+    'I’ll check whether the voice can stay. She might hear it differently played back.',
+    'Ask her with the recording stopped. The sponsor can wait outside.',
+    'Got you, Stax. I’ll speak to her and come back.',
+  ]],
+  ['room-for-a-question', [chada, teddy], 'waterfront', berth('the-ten-seconds-after-the-song'), [
+    'Yes yes, Teddy. Quick one. I wanted you to play my two bells. Someone halfway down the line could have heard a new warning.',
+    'The Boombox gave us a gap after the record. That’s when the apprentice asked about closing.',
+    'Keep that gap. I’ll label my bells for a listening table instead.',
+    'Good call. Catch you after the last track.',
+  ]],
 
-const ids = Object.keys(LEADERS);
-const total = DIALOGUE_VARIANTS;
-// Map the original twenty topic positions to their closest current subjects.
-const legacyTopics = [7, 9, 0, 1, 1, 8, 10, 11, 10, 14, 12, 13, 16, 17, 18, 19, 20, 21, 4, 23];
-const dayNumber = now => Math.floor(now / 86_400_000);
-const keyFor = (left, right) => [left, right].sort((a, b) => a - b).join(':');
-const turn = (actor, text) => ({ actor, text });
-
-// Browser-local pair memory follows the faction ID when it becomes the player avatar.
-export function createFactionConversations(storage, dialogue = createNpcDialogue(storage)) {
-  const key = 'waterfront.faction-encounters.v1';
-  let saved;
-  try { saved = JSON.parse(storage?.getItem(key)); } catch { /* Storage is optional. */ }
-  const memory = {};
-  for (let left = 0; left < ids.length; left++) {
-    for (let right = left + 1; right < ids.length; right++) {
-      const pair = keyFor(left, right);
-      const record = saved?.[pair];
-      if (!Number.isSafeInteger(record?.day) || !Number.isSafeInteger(record?.count) || record.count < 0) continue;
-      const topic = record.topic ?? (Number.isInteger(record.index) && record.index >= 0 &&
-        record.index < total && (record.speaker === left || record.speaker === right)
-        ? legacyTopics[Math.floor(((record.index * 47 + record.speaker * 17) % total) / 12)]
-        : undefined);
-      if (Number.isInteger(topic) && topic >= 0 && topic < loreTopics.length) {
-        memory[pair] = { day: record.day, count: record.count, topic };
-      }
-    }
-  }
-  let nearby = new Set();
-  const active = new Map();
-  let waiting = new Set();
-
-  return {
-    holds: index => waiting.has(index) || [...active.values()].some(exchange => index === exchange.a || index === exchange.b),
-    tick(actors, now) {
-      const visible = new Map(actors.map(actor => [actor.index, actor]));
-      const close = new Set();
-      for (const left of actors) for (const right of actors) {
-        if (left.index < right.index && Math.hypot(left.x - right.x, left.y - right.y) < 37) {
-          close.add(keyFor(left.index, right.index));
-        }
-      }
-      nearby = new Set([...nearby].filter(pair => close.has(pair)));
-      const linesNow = [];
-      const occupied = new Set();
-      for (const [pair, exchange] of active) {
-        const line = exchange.lines[Math.floor((now - exchange.since) / 4_500)];
-        const a = visible.get(exchange.a), b = visible.get(exchange.b);
-        if (line && a && b && Math.hypot(a.x - b.x, a.y - b.y) < 84) {
-          linesNow.push(line);
-          occupied.add(exchange.a);
-          occupied.add(exchange.b);
-          continue;
-        }
-        if (!line && a && b && Math.hypot(a.x - b.x, a.y - b.y) < 84) {
-          memory[pair] = exchange.record;
-          try { storage?.setItem(key, JSON.stringify(memory)); } catch { /* The current session still remembers. */ }
-        }
-        active.delete(pair);
-      }
-
-      waiting = new Set();
-      for (const arrival of close) {
-        if (nearby.has(arrival)) continue;
-        const [a, b] = arrival.split(':').map(Number);
-        if (occupied.has(a) || occupied.has(b)) {
-          // Keep nearby walkers in range until both participants are available.
-          waiting.add(a);
-          waiting.add(b);
-          continue;
-        }
-        nearby.add(arrival);
-        occupied.add(a);
-        occupied.add(b);
-        const day = dayNumber(now);
-        const previous = memory[arrival];
-        const count = (previous?.count ?? 0) + 1;
-        const mode = !previous ? 'new' : count % 3 === 2 ? 'passing' : count % 3 === 0 ? 'resume' : 'new';
-        const speaker = count % 2 ? a : b;
-        const listener = speaker === a ? b : a;
-        const speakerId = 'leader:' + speaker;
-        const listenerId = 'leader:' + listener;
-        const previousTopic = previous?.topic;
-        const opening = mode === 'passing' ? null : dialogue.take(speakerId, 'open', mode === 'resume' ? 'resume' : 'lore',
-          mode === 'resume' ? previousTopic : undefined, ((day % total) * 13 + a * 9 + b) % total);
-        const topic = opening?.topic ?? previousTopic;
-        const ending = dialogue.take(speakerId, 'end', 'lore', topic);
-        const lines = mode === 'passing' ? [turn(speaker, ending.text)] : [
-          turn(speaker, opening.text),
-          turn(listener, dialogue.take(listenerId, 'middle', 'lore', topic).text),
-          turn(speaker, dialogue.take(speakerId, 'middle', 'lore', topic).text),
-          turn(speaker, ending.text),
-        ];
-        dialogue.save();
-        active.set(arrival, { a, b, since: now, lines,
-          record: { day: mode === 'new' ? day : previous.day, count, topic } });
-        linesNow.push(lines[0]);
-      }
-      return linesNow;
-    },
-  };
-}
+  ['a-second-way-up', [joe, jack], 'lighthouse', 'nine-toes-joe#a-route-someone-else-can-take', [
+    'Alright, Jack. Come stand here. This is the bend I meant for the shelter. Take the old route when you head back.',
+    'If one guide waits here, the other one needs paying to stay on the upper turn.',
+    'Write them both on whatever you take to the depot.',
+    'Say no more, Joe. I’ll take both names down with me.',
+  ]],
+  ['the-heat-after-rain', [jack, nobby], 'yard', 'jack-the-bull#the-heat-he-kept-rerunning', [
+    'YOO, Nobby. Get a look at this. Would you run another heat on that patch after rain?',
+    'Give me a cart with the same load as the first lot had. We’ll see what happens to the wheels.',
+    'All right. I’ll tell the crowd what we’re testing before they put money on anybody.',
+    'Sound. I’ll find you before the bets go down.',
+  ]],
+  ['counting-the-rice', [jack, jimmy], 'market', 'jack-the-bull#what-he-does-off-the-clock', [
+    'Oi, Jimbo. You hungry? I can cook rice for forty. Put that on the bill while we’re talking about costs.',
+    'Are you paying the people doing the washing up?',
+    'I asked for that one, didn’t I. Put forty bowls and two paid hands.',
+    'Nice one, chef. Come back when you’ve found the bowls.',
+  ]],
+  ['the-unserved', [jack, zarah], 'landing', berth('the-trial-at-the-upper-landing'), [
+    'Hey, Zarah. You got a sec? I found room on the crossing sheet for the people who turned back.',
+    'Did anyone ask one of them why?',
+    'The last one had a load for two. I’ll put that down before I count her as served.',
+    'Okay, Jack. I’ll check the new line when you’re done.',
+  ], 'what-the-count-misses'],
+  ['keep-the-hours', [jack, danny], 'market', berth('the-table-that-stayed-open'), [
+    'Yes, Danny. Catch this. I left the late hours on the notice. The sponsor wants a clean time to put on the flyer.',
+    'The worker could only come back after closing. That’s why those hours exist.',
+    'I’ll send him the whole sheet.',
+    'That’ll do. Let me know what he comes back with.',
+  ], 'the-second-column'],
+  ['credit-in-the-rain', [eddie, jack], 'wall', 'eddie-stax#five-credits-at-a-funeral', [
+    'Yo, Jack. See that up there? The man whose name’s biggest on a scaffold usually didn’t put the thing up.',
+    'I know. I once had a board full of runners and no room for the people setting the course.',
+    'Make the board bigger while it’s still dry.',
+    'Too right. Catch you while the wood’s still dry.',
+  ]],
+  ['the-chipped-number', [chada, jack], 'landing', berth('an-island-with-a-shift-change'), [
+    'You good, Jack? Have a look up there. The Ninth got its name from a chipped number nobody uses for allocations now.',
+    'Good thing the name still gets people to the right door.',
+    'I’d save the sound of the latch as well. You hear it before you can read the paint.',
+    'I hear you. Come by when you’ve got the latch on tape.',
+  ]],
+  ['three-warm-seats', [teddy, jack], 'market', 'teddy-boi-jones#the-room-he-wants-to-fill', [
+    'Yo, mate. Come see this. My plan has three warm seats for whoever comes in late.',
+    'People who stay to clear the track arrive after the first song.',
+    'Then the seats stay empty till they get here.',
+    'Love that. I’ll tell the crew when I see them.',
+  ]],
+  ['try-it-loaded', [nobby, joe], 'garden', berth('the-dark-turn-by-the-garden'), [
+    'Joe, alright? Come give us a hand. I had them set the trial boards out before the bend. See if your cart can stop there.',
+    'It will if I get to the board before someone coming down the other way.',
+    'Then leave a turnout wide enough for both of you. I’ll hold the tape.',
+    'Righto. I’ll be back with the cart.',
+  ], 'the-wheel-width'],
+  ['rain-rate', [jimmy, joe], 'crossing', 'nine-toes-joe#a-route-someone-else-can-take', [
+    'Oi, Joe. Caught you between walks. I wrote down the return walk for both guides. Who signs for the extra time in rain?',
+    'The other guide. They’ll be the first one who knows.',
+    'Put both copies in something dry, then. I’ve seen your coat.',
+    'Aye, cheers. I’ll find you somewhere dry.',
+  ], 'the-guide-wage'],
+  ['behind-the-fence', [joe, zarah], 'lighthouse', 'zarah8#first-light-at-the-ninth-berth', [
+    'Hello again, Zarah. This way. Before we look at the display, take a look where the water left its mark.',
+    'I see it. Stay here while I read from the shed. We’ll make two entries.',
+    'I’ll wait. I want to see whether we’ve both been looking at the same tide.',
+    'Good. Stay there. I’ll be back with my reading.',
+  ], 'gauge-and-boot'],
+  ['the-office-is-land', [danny, joe], 'yard', 'harbor-kaiju#after-the-fire', [
+    'Morning, Joe. Have a look at this. The insurer says it was offshore. I’ve brought the map they submitted.',
+    'Their circle includes the office and the water. Make them point to the office alone.',
+    'I’ll ask them with the watch clerk sitting there.',
+    'Okay, Danny. Tell me what they say in the room.',
+  ], 'three-at-the-stretcher'],
+  ['leave-the-old-way-legible', [eddie, joe], 'wall', 'eddie-stax#the-paint-that-counted-feet', [
+    'Oi, Joe. Come look. Two arrows pointed opposite ways on flood night. The rain stuck the old notice to the new one.',
+    'Put the date where I can see it from this end of the lane.',
+    'I’ll put the closure low. The next shift can lift the whole board out.',
+    'Aye, that’ll work. I’ll check it from the lane later.',
+  ]],
+  ['the-drawn-eight', [joe, chada], 'island', 'nine-toes-joe#repairing-small-boats', [
+    'Easy there. Fancy a hand? If you find a clean eight in my deck, it’s probably the one I didn’t draw.',
+    'Do you play with the deck face up?',
+    'Only if you show me which washer on your chessboard is the bloody pawn.',
+    'Nice try. Catch you when you bring the other eights.',
+  ]],
+  ['announcement-from-the-far-side', [joe, teddy], 'crossing', 'nine-toes-joe#the-way-above-the-water', [
+    'Alright, Teddy. Got a voice on you today? Walk to the far end and read that again. I’ll listen from here.',
+    'If you can only hear the last word, what should it be?',
+    'Uphill. A person pushing a cart can do something with uphill.',
+    'Easy. I’ll see you on the uphill side.',
+  ]],
+  ['the-second-key-works', [zarah, nobby], 'yard', berth('the-repair-bay-and-the-spare-key'), [
+    'Nobby, you good? Both copies turned. The apprentice still asked who she calls when a lamp arrives after closing.',
+    'Put my number by the bench and the other custodian’s at the depot.',
+    'I’ll write the hours beside both. She gets to know who’s actually on.',
+    'Good with me. Come find me when the hours are up.',
+  ], 'two-keys'],
+  ['peg-after-breakfast', [danny, nobby], 'yard', 'harbor-kaiju#after-the-fire', [
+    'Nobby, mate. Quick check before I go. Did the peg move again?',
+    'It had shifted by breakfast. Anyone selling a reopening date can come and sit on it.',
+    'Show me where it was the first time. I want both marks when we go back.',
+    'Aye. Meet me by the old peg after breakfast.',
+  ], 'the-apron-estimate'],
+  ['dead-pedal', [nobby, teddy], 'market', 'nobby#the-thursday-noise', [
+    'What’s happening? Listen to this. The bass pedal’s back on the shelf. Its little light lies like a contractor.',
+    'Bring the bass on its own. I can hear a string without the light.',
+    'Fine. Give me three minutes to remember how the second song goes.',
+    'You take your three. I’ll see you by the amp.',
+  ]],
+  ['one-wet-drawer', [danny, jimmy], 'market', berth('the-table-that-stayed-open'), [
+    'Jim, hey. Come to the quiet end. One drawer came back. She brought me the handle from the one we’re still looking for.',
+    'Keep that second one on the claims sheet when you write down the return.',
+    'Two entries. She shouldn’t have to tell the story twice to get both.',
+    'Right. I’ll bring the receipts when you’re free.',
+  ]],
+  ['the-closed-lower-walk', [zarah, danny], 'landing', berth('what-the-berth-kept'), [
+    'Good to see you, Danny. You free? The lower walk stayed shut. The first money covered the watch and a radio.',
+    'Someone will turn that into a story about how we settled every claim.',
+    'Put the remaining balances beside the notice. I’ll make room.',
+    'Thanks, Zarah. I’ll see you at the notice.',
+  ], 'the-first-signature'],
+  ['cuttings-and-lenses', [zarah, eddie], 'garden', 'zarah8#the-glass-garden', [
+    'Oh, hey, Eddie. Look at this mint. Under a green lamp the mint looks sick. Take the lens away and it’s fine.',
+    'That happens with the blue sign paint. Everyone asks for a new tin.',
+    'I’ll bring both lenses next time. Come and look before you order anything.',
+    'Say less, Zarah. I’ll catch you under the good light.',
+  ]],
+  ['the-board-can-come-off', [eddie, teddy], 'wall', 'eddie-stax#whose-lettering-survives', [
+    'Oi, Teddy. Word from the catalogue. The voice is out of the catalogue now. The photograph can stay.',
+    'Did you hear that from her, or from the sponsor?',
+    'From her, with the tape stopped. I asked whether she wanted a print.',
+    'Good. I’ll be around if she asks about the print.',
+  ], 'permission-to-keep'],
+  ['quiet-after-the-tape', [teddy, chada], 'market', berth('the-ten-seconds-after-the-song'), [
+    'Yes yes. Check the running order. I’ve left the ten seconds after the last track empty again.',
+    'On your programme it looks like a mistake.',
+    'Good. Leave it blank on the running order. I’ll keep the mic down.',
+    'I’m with you. See you on the quiet side.',
+  ], 'room-for-a-question'],
+  ['a-fork-at-the-bench', [nobby, zarah], 'waterfront', 'first-witness-book-6-the-fork', [
+    'Alright, Zarah? The Book of the Fork gets read at the Mosh Pit. Then everyone argues about who keeps the old bench.',
+    'I want to know where people go for water while you test the new one.',
+    'Keep the old line in service. I only need one bay to try it.',
+    'Fair. Come and tell me when the bay’s ready.',
+  ]],
+  ['paint-and-the-wall', [eddie, danny], 'wall', 'first-witness-book-4-the-wall', [
+    'Oi, Danny. Hear this one. People quote the Book of the Wall at me when they want their own mark kept forever.',
+    'Can the next person still put up an account that disagrees?',
+    'That’s why there’s an empty strip under mine.',
+    'I’ll leave it there, then. See you at the wall.',
+  ]],
+  ['old-record-two-addresses', [chada, zarah], 'island', 'first-witness-triple-fork-chainfire', [
+    'Hey, Zarah. Ever read this bit? In the Triple Fork accounts, the same house can have two owners on two records.',
+    'Then someone has to decide whose key they’ll let work at the door.',
+    'I wish the record had left more room for the person already living there.',
+    'Aye. Bring that page when we next stop.',
+  ]],
+  ['difference-in-the-record', [danny, chada], 'waterfront', 'first-witness-master-chronology', [
+    'Easy, fam. Two seconds. Your label used Triple Fork for the old memory collapse as well.',
+    'I’ve changed it. The chains split in 2880. The Datapocalypse was nine years later.',
+    'Keep both dates visible. Somebody will give you a different account if you leave them one line.',
+    'Yep, I’ll keep both. Catch you at the listening table.',
+  ]],
+  ['protection-in-plain-clothes', [joe, jack], 'waterfront', 'bitcoin-kid-army', [
+    'Jack, you good? Quick word. People keep asking me if Alfie’s Army stands with the Bulls or with the Bears.',
+    'They guard both. If anyone asks me to give his crew orders, I send them to GKniftyHEADS.',
+    'Good. I’d rather walk home than stage another argument about who owns the watch.',
+    'Safe, Joe. See you on the way home.',
+  ]],
+  ['which-order', [jack, zarah], 'waterfront', 'hodl-x-warriors', [
+    'Yoo, Zarah. Glad I saw you. Someone at the trials called every HODL Warrior one of the Queen’s people.',
+    'The HODL X order serves the Queen. The crews who come together in the streets still have their own loyalties.',
+    'I’ll ask the announcer to read the two names slowly before the next heat.',
+    'Good. Let me hear the announcement when you’ve got it.',
+  ]],
+  ['the-name-and-the-person', [chada, danny], 'waterfront', 'null-the-prophet', [
+    'You alright, mate? What do you do if a record still gives you the right name and the person’s gone out of it?',
+    'With the Antichain, I’d stop declaring a match from the name alone.',
+    'I’d keep the voices somebody can recognise, too. Ask before you copy them.',
+    'I will. Come back when you’ve heard from them.',
+  ]],
+  ['taking-water-uphill', [zarah, joe], 'island', 'first-witness-land-water-stewardship', [
+    'Joe, hi. You got a second up here? The water keepers’ reading asks who does the work after the visitors go.',
+    'Whoever lives uphill still has to carry it on a wet Wednesday.',
+    'I’ll ask them which tank they can actually reach in the rain.',
+    'Cheers. I’ll walk it with you if they want company.',
+  ]],
+  ['the-broken-organ', [teddy, eddie], 'waterfront', 'eddie-stax#the-sound-of-a-good-room', [
+    'Yes yes, Stax. How’s the bass hand? You’ve been talking a while. Shall I play your organ solo?',
+    'It’s a bass line. That organ had two keys that worked.',
+    'I’ve got six notes on tape, Eddie. Four of them are you swearing.',
+    'Oh, piss off. See you at the next set.',
+  ]],
+  ['chips-in-the-tile', [danny, jimmy], 'market', 'danny-rankz#hobbies-that-refuse-to-sit-neatly', [
+    'Oi, Jimmy. You free for a game? They always give the chipped domino to the next player. I think it’s my turn.',
+    'Last time they wouldn’t let you keep score. What did you do?',
+    'I rearranged the whole table while I was losing. They might’ve had a point.',
+    'Aye. Catch you when they give you a clean slate.',
+  ]],
+  ['the-unpaid-advert', [chada, jack], 'garden', 'chada-boi#pocket-museum', [
+    'YOO. You racing? I made two paper boats from the same unpaid advert. Mine’s the one with the shop name upside down.',
+    'Winner gets to choose the next starting line. Wait till I nudge this leaf out.',
+    'Leave it there. That’s the first corner. Someone should have told your cart that.',
+    'Safe. I’ll see you at the drain, brother.',
+  ]],
+  ['mint-in-a-tray', [zarah, joe], 'garden', 'zarah8#the-glass-garden', [
+    'Hello, Joe. You seen Ina about? Have you seen Ina? She’s got my last three seed trays.',
+    'She gave me a mint cutting. I wondered why she’d put it in a broken lamp.',
+    'Keep the mint. I’ll get the tray back myself before she plants a bloody tree in it.',
+    'Cheers for the mint. See you when you’ve got your tray back.',
+  ]],
+  ['a-puppet-with-two-thumbs', [teddy, nobby], 'waterfront', 'teddy-boi-jones#the-part-he-plays-at-home', [
+    'Oi, Nobby. You left something. You left half a glove on the bench. I made it into a puppet.',
+    'The other half’s in my pocket. Did you give it a name?',
+    'No, but it keeps borrowing a spanner and forgetting where it put it.',
+    'Nice one. Bring him back when he’s found my spanner.',
+  ]],
+  ['tomatoes-and-detectives', [danny, chada], 'island', 'danny-rankz#hobbies-that-refuse-to-sit-neatly', [
+    'Alright, Chada? Come and see this. I named a hot pepper after a ship I missed. It’s the only one I can’t get to grow.',
+    'Perhaps it had somewhere better to be.',
+    'You can have the next one when it comes in. I don’t want a bloody theory about that too.',
+    'You’ll hear nothing from me. See you when it ripens.',
+  ]],
+  ['jack-signs-the-amount', [jack, jimmy], 'waterfront', 'jack-the-bull#where-jack-puts-his-name', [
+    'Oi, Jimmy. Got the chalk? The backer’s name can go up. The amount’s still coming.',
+    'Right. Leave the amount blank. Put a time beside it when the loaders can come back and ask you.',
+    'Six, then. I’ll be at the board myself.',
+    'Safe. I’ll see you before anyone puts a guess up.',
+  ]],
+  ['the-flag-from-the-laundry', [jack, eddie], 'waterfront', 'jack-the-bull#the-run-in-the-laundry', [
+    'Yo, Stax. See that old flag? The woman at the laundry called the lane clear for us.',
+    'Did you mark her hours on the practice board?',
+    'Forgot her entirely. My sister put the flag on my chair with the hours folded into it.',
+    'Right. Come show me where you want her line this time.',
+  ]],
+  ['one-chair-at-the-last-corner', [jack, joe], 'south', 'jack-the-bull#setting-a-fair-course', [
+    'Easy, Joe. Pick a chair. I’m giving you the last corner again.',
+    'Then I’ve got a view of the braking and no bloody idea who’s leading. That’s fine with me.',
+    'Good. Call it when somebody’s coming through too fast.',
+    'Aye. Catch you after the last cart.',
+  ]],
+  ['the-watch-beside-the-rice', [jack, teddy], 'market', 'jack-the-bull#the-watch-he-takes-off', [
+    'Yes, Teddy. Here’s my watch. I’m doing the rice.',
+    'You’re allowed to ask me to bring the chairs without timing me as well.',
+    'Get the chairs, then. I’ll tell you when the lid stops rattling.',
+    'Lovely. See you when the bowls come out.',
+  ]],
+  ['practice-no-placing', [jack, danny], 'landing', 'jack-the-bull#the-hour-nobody-won', [
+    'Danny, mate. I took the slate down. The timekeeper had two carts the wrong way round.',
+    'Did his daughter see what went back up?',
+    'She held the bottom. We wrote practice, no placing, round the whole hour.',
+    'Good. Give me a shout if the sponsor asks for those figures.',
+  ]],
+  ['a-clock-the-counter-can-see', [jack, zarah], 'market', 'jack-the-bull#the-clock-facing-out', [
+    'YOO, Zarah. Come look from the bowl counter. My big clock’s a black square from here.',
+    'So the people clearing up have to stop what they’re doing to see it.',
+    'The mech can hang a second face. I’ll test it from here with the bowls in my hands.',
+    'Good. I’ll come back when you’ve both got a reading.',
+  ]],
+  ['the-way-you-can-paint', [joe, eddie], 'wall', 'nine-toes-joe#a-way-home-that-belongs-to-someone', [
+    'Alright, Eddie. The stair’s public. The warm room past it belongs to a family.',
+    'I can paint a way up the stair. Do they want people seeing the other door from the lane?',
+    'I’ll go and ask. Keep the arrow to the stair while I’m gone.',
+    'Sound, Joe. See you after you’ve heard from them.',
+  ]],
+  ['the-dry-coat-on-the-nail', [joe, zarah], 'island', 'nine-toes-joe#the-coat-on-the-second-nail', [
+    'Evening, Zarah. My mum left the dry coat on the second nail. When it came down we were going.',
+    'Did she decide where the next stop was before she took it down?',
+    'Usually. The rest of us got a chance to say how far we could manage once it was on.',
+    'Thanks, Joe. Catch you back at the shelter.',
+  ]],
+  ['where-the-cart-can-stop', [joe, nobby], 'garden', 'nine-toes-joe#reading-a-route-under-load', [
+    'Oi. Walk the heavy end with me. Tell me where you could stop while I’m still carrying.',
+    'There’s just enough room at the wide board if I put the crate straight down.',
+    'Good. Next one we walk backwards gets to make the plan.',
+    'Aye. I’ll see you with the second load.',
+  ]],
+  ['the-return-time-in-a-box', [joe, chada], 'waterfront', 'nine-toes-joe#the-things-joe-leaves-behind', [
+    'Easy, Chada. I’ve put a box round my return time. Will you tell my cousin it’s there?',
+    'Only if you tell me what time to stop looking at the clock.',
+    'After tea. You don’t owe me the whole evening.',
+    'Safe. Speak when you’re back in.',
+  ]],
+  ['the-bench-can-face-the-carts', [joe, jack], 'lighthouse', 'nine-toes-joe#the-bench-facing-the-wrong-way', [
+    'Jack, you good? We turned that bench so a woman can see the cart coming.',
+    'Want her name with the arrow on the plan?',
+    'She said to put people coming off shift. I’ll leave it in her words.',
+    'Got you. Catch you at the bend with the clean plan.',
+  ]],
+  ['follow-the-empty-cart', [joe, danny], 'crossing', 'nine-toes-joe#the-walk-with-the-empty-cart', [
+    'Evening, Danny. I tried to talk our volunteer through her own test. She handed me an empty cart.',
+    'Did she want you to write the route card when you got back?',
+    'She wants to walk the next person through it and let them write it.',
+    'Alright. I’ll leave her a seat if she wants to tell it herself.',
+  ]],
+  ['whose-spanner-today', [nobby, zarah], 'waterfront', 'nobby#whose-hands-get-the-spanner', [
+    'Oi, Zarah. I had both hands on a tool that a learner was using. She told me I could let go.',
+    'Did you?',
+    'In the end. She fixed the thing while I made tea.',
+    'Good. Let me know how she gets on when the bench is hers.',
+  ]],
+  ['a-cleaner-heard-it-first', [nobby, zarah], 'yard', 'nobby#the-cupboard-with-no-window', [
+    'Alright, Zarah. Wait here a tick. A cleaner I knew could tell you when a ward fitting was going.',
+    'Was it on the parts list?',
+    'The part was. What she heard just before it failed took another line.',
+    'I’ll leave space for that on the next slip. See you after rounds.',
+  ]],
+  ['fat-pencil-at-the-bench', [nobby, chada], 'yard', 'nobby#what-nobby-listens-for', [
+    'Yo, Chada. Hear that speaker? It’s the contact again. Leave a fat pencil at the bench.',
+    'You want the old part there as well, so the next person can check it against the sound?',
+    'Yeah. Write the question it answered, if you can still remember it.',
+    'Done. Catch me before I start wondering what the drawer has to say.',
+  ]],
+  ['den-can-shut-the-shutters', [nobby, jimmy], 'waterfront', 'nobby#the-second-screwdriver', [
+    'Easy, Jim. If Den shuts the practice bench, tell the callers I said she could.',
+    'Is there enough in the tin today?',
+    'For the list we’ve actually put up. She gets to decide when there’s too much work.',
+    'Good. I’ll speak to Den and see you after closing.',
+  ]],
+  ['try-the-kettle-cold', [nobby, zarah], 'yard', 'nobby#the-kettle-with-two-handles', [
+    'Hey, Zarah. Den caught me fitting a kettle handle before I’d seen how its owner lifted it.',
+    'Did he get to choose one at the bench?',
+    'Tried both with cold water. I had to move my stool to give him room.',
+    'Nice. I’ll send the trade class to the end Den’s working at.',
+  ]],
+  ['name-on-the-sunday-slip', [nobby, jimmy], 'yard', 'nobby#the-sunday-work-slip', [
+    'Jimmy, mate. The depot wants the lamp swapped Sunday. They’re calling it a favour.',
+    'Who’ll work it with you? I want both names and something behind the hours.',
+    'Zarah’s checking who’s on. I brought the slip myself this time.',
+    'Righto. I’ll find you before anyone touches the box.',
+  ]],
+  ['an-address-and-an-hour', [jimmy, jack], 'market', 'jimmy-rugpull#what-jimmy-puts-in-writing', [
+    'Oi, Jack. Leave a space for the address on that deal. Where do the crew go if the money stops?',
+    'To me. I’ll put an hour on it when I can talk to them.',
+    'Good. Put it by the amount. You can leave the crowd out of that bit.',
+    'Deal. Catch me when you’ve checked the slip.',
+  ]],
+  ['chalk-on-the-chair-legs', [jimmy, nobby], 'waterfront', 'jimmy-rugpull#the-numbers-on-the-chair-legs', [
+    'Alright, Nobby? I used to mark a bad chair underneath. My uncle had the chalk off the backs.',
+    'Did the porter still know which ones he had to put aside?',
+    'Aye. They used the marks after I’d left. The porter’s lost hours stayed off the slip.',
+    'Put his name in when you tell the new lot. I’ll hear you at the bench.',
+  ]],
+  ['what-the-return-is-called', [jimmy, danny], 'market', 'jimmy-rugpull#how-jimmy-reads-a-load', [
+    'Yes, Danny. Same crate. It goes out as stock and comes back as waste.',
+    'Who changed the word and did the carrier get paid for both trips?',
+    'That’s what I’m asking the yard. I’ll take my copy down there.',
+    'Sound. Get back to me with the name.',
+  ]],
+  ['the-tin-plant-trial', [jimmy, chada], 'garden', 'jimmy-rugpull#a-timer-in-the-coat-pocket', [
+    'Easy, Chada. My timer went off. Was I meant to ring somebody or water the plant?',
+    'You’ve given it tea twice. I think it’s expecting a biscuit.',
+    'It’ll get the same one you’re having if it finishes this game.',
+    'Fair. I’ll catch you before the next watering.',
+  ]],
+  ['two-halves-of-the-rope', [jimmy, danny], 'yard', 'jimmy-rugpull#the-blue-chalk-deposit', [
+    'Oi, Danny. Half the rope had already been sold. The porter showed me which half.',
+    'Did her name go on the order before you took it away?',
+    'She got the first copy. The yard owner got the half he could still sell.',
+    'Alright, Jim. Bring me yours when you’ve got a moment.',
+  ]],
+  ['the-price-of-the-door', [jimmy, chada], 'market', 'jimmy-rugpull#the-quiet-cooker', [
+    'You good, Chada? The cook down by the pier made me give her a price for that cooker door.',
+    'She wanted a quiet cooker and a proper bill.',
+    'Aye. It shut without a sound. I left the bill under the bowl and paid for dinner.',
+    'Nice one. Catch you when it’s my turn to buy a bowl.',
+  ]],
+  ['whose-key-whose-decision', [zarah, nobby], 'waterfront', 'zarah8#what-zarah-holds-open', [
+    'Morning, Nobby. I want both shifts able to open that door. Who has the second key?',
+    'The one you told to challenge you if the room was shut. Shall I call her?',
+    'Please. I want her in the room while I can still change my mind.',
+    'Will do. See you there with two cups.',
+  ]],
+  ['the-upstairs-saucer', [zarah, chada], 'waterfront', 'zarah8#what-she-heard-through-the-floor', [
+    'Hey, Chada. In our old flat a saucer ticked when the pipes started hammering.',
+    'Would you have heard it from downstairs at the main tap?',
+    'The floors below still had water. I should have started upstairs.',
+    'I’ll hear the next story from where the saucer sat. Speak soon.',
+  ]],
+  ['two-readings-in-their-own-words', [zarah, danny], 'lighthouse', 'zarah8#a-second-reading-in-daylight', [
+    'Hello, Danny. I’ve got two readings. There’s room for the other inspector to explain hers.',
+    'Will her note go out with your closure?',
+    'Yes. I want the person at the far end to read what she saw too.',
+    'Good. Catch you when you’ve both read it back.',
+  ]],
+  ['wet-cards-outside', [zarah, joe], 'waterfront', 'zarah8#the-pocket-with-the-wet-cards', [
+    'Joe, hi. Wet card on the outside pocket today. Can I use your route for a school test?',
+    'Only if I get to sit in your classroom on my day off.',
+    'I said you could. We can both find out how it feels.',
+    'Aye, alright. I’ll catch you somewhere dry to plan it.',
+  ]],
+  ['the-third-stair-and-two-pots', [zarah, joe], 'lighthouse', 'zarah8#the-reading-at-the-third-stair', [
+    'Hey, Joe. Watch the side of the third stair this time. The cook saw water rising there first.',
+    'I remember. We were both looking up the steps till she handed us a pot each.',
+    'I’ll ask her to give the direction at handover, with somebody minding the dinner.',
+    'Fair. See you there with my hands free.',
+  ]],
+  ['two-stools-at-the-sink', [zarah, nobby], 'yard', 'zarah8#the-lesson-under-the-sink', [
+    'Nobby, hey. The apprentice heard the sink from a chair. I was busy reading off the card.',
+    'Did you put the chair in the plan?',
+    'Another stool, at the learner’s end. She’s getting paid for the next lesson.',
+    'Good. I’ll come and listen when she’s running it.',
+  ]],
+  ['danny-after-the-verdict', [danny, zarah], 'market', 'danny-rankz#what-danny-wants-after-the-verdict', [
+    'Zarah, hi. Everyone wants the verdict. I’m going to ask the worker what she needs after it.',
+    'Do it before you read her account to the room.',
+    'I know. She might only want the cost of a shift back.',
+    'Right. Tell me what she asks for when you’ve spoken.',
+  ]],
+  ['the-last-bus-from-the-cafe', [danny, teddy], 'waterfront', 'danny-rankz#the-bus-home-from-the-cafe', [
+    'Alright, Teddy? I got a laugh on the late bus once with a story about a bloke. He was on it.',
+    'Did you go after him when the bus stopped?',
+    'Next week. He asked me to carry a sack upstairs. He let me apologise when we got to the landing.',
+    'Fair. Catch me before I ever use that one for a show.',
+  ]],
+  ['read-the-slip-backwards', [danny, jimmy], 'waterfront', 'danny-rankz#danny-can-read-a-room-and-a-receipt', [
+    'Oi, Jimmy. Read me the last name on the charge slip first.',
+    'That’ll be the one they put on after the yard changed hands. Keep the old name there too.',
+    'I will. Let’s see which one the person who paid remembers.',
+    'Safe. I’ll come back with both copies.',
+  ]],
+  ['a-name-for-the-pepper', [danny, chada], 'garden', 'danny-rankz#the-empty-space-at-dannys-table', [
+    'Yes, Chada. I’ve run out of names of ships I wish I’d caught.',
+    'Give the pepper a ship you’re glad you missed.',
+    'On second thought, you can have the pot. I can’t keep the names straight anyway.',
+    'Nice. See you when it puts out a leaf.',
+  ]],
+  ['the-sheet-beneath-the-saucer', [danny, eddie], 'market', 'danny-rankz#the-envelope-under-the-saucer', [
+    'Yo, Eddie. Put the unpaid hours up. The worker asked to keep the two names at my table.',
+    'Got you. I can paint the amount straight from the new sheet.',
+    'I’ll bring the original back in Gentleman’s dry sleeve when she asks for it.',
+    'Safe. I’ll leave the board with you before it goes up.',
+  ]],
+  ['let-her-choose-the-chair', [danny, teddy], 'market', 'danny-rankz#the-chair-at-the-loud-end', [
+    'Hey, Teddy. Sit the far side a minute. Can you see the way in from that chair?',
+    'Only your notebook and that coat. Move your seat to my end.',
+    'I’ll ask the next person where they want us before I write anything.',
+    'Good. Catch you after the chairs get moved.',
+  ]],
+  ['eddies-unpainted-patch', [eddie, chada], 'waterfront', 'eddie-stax#what-eddie-leaves-room-for', [
+    'Easy, Chada. Hold the wrapping paper there. I’m leaving that last patch for the next painter.',
+    'Even if they can think of a better thing to put there?',
+    'Especially then, you git. I’ll be round the corner pretending I haven’t come to look.',
+    'Safe. Catch you when the new coat’s up.',
+  ]],
+  ['the-r-behind-the-door', [eddie, teddy], 'market', 'eddie-stax#the-backwards-r', [
+    'YOO, Teddy. The backwards R in my kitchen came off a board my aunt made me hold over a tea stall.',
+    'You told me that was your first tag.',
+    'I told you it was mine. Extra biscuits if you want the name of the geezer who laughed.',
+    'Fair play. See you when the kettle’s on.',
+  ]],
+  ['show-me-under-the-lamp', [eddie, zarah], 'wall', 'eddie-stax#colour-in-the-working-light', [
+    'Zarah, hi. It looks blue till you get it under the shop lamp.',
+    'Show me where you want the loader to stand when he reads the arrow.',
+    'Down the lane. I’ll put the lamp where his hands can still be full.',
+    'Good. Get back to me once he’s read it himself.',
+  ]],
+  ['wrapping-paper-under-the-records', [eddie, teddy], 'waterfront', 'eddie-stax#the-wet-wrapping-paper', [
+    'Oi, Teddy. If you borrow a record off me tonight, check there isn’t a wet rubbing under the sleeve.',
+    'Is that why the good records look like they’ve sat under a road sign?',
+    'Only the ones I already played. Bring your own tin if you’re fussy.',
+    'Sound. I’ll find the flat one and catch you later.',
+  ]],
+  ['a-square-for-the-sister', [eddie, danny], 'wall', 'eddie-stax#the-blank-square-on-the-seawall', [
+    'Danny, mate. They want my mark round the bare square. The painter left it for her sister.',
+    'Has the sister asked for a mark?',
+    'She gave us a way to ask. I’m keeping the number in my pocket.',
+    'Good. Speak when she’s had her own say.',
+  ]],
+  ['chalk-low-on-the-lane', [eddie, joe], 'wall', 'eddie-stax#the-rain-proof-correction', [
+    'Yo, Joe. Read that correction from down the lane. I’m moving out of the way.',
+    'Now I see it. Ask the crossing hand where she’ll keep the brush next time.',
+    'Already did. Her shift gets it while the board’s up.',
+    'Aye. I’ll see you over the far side when it rains.',
+  ]],
+  ['what-the-tape-can-keep', [chada, danny], 'waterfront', 'chada-boi#what-chada-wants-a-recording-to-keep', [
+    'Easy, mate. I’ve got two cards. The maker’s account made the seller’s story sound better.',
+    'People are going to take your laugh as a verdict again.',
+    'Then I’ll let them hear the two accounts in their own words before I have another go.',
+    'Good. Come back if somebody wants to take theirs home.',
+  ]],
+  ['the-person-keeps-the-bell', [chada, teddy], 'market', 'chada-boi#the-shop-bell-at-closing', [
+    'Yes, Teddy. The woman who hummed a bell tone only wanted the bit with the bell.',
+    'She heard herself laugh when you played it back, I take it.',
+    'Aye. I kept the quiet at the end. She got to choose the other bit.',
+    'Fair. Catch you before I put any of that on air.',
+  ]],
+  ['check-the-recorder-clock', [chada, zarah], 'waterfront', 'chada-boi#two-ears-and-a-pencil', [
+    'Hiya, Zarah. What’s your clock on? I’m taking the tape away from the table.',
+    'Same time as the one at the door. Take both down if they aren’t the same later.',
+    'Will do. I’ve already learnt how long a wrong time can last.',
+    'Good. I’ll see you when you’ve written it on the sleeve.',
+  ]],
+  ['a-penny-with-a-slip', [chada, jimmy], 'waterfront', 'chada-boi#the-case-with-the-loose-pencil', [
+    'You good, fam? A penny became part of my room and now there’s just a receipt on the ledge.',
+    'It became part of my pocket. I’ve declared the change.',
+    'Keep it. I might ask you for it back if you lose another pawn.',
+    'Done. Catch you when you’ve found the board.',
+  ]],
+  ['the-board-made-a-footstep', [chada, joe], 'south', 'chada-boi#one-shoe-on-the-tape', [
+    'Oi, Joe. Hear the smack? Same one I put down as a lost shoe.',
+    'That’s the end of the board hitting the path. I wrote its place in chalk.',
+    'I’m leaving the old label inside. Somebody might still want it on a paper boat.',
+    'Aye. See you when you come by with the new recording.',
+  ]],
+  ['leave-out-the-cough', [chada, teddy], 'market', 'chada-boi#the-box-office-for-a-sound', [
+    'Teddy, you about? We can play the drawers. The woman who coughed asked us to take it out.',
+    'I’ll make room for her at the rehearsal. Has she said how she wants to be credited?',
+    'She took a ticket without giving a name. She did ask who was doing the closing.',
+    'I’ll tell her at the door. Catch you before we open.',
+  ]],
+  ['a-gap-that-stays-in-the-running-order', [teddy, jack], 'waterfront', 'teddy-boi-jones#what-teddy-hopes-the-room-remembers', [
+    'Yoo, Jack. I’ve put a quiet bit in the middle of the show. Remind me to keep my hands off the mic.',
+    'Want me out there moving chairs till everybody stops waiting for you?',
+    'Sit one out. Let the person who has something to say get to it.',
+    'Easy. I’ll catch you when they’ve had a word.',
+  ]],
+  ['wait-by-the-door', [teddy, eddie], 'market', 'teddy-boi-jones#the-ticket-window-after-closing', [
+    'Oi, Stax. Mum used to know who was coming off shift by how they knocked at the ticket window.',
+    'Did she let them in while she counted up?',
+    'Around the side. Prompted me to wait at the door. She knew how good the last song could be.',
+    'Nice. I’ll see you at the last verse.',
+  ]],
+  ['hear-it-with-a-crowd-between', [teddy, joe], 'crossing', 'teddy-boi-jones#how-teddy-hears-the-back-row', [
+    'Yes yes, Joe. Stay near the door while I read this. Tell me what gets as far as you.',
+    'You get to the turn, then all I hear is the people coming through it.',
+    'I’ll put the exact distance at the start before I lose the next lot.',
+    'Good. Catch you here when you read it back.',
+  ]],
+  ['the-other-side-of-the-fold', [teddy, nobby], 'waterfront', 'teddy-boi-jones#teddy-folds-the-cue-sheet', [
+    'Oi, Nobby. I folded the old cues away. What’s left is you and half a song.',
+    'Whole song, if I remember what goes after the first bit.',
+    'Keep the half we both know. We can find the rest after the chairs are stacked.',
+    'Done. See you by the spare amp.',
+  ]],
+  ['the-song-from-her-chair', [teddy, danny], 'market', 'teddy-boi-jones#the-show-through-the-back-door', [
+    'Danny, mate. My performer came in late. The front door was locked.',
+    'Did she want you to introduce her from the stage?',
+    'She picked a seat, then asked to sing from it. I set the light and left the microphone alone.',
+    'Good. Catch you if she wants to tell it herself.',
+  ]],
+  ['what-it-costs-to-mind-the-door', [teddy, jimmy], 'market', 'teddy-boi-jones#three-seats-kept-empty', [
+    'Easy, Jimmy. We kept three empty seats for the end of shift. One person got here.',
+    'Who did you pay to look after the door while they were working?',
+    'Nobody that night. I put the wage on the next rehearsal sheet.',
+    'Right. Bring me the sheet before you book the players.',
+  ]],
+];

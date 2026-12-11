@@ -43,7 +43,7 @@ test('the map keeps authored and recorded turns separate and retains them throug
     },
   };
   const map = await script('map.js');
-  const start = map.indexOf('let discussionElapsed =');
+  const start = map.indexOf('let publishedDiscussion =');
   const end = map.indexOf('let factionHits =', start);
   const { load, update } = runInNewContext(
     map.slice(start, end) + '\n({ load: loadBuildDiscussion, update: updateBuildDiscussion })', sandbox);

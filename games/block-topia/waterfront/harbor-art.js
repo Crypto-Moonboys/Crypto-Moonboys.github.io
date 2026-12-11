@@ -710,6 +710,124 @@ function patrolPosition(route, distance, start, reverse) {
   return { x: from.x + dx * blend, y: from.y + dy * blend, dx, dy };
 }
 
+const seawallPaintSeconds = 16;
+const seawallCycleSeconds = [49, 54, 58];
+const seawallStartOffsets = [4, 18, 36];
+let seawallCrew;
+
+function seawallWalk(points) {
+  let distance = 0;
+  const legs = [];
+  for (let index = 1; index < points.length; index++) {
+    const from = points[index - 1];
+    const to = points[index];
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (!length) continue;
+    distance += length;
+    legs.push({ from, dx, dy, length, end: distance });
+  }
+  return { legs, distance, stop: points.at(-1) };
+}
+
+function seawallWalkPosition({ legs, distance, stop }, walked, returning) {
+  const offset = returning ? distance - walked : walked;
+  const leg = legs.find(step => step.end > offset) ?? legs.at(-1);
+  if (!leg) return { ...stop, dx: 0, dy: 0 };
+  const progress = Math.max(0, Math.min(1, 1 + (offset - leg.end) / leg.length));
+  const facing = returning ? -1 : 1;
+  return { x: leg.from.x + leg.dx * progress, y: leg.from.y + leg.dy * progress,
+    dx: facing * leg.dx, dy: facing * leg.dy };
+}
+
+function seawallArtistsFor(rows, district, row, start, end) {
+  const size = district.tileSize;
+  const layout = row + "/" + start + "/" + end + "/" + size + "\n" +
+    rows.slice(row - 1, row + 6).map(line => line.slice(start - 2, end + 3)).join("\n");
+  if (seawallCrew?.layout === layout) return seawallCrew.artists;
+
+  // The strip in front of the mural is an artist-only approach. Street legs
+  // use ordinary map tiles, starting at the dock lanes beside the wall.
+  const gateCols = [start - 1, end];
+  const wallFeet = row + 26 / size;
+  const promenadeFeet = row + 30 / size;
+  const streetFeet = 22 / size;
+  const canWalk = (x, y) => x >= start - 2 && x <= end + 2 && y >= row - 1 && y <= row + 5 &&
+    Boolean(district.tiles[rows[y]?.[x]]?.walkable);
+  const stopsByGate = gateCols.map((col, side) => {
+    if (!canWalk(col, row)) return [];
+    const gate = { x: col, y: row };
+    const stops = [
+      { x: col, y: row - 1, activity: "watch" },
+      { x: col + (side === 0 ? 1 : 2), y: row + 2, activity: "kit" },
+      { x: col + (side === 0 ? -1 : 0), y: row + 2, activity: "check" },
+      { x: col + (side === 0 ? 1 : 2), y: row + 4, activity: "check" },
+    ];
+    return stops.flatMap(stop => {
+      const route = findRoute(gate, stop, canWalk);
+      if (!route) return [];
+      return [{ activity: stop.activity, points: [
+        { x: col + 0.5, y: promenadeFeet },
+        ...[gate, ...route].map(({ x, y }) => ({ x: x + 0.5, y: y + streetFeet })),
+      ] }];
+    });
+  });
+
+  const panelWidth = ((end - start) * size - 12) / 3 / size;
+  const artists = seawallCycleSeconds.map((cycleSeconds, panel) => {
+    const left = start + 6 / size + panel * panelWidth;
+    const limits = [left + 3 / size, left + panelWidth - 3 / size];
+    const pace = 1.04 + panel * 0.08;
+    const visits = limits.map((x, edge) => {
+      const wall = { x, y: wallFeet };
+      const approach = { x, y: promenadeFeet };
+      const gate = panel === 1 ? edge : panel === 0 ? 0 : 1;
+      const makeVisits = stops => stops.map(({ points, activity }) => ({
+        ...seawallWalk([wall, approach, ...points]), activity,
+      })).filter(walk => walk.distance * pace * 2 <= cycleSeconds - seawallPaintSeconds - 6);
+      const nearby = makeVisits(stopsByGate[gate]);
+      if (nearby.length) return nearby;
+      const otherSide = makeVisits(stopsByGate[1 - gate]);
+      if (otherSide.length) return otherSide;
+      const middle = (limits[0] + limits[1]) / 2;
+      return [{ ...seawallWalk([wall, approach, { x: middle, y: promenadeFeet }]), activity: "kit" }];
+    });
+    return { limits, wallFeet, visits, pace, cycleSeconds, offset: seawallStartOffsets[panel],
+      seed: Math.floor(Math.random() * 64) };
+  });
+  seawallCrew = { layout, artists };
+  return artists;
+}
+
+function seawallArtistPosition(artist, time) {
+  const elapsed = Math.max(0, time) + artist.offset;
+  const cycle = Math.floor(elapsed / artist.cycleSeconds);
+  const age = elapsed % artist.cycleSeconds;
+  const pass = cycle + 2;
+  const edge = pass % 2 ? 0 : 1;
+  const start = artist.limits[1 - edge];
+  const end = artist.limits[edge];
+  const progress = Math.min(1, age / seawallPaintSeconds);
+  if (progress < 1) return { x: start + (end - start) * progress, y: artist.wallFeet,
+    dx: Math.sign(end - start), dy: 0, activity: "spray", pass, progress };
+
+  const options = artist.visits[edge];
+  const visit = options[(Math.floor(cycle / 2) + cycle % 2 + artist.seed) % options.length];
+  const travel = visit.distance * artist.pace;
+  const sincePaint = age - seawallPaintSeconds;
+  const untilPaint = artist.cycleSeconds - age;
+  if (sincePaint < travel || untilPaint <= travel) {
+    const returning = untilPaint <= travel;
+    const walking = returning ? travel - untilPaint : sincePaint;
+    return { ...seawallWalkPosition(visit, walking / artist.pace, returning), activity: "walk", pass, progress };
+  }
+  const rest = sincePaint - travel;
+  const dx = visit.activity === "check" ? (Math.floor(rest / 1.4) % 2 ? 1 : -1) : 0;
+  return { ...visit.stop, dx, dy: visit.activity === "watch" ? -1 : 1,
+    activity: visit.activity, pass, progress };
+}
+
 function waterTileSeed(col, row) {
   return (col * 73856093 ^ row * 19349663) >>> 0;
 }
@@ -817,7 +935,7 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
 }
 
 const roamerMotion = new Map();
-window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null) {
+window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null) {
   const { tileSize: size, tiles } = district;
   const width = rows[0].length;
   const rect = (color, x, y, w, h) => {
@@ -923,29 +1041,38 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     rect("#292735", x, y + 22, width, 3);
 
     const panelWidth = (width - 12) / 3;
+    const artists = time === null ? [] : seawallArtistsFor(rows, district, quayRow, wallStart, wallEnd);
     for (let panel = 0; panel < 3; panel++) {
       const left = x + 6 + panel * panelWidth;
       const id = "artist:" + panel;
       const clock = inspection?.time(id, time) ?? time;
-      const elapsed = (clock ?? 0) + panel * 4;
-      const pass = Math.floor(elapsed / 16) + 2;
-      const progress = time === null ? 1 : (elapsed % 16) / 16;
+      const artist = artists[panel] && seawallArtistPosition(artists[panel], clock);
+      const { pass, progress } = artist ?? { pass: 2, progress: 1 };
       paintMural(left, y + 6, panelWidth, pass - 2, 1);
       paintMural(left, y + 6, panelWidth, pass - 1, 1);
       paintMural(left, y + 6, panelWidth, pass, progress);
-      if (time === null) continue;
-      const direction = pass % 2 ? -1 : 1;
-      const hand = Math.round(left + panelWidth * (direction === 1 ? progress : 1 - progress));
-      const artist = hand - direction * 3;
-      const feet = y + 26;
-      const step = Math.floor(clock * 6) % 2;
+      if (!artist || (visible && (artist.x < visible.left || artist.x >= visible.right ||
+          artist.y < visible.top || artist.y >= visible.bottom))) continue;
+      const px = Math.round(artist.x * size);
+      const feet = Math.round(artist.y * size);
+      const { dx, dy, activity } = artist;
+      const step = Math.floor(clock * 6);
       queue(feet, () => {
-        bot(2, artist, feet, direction, 0, step + 1, id);
+        const frame = activity === "walk" ? 1 + step % 3 :
+          activity === "spray" || activity === "kit" ? 1 + step % 2 : 0;
+        if (activity === "kit") {
+          rect("#292638", px + 11, feet - 2, 5, 3);
+          rect(step % 3 ? "#56d9cf" : "#f4b46f", px + 13, feet - 3, 2, 1);
+        }
+        bot(2, px, feet, dx, dy, frame, id);
+        if (activity === "check") rect(step % 3 ? "#bda4e9" : "#ebd9ff", px + dx * 9, feet - 12, 2, 1);
+        if (activity !== "spray") return;
+        const hand = px + dx * 3;
         const color = muralPasses[pass % muralPasses.length].color;
         rect(color, hand, feet - 8, 1, 2);
         for (let speck = 0; speck < 3; speck++) {
           const drift = (Math.floor(clock * 12) + speck * 2) % 5;
-          rect(color, hand + direction * (speck - 1), feet - 9 - drift, 1, 1);
+          rect(color, hand + dx * (speck - 1), feet - 9 - drift, 1, 1);
         }
       });
     }
@@ -1720,8 +1847,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   }
 
   const factionHits = [];
-  const streetHits = [];
-  const street = conversations?.street;
+  const ambientActors = [];
   function drawFactionWalkers() {
     if (!waterfrontDetailedFactions.image && !waterfrontFactionAtlas.image) return;
     const routes = islandLoop ? null : factionRoutes(rows, district);
@@ -1735,7 +1861,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const encounter = companionView?.encounter;
       const finishingEncounter = encounter?.target.id === id && !encounter.complete;
       if (state?.offDutyUntil > now && !paused && !finishingEncounter) return;
-      const holding = inspection?.held(id) || conversations?.holds(index) || street?.holds(id);
+      const holding = inspection?.held(id) || conversations?.holds(id);
       const startingPoint = islandLoop ? Math.floor(index * route.length / waterfrontCharacterNames.length) : 0;
       const position = pedestrianPosition(id, route, startingPoint, Boolean(islandLoop && index % 2),
         (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding, entrances);
@@ -1770,7 +1896,6 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     ctx.restore();
   }
 
-  const turn = conversations?.crewSpeech?.(discussionElapsed);
   function drawIslandBots() {
     if (!islandLoop) return;
     residentBots.forEach((model, index) => {
@@ -1790,13 +1915,13 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     roamers.forEach((roamer, index) => {
       const { atlas, model, id, profile, size: height, pace, flying } = roamer;
       const pedestrian = isPedestrianRoamer(roamer);
-      const held = inspection?.held(id) || street?.holds(id);
+      const held = inspection?.held(id) || conversations?.holds(id);
       const start = Math.floor(islandLoop.length * (index + 0.5) / roamers.length);
       const clock = inspection?.time(id, time) ?? time ?? 0;
       let patrolClock = clock;
-      if (!pedestrian && street && time !== null) {
+      if (!pedestrian && conversations && time !== null) {
         const motion = roamerMotion.get(id) ?? { previous: clock, stopped: 0 };
-        if (street.holds(id)) motion.stopped += Math.max(0, clock - motion.previous);
+        if (conversations.holds(id)) motion.stopped += Math.max(0, clock - motion.previous);
         motion.previous = clock;
         roamerMotion.set(id, motion);
         patrolClock = clock - motion.stopped;
@@ -1814,13 +1939,13 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
         return;
       }
       const { x: px, y: py } = actorFeet(position);
-      if (!atlas.guest && !door) streetHits.push({ id, x: px, y: py, spriteSize: height });
       if (!inView) return;
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
-      const moving = time !== null && (dx || dy) && !inspection?.held(id) && !street?.holds(id);
+      const moving = time !== null && (dx || dy) && !held;
       const phase = Math.floor(clock * 7 / (pedestrian ? pedestrianPaceMultiplier : 1) + index);
       const frame = moving ? (atlas.guest ? phase % 4 : 1 + phase % 3) : 0;
       const lift = flying ? 12 + (moving ? Math.round(Math.sin(clock * 6) * 2) : 0) : 0;
+      if (!atlas.guest && !door) ambientActors.push({ id, x: px, y: py - lift, spriteSize: height });
       queue(py, () => {
         if (!door) markNpc(id, px, py - lift, height, { profile });
         rect("#080f1cad", px - height / 4, py - 1, height / 2, 3);
@@ -1828,8 +1953,6 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       });
     });
   }
-
-  let crewBubble;
 
   function drawCrew() {
     const speakers = [
@@ -1846,8 +1969,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const y = row * size + 13;
       const facing = clock === null ? 0 : Math.cos(clock * 0.9 + index * Math.PI);
       bot(index, x, y, facing, 0, clock === null ? 0 : 1 + Math.floor(clock * 6) % 3, id);
-      if (!turn || turn.speaker !== index) return;
-      crewBubble = { text: turn.text, speaker: { x, y, spriteSize: botSpriteSize } };
+      ambientActors.push({ id, x, y, spriteSize: botSpriteSize });
     });
   }
 
@@ -1994,24 +2116,33 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     ctx.restore();
   }
   const bubbles = [];
-  if (crewBubble) bubbles.push(crewBubble);
-  if (conversations && time !== null) {
-    const leaders = factionHits.filter(hit => !hit.talking);
-    const participants = leaders.filter(hit => !street?.holds("leader:" + hit.index));
-    if (selectedAvatar !== null && !player.frame) participants.push({
-      index: selectedAvatar, x: player.x * size + 16, y: player.y * size + 22,
-    });
-    const now = Date.now();
-    for (const line of conversations.tick(participants, now)) {
-      bubbles.push({ text: line.text, speaker: participants.find(actor => actor.index === line.actor) });
-    }
-    if (street) {
-      const leaderIds = new Map(leaders.map(hit => ["leader:" + hit.index, hit.index]));
-      const cast = [...streetHits, ...leaders.map(hit => ({ ...hit, id: "leader:" + hit.index, spriteSize: factionSpriteSize }))];
-      const byId = new Map(cast.map(hit => [hit.id, hit]));
-      for (const line of street.tick(cast, now, id => conversations.holds(leaderIds.get(id)))) {
-        bubbles.push({ text: line.text, speaker: byId.get(line.id) });
+  if (conversations) {
+    if (time !== null) {
+      for (const { index, x, y, talking } of factionHits) {
+        if (!talking) ambientActors.push({ id: "leader:" + index, x, y, spriteSize: factionSpriteSize });
       }
+      if (selectedAvatar !== null && !player.frame) {
+        ambientActors.push({ id: "leader:" + selectedAvatar, x: player.x * size + 16,
+          y: player.y * size + 22, spriteSize: factionSpriteSize });
+      }
+    }
+    const [viewLeft, viewTop, viewWidth, viewHeight] = waterBounds;
+    const visibleActors = ambientActors.filter(({ id, x, y }) => !inspection?.held(id) &&
+      x >= viewLeft && x <= viewLeft + viewWidth && y >= viewTop && y <= viewTop + viewHeight);
+    const byId = new Map(visibleActors.map(speaker => [speaker.id, speaker]));
+    const events = (event, tile) => {
+      if (event === "kaiju") return window.harborKaijuActive(rows);
+      if (event !== "nessie") return false;
+      return [...nessieSightings.keys()].some(index => {
+        const [x, y] = nessieSites[index];
+        return Math.hypot(tile.x - x, tile.y - y) <= 9;
+      });
+    };
+    const staticLine = time === null ? conversations.staticCrewLine?.() : null;
+    const lines = time === null ? (staticLine ? [staticLine] : []) :
+      conversations.tick(visibleActors, Date.now(), { district, events });
+    for (const { id, text } of lines) {
+      bubbles.push({ text, speaker: byId.get(id) });
     }
   }
   if (companionTarget) {

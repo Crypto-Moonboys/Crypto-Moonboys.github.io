@@ -28,6 +28,12 @@ GK requested new Year 3008 mythology for Nessie and the Harbor Kaiju and identif
 
 For future Waterfront additions, use the published Ninth Berth events and the corresponding game asset or NPC as starting points. Give each substantial addition an owning article with an earlier history, a link to its precise Ninth Berth scene, and consequences that continue on its own page. Link that scene back to the owning article and add the published route to the relevant Waterfront directory and discovery surfaces.
 
+## Waterfront faction leader biographies — 11 December 2026
+
+PR #2543 extends the nine existing leader articles. Each receives six sections covering motivation, formative history, skills, habits and relationships, including two short stories. These are original Year 3008 district scenes. They draw on the established character biographies, faction cultures and published Ninth Berth events. The 54 new overheard exchanges cite the corresponding section and give the owning leader a speaking part.
+
+The article contents, published search records, Waterfront knowledge index and wiki ownership inventory were refreshed. The lore preservation check passed on all nine edited pages. The historical W81 archive verified all 94 sources, and the canon unit tests passed. The site-wide prose guard reported pre-existing preservation findings on the Moonpet and GKniftyHEADS NFT collection pages. Those pages sit outside this character expansion.
+
 ## Approved final implementation — 9 October 2026
 
 Base: `e393177b07793d992e883a8073ad416a2e65f84e` (merged #1460). Backup: `backup/gk-final-decisions-base-20261009`. Working branch: `codex/gk-final-decisions-20261009`. [Exact GK approval receipt](https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/issues/1458#issuecomment-6077443666).
