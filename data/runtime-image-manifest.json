@@ -1664,6 +1664,330 @@
       "mode": "lossy",
       "preserveAlpha": true,
       "quality": 86
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/01-jade-mint/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/01-jade-mint/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/02-amber-guard/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/02-amber-guard/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/03-chrome-fork/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/04-crimson-relay/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/05-violet-ledger/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-bottom-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-bottom-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-bottom-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-bottom-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-top-left-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-top-left-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-top-right-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/corner-top-right-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/crest-overlay-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/crest-overlay-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/frame-button-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/frame-button-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/frame-card-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/frame-card-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/rail-horizontal-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/rail-horizontal-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
+    },
+    {
+      "source": "art/Moonpet-OS-Frame-Kit/06-royal-mint/rail-vertical-master.png",
+      "output": "art/Moonpet-OS-Frame-Kit/06-royal-mint/rail-vertical-runtime.webp",
+      "mode": "lossless",
+      "preserveAlpha": true
     }
   ]
 }
