@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { publishCommunityWikiDirectory } from './publish-community-wiki-directory.mjs';
 import { communityWikiReportHref, renderCommunityMarkdown, stageCommunityWikiBundle } from './stage-community-wiki-bundle.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -32,6 +33,7 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
     const source = mkdtempSync(join(tmpdir(), 'community-wiki-source-'));
     t.after(() => { rmSync(root, { recursive: true, force: true }); rmSync(source, { recursive: true, force: true }); });
     cpSync(new URL('../_article-template.html', import.meta.url), join(root, '_article-template.html'));
+    cpSync(new URL('../my-moonboy.html', import.meta.url), join(root, 'my-moonboy.html'));
     mkdirSync(join(source, 'community-wikis/alice/assets'), { recursive: true });
     writeFileSync(join(source, 'community-wikis/registry.json'), JSON.stringify({ version: 1, members: [
       { github_login: 'Alice-Builder', slug: 'alice', source_dir: 'community-wikis/alice', active: true },
@@ -42,7 +44,8 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
     writeFileSync(join(source, `community-wikis/alice/assets/${imageName}`), artwork);
     const links = kinds.map(kind => ({ label: kind, url: `/wiki/${kind === 'profile' ? 'alice' : `alice-${kind}`}.html` }));
     const pages = kinds.map(kind => {
-      const content = `# Alice ${kind}\n\n${kind === 'gallery' ? `![Art](assets/${imageName})` : `This is Alice ${kind}.`}\n`;
+      const directive = publicSource && kind === 'profile' ? `Wiki assistant: sparky\nWiki mascot: assets/${imageName}\n\n` : '';
+      const content = `# Alice ${kind}\n\n${directive}${kind === 'gallery' ? `![Art](assets/${imageName})` : `This is Alice ${kind}.`}\n`;
       writeFileSync(join(source, `community-wikis/alice/${kind}.md`), content);
       return { page_kind: kind, slug: kind === 'profile' ? 'alice' : `alice-${kind}`,
         source_path: `community-wikis/alice/${kind}.md`, source_sha256: hash(content), content_md: content,
@@ -65,6 +68,7 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
       assert.equal(existsSync(join(root, 'images')), false);
       bundle.asset_manifest[0].source_path = 'community-wikis/alice/assets/art-master.webp';
       await assert.rejects(stageCommunityWikiBundle(bundle, { rootDir: root, sourceRoot: source }), /Invalid asset path/);
+      bundle.asset_manifest[0].source_path = `community-wikis/alice/assets/${imageName}`;
     } else {
       assert.match(gallery, /\/images\/community-wikis\/alice\/art.webp/);
     }
@@ -73,6 +77,11 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
       const html = readFileSync(join(root, `wiki/${page.slug}.html`), 'utf8');
       if (publicSource) {
         assert.match(html, /href="https:\/\/t\.me\/gkniftyheads">main GKniftyHEADS Telegram chat<\/a>/);
+        assert.match(html, /<details class="community-wiki-assistant" data-community-wiki-assistant="alice" hidden>/);
+        assert.match(html, /<summary>Ask SPARKY about this world<\/summary>/);
+        assert.match(html, /class="community-wiki-mascot" src="https:\/\/raw\.githubusercontent\.com\/[^"]+\/art-runtime\.webp"/);
+        assert.match(html, /src="\/js\/community-wiki-assistant\.js" defer/);
+        assert.doesNotMatch(html, /Wiki assistant: sparky|Wiki mascot: /);
         continue;
       }
       const reportHref = /href="(\/my-moonboy\.html\?bug_page=[^"]+#mm-bug-report)"/.exec(html)?.[1];
@@ -85,5 +94,45 @@ for (const repository of ['HODLKONG64/HAY-MUM-IM-BUILDING-AGENTS-OF-CHANGE', 'Cr
     const registry = JSON.parse(readFileSync(join(root, 'community-wikis/registry.json'), 'utf8'));
     assert.deepEqual(registry.members[0].pages, ['alice', 'alice-timeline', 'alice-world', 'alice-gallery', 'alice-sources']);
     assert.equal(registry.members[0].canonical_status, 'community_authored_non_canon');
+
+    await publishCommunityWikiDirectory(root, root);
+    const readIndex = () => JSON.parse(readFileSync(join(root, 'community-wikis/device-index.json'), 'utf8'));
+    const answers = join(root, 'community-wikis/answers/alice.json');
+    if (!publicSource) {
+      assert.deepEqual(readIndex().worlds, []);
+      assert.equal(existsSync(answers), false);
+      return;
+    }
+    const world = readIndex().worlds[0];
+    assert.equal(world.assistant_enabled, true);
+    assert.equal(world.assistant, 'sparky');
+    assert.equal(world.revision, bundle.source.commit_sha);
+    assert.deepEqual(world.pages.map(page => page.kind), kinds);
+    assert.equal(world.pages[0].excerpt, 'This is Alice profile.');
+    assert.equal(world.pages[0].title, 'Alice profile');
+    const corpus = JSON.parse(readFileSync(answers, 'utf8'));
+    assert.equal(corpus.assistant, 'sparky');
+    assert.equal(corpus.pages[2].excerpt, 'This is Alice world.');
+    assert.doesNotMatch(JSON.stringify(corpus), /Flag problems|Community-authored page|Wiki assistant: sparky|<form/);
+
+    const profile = pages[0];
+    const originalProfile = profile.content_md;
+    profile.content_md = profile.content_md.replace(`assets/${imageName}`, 'https://example.net/art.webp');
+    profile.source_sha256 = hash(profile.content_md);
+    writeFileSync(join(source, profile.source_path), profile.content_md);
+    await assert.rejects(stageCommunityWikiBundle(bundle, { rootDir: root, sourceRoot: source }), /Wiki mascot must match an approved runtime WebP/);
+
+    profile.content_md = originalProfile.replace(`Wiki assistant: sparky\nWiki mascot: assets/${imageName}\n\n`, '');
+    profile.source_sha256 = hash(profile.content_md);
+    writeFileSync(join(source, profile.source_path), profile.content_md);
+    await stageCommunityWikiBundle(bundle, { rootDir: root, sourceRoot: source });
+    await publishCommunityWikiDirectory(root, root);
+    assert.equal(readIndex().worlds[0].assistant_enabled, false);
+    assert.equal(existsSync(answers), false);
+    assert.doesNotMatch(readFileSync(join(root, 'wiki/alice.html'), 'utf8'), /data-community-wiki-assistant/);
+
+    rmSync(join(root, 'wiki/alice-gallery.html'));
+    await publishCommunityWikiDirectory(root, root);
+    assert.deepEqual(readIndex().worlds, []);
   });
 }

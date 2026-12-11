@@ -6063,8 +6063,13 @@
       return;
     }
 
+    if (window.MoonpetDeskSession) window.dispatchEvent(new Event('moonpet:pocket-status'));
     var membership = await verifyMoonpetGroupMembership();
     if (!membership.ok) {
+      if (window.MoonpetDeskSession && Number(membership.status) === 401) {
+        authenticationFailure = true;
+        window.dispatchEvent(new Event('moonpet:pocket-status'));
+      }
       await showMoonpetMembershipGate(membership);
       return;
     }
@@ -6103,6 +6108,7 @@
       typingToken += 1;
       bootLayer.classList.add('is-hidden');
       var authenticationFailed = Number(error.status) === 401;
+      if (authenticationFailed && window.MoonpetDeskSession) window.dispatchEvent(new Event('moonpet:pocket-status'));
       var startupFaultMessage = authenticationFailed ? 'TELEGRAM SESSION EXPIRED OR INVALID. OPEN A FRESH SESSION FROM @WIKICOMSBOT.' : error.message || 'STARTUP FAILED';
       tell(startupFaultMessage, 'danger');
       screen.innerHTML = '<div class="connection-fault">STARTUP FAULT // ' + escapeHtml(error.message || 'API UNAVAILABLE') + '</div>' + (authenticationFailed
@@ -6390,6 +6396,50 @@
   }
   // TEST-EXPORT: pocketCare:end
 
-  if (pocketMode) window.MoonpetPocketCare = installPocketCare();
+  if (pocketMode) {
+    function deskSessionAvailable() {
+      return Boolean((initData || telegramAuth) && !authenticationFailure);
+    }
+
+    async function deskRequest(endpoint, payload, signal) {
+      if (!deskSessionAvailable() || document.hidden) throw new Error('The signed Telegram session is unavailable.');
+      try {
+        var result = await post('/telegram-pets/app/' + endpoint, payload, { background: true, signal: signal });
+        if (!deskSessionAvailable() || document.hidden) throw new Error('The signed Telegram session changed.');
+        return result;
+      } finally {
+        if (!deskSessionAvailable()) window.dispatchEvent(new Event('moonpet:pocket-status'));
+      }
+    }
+
+    window.MoonpetPocketCare = installPocketCare();
+    window.MoonpetDeskSession = Object.freeze({
+      available: deskSessionAvailable,
+      hasPet: function () { return Boolean(state && state.adopted && state.pet && state.pet.pet_id); },
+      companion: function (deskScreen, page, signal) {
+        return deskRequest('companion', { screen: deskScreen, page: page }, signal);
+      },
+      draft: function (kind, instruction, signal) {
+        return deskRequest('wiki-draft', { page_kind: kind, instruction: instruction }, signal);
+      },
+      transcribe: async function (audioBase64, mimeType) {
+        var result = await deskRequest('companion/transcribe', { audio_base64: audioBase64, mime_type: mimeType });
+        if (result.ok !== true || typeof result.text !== 'string') throw new Error('No spoken request was available.');
+        return result.text;
+      },
+      speak: async function (reply) {
+        var result = await deskRequest('companion/speak', { text: reply });
+        if (result.ok !== true || typeof result.audio_base64 !== 'string' || !result.audio_base64) throw new Error('Speech was unavailable.');
+        return result.audio_base64;
+      },
+    });
+    window.addEventListener('moonboys:identity-change', function (event) {
+      if (initData || !telegramAuth || !document.documentElement.hasAttribute('data-moonpet-desk')
+          || String(event.detail && event.detail.telegram_id) === String(telegramAuth.id)) return;
+      authenticationFailure = true;
+      if (state && !document.hidden) render();
+      else window.dispatchEvent(new Event('moonpet:pocket-status'));
+    });
+  }
   start();
 }());

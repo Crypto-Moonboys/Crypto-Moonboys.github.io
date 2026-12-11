@@ -37,10 +37,10 @@
   gap: 8px;
 }
 
-.moonpet-device-controls h2, .moonpet-device-list li div { flex: 1; }
+.moonpet-device-controls h2, .moonpet-device-list li > div:first-child { flex: 1; }
 .moonpet-device label { font-weight: 700; }
 .moonpet-device .terminal-button { min-height: 44px; }
-.moonpet-device input {
+.moonpet-device input[type="text"] {
   flex: 1;
   min-width: 8ch;
   min-height: 44px;
@@ -53,6 +53,15 @@
   text-transform: uppercase;
 }
 
+.moonpet-device-permission {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.moonpet-device-permission input { width: 1.2rem; height: 1.2rem; accent-color: #a0e2ff; }
 .moonpet-device :focus-visible { outline: 2px solid #a0e2ff; outline-offset: 2px; }
 .moonpet-device-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .moonpet-device-list li { padding-block: 8px; border-top: 1px solid #314557; }

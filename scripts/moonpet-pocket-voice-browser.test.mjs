@@ -159,11 +159,60 @@ async function verifyPiDesk(harness) {
     initScript: `(${browserVoiceFixture.toString()})({holdSpeech:true});(${deskFullscreenFixture.toString()})();(${deskCanvasFixture.toString()})();`,
   });
   const { page } = pocket;
+  let releaseDraft;
+  const heldDraft = new Promise(resolve => { releaseDraft = resolve; });
   try {
     const transcriptRequests = [];
-    await page.route('**/telegram-pets/app/transcribe', async route => {
+    let transcript = remainingCommand;
+    const deskRequests = [];
+    const draftRequests = [];
+    const wikiQuestions = [];
+    const worldItems = ['Profile', 'Timeline', 'World', 'Gallery', 'Sources']
+      .map(title => ({
+        title, detail: 'Published', url: '/wiki/fixture-' + title.toLowerCase() + '.html',
+        edit_url: 'https://github.com/example/fixture/edit/community-wiki/' + title.toLowerCase() + '.md',
+      }));
+    await page.route('**/telegram-pets/app/companion', async route => {
+      const payload = route.request().postDataJSON();
+      deskRequests.push(payload);
+      const { screen, page: offset } = payload;
+      const rows = {
+        today: [{ title: 'Check Daily Cache', detail: 'Ready', url: '/my-moonboy.html' }],
+        games: [{ title: 'Arcade progress', detail: 'Verified', url: '/games/' },
+          { title: 'Suspicious link remains text', url: 'javascript:alert(1)' }],
+        wiki: [{ title: 'Published lore', detail: 'Community reference', url: '/search.html' }],
+        world: worldItems,
+      }[screen];
+      await route.fulfill({ json: {
+        ok: true, screen, items: rows.slice(offset * 3, offset * 3 + 3),
+        more: (offset + 1) * 3 < rows.length, ...(screen === 'world' ? { connected: true } : {}),
+      } });
+    });
+    await page.route('**/community-wikis/device-index.json', route => route.fulfill({ json: {
+      version: 1, worlds: [
+        { slug: 'fixture', creator: 'Fixture World', assistant_enabled: true },
+        { slug: 'disabled', creator: 'Disabled World', assistant_enabled: false },
+      ],
+    } }));
+    await page.route('**/wiki/community/ask', async route => {
+      wikiQuestions.push(route.request().postDataJSON());
+      await route.fulfill({ json: {
+        answer: 'The artists paint underground.', sources: [{ title: 'Fixture Profile', url: '/wiki/fixture-profile.html' }],
+      } });
+    });
+    await page.route('**/telegram-pets/app/wiki-draft', async route => {
+      const payload = route.request().postDataJSON();
+      draftRequests.push(payload);
+      const held = payload.instruction === 'A held request';
+      if (held) await heldDraft;
+      await route.fulfill({ json: {
+        ok: true, draft: held ? '# Stale draft' : '# Preview only <script>sample</script>',
+        edit_url: 'https://github.com/example/fixture',
+      } }).catch(error => { if (!held) throw error; });
+    });
+    await page.route('**/telegram-pets/app/companion/transcribe', async route => {
       transcriptRequests.push(route.request().postDataJSON());
-      await route.fulfill({ json: { ok: true, text: remainingCommand } });
+      await route.fulfill({ json: { ok: true, text: transcript } });
     });
     await pocket.open({ pocket: true });
     const enter = page.locator('#moonpet-desk-enter');
@@ -240,7 +289,68 @@ async function verifyPiDesk(harness) {
     assert.match((await expectSpeech(page, 1))[0], /left today/i);
     assert.deepEqual(actionReceipts(pocket.f), []);
 
+    const deskNav = page.getByRole('navigation', { name: 'Desk Mode screens' });
+    assert.equal(await deskNav.getByRole('button', { name: 'Today', exact: true }).getAttribute('aria-current'), 'page');
+    await page.getByRole('link', { name: 'Check Daily Cache', exact: true }).waitFor();
+    await deskNav.getByRole('button', { name: 'Moonpet', exact: true }).click();
+    await page.locator('#screen').waitFor({ state: 'visible' });
+    await deskNav.getByRole('button', { name: 'Games', exact: true }).click();
+    await page.getByRole('link', { name: 'Arcade progress', exact: true }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Suspicious link remains text' }).count(), 0);
+    assert.equal(await page.getByText('Suspicious link remains text').isVisible(), true);
+    const progressRefresh = page.waitForResponse(response => response.url().endsWith('/app/companion')
+      && response.request().postDataJSON().screen === 'games');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('moonboys:player-action-accepted')));
+    await progressRefresh;
+
+    await deskNav.getByRole('button', { name: 'Wiki', exact: true }).click();
+    const worldSelect = page.getByLabel('Community world');
+    await worldSelect.waitFor();
+    assert.deepEqual(await worldSelect.locator('option').allTextContents(), ['Fixture World']);
+    await page.getByLabel('Ask about this world').fill('Where do they paint?');
+    await page.getByRole('button', { name: 'Ask Wiki', exact: true }).click();
+    await page.getByText('The artists paint underground.').waitFor();
+    await page.getByRole('link', { name: 'Fixture Profile' }).waitFor();
+    assert.deepEqual(wikiQuestions, [{ world: 'fixture', question: 'Where do they paint?' }]);
+
+    await deskNav.getByRole('button', { name: 'My World', exact: true }).click();
+    await page.getByRole('link', { name: 'Profile', exact: true }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Edit Profile', exact: true }).getAttribute('href'),
+      'https://github.com/example/fixture/edit/community-wiki/profile.md');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('link', { name: 'Sources', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await page.getByRole('link', { name: 'Profile', exact: true }).waitFor();
+
+    transcript = 'Draft my gallery page about a wall of painted robots.';
+    await recordCommand(page);
+    const preview = page.getByLabel('Private draft');
+    await preview.waitFor();
+    assert.equal(await preview.inputValue(), '# Preview only <script>sample</script>');
+    assert.equal(await page.getByRole('link', { name: 'Open Wiki editor' }).getAttribute('href'), 'https://github.com/example/fixture');
+    assert.equal(draftRequests.length, 1);
+    assert.equal(draftRequests[0].page_kind, 'gallery');
+    assert.equal(draftRequests[0].instruction, 'a wall of painted robots.');
+    assert.deepEqual(Object.keys(draftRequests[0]).sort(), ['instruction', 'page_kind', 'telegram_auth']);
+    assert.equal(String(draftRequests[0].telegram_auth.id), pocket.f.owner);
+    assert.ok(deskRequests.every(payload => String(payload.telegram_auth.id) === pocket.f.owner));
+    assert.ok(deskRequests.some(payload => payload.screen === 'world' && payload.page === 1));
+    assert.deepEqual(actionRequests(pocket), [], 'drafting and Wiki questions do not mutate Moonpet');
+    assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('Preview only')), false);
+
+    const startedDraft = page.waitForRequest(request => request.url().endsWith('/wiki-draft')
+      && request.postDataJSON().instruction === 'A held request');
+    await submitCommand(page, 'Draft my profile page about A held request');
+    await startedDraft;
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('moonboys:identity-change', {
+      detail: { telegram_id: null },
+    })));
+    await deskNav.waitFor({ state: 'hidden' });
+    releaseDraft();
+    assert.equal(await preview.inputValue(), '', 'sign-out clears private draft text before a pending response can render');
+
     const requestsBeforeLogout = pocket.requests.length;
+    const deskBeforeLogout = deskRequests.length;
     await page.route('**/js/identity-gate.js', route => route.fulfill({
       contentType: 'text/javascript',
       body: 'window.MOONBOYS_IDENTITY={restoreLinkedTelegramAuth:async()=>({ok:false})};',
@@ -250,8 +360,11 @@ async function verifyPiDesk(harness) {
     assert.equal(await desk.count(), 0, 'the kiosk URL keeps the ordinary Telegram sign-in screen available');
     assert.equal(await talk.isVisible(), false);
     assert.equal(pocket.requests.length, requestsBeforeLogout, 'signed-out Desk Mode does not fetch the live save');
+    assert.equal(deskRequests.length, deskBeforeLogout, 'signed-out Desk Mode makes no private requests');
+    assert.equal(await preview.isVisible(), false);
     assert.deepEqual(pocket.errors, []);
   } finally {
+    releaseDraft();
     await pocket.close();
   }
 }
@@ -345,12 +458,13 @@ async function verifyPiStalePlan(harness) {
   });
   try {
     const spokenRequests = [];
-    await pocket.page.route('**/telegram-pets/app/speak', async route => {
+    await pocket.page.route('**/telegram-pets/app/companion/speak', async route => {
       spokenRequests.push(route.request().postDataJSON());
       await route.fulfill({ json: { ok: true, audio_base64: mp3Fixture } });
     });
     await pocket.page.goto(`${harness.origin}/moonpet-game.html?mode=pocket&desk=1`);
     const mute = pocket.page.locator('#moonpet-desk-mute');
+    await pocket.page.getByRole('button', { name: 'Sync Now', exact: true }).waitFor();
     await mute.click();
     await submitCommand(pocket.page, remainingCommand);
     await pocket.page.waitForFunction(() => document.getElementById('moonpet-pocket-voice-status').textContent.includes('left today'));
@@ -383,8 +497,48 @@ async function verifyPiStalePlan(harness) {
     await selectionChanged.waitFor({ state: 'visible' });
     await waitForActivity(pocket.page, 'idle');
     assert.equal(await pocket.page.evaluate(() => window.moonpetVoiceFixture.micStops), 1);
-    assert.equal(pocket.requests.some(({ path }) => path.endsWith('/app/transcribe')), false,
+    assert.equal(pocket.requests.some(({ path }) => path.endsWith('/transcribe')), false,
       'syncing to a different pet ends capture without submitting the previous recording');
+    assert.deepEqual(pocket.errors, []);
+  } finally {
+    await pocket.close();
+  }
+}
+
+async function verifyDeskWithoutPetMembership(harness) {
+  const pocket = await harness.setup({ website: true, viewport: { width: 390, height: 740 }, initScript: browserVoiceFixture });
+  const { page } = pocket;
+  try {
+    const requests = [];
+    await page.route('**/telegram/group-membership', route => route.fulfill({ json: { ok: true, member: false } }));
+    await page.route('**/telegram-pets/app/companion', async route => {
+      const payload = route.request().postDataJSON();
+      requests.push(payload);
+      await route.fulfill({ json: {
+        ok: true, screen: payload.screen, more: false,
+        items: [{ title: 'Arcade', url: '/games/' }], connected: false,
+      } });
+    });
+    await page.goto(`${harness.origin}/moonpet-game.html?mode=pocket&desk=1`);
+    await page.getByRole('link', { name: 'Arcade', exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Talk', exact: true }).isVisible(), true);
+    assert.equal(String(requests[0].telegram_auth.id), pocket.f.owner);
+    await page.getByRole('button', { name: 'Moonpet', exact: true }).click();
+    await page.locator('#screen summary').click();
+    await page.getByText('YOUR TELEGRAM ACCOUNT IS VERIFIED, BUT GKNIFTYHEADS GROUP MEMBERSHIP IS REQUIRED TO PLAY.').waitFor();
+    assert.equal(pocket.requests.some(request => request.path === '/telegram-pets/app/state'), false);
+
+    await page.getByRole('button', { name: 'My World', exact: true }).click();
+    await page.getByRole('link', { name: 'Community Wiki setup', exact: true }).waitFor();
+    assert.equal(await page.getByLabel('Page to draft').isVisible(), false);
+
+    // The same-page identity notification only invalidates, and cannot point the
+    // existing session at another Telegram user.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('moonboys:identity-change', {
+      detail: { telegram_id: '987654321' },
+    })));
+    await page.getByRole('navigation', { name: 'Desk Mode screens' }).waitFor({ state: 'hidden' });
+    assert.equal(await page.getByRole('link', { name: 'Arcade', exact: true }).count(), 0);
     assert.deepEqual(pocket.errors, []);
   } finally {
     await pocket.close();
@@ -396,8 +550,9 @@ try {
   await verifyAndroidAndTelegram(harness);
   await verifyPiDesk(harness);
   await verifyPiStalePlan(harness);
+  await verifyDeskWithoutPetMembership(harness);
   assert.deepEqual(harness.blockedWorkerRequests, []);
-  console.log('Moonpet Pocket and Pi Desk browser tests passed: WAV and microphone cleanup, fullscreen and kiosk controls, listening and speaking, mute, read-only remaining care, one confirmed care batch, Telegram sync, and stale pet rejection.');
+  console.log('Moonpet Pocket and Pi Desk browser tests passed: WAV and microphone cleanup, fullscreen and kiosk controls, listening and speaking, mute, read-only remaining care, one confirmed care batch, Telegram sync, stale pet rejection, five Desk screens, Wiki answers, private drafts and separate pet membership.');
 } finally {
   await harness.close();
 }

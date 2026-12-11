@@ -113,9 +113,11 @@ test('the actual Pages builder excludes all ending records and retains public co
       'scripts/publish-brain-feed.mjs', 'workers/moonboys-api/shared/published-lore-text.mjs',
       'workers/moonboys-api/shared/published-nft-templates.mjs',
       'scripts/wiki-html-structure.mjs', 'scripts/publish-direct-wiki-links.mjs',
-      'scripts/publish-wiki-search-index.mjs', 'scripts/seo-publish-canonicals.mjs']) write(p, read(p));
+      'scripts/publish-wiki-search-index.mjs', 'scripts/seo-publish-canonicals.mjs',
+      'scripts/publish-community-wiki-directory.mjs']) write(p, read(p));
     for (const p of EDITORIAL_ONLY_PATHS) write(p, read(p));
-    for (const p of ['index.html', 'js/wiki.js', 'css/wiki.css', 'games/index.html', 'sam-memory.json',
+    for (const p of ['index.html', 'my-moonboy.html', 'js/wiki.js', 'css/wiki.css', 'games/index.html', 'sam-memory.json',
+      'js/community-wiki-assistant.js', 'css/community-wiki-assistant.css',
       'wiki/agent-sam.html', 'brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md']) write(p, read(p));
     write('wiki/alias.html', '<meta http-equiv="refresh" content="0; url=/wiki/agent-sam.html">');
     const archive = `<a title='example href="/wiki/alias.html"' href=/wiki/alias.html>Read</a>`;
@@ -135,6 +137,11 @@ test('the actual Pages builder excludes all ending records and retains public co
     for (const p of ['js/wiki.js', 'wiki/agent-sam.html', 'games/index.html', 'brand-canon/wiki-rewrites/w81-archive-retirement-20261004.md']) {
       assert.equal(fs.readFileSync(path.join(fixture, 'public-site', p), 'utf8'), read(p));
     }
+    for (const p of ['js/community-wiki-assistant.js', 'css/community-wiki-assistant.css']) {
+      assert.equal(fs.readFileSync(path.join(fixture, 'public-site', p), 'utf8'), read(p));
+    }
+    const wikiIndex = path.join(fixture, 'public-site/community-wikis/device-index.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(wikiIndex, 'utf8')), { version: 1, worlds: [] });
     write('wiki/accidental-ending.html', '<p hidden>The physical universe survives; compulsory convergence is defeated.</p>');
     assert.throws(() => execFileSync(process.execPath, ['scripts/prepare-pages-artifact.mjs', 'public-site'], { cwd: fixture, stdio: 'pipe' }),
       /editorial Final Fork outcome disclosed/u);
