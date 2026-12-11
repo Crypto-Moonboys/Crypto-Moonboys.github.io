@@ -1,0 +1,313 @@
+const byId = id => document.getElementById('waterfront-companion-' + id);
+const profilePanel = byId('profile');
+const profileStatus = byId('profile-status');
+const skills = byId('skills');
+const trust = byId('trust');
+const wikiBio = byId('wiki-bio');
+const wikiLink = byId('wiki-link');
+const wikiArt = byId('wiki-art');
+const draft = byId('draft');
+const draftText = byId('draft-text');
+const draftLink = byId('draft-link');
+const share = byId('share');
+const sharedStatus = byId('shared-status');
+const neighbors = byId('shared-list');
+const matches = byId('matches');
+const MOVES = { play: ['Wave', 'Hop', 'Spin'], spar: ['Tap', 'Guard', 'Feint'] };
+
+function addButton(parent, text, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = text;
+  button.addEventListener('click', action);
+  parent.append(button);
+  return button;
+}
+
+function labelFaction(faction) {
+  return faction.split('-').map(part => part[0]?.toUpperCase() + part.slice(1)).join(' ');
+}
+
+export function setupCompanionProfile({ account, map, isActive, appearance, apply, speak }) {
+  let journal;
+  let wiki;
+  let nearbyNPC;
+  let epoch = 0;
+  let loaded = false;
+  let journalRequested = false;
+  let savedRecord = 0;
+  let heartbeatPending = false;
+  let pending = Promise.resolve();
+  let interval;
+  let presenceKey = '';
+  let matchesKey = '';
+  let revision = 0;
+  let seen = new Set();
+  let waveSeen = new Set();
+
+  function renderRelationship() {
+    const count = nearbyNPC && journal?.relationships[nearbyNPC.id];
+    const value = !journal ? '' : count
+      ? nearbyNPC.name + ' remembers ' + count + (count === 1 ? ' shared activity' : ' shared activities') + '.'
+      : Object.keys(journal.relationships).length + ' Waterfront relationships';
+    if (trust.textContent !== value) trust.textContent = value;
+  }
+
+  function renderJournal() {
+    skills.textContent = journal
+      ? 'Scout ' + journal.skills.scout + ' · Performer ' + journal.skills.performer + ' · Sparring ' + journal.skills.sparring : '';
+    renderRelationship();
+    draft.hidden = !wiki || !journal?.recent;
+    map()?.setJournal(journal);
+  }
+
+  function renderWiki() {
+    wikiBio.textContent = wiki ? [wiki.name, wiki.bio, wiki.district ? 'Home district: ' + wiki.district : wiki.world].filter(Boolean).join('\n') : '';
+    wikiLink.hidden = !wiki;
+    if (wiki) wikiLink.href = wiki.url;
+    else wikiLink.removeAttribute('href');
+    wikiArt.hidden = !wiki;
+    draft.hidden = !wiki || !journal?.recent;
+  }
+
+  async function loadJournal() {
+    if (journalRequested || !isActive()) return;
+    journalRequested = true;
+    const run = epoch;
+    const lastRecord = savedRecord;
+    try {
+      const response = await account().operation('journal');
+      if (run !== epoch || !isActive()) return;
+      if (response.journal && lastRecord === savedRecord) {
+        journal = response.journal;
+        renderJournal();
+      }
+    } catch {
+      if (run === epoch) journalRequested = false;
+    }
+  }
+
+  async function load() {
+    if (loaded || !isActive()) return;
+    loaded = true;
+    const run = epoch;
+    profileStatus.textContent = 'Loading your companion profile…';
+    const [publicWiki] = await Promise.allSettled([account().operation('wiki'), loadJournal()]);
+    if (run !== epoch || !isActive()) return;
+    if (publicWiki.status === 'fulfilled') wiki = publicWiki.value.wiki;
+    renderJournal();
+    renderWiki();
+    if (publicWiki.status === 'rejected') {
+      loaded = false;
+      profileStatus.textContent = 'Some profile details are unavailable. Close and reopen this section to retry.';
+    } else {
+      profileStatus.textContent = wiki ? '' : 'A published Community Wiki profile can supply your companion bio and art.';
+    }
+  }
+
+  async function record(encounter) {
+    if (!encounter?.complete || !['task', 'job', 'play', 'spar'].includes(encounter.action) || !isActive()) return;
+    const run = epoch;
+    try {
+      const response = await account().operation('record', { activity: encounter.action, npc: encounter.target.id });
+      if (run !== epoch || !isActive() || !response.journal) return;
+      savedRecord++;
+      journal = response.journal;
+      renderJournal();
+      profileStatus.textContent = response.saved ? 'Milestone saved to your companion profile.' : 'Today’s journal already has credit for this activity, or the daily limit is reached.';
+    } catch {
+      if (run === epoch && isActive()) profileStatus.textContent = 'The activity finished, but the companion journal could not be saved.';
+    }
+  }
+
+  // Serialize visibility changes with heartbeats so an older update cannot
+  // recreate a presence entry after the player switches sharing off.
+  function update(op, payload = {}) {
+    const run = epoch;
+    const write = revision;
+    pending = pending.catch(() => {}).then(async () => {
+      if (run !== epoch || !isActive() || write !== revision) return;
+      try {
+        const state = await account().operation(op, payload);
+        if (run !== epoch || write !== revision || !isActive()) return;
+        if (share.checked) {
+          if (op !== 'share') sharedStatus.textContent = op === 'wave' ? 'Wave sent.' : 'Encounter updated.';
+          renderShared(state);
+        }
+      } catch {
+        if (run === epoch && write === revision && isActive()) sharedStatus.textContent = 'That update is unavailable. Try again with both companions nearby.';
+      }
+    });
+    return pending;
+  }
+
+  function renderShared({ players = [], matches: board = [] }) {
+    map()?.setShared(players);
+    const visible = players.filter(player => player.nearby || player.waving);
+    const waves = new Set(visible.filter(player => player.waving).map(player => player.id));
+    const newWave = visible.find(player => player.waving && !waveSeen.has(player.id));
+    if (newWave) sharedStatus.textContent = labelFaction(newWave.faction) + ' waved to your companion.';
+    waveSeen = waves;
+    const nextPresence = JSON.stringify(visible.map(({ id, faction, nearby }) => ({ id, faction, nearby })));
+    if (nextPresence !== presenceKey) {
+      presenceKey = nextPresence;
+      neighbors.replaceChildren();
+      for (const player of visible) {
+        const row = document.createElement('div');
+        row.className = 'companion-actions';
+        row.append(labelFaction(player.faction));
+        if (player.nearby) {
+          addButton(row, 'Wave', () => update('wave', { target: player.id }));
+          addButton(row, 'Invite to play', () => update('invite', { target: player.id, game: 'play' }));
+          addButton(row, 'Invite to spar', () => update('invite', { target: player.id, game: 'spar' }));
+        }
+        neighbors.append(row);
+      }
+    }
+
+    const nextMatches = JSON.stringify(board);
+    if (nextMatches === matchesKey) return;
+    matchesKey = nextMatches;
+    matches.replaceChildren();
+    for (const match of board) {
+      const row = document.createElement('fieldset');
+      const title = document.createElement('legend');
+      title.textContent = (match.game === 'spar' ? 'Spar with ' : 'Play with ') + labelFaction(match.faction);
+      row.append(title);
+      if (match.state === 'pending' && match.incoming) {
+        addButton(row, 'Accept', () => update('accept', { id: match.id }));
+        addButton(row, 'Decline', () => update('decline', { id: match.id }));
+      } else if (match.state === 'pending') {
+        row.append('Invitation sent. ');
+        addButton(row, 'Cancel invite', () => update('decline', { id: match.id }));
+      } else if (match.state === 'declined') {
+        row.append('Invitation closed.');
+      } else if (match.state === 'accepted' && !match.submitted) {
+        const inputs = Array.from({ length: 3 }, (_, i) => {
+          const label = document.createElement('label');
+          label.textContent = 'Round ' + (i + 1) + ' ';
+          const select = document.createElement('select');
+          select.append(...MOVES[match.game].map((move, index) => new Option(move, String(index))));
+          label.append(select);
+          row.append(label);
+          return select;
+        });
+        const button = addButton(row, 'Send my three moves', async () => {
+          button.disabled = true;
+          await update('moves', { id: match.id, moves: inputs.map(el => Number(el.value)) });
+          button.disabled = false;
+        });
+      } else if (match.state === 'accepted') {
+        row.append('Moves saved. Waiting for the other player.');
+      } else if (match.state === 'complete') {
+        row.append(match.rounds.map((round, index) =>
+          'Round ' + (index + 1) + ' · ' + MOVES[match.game][round.mine] + ' vs ' +
+          MOVES[match.game][round.theirs] + ' · ' + round.result).join('\n'));
+        if (!seen.has(match.id)) {
+          const wins = match.rounds.filter(round => round.result === 'win').length;
+          speak('Encounter finished. We won ' + wins + ' out of three rounds.');
+          seen.add(match.id);
+        }
+      }
+      matches.append(row);
+    }
+  }
+
+  function heartbeat() {
+    if (heartbeatPending || !share.checked || document.hidden || !isActive()) return;
+    const actor = appearance();
+    const point = map()?.snapshot().position;
+    if (!point || !actor || actor.id === 'off') return;
+    heartbeatPending = true;
+    void update('share', { x: point.x, y: point.y, facing: point.facing, appearance: actor.type })
+      .finally(() => { heartbeatPending = false; });
+  }
+
+  function stopSharing(notify) {
+    clearInterval(interval);
+    interval = undefined;
+    revision++;
+    share.checked = false;
+    presenceKey = matchesKey = '';
+    seen = new Set();
+    waveSeen = new Set();
+    sharedStatus.textContent = '';
+    neighbors.replaceChildren();
+    matches.replaceChildren();
+    map()?.setShared([]);
+    if (notify && isActive()) void update('unshare');
+  }
+
+  share.addEventListener('change', () => {
+    if (!share.checked) { stopSharing(true); return; }
+    if (!appearance() || appearance().id === 'off') {
+      share.checked = false;
+      sharedStatus.textContent = 'Equip a companion to share it.';
+      return;
+    }
+    sharedStatus.textContent = 'Other faction seats can now see your companion.';
+    revision++;
+    heartbeat();
+    if (!heartbeatPending) setTimeout(heartbeat, 250);
+    interval = setInterval(heartbeat, 11_000);
+  });
+
+  profilePanel.addEventListener('toggle', () => { if (profilePanel.open) void load(); });
+  wikiArt.addEventListener('click', async () => {
+    if (!wiki || !isActive()) return;
+    const run = epoch;
+    wikiArt.disabled = true;
+    try {
+      const result = await account().useWiki(wiki);
+      if (run === epoch && isActive()) apply(result);
+    } catch (error) {
+      if (run === epoch) profileStatus.textContent = error.message;
+    } finally { if (run === epoch) wikiArt.disabled = false; }
+  });
+  draft.addEventListener('click', async () => {
+    if (!journal?.recent || !wiki || !isActive()) return;
+    const run = epoch;
+    draft.disabled = true;
+    try {
+      const { activity, npc, day } = journal.recent;
+      const result = await account().draft('Create a private World page draft about a Waterfront companion milestone. On ' +
+        day + ' I completed ' + activity + ' with Waterfront character ' + npc + '. Leave details for me to review.');
+      if (run !== epoch || !isActive()) return;
+      const target = new URL(result.edit_url);
+      if (target.origin !== 'https://github.com') throw new Error('Wiki editor unavailable.');
+      draftText.value = result.draft;
+      draftText.hidden = draftLink.hidden = false;
+      profilePanel.querySelector('label[for="waterfront-companion-draft-text"]').hidden = false;
+      draftLink.href = target.href;
+    } catch {
+      if (run === epoch) profileStatus.textContent = 'The private Wiki draft is unavailable.';
+    } finally { if (run === epoch) draft.disabled = false; }
+  });
+
+  return { load, record,
+    target(npc) {
+      if (nearbyNPC?.id === npc?.id) return;
+      nearbyNPC = npc;
+      renderRelationship();
+    },
+    changed(option) {
+      if (share.checked && (!option || option.id === 'off')) stopSharing(true);
+      void loadJournal();
+      if (profilePanel.open) void load();
+    },
+    reset() {
+      epoch++;
+      loaded = journalRequested = false;
+      journal = wiki = nearbyNPC = null;
+      stopSharing(false);
+      renderJournal();
+      renderWiki();
+      profileStatus.textContent = '';
+      draft.disabled = wikiArt.disabled = false;
+      draftText.hidden = draftLink.hidden = true;
+      profilePanel.querySelector('label[for="waterfront-companion-draft-text"]').hidden = true;
+      draftText.value = '';
+      draftLink.removeAttribute('href');
+    },
+  };
+}

@@ -15,6 +15,7 @@ const issuedPet = { name: 'Harbor Scout', species_id: 'lantern_fox', art_identit
 const seatEndpoint = '/blocktopia/waterfront/seat';
 const companionEndpoint = '/blocktopia/waterfront/companion';
 const transcribeEndpoint = '/telegram-pets/app/companion/transcribe';
+const draftEndpoint = '/telegram-pets/app/wiki-draft';
 
 function voiceFixture() {
   const fakeVoice = { name: 'Harbor Fixture', lang: 'en-GB', localService: true };
@@ -104,6 +105,7 @@ async function waterfrontBrowser(t, { voice = false, observeMap = false, viewpor
   const errors = [];
   let companion = { ok: true, pet, pet_eligible: true, pet_status: pet ? 'available' : 'none', device: null };
   let transcript = 'Follow me';
+  const operations = new Map();
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', async route => {
     const request = route.request();
@@ -122,11 +124,13 @@ async function waterfrontBrowser(t, { voice = false, observeMap = false, viewpor
 window.MOONBOYS_IDENTITY={ready:Promise.resolve(),getTelegramId:()=>window.waterfrontFixtureOwner,
   getSignedTelegramAuth:fixtureAuth,getTelegramAuth:fixtureAuth,getFreshTelegramAuth:async()=>fixtureAuth()};`,
     });
-    if ([seatEndpoint, companionEndpoint, transcribeEndpoint].includes(url.pathname)) {
+    if ([seatEndpoint, companionEndpoint, transcribeEndpoint, draftEndpoint].includes(url.pathname)) {
       const body = request.postDataJSON();
       requests.push({ path: url.pathname, body });
-      if (url.pathname === companionEndpoint) return route.fulfill({ json: companion });
+      if (url.pathname === companionEndpoint) return route.fulfill({ json: operations.get(body.op) ?? companion });
       if (url.pathname === transcribeEndpoint) return route.fulfill({ json: { ok: true, text: transcript } });
+      if (url.pathname === draftEndpoint) return route.fulfill({ json: { ok: true, draft: '### A Waterfront milestone',
+        edit_url: 'https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/edit/community-wiki/community-wikis/community-harbor-1/world.md' } });
       if (body.action === 'leave') return route.fulfill({ json: { ok: true } });
       return route.fulfill({ json: {
         ok: true, faction_id: 'graffpunks', occupied: false, expires_in: 75,
@@ -162,6 +166,7 @@ window.MOONBOYS_IDENTITY={ready:Promise.resolve(),getTelegramId:()=>window.water
     page, errors, requests, blockedWrites, signIn, enter, open,
     setCompanion: value => { companion = value; },
     setTranscript: value => { transcript = value; },
+    setOperation: (key, value) => operations.set(key, value),
   };
 }
 
@@ -437,5 +442,69 @@ test('Waterfront offers the paired ESP32 face and keeps an imported portrait sco
   assert.equal(await source.locator('option[value="esp32"]').count(), 0);
   assert.equal(requests.some(request => request.path === companionEndpoint && request.body.telegram_auth.id === '456'), true);
   assert.deepEqual(blockedWrites, []);
+  assert.deepEqual(errors, []);
+});
+
+test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor controls work in the game', { timeout: 30_000 }, async t => {
+  const { page, requests, signIn, enter, open, setOperation, errors } = await waterfrontBrowser(t);
+  const wiki = { slug: 'community-harbor-1', name: 'Harbor World', bio: 'Scout and map maker.', district: 'East Harbor',
+    world: 'A story set near the docks.', url: '/wiki/community-harbor-1.html' };
+  const journal = { skills: { scout: 2, performer: 1, sparring: 3 }, relationships: { 'leader:2': 3 }, training: { 'leader:2': 3 },
+    recent: { activity: 'spar', npc: 'leader:2', day: '2026-12-11' } };
+  const neighbor = { id: '0f24fd57-c05d-4fd0-be24-42aef3d892d2', faction: 'nomad-bears', x: 23, y: 16, facing: 0,
+    appearance: 'esp32', nearby: true };
+  setOperation('journal', { ok: true, journal });
+  setOperation('wiki', { ok: true, wiki });
+  setOperation('share', { ok: true, players: [neighbor], matches: [] });
+  setOperation('invite', { ok: true, players: [neighbor], matches: [] });
+  setOperation('unshare', { ok: true });
+
+  await page.route(origin + wiki.url, route => route.fulfill({ contentType: 'text/html',
+    body: '<main><img src="/images/community-wikis/community-harbor-1/scout-runtime.webp"></main>' }));
+  await page.goto(origin + entrance);
+  const png = Buffer.from(await page.evaluate(() => {
+    const sheet = document.createElement('canvas');
+    sheet.width = sheet.height = 64;
+    const ctx = sheet.getContext('2d');
+    ctx.fillStyle = '#2b5';
+    ctx.fillRect(0, 0, 64, 64);
+    return sheet.toDataURL('image/png').split(',')[1];
+  }), 'base64');
+  await page.route(origin + '/images/community-wikis/community-harbor-1/scout-runtime.webp',
+    route => route.fulfill({ contentType: 'image/png', body: png }));
+
+  await signIn();
+  await enter();
+  await open();
+  await page.getByText('Use an Avatar Builder portrait', { exact: true }).click();
+  await page.locator('#waterfront-companion-sprite').setInputFiles({ name: 'walker.png', mimeType: 'image/png', buffer: png });
+  await waitForText(page, '#waterfront-companion-status', 'Walking sprite ready');
+  assert.equal(await page.locator('#waterfront-companion-source').inputValue(), 'sprite');
+  assert.equal(await page.evaluate(() => localStorage.getItem('waterfront:companion:v1:123:choice')), 'sprite');
+
+  await page.getByText('Companion profile and Wiki', { exact: true }).click();
+  await waitForText(page, '#waterfront-companion-skills', 'Scout 2');
+  await waitForText(page, '#waterfront-companion-wiki-bio', 'East Harbor');
+  await page.getByRole('button', { name: 'Draft latest milestone' }).click();
+  await page.getByRole('link', { name: 'Review in GitHub' }).waitFor();
+  assert.equal(await page.getByLabel('Private Wiki draft').inputValue(), '### A Waterfront milestone');
+  const draft = requests.find(request => request.path === draftEndpoint)?.body;
+  assert.equal(draft.telegram_auth.id, '123');
+  assert.equal(draft.page_kind, 'world');
+  assert.match(draft.instruction, /2026-12-11.*spar.*leader:2/);
+  await page.getByRole('button', { name: 'Use published Wiki art' }).click();
+  await page.waitForFunction(() => document.getElementById('waterfront-companion-source').value === 'wiki');
+
+  await page.getByText('Other players’ companions', { exact: true }).click();
+  const share = page.getByRole('checkbox', { name: 'Show my companion to other players' });
+  await share.check();
+  await waitForText(page, '#waterfront-companion-shared-list', 'Nomad Bears');
+  await page.getByRole('button', { name: 'Invite to spar', exact: true }).click();
+  await waitForText(page, '#waterfront-companion-shared-status', 'Encounter updated');
+  assert.ok(requests.some(({ body }) => body.op === 'invite' && body.target === neighbor.id));
+  const stopped = page.waitForRequest(request => request.url() === origin + companionEndpoint && request.postDataJSON()?.op === 'unshare');
+  await share.uncheck();
+  await stopped;
+  assert.equal(await page.locator('#waterfront-companion-shared-list').textContent(), '');
   assert.deepEqual(errors, []);
 });

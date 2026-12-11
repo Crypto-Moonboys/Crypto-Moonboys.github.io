@@ -8,6 +8,7 @@ const INTENTS = [
   ['stay', /^(?:stay(?: here)?|wait(?: here)?|hold position)$/i],
   ['talk', /^(?:talk(?: to (?:them|(?:the |this )?npc|(?:our |your )?neighbou?r))?|say (?:hello|hi)|greet(?: them)?)$/i],
   ['task', /^(?:task|help(?: them)?|do (?:a |the )?task|find (?:a |the )?task|(?:find|do) (?:a |the )?favou?r)$/i],
+  ['job', /^(?:(?:do|find|start) (?:a |the )?job|job)$/i],
   ['play', /^(?:play(?: with them)?|let'?s play|ask (?:them )?to play)$/i],
   ['spar', /^(?:spar(?: with them)?|let'?s spar|ask (?:them )?to spar|challenge (?:them|the npc) to spar)$/i],
 ];

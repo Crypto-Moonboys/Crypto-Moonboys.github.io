@@ -128,3 +128,26 @@ test('play and spar resolve the submitted move through three deterministic round
     assert.equal(first.advance(move, START, TILE, 1000, hit).code, 'no_active_encounter');
   }
 });
+
+test('saved familiarity unlocks a two-stop job and a saved Nobby spar unlocks a five-round rematch', () => {
+  const companion = fixture();
+  const trainer = { id: 'leader:2', index: 2, name: 'Nobby', x: 80, y: 118 };
+  assert.equal(companion.interact('job', trainer, START, TILE, 0).code, 'unsupported_action');
+  companion.setJournal({ relationships: { 'leader:2': 2 }, training: { 'leader:2': 1 } });
+  const rematch = companion.interact('spar', trainer, START, TILE, 0);
+  assert.equal(rematch.encounter.maxRounds, 5);
+  for (let round = 1; round <= 5; round++) assert.equal(companion.advance('tap', START, TILE, round * 180, trainer).ok, true);
+  assert.equal(companion.active.complete, true);
+
+  let now = 2000;
+  companion.step(START, now);
+  const job = companion.interact('job', trainer, START, TILE, now);
+  const first = job.encounter.objective;
+  for (let i = 0; i < 8; i++) companion.step(first, now += 180);
+  const second = companion.active.objective;
+  assert.notDeepEqual([first.x, first.y], [second.x, second.y]);
+  assert.equal(companion.advance('report', START, TILE, now, trainer).code, 'objective_pending');
+  for (let i = 0; i < 12; i++) companion.step(second, now += 180);
+  assert.equal(companion.active.objective.visited, true);
+  assert.equal(companion.advance('report', START, TILE, now, trainer).encounter.complete, true);
+});

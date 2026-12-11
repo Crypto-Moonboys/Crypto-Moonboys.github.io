@@ -49,13 +49,22 @@ function roamerRole(id) {
   return 'neighbor';
 }
 
+export function waterfrontCompanionRole(id) {
+  if (typeof id !== 'string') return null;
+  if (/^leader:[0-8]$/u.test(id)) return 'leader';
+  if (/^roamer:[a-z0-9-]+$/u.test(id)) return roamerRole(id.slice(7));
+  return null;
+}
+
+export function waterfrontCompanionOffers(role, action) {
+  return Boolean(ROLES[role] && Object.hasOwn(ROLES[role], action === 'job' ? 'task' : action));
+}
+
 // A companion encounter is always attached to a hit emitted by the current map cast.
 export function waterfrontCompanionTarget(hit) {
   if (!hit || typeof hit.id !== 'string' || !Number.isFinite(hit.x) || !Number.isFinite(hit.y) || hit.pausable === false) return null;
-  let role;
-  if (/^leader:[0-8]$/.test(hit.id) && hit.index === Number(hit.id.slice(7))) role = 'leader';
-  if (/^roamer:[a-z0-9-]+$/.test(hit.id) && hit.profile?.name) role = roamerRole(hit.id.slice(7));
-  if (!role) return null;
+  const role = waterfrontCompanionRole(hit.id);
+  if (!role || (role === 'leader' ? hit.index !== Number(hit.id.slice(7)) : !hit.profile?.name)) return null;
   const name = hit.profile?.name ?? hit.name ?? (role === 'leader' ? 'Faction leader' : 'Waterfront neighbor');
   return { id: hit.id, name, role, x: hit.x, y: hit.y };
 }
@@ -75,11 +84,11 @@ function walkNeighbors(point, canWalk) {
     .filter(({ x, y }) => canWalk(x, y));
 }
 
-function findTaskSquare(player, canWalk) {
+function findTaskSquare(player, canWalk, avoid) {
   const queue = [{ x: player.x, y: player.y, routeLength: 0 }];
   const seen = new Set([mapKey(player.x, player.y)]);
   for (const tile of queue) {
-    if (distance(tile, player) >= 3) return { x: tile.x, y: tile.y };
+    if (distance(tile, player) >= 3 && (!avoid || distance(tile, avoid) >= 3)) return { x: tile.x, y: tile.y };
     if (tile.routeLength >= 6) continue;
     for (const next of walkNeighbors(tile, canWalk)) {
       const key = mapKey(next.x, next.y);
@@ -114,6 +123,9 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
   let stepAt = 0;
   let reactUntil = 0;
   let encounter = null;
+  let nextObjective = null;
+  let relationships = {};
+  let training = {};
   const cooldowns = new Map();
 
   function result() {
@@ -129,7 +141,9 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
   function actionsFor(hit, player, tileSize) {
     const target = waterfrontCompanionTarget(hit);
     if (!inReach(target, player, tileSize)) return [];
-    return ['talk', 'task', 'play', 'spar'].filter(action => Object.hasOwn(ROLES[target.role], action));
+    const actions = ['talk', 'task', 'play', 'spar'].filter(action => waterfrontCompanionOffers(target.role, action));
+    if (actions.includes('task') && relationships[target.id] > 0) actions.push('job');
+    return actions;
   }
 
   function interact(action, hit, player, tileSize, now) {
@@ -142,22 +156,28 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
     if (retryAfterMs > 0) return { ok: false, code: 'cooldown', retryAfterMs };
 
     const role = ROLES[target.role];
-    const objective = action === 'task' ? findTaskSquare(player, canWalk) : null;
-    if (action === 'task' && !following) return { ok: false, code: 'companion_waiting' };
-    if (action === 'task' && !objective) return { ok: false, code: 'no_route' };
+    const work = action === 'task' || action === 'job';
+    const objective = work ? findTaskSquare(player, canWalk) : null;
+    nextObjective = action === 'job' && objective ? findTaskSquare(objective, canWalk, player) : null;
+    if (work && !following) return { ok: false, code: 'companion_waiting' };
+    if (work && !objective || action === 'job' && !nextObjective) return { ok: false, code: 'no_route' };
+    const rematch = action === 'spar' && target.id === 'leader:2' && training[target.id] > 0;
     encounter = {
-      action, target, message: role[action], companionMessage: '', choices: [],
-      round: 0, maxRounds: GAMES[action] ? GAME_ROUNDS : 1, complete: false,
+      action, target, message: rematch ? 'Good to see you back. Let’s try a five-round rematch with a new rhythm.' : role[action], companionMessage: '', choices: [],
+      round: 0, maxRounds: rematch ? 5 : GAMES[action] ? GAME_ROUNDS : 1, complete: false,
       wins: 0, ties: 0, losses: 0,
     };
     reactUntil = now + REACTION_MS;
 
     if (action === 'talk') {
+      if (relationships[target.id] > 0) encounter.message = 'Good to see you both again. ' + encounter.message;
       encounter.companionMessage = 'Hello! I’m exploring with my friend.';
       complete(now);
-    } else if (action === 'task') {
+    } else if (work) {
       encounter.objective = { ...objective, label: role.task, visited: false };
-      encounter.message = `${role.task} at ${objective.x + 1}, ${objective.y + 1}, then come back and report.`;
+      encounter.message = action === 'job'
+        ? `Start at ${objective.x + 1}, ${objective.y + 1}. Your companion can guide you to the second stop.`
+        : `${role.task} at ${objective.x + 1}, ${objective.y + 1}, then come back and report.`;
       encounter.companionMessage = 'I’ll check it when we get there.';
       encounter.choices = [{ id: 'report', label: 'Report back', disabled: true }];
     } else {
@@ -178,16 +198,19 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
     encounter.target = target;
     encounter.round += 1;
     reactUntil = now + REACTION_MS;
-    if (encounter.action === 'task') {
+    if (encounter.action === 'task' || encounter.action === 'job') {
       encounter.message = ROLES[target.role].thanks;
-      encounter.companionMessage = 'We checked the marker and brought back the report.';
+      encounter.companionMessage = encounter.action === 'job'
+        ? 'Both stops checked. The route report is ready.'
+        : 'We checked the marker and brought back the report.';
       complete(now);
       return result();
     }
 
     const moves = GAMES[encounter.action];
     const seed = [...target.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
-    const opponent = (seed + encounter.round + encounter.wins) % moves.length;
+    const rhythm = encounter.maxRounds === 5 ? encounter.losses * 2 + encounter.ties + 1 : 0;
+    const opponent = (seed + encounter.round + encounter.wins + rhythm) % moves.length;
     const outcome = (moves.indexOf(choice) - opponent + moves.length) % moves.length;
     encounter[['ties', 'wins', 'losses'][outcome]] += 1;
     const verdict = ['Even round.', 'You took the round.', 'I took the round.'][outcome];
@@ -226,10 +249,17 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
 
     const objective = encounter?.objective;
     if (objective && !objective.visited && distance(player, objective) === 0 && distance(follower, objective) <= 1) {
-      objective.visited = true;
-      encounter.choices[0].disabled = false;
-      encounter.message = 'Marker checked. Return to the same Waterfront character and report back.';
-      encounter.companionMessage = 'I’ve checked it. Let’s report back.';
+      if (nextObjective) {
+        encounter.objective = { ...nextObjective, label: encounter.target.role === 'technician' ? 'Recover the spare signal part' : 'Inspect the second crossing', visited: false };
+        encounter.message = 'First stop checked. Continue to the second marker.';
+        encounter.companionMessage = `The second stop is at ${nextObjective.x + 1}, ${nextObjective.y + 1}.`;
+        nextObjective = null;
+      } else {
+        objective.visited = true;
+        encounter.choices[0].disabled = false;
+        encounter.message = 'Marker checked. Return to the same Waterfront character and report back.';
+        encounter.companionMessage = 'I’ve checked it. Let’s report back.';
+      }
       reactUntil = now + REACTION_MS;
     }
     const pose = now < reactUntil && encounter ? encounter.action : follower.frame ? 'walk' : 'idle';
@@ -243,6 +273,7 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
 
   function cancel() {
     encounter = null;
+    nextObjective = null;
     reactUntil = 0;
   }
 
@@ -257,6 +288,10 @@ export function createWaterfrontCompanion({ findRoute, canWalk }) {
 
   return {
     step, setFollowing, actionsFor, interact, advance, cancel, reset,
+    setJournal(journal) {
+      relationships = journal?.relationships || {};
+      training = journal?.training || {};
+    },
     targetFor: waterfrontCompanionTarget,
     get following() { return following; },
     get active() { return publicEncounter(encounter); },

@@ -35,13 +35,17 @@ Fetch the baseline commit if the checkout is shallow. The first command should s
 
 ## Waterfront companions
 
-Enter Waterfront with your existing Telegram faction seat and open **Companion**. Choose your selected Moonpet, the display character from a paired ESP32, or import a PNG, JPEG or WebP portrait. To use a Moonboy PFP, export it from the Avatar Builder first. The browser keeps the imported portrait and selection for the signed-in account. **Sync Now** checks the selected Telegram pet and paired-device access again.
+Enter Waterfront with your existing Telegram faction seat and open **Companion**. Choose your selected Moonpet, the display character from a paired ESP32, or import a PNG, JPEG or WebP portrait. An Avatar Builder portrait can use the Harbor walker or Street trainer body. Custom walking sprite sheets use four equal rows in down, left, right, up order and four columns starting with idle and followed by three walking frames. The browser saves imported art and the appearance selection for the signed-in account. **Sync Now** checks the selected Telegram pet and paired-device access again.
 
 Use **Follow** to bring the companion along walkable paths, or **Stay** to leave it in place. Walk up to a named Waterfront NPC and open the Companion panel to see nearby choices. Talk produces a reply from that NPC. Patrols and technicians offer tasks that require walking to a marked tile and reporting back. Other characters can play or spar over three rounds. The menu shows which actions each NPC offers.
 
-**Talk** records up to eight seconds, with **Finish talking** to send it sooner. Try “follow me”, “say hello”, “do a task”, “play with them”, or “spar with them”. You can send the same commands by typing, and **Mute** controls the spoken replies. The companion and its encounters run in your Waterfront session. The game’s faction and reward systems use their existing rules.
+**Talk** records up to eight seconds, with **Finish talking** to send it sooner. Try “follow me”, “say hello”, “do a task”, “do a job”, “play with them”, or “spar with them”. You can send the same commands by typing, and **Mute** controls the spoken replies. Finished activities build your companion’s Scout, Performer or Sparring record and familiarity with the NPC. Familiar task-givers can offer two-stop jobs. Nobby offers a five-round rematch after your first saved spar. The account journal is for companion progression.
 
-The server checks the signed owner and current seat before returning pet appearance and paired-board eligibility. The artwork uses approved Moonpet frames loaded when selected, the existing firmware face design or a locally imported portrait. Deploy the website and `moonboys-api` together for this feature. Existing installations use their current D1 schema.
+Open **Companion profile and Wiki** to see the bio from your published Community Wiki Profile. You can equip the page’s approved image. Add a line such as `Home district: East Harbor.` near the top of your World page to show a home district. **Draft latest milestone** makes a private World page draft for you to review in GitHub before publishing.
+
+Open **Other players’ companions** and turn on sharing to see opted-in faction companions on the map. Near another companion you can wave, invite it to play or invite it to spar. The other player must accept, then both players choose three moves before the results appear. Shared companions use preset appearances and faction names. Sharing expires when your seat or presence expires.
+
+Apply `149_waterfront_companion_profiles.sql` before deploying `moonboys-api`, then verify the website release uses the matching companion UI.
 
 ## Faction leader chat
 

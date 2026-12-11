@@ -1,8 +1,8 @@
-import { createCompanionVoice, companionIntent } from './companion-voice.mjs?v=1';
+import { createCompanionVoice, companionIntent } from './companion-voice.mjs?v=2';
 
 const PORTRAIT_SIZE = 160;
 const PORTRAIT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
-const CHOICES = new Set(['off', 'moonpet', 'pfp', 'esp32']);
+const CHOICES = new Set(['off', 'moonpet', 'pfp', 'esp32', 'walker', 'trainer', 'sprite', 'wiki']);
 
 // Each browser keeps preferences and imported PFP artwork under its signed account.
 function storageKey(owner, key) {
@@ -30,7 +30,7 @@ function readImage(src) {
   });
 }
 
-async function portraitData(file) {
+async function portraitData(file, sheet = false) {
   if (!file || !PORTRAIT_TYPES.has(file.type) || file.size > 5 * 1024 * 1024 || !file.size) {
     throw new Error('Choose a PNG, JPEG or WebP image up to 5 MB.');
   }
@@ -39,12 +39,17 @@ async function portraitData(file) {
     const image = await readImage(url);
     const { naturalWidth: width, naturalHeight: height } = image;
     if (!width || !height || width * height > 20_000_000) throw new Error('Choose a smaller portrait.');
+    if (sheet && (width !== height || width < 64 || width % 4 !== 0)) {
+      throw new Error('Use a square sprite sheet with four columns and four equally sized rows.');
+    }
     const size = Math.min(width, height);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PORTRAIT_SIZE;
-    canvas.getContext('2d').drawImage(image, (width - size) / 2, (height - size) / 2,
+    const context = canvas.getContext('2d');
+    context.imageSmoothingEnabled = !sheet;
+    context.drawImage(image, (width - size) / 2, (height - size) / 2,
       size, size, 0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-    return { data: canvas.toDataURL('image/webp', 0.85), image: canvas };
+    return { data: sheet ? canvas.toDataURL('image/png') : canvas.toDataURL('image/webp', 0.85), image: canvas };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -84,6 +89,36 @@ function petImage(pet) {
   }).catch(() => null);
 }
 
+function addPortrait(options, image) {
+  options.pfp = { id: 'pfp', type: 'pfp', name: 'My PFP', image, description: 'Your imported portrait.' };
+  options.walker = { id: 'walker', type: 'walker', name: 'Harbor walker', image, description: 'Your PFP with a harbor walking body.' };
+  options.trainer = { id: 'trainer', type: 'walker', outfit: 'trainer', name: 'Street trainer', image, description: 'Your PFP with a trainer walking body.' };
+}
+
+function addSprite(options, sheet) {
+  const preview = document.createElement('canvas');
+  const cell = (sheet.naturalWidth || sheet.width) / 4;
+  preview.width = preview.height = cell;
+  preview.getContext('2d').drawImage(sheet, 0, 0, cell, cell, 0, 0, cell, cell);
+  options.sprite = { id: 'sprite', type: 'sprite', name: 'My walking sprite', image: preview, sheet,
+    description: 'Your own four-direction character.' };
+}
+
+async function loadWikiArt(wiki) {
+  if (!/^community-[a-z0-9-]+$/u.test(wiki.slug) || wiki.url !== '/wiki/' + wiki.slug + '.html') return null;
+  const response = await fetch(wiki.url, { credentials: 'same-origin', signal: AbortSignal.timeout(5_000) });
+  if (!response.ok) return null;
+  const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const sameSite = '/images/community-wikis/' + wiki.slug + '/';
+  const assetName = '[a-z0-9][a-z0-9_-]*-runtime\\.webp';
+  const local = new RegExp('^' + sameSite + assetName + '$', 'u');
+  const remote = new RegExp('^https://raw\\.githubusercontent\\.com/Crypto-Moonboys/Crypto-Moonboys\\.github\\.io/[a-f0-9]{40}/community-wikis/' +
+    wiki.slug + '/assets/' + assetName + '$', 'u');
+  const image = [...doc.querySelectorAll('.community-wiki-mascot, main img')].map(el => el.getAttribute('src'))
+    .find(src => src && (local.test(src) || remote.test(src)));
+  return image ? readImage(image) : null;
+}
+
 export function createWaterfrontCompanionAccount(session) {
   let current;
   let generation = 0;
@@ -121,10 +156,6 @@ export function createWaterfrontCompanionAccount(session) {
     return { options: Object.values(current.options), selected: current.selected };
   }
 
-  function setPortrait(image) {
-    current.options.pfp = { id: 'pfp', type: 'pfp', name: 'My PFP', image, description: 'Your imported portrait.' };
-  }
-
   async function load({ signal } = {}) {
     const turn = active();
     const request = ++generation;
@@ -145,17 +176,28 @@ export function createWaterfrontCompanionAccount(session) {
     const storedPortrait = readSetting(turn.owner, 'portrait');
     if (isPortrait(storedPortrait)) {
       const image = await readImage(storedPortrait).catch(() => null);
-      if (image) options.pfp = { id: 'pfp', type: 'pfp', name: 'My PFP', image, description: 'Your imported portrait.' };
+      if (image) addPortrait(options, image);
+    }
+    const storedSheet = readSetting(turn.owner, 'sprite');
+    if (isPortrait(storedSheet)) {
+      const sheet = await readImage(storedSheet).catch(() => null);
+      if (sheet?.naturalWidth === PORTRAIT_SIZE && sheet.naturalHeight === PORTRAIT_SIZE) addSprite(options, sheet);
     }
     if (data.device?.appearance === 'esp32') {
       options.esp32 = { id: 'esp32', type: 'esp32', name: 'My ESP32 companion', description: 'The face from your paired board.', egg: data.pet?.phase === 'egg' };
     }
+    const stored = readSetting(turn.owner, 'choice');
+    if (stored === 'wiki') {
+      const wiki = await operation('wiki', {}, signal).then(data => data.wiki).catch(() => null);
+      const image = wiki && await loadWikiArt(wiki).catch(() => null);
+      if (image) options.wiki = wikiAppearance(wiki, image);
+    }
     check(turn);
     if (request !== generation || signal?.aborted) throw new DOMException('Companion sync cancelled', 'AbortError');
-    const stored = readSetting(turn.owner, 'choice');
     const previous = current?.owner === turn.owner && current?.lease === turn.lease ? current : null;
     // A browser with disabled storage can still keep a portrait and selection for this visit.
-    if (!options.pfp && previous?.options.pfp) options.pfp = previous.options.pfp;
+    if (!options.pfp && previous?.options.pfp) addPortrait(options, previous.options.pfp.image);
+    if (!options.sprite && previous?.options.sprite) options.sprite = previous.options.sprite;
     const choice = previous?.selected ?? stored ?? (options.moonpet ? 'moonpet' : options.esp32 ? 'esp32' : 'off');
     current = { ...turn, options, selected: Object.hasOwn(options, choice) ? choice : 'off' };
     return profile();
@@ -184,7 +226,7 @@ export function createWaterfrontCompanionAccount(session) {
     check(turn);
     if (!current) throw new DOMException('Companion import cancelled', 'AbortError');
     if (isPortrait(data)) writeSetting(turn.owner, 'portrait', data);
-    setPortrait(image);
+    addPortrait(current.options, image);
     return select('pfp');
   }
 
@@ -192,9 +234,51 @@ export function createWaterfrontCompanionAccount(session) {
     const turn = active();
     await ensureProfile(turn);
     writeSetting(turn.owner, 'portrait', null);
-    delete current.options.pfp;
-    if (current.selected === 'pfp') return select('off');
+    for (const id of ['pfp', 'walker', 'trainer']) delete current.options[id];
+    if (['pfp', 'walker', 'trainer'].includes(current.selected)) return select('off');
     return profile();
+  }
+
+  async function importSprite(file) {
+    const turn = active();
+    await ensureProfile(turn);
+    const { data, image } = await portraitData(file, true);
+    check(turn);
+    if (!current) throw new DOMException('Companion import cancelled', 'AbortError');
+    if (isPortrait(data)) writeSetting(turn.owner, 'sprite', data);
+    addSprite(current.options, image);
+    return select('sprite');
+  }
+
+  async function removeSprite() {
+    const turn = active();
+    await ensureProfile(turn);
+    writeSetting(turn.owner, 'sprite', null);
+    delete current.options.sprite;
+    return current.selected === 'sprite' ? select('off') : profile();
+  }
+
+  function operation(op, body = {}, signal) {
+    const turn = active();
+    return post('/blocktopia/waterfront/companion', { ...body, op, lease_id: turn.lease }, turn, signal);
+  }
+
+  function wikiAppearance(wiki, image) {
+    return { id: 'wiki', type: 'wiki', name: wiki.name, image, description: 'Art from your published Wiki Profile.' };
+  }
+
+  async function useWiki(wiki) {
+    const turn = active();
+    await ensureProfile(turn);
+    const image = await loadWikiArt(wiki).catch(() => null);
+    check(turn);
+    if (!image) throw new Error('Add an approved image to your published Profile page to use its art.');
+    current.options.wiki = wikiAppearance(wiki, image);
+    return select('wiki');
+  }
+
+  function draft(instruction) {
+    return post('/telegram-pets/app/wiki-draft', { page_kind: 'world', instruction }, active());
   }
 
   const voice = createCompanionVoice((operation, body, turn, signal) =>
@@ -206,7 +290,7 @@ export function createWaterfrontCompanionAccount(session) {
     voice.stopSpeaking();
   }
 
-  return Object.freeze({ load, select, importPortrait, clearPortrait, reset,
+  return Object.freeze({ load, select, importPortrait, clearPortrait, importSprite, removeSprite, operation, useWiki, draft, reset,
     listen: voice.listen, stopListening: voice.stopListening, cancelListening: voice.cancelListening,
     speak: voice.speak, stopSpeaking: voice.stopSpeaking, intent: companionIntent });
 }

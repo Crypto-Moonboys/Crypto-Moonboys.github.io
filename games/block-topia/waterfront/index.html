@@ -8,7 +8,7 @@
 <title>Lumina’s Waterfront | Block Topia</title>
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="/css/clan-leader-dialog.css?lore=3">
-<link rel="stylesheet" href="companion-ui.css?v=1">
+<link rel="stylesheet" href="companion-ui.css?v=2">
 <style>
 :root{color-scheme:dark;background:#13131c;color:#f5edf5;font:1rem system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}
@@ -181,6 +181,10 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     <label for="waterfront-companion-import">Add a portrait to this browser</label>
     <input id="waterfront-companion-import" type="file" accept="image/png,image/webp,image/jpeg">
     <button id="waterfront-companion-clear" type="button" hidden>Remove portrait</button>
+    <label for="waterfront-companion-sprite">Import a walking sprite sheet</label>
+    <input id="waterfront-companion-sprite" type="file" accept="image/png,image/webp,image/jpeg" aria-describedby="waterfront-companion-sprite-help">
+    <p id="waterfront-companion-sprite-help">Use a square 4 × 4 sheet. Rows face down, left, right and up. The first column is idle, followed by three walking frames.</p>
+    <button id="waterfront-companion-remove-sprite" type="button" hidden>Remove sprite sheet</button>
   </details>
   <fieldset id="waterfront-companion-commands">
     <legend>Ask your companion</legend>
@@ -203,6 +207,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     <div class="companion-actions">
       <button type="button" data-companion-action="talk">Talk to NPC</button>
       <button type="button" data-companion-action="task">Task</button>
+      <button type="button" data-companion-action="job" hidden>Multi-stop job</button>
       <button type="button" data-companion-action="play">Play</button>
       <button type="button" data-companion-action="spar">Spar</button>
     </div>
@@ -212,13 +217,36 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     <div id="waterfront-companion-choices" class="companion-actions"></div>
     <button id="waterfront-companion-dismiss" type="button" hidden>End interaction</button>
   </fieldset>
+  <details id="waterfront-companion-profile">
+    <summary>Companion profile and Wiki</summary>
+    <p id="waterfront-companion-profile-status" role="status"></p>
+    <p id="waterfront-companion-skills"></p>
+    <p id="waterfront-companion-trust"></p>
+    <p id="waterfront-companion-wiki-bio"></p>
+    <a id="waterfront-companion-wiki-link" target="_blank" rel="noopener noreferrer" hidden>Open published Profile</a>
+    <div class="companion-actions">
+      <button id="waterfront-companion-wiki-art" type="button" hidden>Use published Wiki art</button>
+      <button id="waterfront-companion-draft" type="button" hidden>Draft latest milestone</button>
+    </div>
+    <label for="waterfront-companion-draft-text" hidden>Private Wiki draft</label>
+    <textarea id="waterfront-companion-draft-text" rows="5" hidden></textarea>
+    <a id="waterfront-companion-draft-link" target="_blank" rel="noopener noreferrer" hidden>Review in GitHub</a>
+  </details>
+  <details id="waterfront-companion-neighbors">
+    <summary>Other players’ companions</summary>
+    <label><input id="waterfront-companion-share" type="checkbox"> Show my companion to other players</label>
+    <p>Shared companions use a familiar outline and show your faction.</p>
+    <p id="waterfront-companion-shared-status" role="status"></p>
+    <div id="waterfront-companion-shared-list"></div>
+    <div id="waterfront-companion-matches"></div>
+  </details>
 </dialog>
 </div>
 </main>
 <script data-cfasync="false" src="/js/api-config.js"></script>
 <script data-cfasync="false" src="/js/identity-gate.js"></script>
-<script data-cfasync="false" type="module" src="entry.js?v=65-companion-v2"></script>
-<script data-cfasync="false" type="module" src="companion-ui.js?v=1"></script>
+<script data-cfasync="false" type="module" src="entry.js?v=66-companion-profile"></script>
+<script data-cfasync="false" type="module" src="companion-ui.js?v=2"></script>
 <script type="module" src="/js/arcade/core/radio.js?v=arcade-audio-20261125"></script>
 </body>
 </html>
