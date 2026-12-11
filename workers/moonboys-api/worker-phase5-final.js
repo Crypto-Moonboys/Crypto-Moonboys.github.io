@@ -22,6 +22,7 @@ import { runAutomaticCommunityPot } from './tag-run/v2-automation.js';
 import { claimTagRunCommand, runClaimedTagRunCommand } from './tag-run/command-delivery.js';
 import { advanceWaterfrontOnSchedule, handleWaterfrontBrain } from './routes/waterfront-npc-brain.js';
 import { purgeWaterfrontMemory } from './routes/waterfront-npc-memory.js';
+import { handleWaterfrontStories, runWaterfrontStories } from './routes/waterfront-stories.js';
 
 const PROGRESSION_API_ACTIONS = Object.freeze({
   feed: 'feed',
@@ -371,6 +372,17 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, '');
+    if (path === '/blocktopia/waterfront/stories') {
+      const respond = (value, status = 200) => Response.json(value, { status, headers: {
+        ...corsHeadersFor(request, env),
+        'Cache-Control': status === 200 ? 'public, max-age=15' : 'no-store',
+      } });
+      try {
+        return await handleWaterfrontStories(request, env, { respond });
+      } catch {
+        return respond({ error: 'unavailable' }, 503);
+      }
+    }
     if (path === '/blocktopia/waterfront/brain') return handleWaterfrontBrain(request, env);
     if (url.pathname === '/internal/sam-wiki-drafts') {
       try {
@@ -589,6 +601,10 @@ export default {
       ctx.waitUntil(advanceWaterfrontOnSchedule(env, Number(event.scheduledTime) || Date.now())
         .catch(() => console.warn('[Waterfront] World schedule unavailable')));
       ctx.waitUntil(purgeWaterfrontMemory(env.DB, Number(event.scheduledTime) || Date.now()).catch(() => {}));
+      if (env.WATERFRONT_STORIES_ENABLED !== 'false') {
+        ctx.waitUntil(runWaterfrontStories(env.DB, Number(event.scheduledTime) || Date.now())
+          .catch(error => console.warn('[Waterfront] Story tick unavailable', String(error?.message || error))));
+      }
     }
     if (event?.cron === "*/30 * * * *" && env.MOONPET_PAUSED !== 'true') {
       ctx.waitUntil(runCareShadowTick(event, env));

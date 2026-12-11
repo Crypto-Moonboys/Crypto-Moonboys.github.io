@@ -93,11 +93,13 @@ function bootMap(district) {
       const [
         { extendWaterfront, restoreIslandLayout, islandPatrol, islandSeed },
         { createWaterfrontConversations },
+        { connectWaterfrontStories },
         { createWaterfrontCompanion },
         { createWaterfrontCompanionAccount },
       ] = await Promise.all([
         import('./nature-island.mjs?v=6'),
         import('./npc-dialogue.mjs?v=5'),
+        import('./stories.mjs?v=1'),
         import('./companion.mjs?v=2'),
         import('./companion-account.mjs?v=3'),
       ]);
@@ -110,11 +112,12 @@ function bootMap(district) {
       window.restoreWaterfrontLayout = restoreIslandLayout;
       window.waterfrontIslandPatrol = islandPatrol;
       window.waterfrontIslandSeed = islandSeed;
+      window.connectWaterfrontStories = connectWaterfrontStories;
       window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=88-pedestrian-checkpoints');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=89-harbor-stories');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=31-panel-wheel');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=32-harbor-stories');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=22');
     })().catch(error => {

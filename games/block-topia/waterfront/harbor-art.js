@@ -964,7 +964,7 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
 }
 
 const roamerMotion = new Map();
-window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null) {
+window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null, stories = null) {
   const { tileSize: size, tiles } = district;
   const width = rows[0].length;
   const rect = (color, x, y, w, h) => {
@@ -1877,6 +1877,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
 
   const factionHits = [];
   const ambientActors = [];
+  const storyActors = new Map();
   function drawFactionWalkers() {
     if (!waterfrontDetailedFactions.image && !waterfrontFactionAtlas.image) return;
     const routes = islandLoop ? null : factionRoutes(rows, district);
@@ -1890,10 +1891,13 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const finishingEncounter = encounter?.target.id === id && !encounter.complete;
       if (state?.offDutyUntil > now && !paused && !finishingEncounter) return;
       const holding = inspection?.held(id) || conversations?.holds(id);
+      const storyHold = stories?.holds(id) && !pedestrianMotion.get(id)?.visit;
       const { route, start, reverse } = islandLoop ? pedestrianTrack(rows, district, index) :
         { route: routes[index], start: 0, reverse: false };
-      const position = pedestrianPosition(id, route, start, reverse,
-        (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding, entrances);
+      const base = pedestrianPosition(id, route, start, reverse,
+        (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding || storyHold, entrances);
+      const position = stories?.pose(id, base, roadAt,
+        paused || holding || encounter?.target.id === id) ?? base;
       if (!position) return;
       const { dx, dy, door } = position;
       const { x, y } = actorFeet(position);
@@ -1904,6 +1908,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
         factionCharacter(index, x, y, facing, frame);
       });
       if (door) return;
+      if (stories?.holds(id) && !state?.talking) storyActors.set(id, { id, x, y, spriteSize: factionSpriteSize });
       factionHits.push({ index, x, y, paused, talking: state?.talking });
       const separation = Math.hypot(x - (player.x * size + 16), y - (player.y * size + 22));
       if (separation < size && (!nearestFaction || separation < nearestFaction.separation)) {
@@ -1961,9 +1966,12 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
         const slot = waterfrontCharacterNames.length + pedestrianSlots.get(id);
         const track = pedestrianTrack(rows, district, slot);
         position = pedestrianPosition(id, track.route, track.start, track.reverse,
-          stepTime * pedestrianPaceMultiplier, time, held, entrances);
+          stepTime * pedestrianPaceMultiplier, time, held || (stories?.holds(id) && !pedestrianMotion.get(id)?.visit), entrances);
       } else {
         position = patrolPosition(islandLoop, patrolClock / stepTime, start, index % 2 === 0);
+      }
+      if (pedestrian) {
+        position = stories?.pose(id, position, roadAt, held || companionView?.encounter?.target.id === id) ?? position;
       }
       if (!position) return;
       const { x, y, dx, dy, door } = position;
@@ -1979,7 +1987,11 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const phase = Math.floor(clock * 7 / (pedestrian ? pedestrianPaceMultiplier : 1) + index);
       const frame = moving ? (atlas.guest ? phase % 4 : 1 + phase % 3) : 0;
       const lift = flying ? 12 + (moving ? Math.round(Math.sin(clock * 6) * 2) : 0) : 0;
-      if (!atlas.guest && !door) ambientActors.push({ id, x: px, y: py - lift, spriteSize: height });
+      if (!door) {
+        const actor = { id, x: px, y: py - lift, spriteSize: height };
+        if (!atlas.guest) ambientActors.push(actor);
+        if (stories?.holds(id)) storyActors.set(id, actor);
+      }
       queue(py, () => {
         if (!door) markNpc(id, px, py - lift, height, { profile });
         rect("#080f1cad", px - height / 4, py - 1, height / 2, 3);
@@ -2150,6 +2162,23 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     ctx.restore();
   }
   const bubbles = [];
+  const [viewLeft, viewTop, viewWidth, viewHeight] = waterBounds;
+  const inShot = ({ id, x, y }) => !inspection?.held(id) &&
+    x >= viewLeft && x <= viewLeft + viewWidth && y >= viewTop && y <= viewTop + viewHeight;
+  if (stories) {
+    const visible = new Map([...storyActors].filter(([, actor]) => inShot(actor)));
+    for (const line of stories.turns(visible)) {
+      const speaker = visible.get(line.actor);
+      if (!speaker) continue;
+      if (line.scuffle) {
+        for (const side of [-1, 1]) {
+          rect("#ffc98d", speaker.x + side * 12, speaker.y - speaker.spriteSize / 2, 2, 2);
+          rect("#f38370", speaker.x + side * 16, speaker.y - speaker.spriteSize / 2 - 4, 2, 2);
+        }
+      }
+      bubbles.push({ speaker, text: line.text });
+    }
+  }
   if (conversations) {
     if (time !== null) {
       for (const { index, x, y, talking } of factionHits) {
@@ -2160,9 +2189,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
           y: player.y * size + 22, spriteSize: factionSpriteSize });
       }
     }
-    const [viewLeft, viewTop, viewWidth, viewHeight] = waterBounds;
-    const visibleActors = ambientActors.filter(({ id, x, y }) => !inspection?.held(id) &&
-      x >= viewLeft && x <= viewLeft + viewWidth && y >= viewTop && y <= viewTop + viewHeight);
+    const visibleActors = ambientActors.filter(actor => !stories?.holds(actor.id) && inShot(actor));
     const byId = new Map(visibleActors.map(speaker => [speaker.id, speaker]));
     const events = (event, tile) => {
       if (event === "kaiju") return window.harborKaijuActive(rows);
