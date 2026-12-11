@@ -47,6 +47,8 @@ import { handleBlockTopiaProgressionRoute } from './blocktopia/routes.js';
 import { buildDailyLoopState, handleDailyLoopStateRoute } from './routes/daily-loop-state.js';
 import { handlePlayerActionPlanRoute } from './routes/player-action-plan.js';
 import { handleMoonpetVoice, isMoonpetVoicePath } from './routes/moonpet-voice.js';
+import { authenticateMoonpetDevice, handleMoonpetDevicePairing, isMoonpetDevicePairingPath } from './routes/moonpet-device-pairing.js';
+import { handleMoonpetDevice, isMoonpetDevicePath } from './routes/moonpet-device.js';
 import { clanOperationsEnabled, handleClanOperations } from './routes/clan-operations.js';
 import { handleClanPfpRoll } from './routes/clan-pfp-roll.js';
 import { handleWaterfrontSeat } from './routes/waterfront-seat.js';
@@ -11478,6 +11480,16 @@ async function processPetMiniAppAction(database, telegramId, user, body, botToke
   return { accepted: false, reason: 'displayed_pet_changed', refresh_state: true };
 }
 
+async function runAndReconcilePetMiniAppAction(db, telegramId, user, body, botToken) {
+  await getPetProfile(db, telegramId);
+  const result = await processPetMiniAppAction(db, telegramId, user, body, botToken);
+  // Re-read in the authoritative direction without losing a committed receipt if reconciliation fails.
+  return preserveCommittedPetActionResult(result, async () => {
+    await getPetProfile(db, telegramId);
+    return result;
+  });
+}
+
 async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
   const action = String(body?.action || '').trim().toLowerCase();
   // A Pocket confirmation covers this UTC day only, even if a request arrives after reset.
@@ -12530,6 +12542,38 @@ export default {
         headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
       });
     }
+    const devicePairing = isMoonpetDevicePairingPath(path);
+    const deviceGameplay = isMoonpetDevicePath(path);
+    if (devicePairing || deviceGameplay) {
+      const deviceLimits = {
+        limitIp: (deviceRequest, headers, route, ipLimit) => enforcePublicRateLimit(
+          deviceRequest, env, route, null, headers, { ipLimit, includeTelegram: false },
+        ),
+        limitOwner: (deviceRequest, headers, route, telegramId, telegramLimit) => enforcePublicRateLimit(
+          deviceRequest, env, route, null, headers, { telegramId, telegramLimit, includeIp: false },
+        ),
+        requireMembership: requirePetGroupMembership,
+      };
+      if (devicePairing) {
+        return handleMoonpetDevicePairing(request, env, path, corsHeaders, {
+          ...deviceLimits,
+          authenticate: authenticatePetMiniApp,
+        });
+      }
+      return handleMoonpetDevice(request, env, path, corsHeaders, {
+        ...deviceLimits,
+        authenticate: authenticateMoonpetDevice,
+        readState: (telegramId) => buildPetMiniAppCoreState(env.DB, telegramId, { pocketCare: true, skipHouse: true }),
+        async execute(telegramId, body) {
+          if (!POCKET_DAILY_CARE_ACTIONS.has(body.action) || !body.pocket_care_day || !body.displayed_pet_id) {
+            return { accepted: false, reason: 'device_care_scope_required' };
+          }
+          const result = await runAndReconcilePetMiniAppAction(env.DB, telegramId, { id: telegramId }, body, env.TELEGRAM_BOT_TOKEN);
+          if (typeof result?.accepted !== 'boolean') throw new Error('Moonpet care result unavailable');
+          return serializePetMiniAppActionResult(result, null, telegramId);
+        },
+      });
+    }
     if (isMoonpetVoicePath(path)) {
       return handleMoonpetVoice(request, env, path, corsHeaders, {
         limitIp: (voiceRequest, headers) => enforcePublicRateLimit(
@@ -12610,16 +12654,7 @@ export default {
       await upsertTelegramUser(env.DB, verified.user).catch(() => {});
       let result;
       try {
-        await getPetProfile(env.DB, verified.telegramId);
-        result = await processPetMiniAppAction(env.DB, verified.telegramId, verified.user, body, env.TELEGRAM_BOT_TOKEN);
-        // Reconcile in the authoritative direction selected by getPetProfile.
-        // Instance-owned rewards (Contracts, Runs, bosses, etc.) set
-        // the instance authority marker and must never be overwritten by the
-        // compatibility profile snapshot that preceded this action.
-        result = await preserveCommittedPetActionResult(result, async () => {
-          await getPetProfile(env.DB, verified.telegramId);
-          return result;
-        });
+        result = await runAndReconcilePetMiniAppAction(env.DB, verified.telegramId, verified.user, body, env.TELEGRAM_BOT_TOKEN);
       } catch (error) {
         logApiFailure('mini_app_action_failed', { telegramId: verified.telegramId, action: String(body.action || ''), message: error?.message || String(error) });
         return err('mini_app_action_failed', /D1|read|unavailable/i.test(String(error?.message || '')) ? 503 : 500);

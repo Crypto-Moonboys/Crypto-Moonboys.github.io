@@ -1,0 +1,59 @@
+.moonpet-device-page {
+  min-height: 100dvh;
+  height: auto;
+  overflow: auto;
+  background: radial-gradient(ellipse at 25% 0%, #14283a, #0a111c 56%, #080b12);
+}
+
+.moonpet-device {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 38rem);
+  margin: 0 auto;
+  padding: clamp(18px, 5vw, 36px);
+}
+
+.moonpet-device [hidden] { display: none; }
+.moonpet-device :is(h1, h2, p) { margin: 0; }
+.moonpet-device h1 { font-size: clamp(1.65rem, 5vw, 2.1rem); }
+.moonpet-device h2 { font-size: 1.15rem; }
+.moonpet-device header p { margin-top: 6px; }
+.moonpet-device p { color: #c2cbd6; line-height: 1.55; }
+.moonpet-device-back { justify-self: start; color: #a0e2ff; }
+#device-message:empty, #device-list-status:empty { display: none; }
+
+.moonpet-device-panel {
+  display: grid;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid #526b81;
+  background: #111822;
+}
+
+.moonpet-device-controls, .moonpet-device-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.moonpet-device-controls h2, .moonpet-device-list li div { flex: 1; }
+.moonpet-device label { font-weight: 700; }
+.moonpet-device .terminal-button { min-height: 44px; }
+.moonpet-device input {
+  flex: 1;
+  min-width: 8ch;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #6e869d;
+  background: #0a111c;
+  color: #edf7ff;
+  font: 700 1rem var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.moonpet-device :focus-visible { outline: 2px solid #a0e2ff; outline-offset: 2px; }
+.moonpet-device-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.moonpet-device-list li { padding-block: 8px; border-top: 1px solid #314557; }
+.moonpet-device-list small { color: #c2cbd6; display: block; }

@@ -388,8 +388,13 @@ assert.doesNotMatch(
 );
 assert.match(
   actionRoute,
-  /result\s*=\s*await\s+processPetMiniAppAction[\s\S]*await\s+getPetProfile\(env\.DB,\s*verified\.telegramId\)/,
+  /result\s*=\s*await\s+runAndReconcilePetMiniAppAction\(env\.DB, verified\.telegramId, verified\.user, body, env\.TELEGRAM_BOT_TOKEN\)/,
   '/telegram-pets/app/action must run authority-aware reconciliation after an action',
+);
+assert.match(
+  workerSource,
+  /async function runAndReconcilePetMiniAppAction\(db, telegramId, user, body, botToken\) \{\s*await getPetProfile\(db, telegramId\);\s*const result = await processPetMiniAppAction\(db, telegramId, user, body, botToken\);[\s\S]*?return preserveCommittedPetActionResult\(result, async \(\) => \{\s*await getPetProfile\(db, telegramId\);\s*return result;/,
+  'The shared action runner must reconcile the authoritative pet and preserve committed receipts',
 );
 assert.doesNotMatch(workerSource, /path === '\/telegram-pets\/app\/sanctuary'/, 'retired Sanctuary route is removed');
 

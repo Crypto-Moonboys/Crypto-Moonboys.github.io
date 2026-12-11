@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#070707">
+  <title>Pair a Moonpet device</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/css/moonpet-mini-app.css?v=20261211-pi-desk-v1">
+  <link rel="stylesheet" href="/css/moonpet-device.css?v=1">
+  <script data-cfasync="false" src="/js/api-config.js?v=20260813-first-party-api" defer></script>
+  <script data-cfasync="false" src="/js/identity-gate.js" defer></script>
+  <script data-cfasync="false" src="/js/moonpet-device.js?v=1" defer></script>
+</head>
+<body class="page-standalone-tool moonpet-device-page">
+  <main class="moonpet-device" aria-labelledby="device-title">
+    <a class="moonpet-device-back" href="/moonpet-game.html?mode=pocket">Back to Moonpet Pocket</a>
+    <header>
+      <h1 id="device-title">Pair a Moonpet device</h1>
+      <p>Connect your ESP32 to the same Moonpet save you use in Telegram.</p>
+    </header>
+
+    <p id="device-message" role="status" aria-live="polite" aria-atomic="true">Checking your Telegram sign-in…</p>
+    <button type="button" id="device-sign-in" class="terminal-button" hidden>Sign in with Telegram</button>
+    <noscript><p>Enable JavaScript to pair an ESP32 device.</p></noscript>
+
+    <form id="device-pair" class="moonpet-device-panel" hidden>
+      <label for="device-code">One-time code</label>
+      <p id="device-code-hint">Enter the 8 characters shown on your device.</p>
+      <div class="moonpet-device-controls">
+        <input id="device-code" type="text" required maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="device-code-hint">
+        <button type="submit" class="terminal-button">Pair device</button>
+      </div>
+    </form>
+
+    <section id="device-management" class="moonpet-device-panel" aria-labelledby="device-list-title" hidden>
+      <div class="moonpet-device-controls">
+        <h2 id="device-list-title">Paired devices</h2>
+        <button type="button" id="device-refresh" class="terminal-button">Refresh</button>
+      </div>
+      <p id="device-list-status"></p>
+      <ul id="device-list" class="moonpet-device-list" aria-label="Paired Moonpet devices"></ul>
+    </section>
+  </main>
+</body>
+</html>

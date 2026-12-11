@@ -2198,7 +2198,8 @@
   }
 
   function renderPocketHome() {
-    var heading = '<div class="pocket-heading"><h1>Moonpet Pocket Mode</h1><a href="/moonpet-game.html">Full game</a></div>';
+    var heading = '<div class="pocket-heading"><h1>Moonpet Pocket Mode</h1><div>'
+      + '<a href="/moonpet-device.html">Pair an ESP32 device</a> · <a href="/moonpet-game.html">Full game</a></div></div>';
     if (!state.adopted || !state.pet || state.lifecycle && state.lifecycle.phase === 'egg') return heading + renderHome();
     var pet = state.pet;
     var lifecycle = state.lifecycle || {};
