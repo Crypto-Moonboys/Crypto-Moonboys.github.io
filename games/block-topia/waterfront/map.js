@@ -68,6 +68,7 @@ const companion = window.createWaterfrontCompanion?.({
 });
 let companionAppearance = null;
 let companionPosition = null;
+let sharedCompanions = [];
 let companionCatchup;
 let companionCatchupStalls = 0;
 let sceneTime = null;
@@ -204,7 +205,7 @@ function paintMap() {
     ? companion.step(player, performance.now(), { reducedMotion: reducedMotion.matches })
     : null;
   const companionView = companionPosition && {
-    position: companionPosition, appearance: companionAppearance, encounter: companion.active,
+    position: companionPosition, appearance: companionAppearance, encounter: companion.active, shared: sharedCompanions,
   };
   scheduleCompanionCatchup();
   factionHits = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, sceneTime,
@@ -642,6 +643,8 @@ window.addEventListener("waterfront:access", () => {
     stopCompanionCatchup();
     companion?.reset();
     companionAppearance = companionPosition = null;
+    sharedCompanions = [];
+    companion?.setJournal(null);
   }
   syncAnimation();
 });
@@ -746,6 +749,14 @@ if (companion) {
       companion.setFollowing(following);
       requestMapPaint();
       return true;
+    },
+    setJournal(journal) {
+      companion.setJournal(journal);
+      requestMapPaint();
+    },
+    setShared(players) {
+      sharedCompanions = window.waterfrontAccess.canPlay() ? players : [];
+      requestMapPaint();
     },
     snapshot() {
       return {

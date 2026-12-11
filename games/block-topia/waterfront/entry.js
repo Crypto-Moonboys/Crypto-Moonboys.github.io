@@ -102,8 +102,8 @@ function bootMap(district) {
         import('./faction-conversations.mjs?v=5'),
         import('./street-encounters.mjs?v=3'),
         import('./npc-dialogue.mjs?v=1'),
-        import('./companion.mjs?v=1'),
-        import('./companion-account.mjs?v=2'),
+        import('./companion.mjs?v=2'),
+        import('./companion-account.mjs?v=3'),
       ]);
       window.createWaterfrontCompanion = createWaterfrontCompanion;
       window.waterfrontCompanionAccount = createWaterfrontCompanionAccount(() => {
@@ -123,9 +123,9 @@ function bootMap(district) {
         };
       };
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor-companion-v1');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=85-natural-floor-companion-v2');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=28-companion');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=29-companion-profile');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
       await import('./leader-dialog.js?lore=16');
     })().catch(error => {

@@ -68,3 +68,7 @@
     max-height: min(60dvh, calc(100% - 7rem));
   }
 }
+#waterfront-companion details + details { margin-top: .65rem; }
+#waterfront-companion textarea { box-sizing: border-box; width: 100%; color: inherit; background: #0b161e; }
+#waterfront-companion :is(#waterfront-companion-matches, #waterfront-companion-wiki-bio) { white-space: pre-line; }
+#waterfront-companion-shared-list > div { margin-block: .45rem; }

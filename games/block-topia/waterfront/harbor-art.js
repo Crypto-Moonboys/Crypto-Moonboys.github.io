@@ -1645,9 +1645,27 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   }
 
   function drawCompanion(x, y, position, appearance) {
-    const lift = position.frame === 2 && time !== null ? 1 : 0;
+    const beats = time === null ? 0 : Math.floor(time * 8) % 2;
+    const pose = position.pose;
+    const lift = time !== null && (position.frame === 2 || pose === "play" && beats) ? 2 : 0;
     const bottom = y - lift;
     rect("#080e19ac", x - 7, y - 1, 14, 3);
+    if (pose === "spar") rect("#ffc574", x + 6 + beats, bottom - 10, 4, 2);
+    if (pose === "talk" || pose === "play") {
+      rect(pose === "talk" ? "#a8f7ea" : "#ffb8e2", x + 8, bottom - 17 - beats, 3, 3);
+    }
+    if (appearance.sheet) {
+      const cell = (appearance.sheet.naturalWidth || appearance.sheet.width) / 4;
+      ctx.drawImage(appearance.sheet, (position.frame % 4) * cell, position.facing * cell,
+        cell, cell, x - 12, bottom - 24, 24, 24);
+      return;
+    }
+    if (appearance.type === "walker") {
+      const trainer = appearance.outfit === "trainer";
+      person(x, bottom, trainer ? "#ba657a" : "#438e9c", trainer ? "#6e4b76" : "#2c5268", position.frame);
+      if (appearance.image) ctx.drawImage(appearance.image, x - 4, bottom - 17, 8, 8);
+      return;
+    }
     const image = appearance.image;
     if (image) {
       const isPfp = appearance.type === "pfp";
@@ -1945,6 +1963,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     const y = Math.round(position.y * size + 22);
     companionFeet = { x, y, spriteSize: 21 };
     queue(y, () => drawCompanion(x, y, position, appearance));
+    for (const visitor of companionView.shared ?? []) {
+      if (visible && (visitor.x < visible.left || visitor.x >= visible.right ||
+          visitor.y < visible.top || visitor.y >= visible.bottom)) continue;
+      const px = (visitor.x + 0.5) * size, py = visitor.y * size + 22;
+      queue(py, () => {
+        drawCompanion(px, py, { facing: visitor.facing, frame: 0, pose: visitor.waving ? "talk" : "idle" }, { type: visitor.appearance });
+        rect("#74f0c1", px - 3, py + 2, 6, 2);
+      });
+    }
   }
   queue(player.y * size + 22, actor);
   objects.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());

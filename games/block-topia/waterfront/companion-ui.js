@@ -1,3 +1,5 @@
+import { setupCompanionProfile } from './companion-profile-ui.mjs?v=1';
+
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const panel = document.getElementById('waterfront-companion');
 const trigger = byId('open');
@@ -12,6 +14,8 @@ const mute = byId('mute');
 const custom = byId('custom');
 const upload = byId('import');
 const clearPortrait = byId('clear');
+const sprite = byId('sprite');
+const removeSprite = byId('remove-sprite');
 const follow = byId('follow');
 const stay = byId('stay');
 const sync = byId('sync');
@@ -60,7 +64,8 @@ function renderProfileControls() {
   const controlsReady = ready && Boolean(equipped) && !profileBusy;
   sync.disabled = !ready || profileBusy;
   source.disabled = !ready || profileBusy || !profile;
-  upload.disabled = clearPortrait.disabled = !ready || profileBusy || !profile;
+  sprite.disabled = removeSprite.disabled = upload.disabled = clearPortrait.disabled = !ready || profileBusy || !profile;
+  removeSprite.hidden = !profile?.options.some(option => option.id === 'sprite');
   custom.hidden = typeof account()?.importPortrait !== 'function';
   clearPortrait.hidden = !profile?.options.some(option => option.id === 'pfp') ||
     typeof account()?.clearPortrait !== 'function';
@@ -88,9 +93,12 @@ function renderScene() {
     if (available.some(npc => npc.id === retained)) target.value = retained;
   }
 
-  const actions = available.find(npc => npc.id === target.value)?.actions ?? [];
+  const selectedNpc = available.find(npc => npc.id === target.value);
+  progression.target(selectedNpc);
+  const actions = selectedNpc?.actions ?? [];
   const encounter = snapshot.encounter;
   for (const button of actionButtons) {
+    if (button.dataset.companionAction === 'job') button.hidden = !actions.includes('job');
     button.disabled = !actions.includes(button.dataset.companionAction) || Boolean(encounter && !encounter.complete);
   }
   target.disabled = available.length === 0;
@@ -100,7 +108,11 @@ function renderScene() {
 
   const updatedEncounter = JSON.stringify(encounter);
   if (updatedEncounter === encounterKey) return;
+  const previousEncounter = encounterKey ? JSON.parse(encounterKey) : null;
   encounterKey = updatedEncounter;
+  if (encounter?.action === 'job' && previousEncounter?.objective &&
+      (encounter.objective?.visited !== previousEncounter.objective.visited ||
+        encounter.objective?.label !== previousEncounter.objective.label)) speak(encounter.companionMessage);
   const round = encounter && ['play', 'spar'].includes(encounter.action)
     ? ' · ' + (encounter.complete ? 'Finished' : 'Round ' + (encounter.round + 1) + ' of ' + encounter.maxRounds) : '';
   const line = encounter ? encounter.target.name + round + ' — ' + encounter.message : '';
@@ -141,6 +153,7 @@ function applyProfile(result, current) {
   setText(description, appearance?.description ?? '');
   drawPortrait(appearance?.image);
   map().setAppearance(appearance);
+  progression.changed(appearance);
   renderScene();
   const selected = appearance;
   if (typeof selected?.loadImage === 'function' && !selected.image) {
@@ -180,6 +193,11 @@ async function updateProfile(operation, busyText, successText) {
 const syncProfile = () => updateProfile(signal => account().load({ signal }), 'Syncing your companion…',
   option => option && option.id !== 'off' ? option.name + ' is ready.' : 'Choose a companion appearance to start.');
 
+const progression = setupCompanionProfile({
+  account, map, isActive: accountReady, appearance: () => appearance,
+  apply: result => applyProfile(result, session), speak,
+});
+
 function cancelVoice() {
   voiceRequest?.abort();
   voiceRequest = null;
@@ -198,6 +216,7 @@ function syncAccess() {
   } else if (!enabled && session) {
     session.abort();
     session = profile = appearance = null;
+    progression.reset();
     profileBusy = false;
     cancelVoice();
     if (panel.open) panel.close();
@@ -253,6 +272,7 @@ function respond(result) {
   renderScene();
   const encounter = result.encounter;
   if (!encounter) return;
+  void progression.record(encounter);
   const lines = [encounter.message && encounter.target.name + ': ' + encounter.message,
     encounter.companionMessage && (appearance?.name ?? 'Companion') + ': ' + encounter.companionMessage];
   speak(lines.filter(Boolean).join(' ').slice(0, 420));
@@ -336,6 +356,14 @@ upload.addEventListener('change', () => {
 });
 clearPortrait.addEventListener('click', () => {
   void updateProfile(() => account().clearPortrait(), 'Removing portrait…', () => 'Portrait removed from this browser.');
+});
+sprite.addEventListener('change', () => {
+  const [file] = sprite.files;
+  sprite.value = '';
+  if (file) void updateProfile(() => account().importSprite(file), 'Preparing sprite…', () => 'Walking sprite ready.');
+});
+removeSprite.addEventListener('click', () => {
+  void updateProfile(() => account().removeSprite(), 'Removing sprite…', () => 'Sprite sheet removed from this browser.');
 });
 follow.addEventListener('click', () => changeFollowing(true));
 stay.addEventListener('click', () => changeFollowing(false));

@@ -1,3 +1,4 @@
+import { companionProfileOperation } from './waterfront-companion-profile.js';
 import { MOONPET_IDENTITY_REVEAL_STAGE, MOONPET_SPECIES } from '../pets/species-lifecycle.js';
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 
@@ -58,13 +59,15 @@ export async function handleWaterfrontCompanion(request, env, {
     const ownerLimited = await limitOwner(request, headers, PATH, owner, 16);
     if (ownerLimited) return ownerLimited;
 
+    const currentTime = Math.floor(now() / 1000);
     const seat = await env.DB.prepare(`
       SELECT EXISTS (
         SELECT 1 FROM moonpet_devices d WHERE d.telegram_id = s.telegram_id AND d.paired_at IS NOT NULL
       ) AS paired_device
       FROM waterfront_seats s WHERE s.telegram_id = ? AND s.lease_id = ? AND s.expires_at > ?
-    `).bind(owner, body.lease_id, Math.floor(now() / 1000)).first();
+    `).bind(owner, body.lease_id, currentTime).first();
     if (!seat) return respond({ error: 'seat_lost' }, 403);
+    if (body.op !== undefined) return await companionProfileOperation(env, { owner, lease: body.lease_id, body, now: currentTime, respond });
 
     const membership = env.MOONPET_PAUSED === 'true'
       ? { ok: false, status: 503 }

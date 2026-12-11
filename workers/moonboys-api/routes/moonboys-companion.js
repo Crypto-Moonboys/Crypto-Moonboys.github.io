@@ -96,7 +96,7 @@ async function games(env, owner, page, accountAccess) {
   };
 }
 
-async function creatorClaim(env, owner) {
+export async function creatorClaim(env, owner) {
   const db = createReadOnlyActionPlanDb(env.DB, { maxStatements: 1, statementTimeoutMs: 1200 });
   const row = await db.first(`SELECT github_login, github_user_id FROM community_wiki_membership_claims
     WHERE telegram_id = ? AND claim_issue IS NOT NULL LIMIT 1`, [owner]);
