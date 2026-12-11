@@ -2647,17 +2647,17 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       window.drawWaterfront(context, rows, player, district, null, null, [], null, crew, extent);
       const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
       const bubbleBoxes = [];
-      const fillRect = context.fillRect.bind(context);
-      context.fillRect = (x, y, width, height) => {
-        if (context.fillStyle === '#d9efea') bubbleBoxes.push({ x, y, width, height });
-        fillRect(x, y, width, height);
+      const fill = context.fill.bind(context);
+      context.fill = (...args) => {
+        if (context.fillStyle === 'rgba(13, 19, 27, 0.77)') bubbleBoxes.push(context.shadowBlur);
+        fill(...args);
       };
       const text = 'Both speakers have a wide line of dialogue that would overlap on the same street.';
       window.drawWaterfront(context, rows, player, district, 0, 0, [], null, {
         holds: () => false,
         tick: () => [{ id: 'crew:0', text }, { id: 'crew:1', text }],
       }, extent);
-      context.fillRect = fillRect;
+      context.fill = fill;
       const quay = district.harborOffset.y + 2;
       const start = district.harborOffset.x + 13;
       const end = district.harborOffset.x + 24;
