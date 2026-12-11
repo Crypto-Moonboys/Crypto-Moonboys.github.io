@@ -7,8 +7,9 @@
   max-height: calc(100% - 4.4rem);
   overflow: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: 4rem;
   margin: 0;
-  padding: .85rem;
+  padding: 0 .85rem .85rem;
   background: #111c28;
   color: #f0f5f4;
   border: 1px solid #628c91;
@@ -17,20 +18,32 @@
 }
 #waterfront-companion [hidden] { display: none; }
 #waterfront-companion header,
-#waterfront-companion .companion-source,
+#waterfront-companion .companion-current,
 #waterfront-companion .companion-actions,
 #waterfront-companion .companion-request-row {
   display: flex;
   align-items: center;
   gap: .4rem;
 }
-#waterfront-companion header { justify-content: space-between; }
+#waterfront-companion header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  margin-inline: -.85rem;
+  padding: .55rem .85rem;
+  border-bottom: 1px solid #365059;
+  background: #111c28;
+}
 #waterfront-companion h2 { margin: 0; font-size: 1.12rem; }
 #waterfront-companion p { margin: .45rem 0; color: #d3e4e2; font-size: .9rem; overflow-wrap: anywhere; }
 #waterfront-companion p:empty, #waterfront-companion .companion-actions:empty { display: none; }
 #waterfront-companion .companion-actions { flex-wrap: wrap; }
-#waterfront-companion .companion-source { margin-block: .5rem; }
-#waterfront-companion .companion-source > div { min-width: 0; flex: 1; }
+#waterfront-companion .companion-current { margin-block: .65rem; flex-wrap: wrap; }
+#waterfront-companion .companion-current > div:first-of-type { min-width: 6rem; flex: 1; }
+#waterfront-companion .companion-current p { margin: 0; }
+#waterfront-companion #waterfront-companion-name { font-weight: 700; color: inherit; }
+#waterfront-companion #waterfront-companion-following { font-size: .8rem; }
 #waterfront-companion canvas {
   flex: none;
   background: #0b121a;
@@ -53,10 +66,11 @@
   font: inherit;
 }
 #waterfront-companion .companion-request-row { margin-top: .35rem; }
-#waterfront-companion input:focus-visible { outline: 2px solid #ffdd90; outline-offset: 3px; }
+#waterfront-companion :is(input, button, select, summary, a, h3):focus-visible { outline: 2px solid #ffdd90; outline-offset: 3px; }
 #waterfront-companion :is(button, select):disabled { color: #a5b6b6; opacity: .65; cursor: default; }
 #waterfront-companion #waterfront-companion-objective { color: #a6f7ec; }
 #waterfront-companion fieldset {
+  min-width: 0;
   padding-top: .35rem;
   border-top: 1px solid #3f565c;
 }
@@ -68,7 +82,39 @@
     max-height: min(60dvh, calc(100% - 7rem));
   }
 }
-#waterfront-companion details + details { margin-top: .65rem; }
+#waterfront-companion #waterfront-companion-encounters { margin-bottom: .65rem; }
+#waterfront-companion #waterfront-companion-target { width: 100%; }
+#waterfront-companion .companion-activities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: .45rem;
+}
+#waterfront-companion .companion-activities button {
+  height: 100%;
+  min-width: 0;
+  padding: .45rem .55rem;
+  text-align: left;
+}
+#waterfront-companion .companion-activities small {
+  display: block;
+  margin-top: .15rem;
+  font-size: .75rem;
+  color: #c8dbdc;
+}
+#waterfront-companion #waterfront-companion-encounter {
+  margin-top: .55rem;
+  padding: .65rem;
+  background: #152630;
+  border: 1px solid #45636b;
+  border-radius: .35rem;
+}
+#waterfront-companion h3 { margin: 0; font-size: .99rem; }
+#waterfront-companion #waterfront-companion-reply { border-left: 2px solid #75cabc; padding-left: .5rem; }
+#waterfront-companion #waterfront-companion-encounter-status { color: #ffdd90; }
+#waterfront-companion details { border-top: 1px solid #365059; }
+#waterfront-companion details details { margin-top: .45rem; }
+#waterfront-companion summary { min-height: 44px; padding: .6rem 0; cursor: pointer; box-sizing: border-box; }
+#waterfront-companion .companion-guide { margin-top: .55rem; }
 #waterfront-companion textarea { box-sizing: border-box; width: 100%; color: inherit; background: #0b161e; }
 #waterfront-companion :is(#waterfront-companion-matches, #waterfront-companion-wiki-bio) { white-space: pre-line; }
 #waterfront-companion-shared-list > div { margin-block: .45rem; }
