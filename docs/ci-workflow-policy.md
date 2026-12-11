@@ -14,8 +14,11 @@ The path-to-check mapping is maintained in [the protected areas compliance check
 - `.github/workflows/update-site-feeds.yml` and `.github/workflows/verified-graph-refresh.yml` keep their intended scheduled content/data refreshes. They are operations, not a check required for every PR. They can be reviewed separately if GK wants to discontinue refreshes.
 - `.github/workflows/runtime-image-derivatives.yml` is the GK-approved narrow image generator. It runs only for repository-owner pushes to non-production branches and only when a convention master, runtime manifest or pipeline file changes. It may commit declared runtime WebPs and lock state back to that branch. It is not permission to run broad CI, write `main`, merge, publish or deploy.
 - `.github/workflows/runtime-image-policy.yml` is the GK-approved mandatory image guard. Its stable **Runtime Image Policy** job runs on every PR so branch rules can require it; unrelated changes pass before installing dependencies. Raster or pipeline changes receive naming, registration, derivative-lock and focused test enforcement. Human/admin direct pushes to `main` are prohibited by the matching ruleset with no human bypass.
-- **Cloudflare PR validation and release** runs automatically when a same-repository PR touching `workers/moonboys-api/` is merged or squashed to `main` in a single push. It validates the exact merge commit before deploying through the protected `cloudflare-production` environment. A D1 migration change stops automatic deployment. Use manual validation and release with explicit D1 approval for those PRs. Manual dispatch also remains available for PR-head validation and recovery. The workflow does not backfill earlier merges.
 - Other validation, proof, browser and Moonpet-health workflows are **manual dispatch only**. Moonpet health monitoring will **not run periodically** under this policy; operators must review production health manually until a separately approved monitor is reintroduced.
+
+## Manual Cloudflare API Worker release
+
+The **Cloudflare PR validation and release** workflow runs only when started from Actions. Merging a PR leaves the currently deployed `moonboys-api` Worker serving traffic. For an approved Worker release, run the workflow from `main` with `validate`, the PR number and its exact head SHA. After merge, run it with `release`, the PR number, the exact main SHA and the successful validation run ID. The protected `cloudflare-production` environment and explicit D1 approval still apply. The separate Pages workflow publishes website changes.
 
 ## Agents: no drift, fast changes
 
@@ -29,7 +32,7 @@ The path-to-check mapping is maintained in [the protected areas compliance check
 
 ## Manual full Linux test suite — no skipped domains
 
-For an explicit, comprehensive pre-release or post-merge check, open
+Run focused checks by default on every type of PR. When GK requests comprehensive validation, open
 **Actions → Full Linux Test Suite → Run workflow**, choose `main` (or an
 intended feature branch) and click **Run workflow**. This is a separate
 `workflow_dispatch`-only workflow at

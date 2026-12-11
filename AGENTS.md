@@ -11,6 +11,7 @@ The main `/wiki/crypto-moonboys.html` page is the story-led heart of the lore, i
 **Project phase: build complete; debugging and final verification before live launch.** No new features, speculative rewrites, or automated anti-drift gates unless GK explicitly authorises them. **Do not turn on automatic broad CI or scheduled health-probe jobs.** Read [docs/ci-workflow-policy.md](docs/ci-workflow-policy.md) before editing workflows, adding an image, changing a page, or asking for release approval.
 
 - Prefer the smallest scoped patch and direct local reasoning/tests; do not trigger every Actions workflow for ordinary art, text, CSS or page changes.
+- As of 11 December 2026, use focused checks by default, including for protected areas. Run the Full Linux Test Suite only when GK explicitly requests full validation. The Cloudflare API Worker release is started manually.
 - Validation workflows in `.github/workflows/` are **workflow_dispatch/manual only**. Run focused checks manually when risk warrants it and report exactly what ran or did not run.
 - GK approved the narrow **Runtime Image Derivatives** generator on 27 November 2026. It may run only for `HODLKONG64` pushes to non-production branches when a convention master, runtime manifest or pipeline file changes. It generates and verifies declared WebP derivatives; it must not expand into broad CI, write `main`, merge, publish Pages or deploy Workers. Follow [the runtime image pipeline](docs/runtime-image-pipeline.md).
 - **MANDATORY RUNTIME IMAGE RULE — NO HUMAN OR ADMIN BYPASS:** every new or modified PNG/JPG/JPEG/WebP must be a registered `*-master` or its declared `*-runtime.webp`. The required **Runtime Image Policy** PR check enforces naming, registration, lock state, generated output and quality. Human direct commits to `main` are prohibited by the branch ruleset, including for GK. Do not weaken, skip, rename or remove this check; follow [the runtime image pipeline](docs/runtime-image-pipeline.md).
@@ -25,7 +26,7 @@ The main `/wiki/crypto-moonboys.html` page is the story-led heart of the lore, i
 
 Before changing any protected area, read and follow [the protected areas compliance checklist](docs/protected-areas-checklist.md). Disabling or not triggering a workflow disables automation only; it does not disable the underlying contract or the agent's duty to validate affected behavior.
 
-Every agent must map all changed paths to the checklist, run the union of applicable focused checks, and state exactly what ran, what did not run, and why. Never weaken a guard to make a branch pass. Cross-domain, release, auth, security, scoring, reward, payout, migration, deployment-gate, or CI-harness changes require the manual Full Linux suite when the checklist says so.
+Every agent must map all changed paths to the checklist, run the union of applicable focused checks, and state exactly what ran, what did not run, and why. Never weaken a guard to make a branch pass.
 
 Read `AGENT_EDITING_RULES.md` for branch, product and release rules. For any lore,
 wiki, scripture, canon generator or source-research work, also read
