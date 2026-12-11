@@ -156,6 +156,15 @@ test('SAM drafts require a separate intake credential, current Codex review and 
   await queue({ id: ready.id, revision: ready.revision, action: 'notify' });
   assert.match(deliveries.at(-1).text, /Community Wiki bundle.*Five non-canon pages/s);
   assert.deepEqual(deliveries.at(-1).reply_markup.inline_keyboard[0].map(button => button.text), ['Merge', 'Leave', 'Close']);
+
+  const publicBundle = structuredClone(communityPayload);
+  env.COMMUNITY_WIKI_SOURCE_REPOSITORY = 'Crypto-Moonboys/Crypto-Moonboys.github.io';
+  publicBundle.source.repository = env.COMMUNITY_WIKI_SOURCE_REPOSITORY;
+  assert.equal((await queue({ base_sha: '8'.repeat(40), payload: publicBundle }, true)).status, 200);
+  assert.equal((await queue({ base_sha: '9'.repeat(40), payload: publicBundle }, true)).status, 200);
+  const publicCases = sqlite.prepare('SELECT base_sha FROM sam_wiki_drafts WHERE payload = ?')
+    .all(JSON.stringify(publicBundle));
+  assert.deepEqual(publicCases.map(item => item.base_sha), ['8'.repeat(40)]);
 });
 
 

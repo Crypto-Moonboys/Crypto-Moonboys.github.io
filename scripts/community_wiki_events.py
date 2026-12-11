@@ -209,6 +209,12 @@ def review(event: dict, repo: Path, *, validate_only: bool = False) -> None:
         status = queue({"payload": bundle, "base_sha": website_base})
         if status not in (200, 201, 202):
             raise ValidationFailure(f"could not queue the merged Community Wiki bundle (HTTP {status})")
+        status = queue({
+            "community_wiki_event": "announce_merged_pr", "repository": SOURCE_REPOSITORY,
+            "pr": int(pr_number), "sha": head, "login": login,
+        })
+        if status != 200:
+            raise ValidationFailure(f"the Telegram completion notice could not be sent (HTTP {status})")
 
 
 if __name__ == "__main__":

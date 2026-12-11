@@ -240,7 +240,13 @@ export async function handleSamWikiRequest(request, env) {
     }
     if (!validDraft(body, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)) return response({ error: 'invalid_draft' }, 400);
     const payload = JSON.stringify(body.payload);
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.base_sha + payload));
+    const source = body.payload.source;
+    // A retry of a public wiki merge can run after website main has moved.
+    const receipt = source?.repository && source.repository === env.COMMUNITY_WIKI_SOURCE_REPOSITORY
+      && validCommunityBundle(body, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)
+      ? JSON.stringify([source.repository, source.commit_sha, source.member_dir])
+      : body.base_sha + payload;
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(receipt));
     const key = [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('');
     const result = await db.prepare(`INSERT OR IGNORE INTO sam_wiki_drafts (intake_key,payload,base_sha)
       SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM sam_wiki_drafts

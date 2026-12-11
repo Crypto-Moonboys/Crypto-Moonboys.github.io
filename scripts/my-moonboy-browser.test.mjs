@@ -188,6 +188,9 @@ for (const width of [360, 390, 1280]) {
       assert.doesNotMatch(await f.page.locator('#mm-next').innerText(),/unverified Clout/);
       assert.match(await f.page.locator('#mm-pets').innerText(),/MoonPet slot 1/);
       assert.match(await f.page.locator('#mm-pets').innerText(),/Pet XP: 25/);
+      const deviceSetup = f.page.locator('#mm-pet-status').getByRole('link', {name:'Set up MoonPet on Android, Raspberry Pi or ESP32'});
+      assert.equal(await deviceSetup.isVisible(), true);
+      assert.equal(await deviceSetup.getAttribute('href'), '/how-to-play-crypto-moonboy-pets.html#moonpet-devices');
       assert.equal(await f.page.locator('#mm-arcade-xp').textContent(),'1200 Arcade XP');
       assert.match(await f.page.locator('#mm-pets').innerText(),/Lifecycle phase: young/);
       assert.match(await f.page.locator('#mm-next').innerText(),/MoonPet slot 1/);
@@ -221,6 +224,43 @@ for (const width of [360, 390, 1280]) {
     } finally { await f.browser.close(); }
   });
 }
+
+test('My Moonboy shows the Official Daily settlement in Next 3 and keeps it out of Claims', async () => {
+  const f = await setup({width:390,height:850}, true);
+  try {
+    const destination = '/moonpet-game.html?screen=explore&focus=moon-run';
+    const finalTitle = 'Finish saved Official Daily Run';
+    f.setPlanFactory((owner, cursor) => {
+      const data = plan(owner, cursor);
+      const settlement = {
+        ...data.top_actions[0],
+        source_key: 'moonpet.saved-run',
+        task_id: 'moonpet.saved-run:fixture',
+        title: finalTitle,
+        why: 'The final boss win is saved. Open Explore to review or finish that result without playing another room.',
+        owner_scope: 'original_pet',
+        status: 'active',
+        availability: 'active',
+        reward: { confirmed: false, items: [] },
+        destination: { kind: 'web', path: destination },
+      };
+      data.source_status[settlement.source_key] = { state: 'live' };
+      data.top_actions.unshift(settlement);
+      data.tasks.unshift(settlement);
+      return data;
+    });
+    await f.page.goto(SITE + '/my-moonboy.html?tab=now', {waitUntil:'domcontentloaded'});
+    const card = f.page.locator('#mm-next .mm-task').filter({ hasText: finalTitle });
+    await card.waitFor();
+    assert.match(await card.innerText(), /final boss win is saved.*without playing another room/);
+    assert.equal(await card.getByRole('link', {name:/Open source for Finish saved Official Daily Run/}).getAttribute('href'), destination);
+    assert.equal(await f.page.locator('#mm-claim-count').textContent(), '1');
+    await f.page.locator('[data-mm-tab="claims"]').click();
+    assert.match(await f.page.locator('#mm-results').innerText(), /Alpha saved job claim/);
+    assert.doesNotMatch(await f.page.locator('#mm-results').innerText(), /Finish saved Official Daily Run/);
+    assert.deepEqual(f.errors, []);
+  } finally { await f.browser.close(); }
+});
 
 for (const [width, reducedMotion] of [[390, 'reduce'], [1440, 'no-preference']]) {
   test('Mission dashboard anchors stay clear of the pinned controls at ' + width + 'px', async () => {
@@ -1361,6 +1401,11 @@ test('My Moonboy public guide separates Gems from Moon Crystals without exposing
     assert.match(await f.page.locator('#mm-economy').textContent(), /Moon Crystals|Block Topia Gems/u);
     assert.match(await f.page.locator('#mm-economy').textContent(), /Wiki likes, comments, citations/u);
     assert.match(await f.page.locator('#mm-economy').textContent(), /Cite mission votes on an existing listed source|Cite — vote/u);
+    const routes = f.page.locator('#mm-economy-guide details').filter({has:f.page.locator('summary', {hasText:'MoonPet gameplay earning and spending routes'})});
+    await routes.locator('summary').click();
+    const runs = routes.locator('article').filter({has:f.page.getByRole('heading', {name:'Moon Runs', exact:true})});
+    assert.match(await runs.innerText(), /Standard Moon Run.*bank loot.*Official Daily Moon Run.*one attempt per account per UTC day/u);
+    assert.equal(await runs.getByRole('link').getAttribute('href'), '/moonpet-game.html?screen=explore&focus=moon-run');
     assert.ok(await f.page.evaluate(() =>
       document.querySelector('#mm-economy').getBoundingClientRect().right <= innerWidth + 1));
     assert.equal(f.errors.length, 0, f.errors.join('\n'));

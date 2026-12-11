@@ -93,21 +93,27 @@ async function verifyClaim(env, body) {
   return retry ? result({ ok: true }) : result({ error: 'claim_conflict_or_expired' }, 409);
 }
 
-async function announce(env, body) {
+async function announce(env, body, kind) {
   const { pr, sha, login } = body;
   if (!isPrNumber(pr) || typeof sha !== 'string' || !SHA.test(sha)
     || typeof login !== 'string' || !GITHUB_LOGIN.test(login)) {
     return result({ error: 'invalid_pull_request' }, 400);
   }
   const db = env.DB;
-  const destination = await db.prepare('SELECT chat_id, topic_id FROM community_wiki_review_destination WHERE singleton = 1').first();
+  const merged = kind === 'merged';
+  const destination = merged
+    ? { chat_id: env.COMMUNITY_WIKI_COMPLETION_CHAT_ID, topic_id: Number(env.COMMUNITY_WIKI_COMPLETION_TOPIC_ID) }
+    : await db.prepare('SELECT chat_id, topic_id FROM community_wiki_review_destination WHERE singleton = 1').first();
+  if (merged && (!destination.chat_id || !isPrNumber(destination.topic_id))) {
+    return result({ error: 'completion_topic_not_configured' }, 503);
+  }
   if (!destination) return result({ error: 'review_topic_not_configured' }, 503);
 
   const now = nowSeconds();
-  const receipt = db.prepare('SELECT sent_at FROM community_wiki_pr_notices WHERE pr_number = ? AND head_sha = ?').bind(pr, sha);
-  const claim = await db.prepare(`INSERT INTO community_wiki_pr_notices (pr_number, head_sha, lease_until)
-    VALUES (?, ?, ?) ON CONFLICT (pr_number, head_sha) DO UPDATE SET lease_until = excluded.lease_until
-    WHERE sent_at IS NULL AND lease_until <= ?`).bind(pr, sha, now + 30, now).run();
+  const receipt = db.prepare('SELECT sent_at FROM community_wiki_pr_notices WHERE pr_number = ? AND head_sha = ? AND kind = ?').bind(pr, sha, kind);
+  const claim = await db.prepare(`INSERT INTO community_wiki_pr_notices (pr_number, head_sha, kind, lease_until)
+    VALUES (?, ?, ?, ?) ON CONFLICT (pr_number, head_sha, kind) DO UPDATE SET lease_until = excluded.lease_until
+    WHERE sent_at IS NULL AND lease_until <= ?`).bind(pr, sha, kind, now + 30, now).run();
   if (!changed(claim)) {
     return (await receipt.first())?.sent_at
       ? result({ ok: true, duplicate: true }) : result({ error: 'delivery_in_progress' }, 503);
@@ -117,21 +123,25 @@ async function announce(env, body) {
     await telegram(env, 'sendMessage', {
       chat_id: destination.chat_id,
       ...(destination.topic_id ? { message_thread_id: destination.topic_id } : {}),
-      text: `Community Wiki PR #${pr}\nGitHub author: ${login}\nRevision: ${sha.slice(0, 12)}`,
+      text: merged
+        ? `Community Wiki PR #${pr} merged\nGitHub author: ${login}\nQueued for website review.`
+        : `Community Wiki PR #${pr}\nGitHub author: ${login}\nRevision: ${sha.slice(0, 12)}`,
       reply_markup: {
         inline_keyboard: [[
-          { text: 'Review changes', url: `${githubUrl(env)}/pull/${pr}/files` },
+          merged
+            ? { text: 'View merged PR', url: `${githubUrl(env)}/pull/${pr}` }
+            : { text: 'Review changes', url: `${githubUrl(env)}/pull/${pr}/files` },
           { text: 'Report abuse privately', url: `https://t.me/${BOT}?start=wiki_pr_${pr}_${sha.slice(0, 12)}` },
         ]],
       },
     });
   } catch {
-    await db.prepare('UPDATE community_wiki_pr_notices SET lease_until = 0 WHERE pr_number = ? AND head_sha = ? AND lease_until = ?')
-      .bind(pr, sha, now + 30).run();
+    await db.prepare('UPDATE community_wiki_pr_notices SET lease_until = 0 WHERE pr_number = ? AND head_sha = ? AND kind = ? AND lease_until = ?')
+      .bind(pr, sha, kind, now + 30).run();
     return result({ error: 'notification_failed' }, 503);
   }
-  await db.prepare('UPDATE community_wiki_pr_notices SET sent_at = ? WHERE pr_number = ? AND head_sha = ?')
-    .bind(nowSeconds(), pr, sha).run();
+  await db.prepare('UPDATE community_wiki_pr_notices SET sent_at = ? WHERE pr_number = ? AND head_sha = ? AND kind = ?')
+    .bind(nowSeconds(), pr, sha, kind).run();
   return result({ ok: true });
 }
 
@@ -145,7 +155,7 @@ async function reportAbuse(env, chatId, actor, args) {
   const [, prText, prefix, reason] = match;
   const pr = Number(prText);
   const db = env.DB;
-  const entries = await db.prepare(`SELECT head_sha FROM community_wiki_pr_notices
+  const entries = await db.prepare(`SELECT DISTINCT head_sha FROM community_wiki_pr_notices
     WHERE pr_number = ? AND head_sha GLOB ? AND sent_at IS NOT NULL LIMIT 2`).bind(pr, prefix + '*').all();
   if (entries.results.length !== 1) {
     await say(env, chatId, 'I couldn’t find that review message. Open the latest Review message and use its report button.');
@@ -220,6 +230,7 @@ export async function handleCommunityWikiRequest(env, body) {
     return result({ error: 'community_wiki_repository_unavailable' }, 403);
   }
   if (body.community_wiki_event === 'verify_membership') return verifyClaim(env, body);
-  if (body.community_wiki_event === 'announce_pr') return announce(env, body);
+  if (body.community_wiki_event === 'announce_pr') return announce(env, body, 'revision');
+  if (body.community_wiki_event === 'announce_merged_pr') return announce(env, body, 'merged');
   return result({ error: 'unknown_community_wiki_event' }, 400);
 }

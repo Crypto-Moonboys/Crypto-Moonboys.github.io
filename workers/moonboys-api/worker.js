@@ -86,7 +86,7 @@ import {
   MOONPET_IDENTITY_REVEAL_STAGE, MOONPET_UNKNOWN_NAME, resolveMoonpetDisplayName, syncMoonpetLifecycleStage,
 } from './pets/species-lifecycle.js';
 import {
-  PET_JOB_COOLDOWN_SECONDS, PET_ADVENTURE_COOLDOWN_SECONDS,
+  PET_JOB_COOLDOWN_SECONDS, PET_ADVENTURE_COOLDOWN_SECONDS, PET_RUN_MAX_DEPTH,
   PET_ROGUELITE_BOSSES, PET_ROGUELITE_ENEMIES, PET_ROGUELITE_REGIONS, PET_ROGUELITE_RELICS, PET_ROGUELITE_ROOMS, PET_RUN_MODIFIERS,
   advancePetRun, awardPetReward as awardLegacyPetReward, buildPetProfileDeltas, choosePetRunModifier, completePetRun, createPetRunRoom,
   extractPetRogueliteRun, failPetRun, finishPetRogueliteRun, generatePetRunRoom, persistPetRunRoomOutcome,
@@ -1952,7 +1952,6 @@ const PET_ADVENTURE_ENCOUNTERS = Object.freeze(Object.fromEntries(
   PET_ADVENTURES.map((adventure) => [adventure.key, buildPetAdventureEncounter(adventure)]),
 ));
 
-const PET_RUN_MAX_DEPTH = 100;
 const PET_RUN_ELITE_INTERVAL = 5;
 const PET_RUN_BOSS_INTERVAL = 10;
 const PET_RUN_COMPLETED_STATUSES = Object.freeze(['completed', 'failed', 'extracted']);

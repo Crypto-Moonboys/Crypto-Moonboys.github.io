@@ -24,9 +24,10 @@ CREATE TABLE IF NOT EXISTS community_wiki_review_destination (
 CREATE TABLE IF NOT EXISTS community_wiki_pr_notices (
   pr_number INTEGER NOT NULL,
   head_sha TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('revision', 'merged')),
   lease_until INTEGER NOT NULL,
   sent_at INTEGER,
-  PRIMARY KEY (pr_number, head_sha)
+  PRIMARY KEY (pr_number, head_sha, kind)
 );
 
 CREATE TABLE IF NOT EXISTS community_wiki_abuse_reports (

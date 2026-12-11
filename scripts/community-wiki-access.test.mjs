@@ -31,6 +31,7 @@ function setup(t) {
     SAM_WIKI_DRAFTS_ENABLED: 'true', SUPPORT_OWNER_TELEGRAM_ID: '100',
     SUPPORT_BRAIN_TOKEN: 'A'.repeat(64), SAM_WIKI_DRAFT_TOKEN: 'B'.repeat(64),
     TELEGRAM_BOT_TOKEN: 'fake', TELEGRAM_GROUP_CHAT_ID: '-1001', COMMUNITY_WIKI_SOURCE_REPOSITORY: repo,
+    COMMUNITY_WIKI_COMPLETION_CHAT_ID: '@gkniftyheads', COMMUNITY_WIKI_COMPLETION_TOPIC_ID: '47790',
     DB: { prepare: query => {
       const bind = (...args) => ({
         first: async () => sql.prepare(query).get(...args) ?? null,
@@ -92,7 +93,20 @@ test('only the owner selects a review topic, receipts deduplicate PRs and report
   assert.equal(buttons[0].url, 'https://github.com/' + repo + '/pull/7/files');
   assert.equal((await (await post(pr)).json()).duplicate, true);
   assert.equal(out.filter(entry => entry.text.startsWith('Community Wiki PR')).length, 1);
-  const deepLink = new URL(buttons[1].url).searchParams.get('start');
+  const merged = { ...pr, community_wiki_event: 'announce_merged_pr' };
+  assert.equal((await post(merged, {})).status, 401);
+  fail('@gkniftyheads');
+  assert.equal((await post(merged)).status, 503);
+  fail(null);
+  assert.equal((await post(merged)).status, 200);
+  const completion = out.at(-1);
+  assert.equal(completion.chat_id, '@gkniftyheads');
+  assert.equal(completion.message_thread_id, 47790);
+  assert.match(completion.text, /PR #7 merged[\s\S]*Queued for website review/);
+  assert.equal(completion.reply_markup.inline_keyboard[0][0].url, 'https://github.com/' + repo + '/pull/7');
+  assert.equal((await (await post(merged)).json()).duplicate, true);
+  assert.equal(out.filter(entry => entry.text.includes('PR #7 merged')).length, 1);
+  const deepLink = new URL(completion.reply_markup.inline_keyboard[0][1].url).searchParams.get('start');
   await send(101, '/start ' + deepLink);
   assert.match(out.at(-1).text, /\/wikiabuse 7 b{12}/);
   const reportCommand = '/wikiabuse 7 ' + head.slice(0, 12) + ' Please look at this edit.';
@@ -105,4 +119,19 @@ test('only the owner selects a review topic, receipts deduplicate PRs and report
   assert.match(out.at(-2).text, /Please look at this edit/);
   await send(101, reportCommand);
   assert.match(out.at(-1).text, /already reported/);
+});
+
+test('My Moonboy signup opens the bot onboarding flow without a dashboard session', async t => {
+  const page = readFileSync(new URL('../my-moonboy.html', import.meta.url), 'utf8');
+  const card = page.match(/<section[^>]+id="mm-community-wiki"[\s\S]+?<\/section>/)?.[0];
+  assert.ok(card);
+  assert.ok(page.indexOf(card) < page.indexOf('<div id="mm-private" hidden>'));
+  assert.match(card, /GKniftyHEADS Telegram group members get five Community Wiki pages when they link their GitHub account/);
+  const href = card.match(/href="([^"]+)"/)?.[1];
+  const signup = new URL(href);
+  assert.equal(signup.origin + signup.pathname, 'https://t.me/WIKICOMSBOT');
+
+  const { send, out } = setup(t);
+  await send(101, '/start ' + signup.searchParams.get('start'));
+  assert.match(out.at(-1).text, /\/wikijoin YourGitHubName/);
 });

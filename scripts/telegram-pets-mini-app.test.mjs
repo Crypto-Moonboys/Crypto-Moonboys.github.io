@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';
 import { issuePetMiniAppChallenge, verifyPetMiniAppChallenge, verifyTelegramMiniAppInitData } from '../workers/moonboys-api/pets/mini-app-auth.js';
 import { resolvePetCallbackRoute } from '../workers/moonboys-api/pets/mini-app-routing.js';
+import { __petMediaTestHooks } from '../workers/moonboys-api/worker.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -2428,7 +2429,7 @@ assert.equal(rareCeremony.primary, 'Subway Phantom');
 assert.equal(planCeremonyRuntime(eliteState, rareState, 'rare_morph', { accepted: true, duplicate: true }), null);
 assert.equal(planCeremonyRuntime(eliteState, rareState, 'rare_morph', { accepted: false }), null);
 
-assert.match(worker, /const PET_RUN_MAX_DEPTH = 100;/);
+assert.equal(__petMediaTestHooks.PET_RUN_MAX_DEPTH, 100);
 assert.match(worker, /PET_RUN_ELITE_INTERVAL = 5/);
 assert.match(worker, /PET_RUN_BOSS_INTERVAL = 10/);
 assert.match(worker, /hidden_route:[\s\S]*?elite:[\s\S]*?boss:/);

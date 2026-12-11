@@ -66,6 +66,21 @@ test('all MoonPet economy routes are read from the authoritative game catalogue'
   assert.equal(guide.routes.map(x=>x.key).join('|'), keys.join('|'));
 });
 
+test('MoonPet help distinguishes the two run modes, explains the shared boss limit and links to the right panels', () => {
+  const guide = load(), el = target();
+  const runs = guide.routes.find(route => route.key === 'runs');
+  assert.match(runs.description, /Standard Moon Run with at least 12 energy\. Extract after clearing a room to bank loot/u);
+  assert.match(runs.description, /Official Daily Moon Run costs no pet energy\. You get one attempt per account per UTC day, and extracting ends that attempt/u);
+  const boss = guide.routes.find(route => route.key === 'boss');
+  assert.match(boss.description, /Spend 12 energy to attack\. Pets share one account attack per UTC day/u);
+  guide.renderRules(el);
+  assert.ok(el.innerHTML.includes('href="/moonpet-game.html?screen=explore&amp;focus=moon-run"'));
+  assert.ok(el.innerHTML.includes('href="/moonpet-game.html?screen=explore&amp;focus=weekly-boss"'));
+  const pets = read('my-moonboy.html').match(/<section[^>]*id="mm-pet-status"[\s\S]*?<\/section>/u)?.[0];
+  assert.match(pets, /href="\/how-to-play-crypto-moonboy-pets\.html#moonpet-devices"/u);
+  assert.match(read('how-to-play-crypto-moonboy-pets.html'), /id="moonpet-devices"/u);
+});
+
 test('signed checklist verifies accepted receipts only; absence, preview and stale status stay unknown', () => {
   const guide = load(), el = target();
   const valid={task_id:'valid',source_key:'moonpet.seven-of-seven-claim',title:'Saved claim <script>alert(1)</script>',

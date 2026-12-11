@@ -14,6 +14,7 @@ import { applyPetCareDecay } from '../pets/care-decay.js';
 import { getPetWeeklyBoss } from '../pets/player-expansion.js';
 import { getPetDailyBounties } from '../pets/economy-expansion.js';
 import { petRankedSpaceCteSql } from '../pets/space-order.js';
+import { PET_ROGUELITE_BOSSES, PET_RUN_MAX_DEPTH } from '../pets/roguelite-foundation.js';
 import { CANONICAL_FACTION_READ_SQL, canonicalFactionProjection } from '../shared/faction-projection.js';
 import { BATTLE_SIGNAL_WINDOWS_SQL, classifyBattleSignal } from './battle-history.js';
 import { CLAN_PFP_DAILY_LIMIT } from '../shared/clan-pfp-roll.js';
@@ -74,6 +75,70 @@ function sqliteUtcMillis(value) {
 function parseJson(value) {
   try { return JSON.parse(String(value || '{}')); }
   catch { return {}; }
+}
+
+function savedMoonRunAction(run) {
+  if (run.source_deleted === 1) return {
+    title: 'Review saved Moon Run',
+    why: 'The original Moonpet was deleted. Open Moonpet to review the saved state.',
+    status: 'blocked', priority: 720, blocking_reason_code: 'run_source_recovery_required',
+  };
+
+  if (run.daily_reserved_day && run.daily_pet_id === run.pet_id) {
+    if (run.current_room >= run.max_room && run.max_room > 0) {
+      const bossId = parseJson(run.final_room_content)?.boss_id;
+      if (run.final_room_status === 'resolved' && run.final_room_type === 'boss'
+        && typeof bossId === 'string' && Object.hasOwn(PET_ROGUELITE_BOSSES, bossId)
+        && parseJson(run.final_room_outcome)?.success === true) {
+        return {
+          title: 'Finish saved Official Daily Run',
+          why: 'The final boss win is saved. Open Explore to review or finish that result without playing another room.',
+          status: 'active', priority: 75,
+        };
+      }
+      return {
+        title: 'Review Official Daily Run ending',
+        why: 'The final room is recorded, but its result could not be verified. Open Explore to check the save.',
+        status: 'blocked', priority: 720, blocking_reason_code: 'daily_run_ending_unverified',
+      };
+    }
+    return {
+      title: 'Continue saved Official Daily Run',
+      why: 'After you clear a room, extracting ends the account’s attempt for the UTC day it started and banks no Standard loot.',
+      status: 'active', priority: 170,
+    };
+  }
+
+  // The Standard engine also rejects canonical rooms and Daily IDs when
+  // the original reservation cannot be read or safely attributed.
+  if (run.daily_reserved_day || run.has_canonical_records === 1 || run.source_id.startsWith('daily:')) return {
+    title: 'Review saved Moon Run',
+    why: 'Open Explore to check the saved run and its original Moonpet before continuing.',
+    status: 'blocked', priority: 720, blocking_reason_code: 'daily_run_reservation_unverified',
+  };
+
+  if (run.depth >= PET_RUN_MAX_DEPTH) {
+    if (run.standard_final_step === 1) return {
+      title: 'Finish saved Standard Moon Run',
+      why: 'The final room is cleared. Open Explore to review or finish banking the saved result.',
+      status: 'active', priority: 75,
+    };
+    return {
+      title: 'Review Standard Moon Run ending',
+      why: 'The final step could not be verified. Open Explore to check the save.',
+      status: 'blocked', priority: 720, blocking_reason_code: 'standard_run_ending_unverified',
+    };
+  }
+  if (run.depth > 0) return {
+    title: 'Bank Standard Moon Run loot',
+    why: 'Extract in Explore to bank available loot for the original Moonpet. Reward caps apply.',
+    status: 'claim_ready', priority: 75,
+  };
+  return {
+    title: 'Continue saved Standard Moon Run',
+    why: 'Check the next room and current energy in Explore. Extract after clearing a room to bank available loot.',
+    status: 'active', priority: 170,
+  };
 }
 
 async function opaqueRef(value) {
@@ -1113,15 +1178,33 @@ export async function buildPlayerActionPlanSources(db, ownerId, options = {}) {
     }));
 
   for (const [key, sql, activeTitle, emptyTitle] of [
-    ['moonpet.saved-run', `SELECT r.run_id AS source_id,r.pet_id,r.season_key,r.status,r.updated_at,
-         CASE WHEN i.pet_id IS NOT NULL AND s.pet_id IS NOT NULL THEN 1 ELSE 0 END AS owner_verified
+    ['moonpet.saved-run', `SELECT r.run_id AS source_id,r.pet_id,r.season_key,r.depth,r.current_room,r.max_room,
+         CASE WHEN i.pet_id IS NOT NULL AND s.pet_id IS NOT NULL THEN 1 ELSE 0 END AS owner_verified,
+         d.utc_day AS daily_reserved_day,d.pet_id AS daily_pet_id,
+         f.status AS final_room_status,f.room_type AS final_room_type,
+         f.generated_data AS final_room_content,f.outcome_data AS final_room_outcome,
+         (EXISTS (SELECT 1 FROM telegram_pet_run_rooms room WHERE room.run_id=r.run_id)
+           OR EXISTS (SELECT 1 FROM telegram_pet_daily_runs reservation WHERE reservation.run_id=r.run_id)
+         ) AS has_canonical_records,
+         (r.depth>=MAX(${PET_RUN_MAX_DEPTH},r.max_depth,r.max_room) AND EXISTS (
+           SELECT 1 FROM telegram_pet_run_steps step WHERE step.run_id=r.run_id AND step.telegram_id=r.telegram_id
+             AND step.pet_id=r.pet_id AND step.step_index=r.depth AND step.success=1
+         )) AS standard_final_step,
+         EXISTS (SELECT 1 FROM telegram_pet_identity_events e
+           WHERE e.telegram_id=r.telegram_id AND e.pet_id=r.pet_id AND e.season_key=r.season_key
+             AND e.event_kind='memory' AND e.event_key='pet:delete:'||e.pet_id AND e.applied_at IS NOT NULL
+             AND json_extract(CASE WHEN json_valid(e.payload) THEN e.payload ELSE '{}' END,'$.type')='pet_deleted'
+         ) AS source_deleted
        FROM telegram_pet_runs r
        LEFT JOIN telegram_pet_instances i ON i.pet_id=r.pet_id AND i.telegram_id=r.telegram_id
          AND i.season_key=r.season_key
        LEFT JOIN telegram_pet_season_slots s ON s.pet_id=i.pet_id AND s.telegram_id=i.telegram_id
          AND s.season_key=i.season_key AND s.slot_number=i.slot_number
+       LEFT JOIN telegram_pet_daily_runs d ON d.run_id=r.run_id AND d.telegram_id=r.telegram_id
+       LEFT JOIN telegram_pet_run_rooms f ON f.run_id=r.run_id AND f.telegram_id=r.telegram_id
+         AND d.pet_id=r.pet_id AND f.pet_id=r.pet_id AND f.room_number=r.max_room AND r.current_room>=r.max_room
        WHERE r.telegram_id=? AND r.status IN ('active','extractable')
-       ORDER BY r.updated_at DESC LIMIT 10`, 'Resume this Moonpet’s saved run', 'No saved Moonpet run is pending'],
+       ORDER BY r.updated_at DESC LIMIT 10`, null, 'No saved Moonpet run is pending'],
     ['moonpet.contracts', `SELECT c.contract_id AS source_id,c.pet_id,c.season_key,c.status,
           c.updated_at,c.reward_xp,c.reward_settled,
           CASE WHEN i.pet_id IS NOT NULL AND s.pet_id IS NOT NULL THEN 1 ELSE 0 END AS owner_verified
@@ -1158,15 +1241,20 @@ export async function buildPlayerActionPlanSources(db, ownerId, options = {}) {
       const sourceId = String(row.source_id || '').trim();
       if (!sourceId) { failures.set(key, 'saved_source_identifier_missing'); continue; }
       const petRef = await opaqueRef(`${ownerId}:${row.pet_id}`);
-      const claimReady = key === 'moonpet.saved-run' && row.status === 'extractable'
-        || key === 'moonpet.contracts' && row.status === 'completed' && number(row.reward_xp) === 20 && number(row.reward_settled) === 0;
+      const savedRun = key === 'moonpet.saved-run';
+      const claimReady = !savedRun && row.status === 'completed' && number(row.reward_xp) === 20 && number(row.reward_settled) === 0;
+      const action = savedRun ? {
+        ...savedMoonRunAction({ ...row, source_id: sourceId }),
+        destination: { kind: 'web', path: '/moonpet-game.html?screen=explore&focus=moon-run' },
+      } : {
+        title: claimReady ? 'Collect saved Moonpet contract bonus (20 Pet XP)' : activeTitle,
+        why: 'The original pet remains authoritative even if the active slot has changed.',
+        status: claimReady ? 'claim_ready' : 'active', priority: claimReady ? 75 : 170,
+      };
       tasks.push(task(now, {
         task_id: `${key}:${petRef}:${await opaqueRef(`${ownerId}:${key}:${sourceId}`)}`, source_key: key, source_pet_ref: petRef, scope_ref: petRef,
-        title: claimReady ? key === 'moonpet.contracts'
-          ? 'Collect saved Moonpet contract bonus (20 Pet XP)' : 'Extract this Moonpet’s saved run' : activeTitle,
         description: 'This saved state remains attributed to the Moonpet that created it.',
-        why: 'The original pet remains authoritative even if the active slot has changed.',
-        status: claimReady ? 'claim_ready' : 'active', source_health: 'live', priority: claimReady ? 75 : 170,
+        ...action, source_health: 'live',
         progress: { current: 1, target: null, unit: 'saved_records' },
         evidence: { kind: 'server_projection', verified_completion: false },
       }));
