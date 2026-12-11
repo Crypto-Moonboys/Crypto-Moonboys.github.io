@@ -2621,7 +2621,38 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       crewLines.length = 0;
       window.drawWaterfront(context, rows, player, district, null, null, [], null, crew, extent);
       const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
-      return { maxRobots, delivered, crewSpoke, staticCrewSpoke,
+      const quay = district.harborOffset.y + 2;
+      const start = district.harborOffset.x + 13;
+      const end = district.harborOffset.x + 24;
+      const seawall = { left: start - 2, top: quay - 1, right: end + 3, bottom: quay + 6 };
+      const artists = seawallArtistsFor(rows, district, quay, start, end);
+      const hits = new Map();
+      const inspection = {
+        hit(actor) { if (actor.id.startsWith('artist:')) hits.set(actor.id, actor); },
+        held: () => false,
+        time: (_id, clock) => clock,
+      };
+      function drawArtists(clock) {
+        hits.clear();
+        window.drawWaterfront(context, rows, player, district, clock, null, [], null, null, seawall, inspection);
+        return hits.size;
+      }
+      const firstArtist = artists[0];
+      const cycle = new Map();
+      for (let clock = 0; clock <= firstArtist.cycleSeconds; clock += 0.5) {
+        const pose = seawallArtistPosition(firstArtist, clock);
+        const stage = pose.activity === 'spray' ? (pose.pass === 2 ? 'paint' : 'return') :
+          pose.activity === 'walk' ? 'walk' : 'break';
+        if (cycle.has(stage)) continue;
+        const count = drawArtists(clock);
+        const expected = artists.every((artist, index) => {
+          const sample = seawallArtistPosition(artist, clock);
+          const hit = hits.get('artist:' + index);
+          return hit?.x === Math.round(sample.x * district.tileSize) && hit.y === Math.round(sample.y * district.tileSize);
+        });
+        cycle.set(stage, count === 3 && expected);
+      }
+      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, paintCycle: [...cycle], staticArtists: drawArtists(null),
         botSizes: [...botSizes], factionSizes: [...factionSizes],
         detailedSourceSizes: [...detailedSourceSizes], assertDetailedSampling };
     });
@@ -2633,6 +2664,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(harborLife.delivered, true, 'freight robots run their original delivery routes');
     assert.equal(harborLife.crewSpoke, true, 'the build crew’s local dialogue is rendered near spawn');
     assert.equal(harborLife.staticCrewSpoke, true, 'reduced-motion users retain a static crew speech bubble');
+    assert.deepEqual(harborLife.paintCycle, [['paint', true], ['walk', true], ['break', true], ['return', true]],
+      'all three painters are drawn at their positions through a full painting cycle');
+    assert.equal(harborLife.staticArtists, 0, 'the still map keeps the mural without animated painters');
     const position = await page.evaluate(() => {
       const hit = factionHits.find(item => item.index === 1);
       const map = document.querySelector('#map');
