@@ -1,0 +1,44 @@
+.community-wiki-assistant {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: .65rem;
+}
+
+.community-wiki-assistant summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.community-wiki-mascot {
+  display: block;
+  max-inline-size: min(9rem, 100%);
+  block-size: auto;
+  margin-block-start: .8rem;
+}
+
+.community-wiki-assistant form {
+  display: grid;
+  max-width: 40rem;
+  gap: .55rem;
+  margin-block: .9rem;
+}
+
+.community-wiki-assistant :is(textarea, button) {
+  min-height: 2.75rem;
+  padding: .5rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.community-wiki-assistant button {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.community-wiki-assistant [role="status"] {
+  white-space: pre-line;
+}

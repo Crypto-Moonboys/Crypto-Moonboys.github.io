@@ -5,6 +5,7 @@ const START = PREFIX + '/pair/start';
 const STATUS = PREFIX + '/pair/status';
 const APPROVE = PREFIX + '/pair/approve';
 const DEVICES = PREFIX + '/devices';
+const ACCOUNT_ACCESS = PREFIX + '/account-access';
 const REVOKE = PREFIX + '/revoke';
 const UNLINK = PREFIX + '/unlink';
 const PAIR_TTL_SECONDS = 300;
@@ -15,6 +16,7 @@ const DEVICE_TOKEN = /^Bearer (mps3_[a-f0-9]{64})$/i;
 const DEVICE_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const IP_LIMITS = new Map([
   [START, 8], [STATUS, 120], [APPROVE, 12], [DEVICES, 60], [REVOKE, 20], [UNLINK, 20],
+  [ACCOUNT_ACCESS, 20],
 ]);
 
 export function isMoonpetDevicePairingPath(path) {
@@ -43,7 +45,7 @@ async function findDevice(request, db) {
   const token = request.headers.get('Authorization')?.match(DEVICE_TOKEN)?.[1];
   if (!token) return null;
   return db.prepare(`
-    SELECT device_id, telegram_id, pair_expires_at
+    SELECT device_id, telegram_id, pair_expires_at, account_access
     FROM moonpet_devices WHERE token_hash = ?
   `).bind(await digest(token)).first();
 }
@@ -52,7 +54,12 @@ export async function authenticateMoonpetDevice(request, env) {
   try {
     const device = await findDevice(request, env.DB);
     if (!device?.telegram_id) return deviceUnauthorized();
-    return { ok: true, telegramId: String(device.telegram_id), deviceId: device.device_id };
+    return {
+      ok: true,
+      telegramId: String(device.telegram_id),
+      deviceId: device.device_id,
+      accountAccess: device.account_access === 1,
+    };
   } catch {
     return { ok: false, status: 503, error: 'device_pairing_unavailable' };
   }
@@ -113,7 +120,11 @@ export async function handleMoonpetDevicePairing(request, env, path, cors, optio
       if (!device || (!device.telegram_id && device.pair_expires_at <= Date.now())) {
         return respond({ error: 'device_unauthorized' }, 401);
       }
-      if (path === STATUS) return respond({ ok: true, status: device.telegram_id ? 'paired' : 'pending' });
+      if (path === STATUS) {
+        return respond(device.telegram_id
+          ? { ok: true, status: 'paired', account_access: device.account_access === 1 }
+          : { ok: true, status: 'pending' });
+      }
       const removed = await db.prepare('DELETE FROM moonpet_devices WHERE device_id = ?').bind(device.device_id).run();
       if (!removed.success) throw new Error('Device unlink failed');
       return respond({ ok: true });
@@ -132,35 +143,53 @@ export async function handleMoonpetDevicePairing(request, env, path, cors, optio
     const ownerLimited = await options.limitOwner(request, headers, path, owner, path === APPROVE ? 8 : 30);
     if (ownerLimited) return ownerLimited;
 
+    const hasAccountAccess = Object.hasOwn(body, 'account_access');
+    if ((path === ACCOUNT_ACCESS || (path === APPROVE && hasAccountAccess)) && typeof body.account_access !== 'boolean') {
+      return respond({ error: 'invalid_account_access' }, 400);
+    }
+    const accountAccess = body.account_access === true;
+
     if (path === APPROVE) {
       const code = normalizePairCode(body.code);
       if (!code) return respond({ error: 'invalid_pair_code' }, 400);
-      const membership = await options.requireMembership(request, env, owner);
-      if (!membership?.ok) return respond({ error: membership?.error || 'telegram_group_membership_unavailable' }, membership?.status || 503);
+      if (!accountAccess) {
+        const membership = await options.requireMembership(request, env, owner);
+        if (!membership?.ok) return respond({ error: membership?.error || 'telegram_group_membership_unavailable' }, membership?.status || 503);
+      }
       const now = Date.now();
       // Consume only one active code. Concurrent approvals cannot change its
       // owner or bypass the number of devices allowed on an account.
       const device = await db.prepare(`
         UPDATE moonpet_devices
-        SET telegram_id = ?, paired_at = ?, pair_code_hash = NULL
+        SET telegram_id = ?, paired_at = ?, pair_code_hash = NULL, account_access = ?
         WHERE pair_code_hash = ? AND telegram_id IS NULL AND pair_expires_at > ?
           AND (SELECT COUNT(*) FROM moonpet_devices WHERE telegram_id = ?) < ?
         RETURNING device_id
-      `).bind(owner, now, await digest(code), now, owner, MAX_DEVICES_PER_ACCOUNT).first();
-      return device ? respond({ ok: true }) : respond({ error: 'pair_code_unavailable' }, 409);
+      `).bind(owner, now, Number(accountAccess), await digest(code), now, owner, MAX_DEVICES_PER_ACCOUNT).first();
+      return device ? respond({ ok: true, account_access: accountAccess }) : respond({ error: 'pair_code_unavailable' }, 409);
     }
 
     if (path === DEVICES) {
       const devices = await db.prepare(`
-        SELECT device_id, paired_at FROM moonpet_devices
+        SELECT device_id, paired_at, account_access FROM moonpet_devices
         WHERE telegram_id = ? ORDER BY paired_at DESC, device_id LIMIT ?
       `).bind(owner, MAX_DEVICES_PER_ACCOUNT).all();
       if (!devices.success || !Array.isArray(devices.results)) throw new Error('Device listing failed');
-      return respond({ ok: true, devices: devices.results });
+      return respond({
+        ok: true,
+        account_access_supported: true,
+        devices: devices.results.map(device => ({ ...device, account_access: device.account_access === 1 })),
+      });
     }
 
     if (typeof body.device_id !== 'string' || !DEVICE_ID.test(body.device_id)) {
       return respond({ error: 'invalid_device_id' }, 400);
+    }
+    if (path === ACCOUNT_ACCESS) {
+      const updated = await db.prepare(`
+        UPDATE moonpet_devices SET account_access = ? WHERE device_id = ? AND telegram_id = ? RETURNING device_id
+      `).bind(Number(accountAccess), body.device_id, owner).first();
+      return updated ? respond({ ok: true, account_access: accountAccess }) : respond({ error: 'device_not_found' }, 404);
     }
     const revoked = await db.prepare(`
       DELETE FROM moonpet_devices WHERE device_id = ? AND telegram_id = ? RETURNING device_id

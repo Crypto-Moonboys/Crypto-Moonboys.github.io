@@ -8,17 +8,20 @@
   <title>Pair a Moonpet device</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/css/moonpet-mini-app.css?v=20261211-pi-desk-v1">
-  <link rel="stylesheet" href="/css/moonpet-device.css?v=1">
+  <link rel="stylesheet" href="/css/moonpet-device.css?v=2">
   <script data-cfasync="false" src="/js/api-config.js?v=20260813-first-party-api" defer></script>
   <script data-cfasync="false" src="/js/identity-gate.js" defer></script>
-  <script data-cfasync="false" src="/js/moonpet-device.js?v=1" defer></script>
+  <script data-cfasync="false" src="/js/moonpet-device.js?v=2" defer></script>
 </head>
 <body class="page-standalone-tool moonpet-device-page">
   <main class="moonpet-device" aria-labelledby="device-title">
-    <a class="moonpet-device-back" href="/moonpet-game.html?mode=pocket">Back to Moonpet Pocket</a>
+    <nav class="moonpet-device-controls" aria-label="Moonboys companion">
+      <a class="moonpet-device-back" href="/moonpet-game.html?mode=pocket">Back to Moonpet Pocket</a>
+      <a class="moonpet-device-back" href="/moonpet-game.html?mode=pocket&amp;desk=1">Open Desk Mode</a>
+    </nav>
     <header>
       <h1 id="device-title">Pair a Moonpet device</h1>
-      <p>Connect your ESP32 to the same Moonpet save you use in Telegram.</p>
+      <p>Use your Telegram account to connect your ESP32 to Moonpet and choose whether to show My Moonboy on it.</p>
     </header>
 
     <p id="device-message" role="status" aria-live="polite" aria-atomic="true">Checking your Telegram sign-in…</p>
@@ -31,6 +34,13 @@
       <div class="moonpet-device-controls">
         <input id="device-code" type="text" required maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="device-code-hint">
         <button type="submit" class="terminal-button">Pair device</button>
+      </div>
+      <div id="device-account-option" hidden>
+        <label class="moonpet-device-permission">
+          <input id="device-account-access" type="checkbox" aria-describedby="device-account-hint">
+          Allow My Moonboy on this device
+        </label>
+        <p id="device-account-hint">Arcade and Wiki players can pair for My Moonboy with their Telegram sign-in. This shares your recommendations, saved Arcade scores and Wiki page summaries. Change access any time under Paired devices.</p>
       </div>
     </form>
 

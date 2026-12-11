@@ -8,6 +8,8 @@
   const signIn = document.getElementById('device-sign-in');
   const form = document.getElementById('device-pair');
   const codeInput = document.getElementById('device-code');
+  const accountOption = document.getElementById('device-account-option');
+  const accountInput = document.getElementById('device-account-access');
   const management = document.getElementById('device-management');
   const refresh = document.getElementById('device-refresh');
   const listStatus = document.getElementById('device-list-status');
@@ -25,6 +27,8 @@
   function setOwner(next) {
     if (next !== owner) {
       codeInput.value = '';
+      accountInput.checked = false;
+      accountOption.hidden = true;
       list.replaceChildren();
       listStatus.textContent = '';
     }
@@ -79,7 +83,7 @@
       }
       setOwner(verifiedOwner);
       if (originalOwner && originalOwner !== verifiedOwner) {
-        message.textContent = 'Your Telegram account changed. Review the current account before pairing or unpairing.';
+        message.textContent = 'Your Telegram account changed. Review the current account before changing device settings.';
         await loadList(auth, request.signal);
         return;
       }
@@ -107,6 +111,32 @@
       const date = document.createElement('small');
       date.textContent = 'Paired ' + new Date(device.paired_at).toLocaleDateString();
       details.append(name, date);
+      const controls = document.createElement('div');
+      controls.className = 'moonpet-device-controls';
+      if (typeof device.account_access === 'boolean') {
+        let accountAccess = device.account_access;
+        const accountStatus = document.createElement('small');
+        const permission = document.createElement('button');
+        permission.type = 'button';
+        permission.className = 'terminal-button';
+        permission.disabled = true;
+        function showPermission() {
+          const action = (accountAccess ? 'Disable' : 'Enable') + ' My Moonboy';
+          accountStatus.textContent = 'My Moonboy access ' + (accountAccess ? 'on' : 'off');
+          permission.textContent = action;
+          permission.setAttribute('aria-label', action + ' on ' + name.textContent);
+        }
+        showPermission();
+        permission.addEventListener('click', () => withSession(async (auth, signal) => {
+          const result = await post('account-access', { device_id: device.device_id, account_access: !accountAccess }, auth, signal);
+          if (signal.aborted) return;
+          accountAccess = result.account_access === true;
+          showPermission();
+          message.textContent = accountAccess ? 'My Moonboy access enabled.' : 'My Moonboy access disabled.';
+        }));
+        details.append(accountStatus);
+        controls.append(permission);
+      }
       const unpair = document.createElement('button');
       unpair.type = 'button';
       unpair.className = 'terminal-button';
@@ -123,7 +153,8 @@
         });
         if (!item.isConnected && !management.hidden) refresh.focus();
       });
-      item.append(details, unpair);
+      controls.append(unpair);
+      item.append(details, controls);
       return item;
     });
     list.replaceChildren(...rows);
@@ -134,6 +165,8 @@
     const result = await post('devices', {}, auth, signal);
     if (signal.aborted) return;
     if (!Array.isArray(result.devices)) throw new Error('Invalid Moonpet device list');
+    accountOption.hidden = result.account_access_supported !== true;
+    if (accountOption.hidden) accountInput.checked = false;
     showDevices(result.devices.filter(device => deviceId.test(device?.device_id || '') && Number.isFinite(device.paired_at)));
   }
 
@@ -164,10 +197,18 @@
       return;
     }
     void withSession(async (auth, signal) => {
-      await post('pair/approve', { code }, auth, signal);
+      const accountAccess = !accountOption.hidden && accountInput.checked;
+      const result = await post('pair/approve', { code, account_access: accountAccess }, auth, signal);
       if (signal.aborted) return;
       codeInput.value = '';
-      message.textContent = 'Device paired. Your Moonpet will open on the device.';
+      accountInput.checked = false;
+      if (accountAccess && result.account_access !== true) {
+        message.textContent = 'Device paired. My Moonboy access is currently unavailable.';
+      } else {
+        message.textContent = accountAccess
+          ? 'Device paired. My Moonboy access is enabled.'
+          : 'Device paired. Your Moonpet will open on the device.';
+      }
       await loadList(auth, signal);
     });
   });

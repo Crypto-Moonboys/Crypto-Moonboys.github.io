@@ -5,6 +5,29 @@ from subprocess import CompletedProcess
 from unittest.mock import Mock, patch
 
 import community_wiki_events as wiki
+from validate_community_wiki_pr import REQUIRED_PAGES, validate_submission
+
+
+class WikiMascotValidationTest(unittest.TestCase):
+    def test_mascot_must_reference_an_existing_local_runtime_image(self):
+        member_dir = "community-wikis/wikiartist"
+        registry = {
+            "maintainers": [],
+            "members": [{"login_key": "wikiartist", "active": True, "source_dir": member_dir}],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / member_dir).mkdir(parents=True)
+            for name in REQUIRED_PAGES:
+                (root / member_dir / name).write_text("# My Wiki page\n\nPublished prose.\n", encoding="utf-8")
+            profile = root / member_dir / "profile.md"
+            for target, error in [
+                ("https://example.com/mascot.webp", "Wiki mascot must use an approved"),
+                ("assets/missing-runtime.webp", "referenced image asset is missing"),
+            ]:
+                profile.write_text(f"# My Wiki page\n\nWiki assistant: sparky\nWiki mascot: {target}\n", encoding="utf-8")
+                with self.assertRaisesRegex(wiki.ValidationFailure, error):
+                    validate_submission(registry, "WikiArtist", [f"{member_dir}/profile.md"], root)
 
 
 class AutomaticWikiPublicationTest(unittest.TestCase):

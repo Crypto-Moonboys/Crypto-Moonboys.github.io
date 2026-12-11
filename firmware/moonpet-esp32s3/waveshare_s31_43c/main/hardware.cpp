@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 #include "esp_board_manager_includes.h"
 #include "esp_codec_dev.h"
@@ -106,21 +107,40 @@ std::atomic<uint32_t> held{0};
 Screen screen = Screen::Status;
 bool talkAvailable = false;
 bool controlsAvailable = false;
+bool navigationAvailable = false;
+bool hasPrevious = false;
+bool hasNext = false;
+bool phoneAvailable = false;
+bool immediateTalk = false;
 bool egg = false;
+std::array<bool, 3> itemLinks{};
 
 lv_obj_t* heading = nullptr;
 lv_obj_t* message = nullptr;
+lv_obj_t* notice = nullptr;
 lv_obj_t* hint = nullptr;
 lv_obj_t* face = nullptr;
 lv_obj_t* leftEye = nullptr;
 lv_obj_t* rightEye = nullptr;
 lv_obj_t* mouth = nullptr;
 lv_obj_t* crack = nullptr;
+lv_obj_t* petPanel = nullptr;
+lv_obj_t* content = nullptr;
+lv_obj_t* qr = nullptr;
+std::string qrValue;
 Control talk{Action::TalkStart};
 Control approve{Action::Confirm};
 Control cancel{Action::Cancel};
 Control wifi{Action::WiFi};
 Control unlink{Action::Unlink};
+Control sync{Action::Sync};
+Control phone{Action::Phone};
+Control previous{Action::Previous};
+Control next{Action::Next};
+Control back{Action::Back};
+std::array<Control, 5> tabs{{{Action::Today}, {Action::Moonpet}, {Action::Games}, {Action::Wiki}, {Action::World}}};
+std::array<Control, 3> rows{{{Action::FirstItem}, {Action::SecondItem}, {Action::ThirdItem}}};
+std::array<lv_obj_t*, 3> details{};
 
 AudioDevice microphone{"audio_adc"};
 std::array<int32_t, micTaps.size()> micHistory{};
@@ -153,12 +173,23 @@ void visible(lv_obj_t* obj, bool show) {
 
 bool interactive(Action action) {
   switch (action) {
-    case Action::TalkStart: return screen == Screen::Status && talkAvailable;
+    case Action::TalkStart: return talkAvailable && (screen == Screen::Status || screen == Screen::Companion);
     case Action::Confirm: return controlsAvailable && (screen == Screen::Approval || screen == Screen::Unlink);
     case Action::Cancel: return controlsAvailable &&
         (screen == Screen::Approval || screen == Screen::Unlink || screen == Screen::Setup);
-    case Action::WiFi: return controlsAvailable && (screen == Screen::Status || screen == Screen::Pairing);
-    case Action::Unlink: return controlsAvailable && screen == Screen::Status && talkAvailable;
+    case Action::WiFi: return controlsAvailable &&
+        (screen == Screen::Status || screen == Screen::Pairing || screen == Screen::Companion);
+    case Action::Unlink: return controlsAvailable && navigationAvailable;
+    case Action::Today: case Action::Moonpet: case Action::Games: case Action::Wiki: case Action::World:
+      return navigationAvailable;
+    case Action::Sync: return navigationAvailable && controlsAvailable;
+    case Action::Phone: return phoneAvailable && controlsAvailable;
+    case Action::Previous: return screen == Screen::Companion && hasPrevious;
+    case Action::Next: return screen == Screen::Companion && hasNext;
+    case Action::Back: return screen == Screen::Phone || screen == Screen::Answer;
+    case Action::FirstItem: return screen == Screen::Companion && itemLinks[0];
+    case Action::SecondItem: return screen == Screen::Companion && itemLinks[1];
+    case Action::ThirdItem: return screen == Screen::Companion && itemLinks[2];
   }
   return false;
 }
@@ -172,7 +203,7 @@ void touchControl(lv_event_t* event) {
   auto& control = *static_cast<Control*>(lv_event_get_user_data(event));
   const auto code = lv_event_get_code(event);
   const auto current = generation.load();
-  if (control.action == Action::TalkStart) {
+  if (control.action == Action::TalkStart && !immediateTalk) {
     if (code == LV_EVENT_PRESSED && interactive(control.action) && !held.exchange(1)) {
       if (!queueAction(control.action, current)) held.store(0);
     } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST ||
@@ -232,8 +263,13 @@ void createUi() {
   lv_obj_set_width(heading, 530);
   lv_label_set_long_mode(heading, LV_LABEL_LONG_DOT);
   lv_label_set_text(heading, "Moonpet");
+  notice = label(root, &lv_font_montserrat_14, mutedColor);
+  lv_obj_set_pos(notice, 36, 84);
+  lv_obj_set_width(notice, 720);
+  lv_label_set_long_mode(notice, LV_LABEL_LONG_DOT);
+  visible(notice, false);
 
-  block(root, 20, 100, 250, 250, 18, panelColor);
+  petPanel = block(root, 20, 100, 250, 234, 18, panelColor);
   face = block(root, 67, 126, 156, 137, 36, cyanColor);
   leftEye = block(face, 42, 57, 16, 19, 6, backdropColor);
   rightEye = block(face, 98, 57, 16, 19, 6, backdropColor);
@@ -248,7 +284,15 @@ void createUi() {
   lv_obj_align_to(hint, face, LV_ALIGN_OUT_BOTTOM_MID, 0, 35);
   lv_label_set_text(hint, "Your Moonpet");
 
-  auto* content = block(root, 286, 100, 494, 250, 18, panelColor);
+  qr = lv_qrcode_create(root);
+  lv_qrcode_set_size(qr, 210);
+  lv_qrcode_set_dark_color(qr, lv_color_hex(0x101720));
+  lv_qrcode_set_light_color(qr, lv_color_white());
+  lv_qrcode_set_quiet_zone(qr, true);
+  lv_obj_set_pos(qr, 40, 112);
+  visible(qr, false);
+
+  content = block(root, 286, 100, 494, 234, 18, panelColor);
   message = label(content, &lv_font_montserrat_16, textColor);
   lv_label_set_long_mode(message, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_line_space(message, 6, 0);
@@ -256,11 +300,35 @@ void createUi() {
   lv_obj_set_width(message, 450);
   lv_label_set_text(message, "Starting Moonpet");
 
-  addControl(root, talk, 200, 370, 400, 84, "Hold to talk", cyanColor, backdropColor);
+  addControl(root, talk, 200, 349, 400, 54, "Hold to talk", cyanColor, backdropColor);
   addControl(root, approve, 112, 370, 270, 84, "Confirm care", limeColor, backdropColor);
   addControl(root, cancel, 418, 370, 270, 84, "Cancel", panelColor, textColor);
   addControl(root, unlink, 580, 30, 80, 44, "Unlink", backdropColor, mutedColor);
   addControl(root, wifi, 670, 30, 94, 44, "Wi-Fi", backdropColor, textColor);
+  addControl(root, sync, 449, 349, 122, 54, "Sync now", panelColor, textColor);
+  addControl(root, phone, 585, 349, 195, 54, "Open on phone", panelColor, textColor);
+  addControl(root, previous, 20, 349, 105, 54, "Previous", panelColor, textColor);
+  addControl(root, next, 136, 349, 105, 54, "Next", panelColor, textColor);
+  addControl(root, back, 20, 349, 105, 54, "Back", panelColor, textColor);
+
+  constexpr const char* tabNames[] = {"Today", "Moonpet", "Games", "Wiki", "My World"};
+  for (size_t index = 0; index < tabs.size(); ++index) {
+    addControl(root, tabs[index], 20 + 154 * index, 416, 145, 47, tabNames[index], panelColor, textColor);
+  }
+  for (size_t index = 0; index < rows.size(); ++index) {
+    auto& row = rows[index];
+    addControl(content, row, 16, 12 + 72 * index, 728, 66, "", backdropColor, textColor);
+    lv_obj_set_align(row.label, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_pos(row.label, 15, 7);
+    lv_obj_set_width(row.label, 692);
+    lv_obj_set_height(row.label, 20);
+    lv_label_set_long_mode(row.label, LV_LABEL_LONG_DOT);
+    details[index] = label(row.button, &lv_font_montserrat_14, mutedColor);
+    lv_obj_set_pos(details[index], 15, 32);
+    lv_obj_set_width(details[index], 692);
+    lv_obj_set_height(details[index], 24);
+    lv_label_set_long_mode(details[index], LV_LABEL_LONG_DOT);
+  }
   lv_timer_create(animate, 80, nullptr);
 }
 
@@ -351,30 +419,47 @@ esp_err_t begin() {
 
 void show(const View& view) {
   if (!heading || esp_lv_adapter_lock(-1) != ESP_OK) return;
-  const auto* body = view.message ? view.message : "";
-  const bool changedDecision = (view.screen == Screen::Approval || view.screen == Screen::Unlink) &&
-      std::strcmp(lv_label_get_text(message), body) != 0;
-  if (screen != view.screen || talkAvailable != view.talkAvailable ||
-      controlsAvailable != view.controlsAvailable || changedDecision) {
-    generation.fetch_add(1);
-  }
+
+  // A release from an earlier view must never activate a different item or
+  // confirm an approval that appeared while the screen was being held.
+  generation.fetch_add(1);
   screen = view.screen;
   talkAvailable = view.talkAvailable;
   controlsAvailable = view.controlsAvailable;
+  navigationAvailable = view.navigationAvailable;
+  hasPrevious = view.hasPrevious;
+  hasNext = view.hasNext;
+  phoneAvailable = view.phoneAvailable;
+  immediateTalk = view.page == Page::Today;
   egg = view.egg;
   const bool listening = screen == Screen::Listening;
   const bool speaking = screen == Screen::Speaking;
-  const bool confirm = interactive(Action::Confirm);
-  const bool canCancel = interactive(Action::Cancel);
+  const bool companion = screen == Screen::Companion;
+  const bool fullContent = companion || screen == Screen::Answer;
+  const bool hasQr = view.qrUrl && view.qrUrl[0];
+  bool showQr = hasQr;
+  if (hasQr && qrValue != view.qrUrl) {
+    showQr = lv_qrcode_update(qr, view.qrUrl, strlen(view.qrUrl)) == LV_RESULT_OK;
+    qrValue = showQr ? view.qrUrl : "";
+  }
   if (!interactive(Action::TalkStart) && !listening) held.store(0);
 
+  lv_obj_set_x(content, fullContent ? 20 : 286);
+  lv_obj_set_width(content, fullContent ? 760 : 494);
+  if (screen == Screen::Answer || screen == Screen::Speaking) lv_obj_add_flag(content, LV_OBJ_FLAG_SCROLLABLE);
+  else lv_obj_clear_flag(content, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_scroll_to_y(content, 0, LV_ANIM_OFF);
+  lv_obj_set_width(message, fullContent ? 716 : 450);
   lv_label_set_text(heading, view.title ? view.title : "Moonpet");
-  lv_label_set_text(message, body);
-  lv_label_set_text(talk.label, listening ? "Release to send" : "Hold to talk");
-  lv_label_set_text(approve.label, screen == Screen::Unlink ? "Confirm unlink" : "Confirm care");
-  lv_label_set_text(hint, listening ? "Listening" : speaking ? "Speaking" :
-                          screen == Screen::Thinking ? "Checking your request" :
-                          screen == Screen::Pairing ? "Pair your Moonpet" : "Your Moonpet");
+  lv_label_set_text(message, view.message ? view.message : "");
+  visible(message, !companion || view.itemCount == 0);
+  lv_label_set_text(notice, view.message ? view.message : "");
+  visible(notice, companion && view.itemCount > 0 && view.message && view.message[0]);
+
+  visible(petPanel, !fullContent);
+  visible(face, !fullContent && !showQr);
+  visible(hint, !fullContent && !showQr);
+  visible(qr, showQr);
   lv_obj_set_style_bg_color(face, lv_color_hex(listening ? coralColor : speaking ? limeColor : cyanColor), 0);
   lv_obj_set_size(face, egg ? 113 : 156, egg ? 157 : 137);
   lv_obj_set_x(face, egg ? 89 : 67);
@@ -383,11 +468,50 @@ void show(const View& view) {
   visible(leftEye, !egg);
   visible(rightEye, !egg);
   visible(mouth, !egg);
+  lv_label_set_text(hint, listening ? "Listening" : speaking ? "Speaking" :
+                          screen == Screen::Thinking ? "Checking your request" :
+                          screen == Screen::Pairing ? "Pair your Moonpet" : "Your Moonpet");
+
+  constexpr std::array<Page, 5> pages{Page::Today, Page::Moonpet, Page::Games, Page::Wiki, Page::World};
+  for (size_t index = 0; index < tabs.size(); ++index) {
+    auto& tab = tabs[index];
+    const bool selected = view.page == pages[index];
+    visible(tab.button, navigationAvailable);
+    lv_obj_set_style_bg_color(tab.button, lv_color_hex(selected ? cyanColor : panelColor), 0);
+    lv_obj_set_style_text_color(tab.label, lv_color_hex(selected ? backdropColor : textColor), 0);
+  }
+  for (size_t index = 0; index < rows.size(); ++index) {
+    const bool present = companion && view.items && index < view.itemCount;
+    auto& row = rows[index];
+    itemLinks[index] = present && view.items[index].link;
+    visible(row.button, present);
+    if (present) {
+      lv_label_set_text(row.label, view.items[index].title);
+      lv_label_set_text(details[index], view.items[index].detail);
+      const auto color = view.items[index].selected ? limeColor : itemLinks[index] ? cyanColor : textColor;
+      lv_obj_set_style_text_color(row.label, lv_color_hex(color), 0);
+    }
+  }
+
+  const bool petTalk = view.page == Page::Moonpet;
+  lv_obj_set_width(talk.button, petTalk ? 400 : 159);
+  lv_obj_set_x(talk.button, petTalk ? 200 : 263);
+  lv_label_set_text(talk.label, listening ? "Release to send" : view.page == Page::Today ? "Read Today" : "Hold to talk");
+  lv_obj_set_x(sync.button, petTalk ? 657 : 449);
+  const bool petHome = petTalk && screen == Screen::Status;
+  lv_obj_set_x(phone.button, petHome ? 20 : 585);
+  lv_obj_set_width(phone.button, petHome ? 165 : 195);
+  lv_label_set_text(approve.label, screen == Screen::Unlink ? "Confirm unlink" : "Confirm care");
   visible(talk.button, interactive(Action::TalkStart) || listening);
-  visible(approve.button, confirm);
-  visible(cancel.button, canCancel);
+  visible(approve.button, interactive(Action::Confirm));
+  visible(cancel.button, interactive(Action::Cancel));
   visible(wifi.button, interactive(Action::WiFi));
   visible(unlink.button, interactive(Action::Unlink));
+  visible(sync.button, interactive(Action::Sync));
+  visible(phone.button, interactive(Action::Phone));
+  visible(previous.button, interactive(Action::Previous));
+  visible(next.button, interactive(Action::Next));
+  visible(back.button, interactive(Action::Back));
   lv_obj_set_x(cancel.button, screen == Screen::Setup ? 265 : 418);
   esp_lv_adapter_unlock();
 }
