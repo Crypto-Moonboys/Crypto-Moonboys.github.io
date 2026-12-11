@@ -18,7 +18,7 @@ const question = 'What are you working on today?';
 function setup(t) {
   const { env, sqlite } = fixture();
   t.after(() => sqlite.close());
-  for (const migration of ['130_clan_leader_lore.sql', '150_waterfront_npc_life.sql']) {
+  for (const migration of ['130_clan_leader_lore.sql', '150_waterfront_npc_life.sql', '151_waterfront_npc_memory.sql']) {
     sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + migration, import.meta.url), 'utf8'));
   }
   env.WATERFRONT_BRAIN_TOKEN = token;
@@ -174,4 +174,41 @@ test('Jimmy answers a current-work question when leader slowdowns are closed', a
   assert.ok(answer.reply.includes(job.location));
   assert.equal(answer.paused_until, undefined);
   assert.equal((await ask('What is your faction working on today?')).reply, 'Leader slowdowns are currently closed.');
+});
+
+
+test('desktop journal chat uses the signed allowance and public context without queuing VPS work', async t => {
+  const { env, sqlite, poll, now } = setup(t);
+  env.CLAN_LEADER_LORE_ENABLED = 'true';
+  await poll();
+
+  const request = { npc, question, prefer_desktop: true,
+    recent_turns: [{ question: 'Private earlier question', reply: 'Private earlier reply' }],
+    memory: { speaker: 'character', turn: crypto.randomUUID() } };
+  const answer = await answerClanLeaderLore(env, '1', request, new Date(now()));
+  assert.equal(answer.waterfront_life, true);
+  assert.match(answer.reply, /(?:Current|Last recorded) shift/);
+  const prompt = JSON.parse(answer.desktop_dialogue[1].content);
+  assert.deepEqual(Object.keys(prompt).sort(), ['job', 'question', 'recent_events', 'relationships']);
+  assert.equal(prompt.question, question);
+  assert.ok(prompt.job.title);
+  assert.equal((await poll()).job, null);
+
+  const greeting = await answerClanLeaderLore(env, '1', { ...request, question: 'hello' }, new Date(now()));
+  assert.equal(greeting.desktop_dialogue, undefined);
+  assert.equal(sqlite.prepare('SELECT questions FROM clan_leader_lore_usage WHERE telegram_id = ?').get('1').questions, 2);
+  sqlite.prepare('UPDATE clan_leader_lore_usage SET questions = 10 WHERE telegram_id = ?').run('1');
+  assert.equal((await answerClanLeaderLore(env, '1', request, new Date(now()))).error, 'lore_daily_limit');
+});
+
+test('desktop option preserves the server-saved reply when conversation memory is on', async t => {
+  const { env, sqlite, now } = setup(t);
+  env.CLAN_LEADER_LORE_ENABLED = 'true';
+  await advanceWaterfrontOnSchedule(env, now());
+  sqlite.prepare('INSERT INTO waterfront_npc_memory_settings (owner, enabled, generation) VALUES (?, 1, ?)').run('1', crypto.randomUUID());
+  const answer = await answerClanLeaderLore(env, '1', { npc, question, prefer_desktop: true,
+    memory: { speaker: 'character', turn: crypto.randomUUID() } }, new Date(now()));
+  assert.match(answer.reply, /Last recorded shift/);
+  assert.equal(answer.desktop_dialogue, undefined);
+  assert.equal(sqlite.prepare('SELECT count(*) AS total FROM waterfront_npc_memory_turns').get().total, 1);
 });

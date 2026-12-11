@@ -1,8 +1,9 @@
+import { listDesktopModels, resolveDesktopDialogue } from './desktop-dialogue.mjs?v=1';
 import { mountLeaderMemory } from './leader-memory.js?v=2';
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
 import {
   clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion, sendClanLeaderRequest,
-} from '/js/clan-leader-dialog.js?lore=7';
+} from '/js/clan-leader-dialog.js?lore=8';
 
 const names = new Map(Object.entries(LEADERS).map(([id, profile]) => [id, profile.character]));
 const keys = Array.from(names.keys());
@@ -70,6 +71,15 @@ questionBox.innerHTML = `
         <ol></ol>
       </section>
     </details>
+    <details data-desktop>
+      <summary>Ollama on this PC</summary>
+      <p>Your PC can answer World Journal questions from public game data. Saved conversations use the usual reply service.</p>
+      <p><a href="https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/blob/main/games/block-topia/waterfront/README.md#ollama-on-your-pc" target="_blank" rel="noopener">Set up desktop replies</a></p>
+      <button type="button" data-desktop-connect>Find local models</button>
+      <label data-desktop-options hidden>Model <select data-desktop-model></select></label>
+      <label><input type="checkbox" data-desktop-enabled disabled> Use my PC for World Journal replies</label>
+      <p data-desktop-status role="status"></p>
+    </details>
     <p>10 chat questions total across all faction leaders per UTC day, plus one free slowdown.</p>
     <button type="submit">Send</button>
     <button type="button" data-cancel>Cancel</button>
@@ -81,6 +91,46 @@ const memoryPanel = mountLeaderMemory(questionBox, sendClanLeaderRequest, (owner
 const microphone = questionBox.querySelector('[data-mic]');
 const microphoneStatus = questionBox.querySelector('[data-mic-status]');
 let voiceRequest;
+const desktop = questionBox.querySelector('[data-desktop]');
+const desktopConnect = desktop.querySelector('[data-desktop-connect]');
+const desktopOptions = desktop.querySelector('[data-desktop-options]');
+const desktopModel = desktop.querySelector('[data-desktop-model]');
+const desktopEnabled = desktop.querySelector('[data-desktop-enabled]');
+const desktopStatus = desktop.querySelector('[data-desktop-status]');
+let desktopRequest;
+let replyRequest;
+
+desktopConnect.addEventListener('click', async () => {
+  if (!window.waterfrontAccess.canPlay()) return;
+  const request = new AbortController();
+  desktopRequest = request;
+  desktopConnect.disabled = true;
+  desktopEnabled.disabled = true;
+  desktopStatus.textContent = 'Checking Ollama on this PC…';
+  const current = desktopModel.value;
+  try {
+    const models = await listDesktopModels({ signal: request.signal });
+    if (request.signal.aborted) return;
+    desktopModel.replaceChildren(...models.map(model => new Option(model, model)));
+    if (models.includes(current)) desktopModel.value = current;
+    else if (models.includes('qwen3:4b')) desktopModel.value = 'qwen3:4b';
+    desktopStatus.textContent = models.length
+      ? 'Local models ready. Turn on desktop replies to use one.'
+      : 'No local models found. Install a model in Ollama and try again.';
+  } catch {
+    if (!request.signal.aborted) {
+      desktopModel.replaceChildren();
+      desktopStatus.textContent = 'Couldn’t connect. Start Ollama and allow this site to access it.';
+    }
+  } finally {
+    if (desktopRequest === request) {
+      desktopRequest = null;
+      desktopConnect.disabled = false;
+      desktopOptions.hidden = desktopEnabled.disabled = desktopModel.options.length === 0;
+      if (desktopEnabled.disabled) desktopEnabled.checked = false;
+    }
+  }
+});
 
 
 const bubble = document.createElement('div');
@@ -89,6 +139,7 @@ bubble.hidden = true;
 bubble.innerHTML = `
   <a data-character-page></a>
   <span data-speech></span>
+  <small data-desktop-reply hidden></small>
   <button type="button" data-more aria-label="More info">ⓘ</button>
   <button type="button" data-dismiss aria-label="Dismiss reply">×</button>`;
 
@@ -236,7 +287,7 @@ function positionBubble() {
   bubble.style.top = Math.round(Math.max(bubble.offsetHeight + 5, y - parent.top - 8)) + 'px';
 }
 
-function showSpeech(key, text, sources = [], suggestions) {
+function showSpeech(key, text, sources = [], suggestions, replyMode = '') {
   const bio = LEADERS[key].bio;
   const otherSources = sources.filter(source => source.path !== bio);
   reply = { key, text, sources: otherSources, suggestions };
@@ -247,8 +298,11 @@ function showSpeech(key, text, sources = [], suggestions) {
   profileLink.href = bio;
   profileLink.textContent = names.get(key);
   bubble.querySelector('[data-speech]').textContent = short;
+  const modeLabel = bubble.querySelector('[data-desktop-reply]');
+  modeLabel.textContent = replyMode;
+  modeLabel.hidden = !replyMode;
   bubble.querySelector('[data-more]').hidden = !(clipped || otherSources.length || suggestions);
-  announcement.textContent = names.get(key) + ': ' + text;
+  announcement.textContent = [names.get(key) + ': ' + text, replyMode].filter(Boolean).join(' · ');
   positionBubble();
 }
 
@@ -369,16 +423,30 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   questionBox.close();
   mapViewport.setAttribute('data-leader-question-pending', '');
   showSpeech(key, 'Thinking…');
-  const result = await sendClanLeaderQuestion(key, question, previous, memory);
+  replyRequest?.abort();
+  const request = new AbortController();
+  replyRequest = request;
+  const model = desktopEnabled.checked && !desktopEnabled.disabled ? desktopModel.value : '';
+  let result = await sendClanLeaderQuestion(key, question, previous, memory, { preferDesktop: Boolean(model) });
+  if (ticket !== sequence || owner !== window.MOONBOYS_IDENTITY?.getTelegramId?.() ||
+      !window.waterfrontAccess.canPlay()) return;
+  if (result.desktop_dialogue) {
+    result = await resolveDesktopDialogue(result, { model, signal: request.signal });
+  }
+  if (ticket !== sequence || owner !== window.MOONBOYS_IDENTITY?.getTelegramId?.() ||
+      !window.waterfrontAccess.canPlay()) return;
+  replyRequest = null;
   if (result.ok && !result.memory_turn && !result.waterfront_life) {
     histories.set(historyKey, [...previous, { question, reply: result.reply }].slice(-2));
   }
-  if (ticket !== sequence) return;
   mapViewport.removeAttribute('data-leader-question-pending');
-  if (result.ok) showSpeech(key, result.reply, result.sources, result.search_suggestions);
+  const replyMode = result.desktop_generated ? 'On this PC' : result.desktop_dialogue ? 'Recorded journal' : '';
+  if (result.ok) showSpeech(key, result.reply, result.sources, result.search_suggestions, replyMode);
   else showSpeech(key, clanLeaderQuestionError(result.error));
 });
 bubble.querySelector('[data-dismiss]').addEventListener('click', () => {
+  replyRequest?.abort();
+  replyRequest = null;
   sequence++;
   mapViewport.removeAttribute('data-leader-question-pending');
   reply = null;
@@ -401,6 +469,9 @@ window.addEventListener('waterfront:access', () => {
     refresh();
   } else {
     clearTimeout(returnTimer);
+    desktopRequest?.abort();
+    replyRequest?.abort();
+    replyRequest = null;
     lastPlaying.clear();
     activeNotices.clear();
     presenceNotices.replaceChildren();
