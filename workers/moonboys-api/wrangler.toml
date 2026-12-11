@@ -15,6 +15,9 @@ crons = ["*/5 * * * *", "*/30 * * * *", "0 9 * * *", "0 18 * * *", "12 0 * * *"]
 # in the Cloudflare dashboard if the deployed worker URLs change.
 [vars]
 TELEGRAM_BOT_USERNAME = "WIKICOMSBOT"
+COMMUNITY_WIKI_SOURCE_REPOSITORY = "Crypto-Moonboys/Crypto-Moonboys.github.io"
+COMMUNITY_WIKI_COMPLETION_CHAT_ID = "@gkniftyheads"
+COMMUNITY_WIKI_COMPLETION_TOPIC_ID = "47790"
 # Owner-approved group artwork restored 12 November 2026.
 # Keep these release settings in source so routine deployments preserve them.
 # Delivery remains restricted to the configured official Telegram group.

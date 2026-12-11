@@ -1,0 +1,16 @@
+name: Community Wiki PR notices and handoff
+
+on:
+  pull_request_target:
+    branches: [community-wiki]
+    types: [opened, reopened, synchronize, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  notify-or-handoff:
+    if: github.repository == 'Crypto-Moonboys/Crypto-Moonboys.github.io' && (github.event.action != 'closed' || github.event.pull_request.merged)
+    uses: Crypto-Moonboys/Crypto-Moonboys.github.io/.github/workflows/community-wiki-review.yml@main
+    secrets:
+      sam_token: ${{ secrets.SAM_WIKI_DRAFT_TOKEN }}

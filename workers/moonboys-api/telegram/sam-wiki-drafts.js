@@ -1,4 +1,5 @@
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
+import { handleCommunityWikiRequest, handleCommunityWikiUpdate } from './community-wiki-access.js';
 import { matchSecret, say, telegram } from './support-cases.js';
 
 const ID = /^[1-9]\d{0,15}$/;
@@ -66,6 +67,7 @@ async function deliver(row, env) {
 }
 
 export async function handleSamWikiUpdate(update, env) {
+  if (configured(env) && await handleCommunityWikiUpdate(update, env)) return true;
   const callback = update.callback_query;
   const msg = update.message;
   const isCallback = typeof callback?.data === 'string' && callback.data.startsWith('samwiki:');
@@ -119,12 +121,12 @@ function validSingleDraft(body) {
     && typeof p.article_html === 'string' && p.article_html.length > 0 && p.article_html.length <= 20_000;
 }
 
-export function validCommunityBundle(body) {
+export function validCommunityBundle(body, communitySourceRepository) {
   const bundle = body?.payload;
   if (!SHA.test(body?.base_sha || '') || bundle?.type !== 'community_wiki_bundle_v1') return false;
   const source = bundle.source;
   const member = bundle.member;
-  if (source?.repository !== COMMUNITY_REPOSITORY || !SHA.test(source?.commit_sha || '')
+  if (!source?.repository || ![COMMUNITY_REPOSITORY, communitySourceRepository].includes(source.repository) || !SHA.test(source?.commit_sha || '')
       || !SLUG.test(member?.slug || '') || !GITHUB_LOGIN.test(member?.github_login || '')
       || source.member_dir !== `community-wikis/${member.slug}`
       || bundle.bundle_id !== `${member.slug}@${source.commit_sha.slice(0, 12)}`
@@ -139,12 +141,14 @@ export function validCommunityBundle(body) {
   const assets = new Map();
   let totalAssetBytes = 0;
   for (const asset of bundle.asset_manifest) {
-    const expectedUrl = `https://raw.githubusercontent.com/${COMMUNITY_REPOSITORY}/${source.commit_sha}/${asset?.source_path}`;
+    const expectedUrl = `https://raw.githubusercontent.com/${source.repository}/${source.commit_sha}/${asset?.source_path}`;
     if (typeof asset?.source_path !== 'string' || !asset.source_path.startsWith(assetPrefix)
         || !COMMUNITY_ASSET_PATH.test(asset.source_path)
         || asset.source_path.includes('..') || asset.source_url !== expectedUrl
         || !HASH.test(asset.sha256 || '') || !Number.isInteger(asset.bytes)
         || asset.bytes < 1 || asset.bytes > 8_388_608 || !COMMUNITY_MIME_TYPES.has(asset.mime_type)
+        || (source.repository !== COMMUNITY_REPOSITORY
+            && (!asset.source_path.endsWith('-runtime.webp') || asset.mime_type !== 'image/webp'))
         || assets.has(asset.source_path)) return false;
     assets.set(asset.source_path, asset);
     totalAssetBytes += asset.bytes;
@@ -180,8 +184,8 @@ export function validCommunityBundle(body) {
   return true;
 }
 
-function validDraft(body) {
-  return validSingleDraft(body) || validCommunityBundle(body);
+function validDraft(body, communitySourceRepository) {
+  return validSingleDraft(body) || validCommunityBundle(body, communitySourceRepository);
 }
 
 const progress = {
@@ -217,6 +221,7 @@ export async function handleSamWikiRequest(request, env) {
   if (request.method !== 'POST') return response({ error: 'method_not_allowed' }, 405);
   const body = await readBoundedJson(request, 800_000);
   if (intake) {
+    if (body && Object.hasOwn(body, 'community_wiki_event')) return handleCommunityWikiRequest(env, body);
     if (body && Object.hasOwn(body, DELIVERY_TEST)) {
       const id = body.delivery_test;
       if (typeof id !== 'string' || !TEST_ID.test(id) || Object.keys(body).length !== 1) {
@@ -233,9 +238,15 @@ export async function handleSamWikiRequest(request, env) {
       }
       return response({ ok: true });
     }
-    if (!validDraft(body)) return response({ error: 'invalid_draft' }, 400);
+    if (!validDraft(body, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)) return response({ error: 'invalid_draft' }, 400);
     const payload = JSON.stringify(body.payload);
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.base_sha + payload));
+    const source = body.payload.source;
+    // A retry of a public wiki merge can run after website main has moved.
+    const receipt = source?.repository && source.repository === env.COMMUNITY_WIKI_SOURCE_REPOSITORY
+      && validCommunityBundle(body, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)
+      ? JSON.stringify([source.repository, source.commit_sha, source.member_dir])
+      : body.base_sha + payload;
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(receipt));
     const key = [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('');
     const result = await db.prepare(`INSERT OR IGNORE INTO sam_wiki_drafts (intake_key,payload,base_sha)
       SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM sam_wiki_drafts
@@ -266,7 +277,7 @@ export async function handleSamWikiRequest(request, env) {
     return refreshed.meta.changes === 1 ? response({ ok: true }) : response({ error: 'stale_draft' }, 409);
   }
   if (body.action === 'prepare_edit' && row.state === 'editing' && !row.pending_payload
-      && validDraft({ payload: body.payload, base_sha: row.base_sha })
+      && validDraft({ payload: body.payload, base_sha: row.base_sha }, env.COMMUNITY_WIKI_SOURCE_REPOSITORY)
       && JSON.parse(row.payload)?.type !== 'community_wiki_bundle_v1'
       && body.payload.slug === JSON.parse(row.payload).slug) {
     const saved = await db.prepare(`UPDATE sam_wiki_drafts SET pending_payload = ?

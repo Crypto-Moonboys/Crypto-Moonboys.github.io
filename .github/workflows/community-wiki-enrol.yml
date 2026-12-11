@@ -1,0 +1,32 @@
+name: Enrol a Community Wiki member
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: community-wiki-claim-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  enrol:
+    if: github.repository == 'Crypto-Moonboys/Crypto-Moonboys.github.io' && github.event.issue.title == 'Community Wiki account link' && github.event.issue.user.type == 'User'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            community-wiki-source
+      - name: Verify the GitHub account and provision member source pages
+        env:
+          SAM_WIKI_DRAFT_TOKEN: ${{ secrets.SAM_WIKI_DRAFT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/community_wiki_events.py enrol
