@@ -404,7 +404,7 @@
 
   function requestedBugPage() {
     const value = new URLSearchParams(window.location.search).get('bug_page') || '';
-    return /^\\/wiki\\/[a-z0-9]+(?:-[a-z0-9]+)*\\.html$/.test(value) ? value : '';
+    return /^\/wiki\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(value) ? value : '';
   }
 
   function openRequestedBugReport() {
