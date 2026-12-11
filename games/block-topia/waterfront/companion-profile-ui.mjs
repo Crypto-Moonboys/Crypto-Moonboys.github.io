@@ -117,9 +117,22 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
     try {
       const response = await account().operation('record', { activity: encounter.action, npc: encounter.target.id });
       if (run !== epoch || !isActive() || !response.journal) return;
+      const previous = journal;
       savedRecord++;
       journal = response.journal;
       renderJournal();
+      if (response.saved) {
+        const npc = encounter.target.id;
+        const firstRematch = previous && npc === 'leader:2' && encounter.action === 'spar' &&
+          !previous.training[npc] && journal.training[npc] > 0;
+        const firstJob = previous && ['patrol', 'technician'].includes(encounter.target.role) &&
+          !previous.relationships[npc] && journal.relationships[npc] > 0;
+        const unlocked = firstRematch || firstJob;
+        const guard = () => run === epoch && isActive();
+        const fx = window.waterfrontFx;
+        if (unlocked) fx?.playUi('bonus', byId('name'), { impact: true, guard });
+        else fx?.playUi('score-add', skills.getBoundingClientRect().height ? skills : byId('name'), { guard });
+      }
       profileStatus.textContent = response.saved ? 'Milestone saved to your companion profile.' : 'Today’s journal already has credit for this activity, or the daily limit is reached.';
     } catch {
       if (run === epoch && isActive()) profileStatus.textContent = 'The activity finished, but the companion journal could not be saved.';
@@ -140,6 +153,11 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
           if (op === 'share') sharedStatus.textContent = 'Your selected look is shared.';
           else if (op !== 'unshare') sharedStatus.textContent = op === 'wave' ? 'Wave sent.' : 'Encounter updated.';
           renderShared(state);
+          if (['share', 'wave', 'invite', 'accept', 'decline', 'moves'].includes(op)) {
+            const clip = op === 'wave' ? 'npc-hello' : op === 'decline' ? 'npc-decline' :
+              op === 'invite' ? 'npc-offer' : 'sync-done';
+            window.waterfrontFx?.playUi(clip, sharedStatus, { guard: () => write === revision && isActive() });
+          }
         }
       } catch {
         if (run === epoch && write === revision && isActive()) sharedStatus.textContent = 'That update is unavailable. Try again with both companions nearby.';
@@ -191,6 +209,7 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
       const title = document.createElement('legend');
       title.textContent = (match.game === 'spar' ? 'Spar with ' : 'Play with ') + labelFaction(match.faction);
       row.append(title);
+      let reveal;
       if (match.state === 'pending' && match.incoming) {
         addButton(row, 'Accept', () => update('accept', { id: match.id }));
         addButton(row, 'Decline', () => update('decline', { id: match.id }));
@@ -222,11 +241,15 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
           MOVES[match.game][round.theirs] + ' · ' + round.result).join('\n'));
         if (!seen.has(match.id)) {
           const wins = match.rounds.filter(round => round.result === 'win').length;
+          const losses = match.rounds.filter(round => round.result === 'loss').length;
+          const fx = window.waterfrontFx;
+          reveal = () => fx?.playUi(fx.resultEffect(wins, losses), title, { impact: true });
           speak('Encounter finished. We won ' + wins + ' out of three rounds.');
           seen.add(match.id);
         }
       }
       matches.append(row);
+      reveal?.();
     }
   }
 
