@@ -331,6 +331,8 @@
     var canvasHeight = Math.max(120, height - outputHeight - dockHeight - controlsMinHeight);
     var canvasMaxWidth = Math.max(175, Math.floor(canvasHeight * 16 / 11));
     document.documentElement.style.setProperty('--moonpet-canvas-max-width', canvasMaxWidth + 'px');
+    var screenGutters = screen.offsetWidth - screen.clientWidth;
+    document.documentElement.style.setProperty('--moonpet-screen-scrollbar-gutters', screenGutters + 'px');
   }
 
   function bindViewportSizing() {
