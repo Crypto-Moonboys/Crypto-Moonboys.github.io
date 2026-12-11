@@ -1596,7 +1596,7 @@ button, input, select, textarea {
   border-radius: 4px;
 }
 
-#moonpet-app:not([data-moonpet-frame-theme]) > .viewport > .moonpet-frame-art {
+#moonpet-app:not([data-moonpet-frame-theme]) .moonpet-frame-art {
   display: none;
 }
 
@@ -1685,6 +1685,25 @@ button, input, select, textarea {
 
 #moonpet-app[data-moonpet-frame-theme] > .viewport > .hud {
   inset-block-start: 27px;
+}
+
+[data-moonpet-pocket] #moonpet-app[data-moonpet-frame-theme] :is(.pocket-heading, .pocket-pet,
+  .pocket-vitals, .pocket-voice, .moonpet-desk-content, .moonpet-desk-items > li) {
+  position: relative;
+  padding: 20px 12px 10px;
+}
+
+[data-moonpet-pocket] #moonpet-app[data-moonpet-frame-theme] .moonpet-desk-items > li {
+  margin-block: 8px;
+}
+
+[data-moonpet-pocket] #moonpet-app[data-moonpet-frame-theme] :is(.moonpet-desk-nav,
+  .pocket-desk-actions, .pocket-voice, .moonpet-desk-content) .terminal-button {
+  --moonpet-frame-scale: .0833333333;
+  --moonpet-crest-height: 10px;
+  position: relative;
+  padding-block-start: 13px;
+  border-radius: 4px;
 }
 
 @media (forced-colors: active) {
