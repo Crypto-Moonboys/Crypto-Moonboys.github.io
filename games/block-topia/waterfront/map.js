@@ -63,6 +63,22 @@ for (const [tile, { name }] of Object.entries(tiles)) {
 select.value = "p";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let fxVisible;
+const effects = window.waterfrontFx?.createWorldEffects({
+  repaint: requestMapPaint,
+  inView(x, y) {
+    return fxVisible && x >= fxVisible.left * tileSize && x <= fxVisible.right * tileSize &&
+      y >= fxVisible.top * tileSize && y <= fxVisible.bottom * tileSize;
+  },
+});
+function tileEffect(id, { x, y }, options) {
+  effects?.play(id, x * tileSize + 16, y * tileSize + 22, options);
+}
+function companionEffect(id, options) {
+  if (companionPosition) {
+    effects?.play(id, companionPosition.x * tileSize + 16, companionPosition.y * tileSize + 22, { spriteSize: 21, ...options });
+  }
+}
 const companion = window.createWaterfrontCompanion?.({
   findRoute, canWalk: (x, y) => walkable(rows[y]?.[x]),
 });
@@ -198,19 +214,29 @@ function paintMap() {
   ctx.imageSmoothingEnabled = false;
 
   npcHits = [];
+  fxVisible = visibleTiles();
+  const priorMarker = companion?.active?.objective;
   const showCompanion = companion && companionAppearance && !editing && !document.hidden;
   companionPosition = showCompanion
     ? companion.step(player, performance.now(), { reducedMotion: reducedMotion.matches })
     : null;
+  const marker = companion?.active?.objective;
+  if (showCompanion && priorMarker && marker && !priorMarker.visited) {
+    if (priorMarker.x !== marker.x || priorMarker.y !== marker.y) {
+      tileEffect('arrive', priorMarker);
+      tileEffect('npc-job', marker);
+    } else if (marker.visited) tileEffect('arrive', marker);
+  }
   const companionView = companionPosition && {
     position: companionPosition, appearance: companionAppearance, encounter: companion.active, shared: sharedCompanions,
   };
   scheduleCompanionCatchup();
   factionHits = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, sceneTime,
     null, leaderStates, selectedAvatar,
-    editing || document.hidden ? null : ambientConversations, visibleTiles(), inspection,
+    editing || document.hidden ? null : ambientConversations, fxVisible, inspection,
     streamDetailArt ? requestMapPaint : null, companionView,
-    editing || document.hidden ? null : harborStories?.frame(rows, sceneTime === null)) ?? [];
+    editing || document.hidden ? null : harborStories?.frame(rows, sceneTime === null),
+    editing || document.hidden ? null : effects) ?? [];
   kaijuWarning.hidden = !window.harborKaijuActive(rows);
   if (compactArtReady && !streamDetailArt) {
     streamDetailArt = true;
@@ -283,24 +309,31 @@ function stopWalking() {
   player.frame = 0;
 }
 
-function walkTo(x, y) {
+function walkTo(x, y, feedback = false) {
   stopWalking();
   const route = findRoute(player, { x, y }, (col, row) => walkable(rows[row]?.[col]));
   if (!route) {
+    if (feedback) tileEffect('blocked', { x, y });
     draw();
     locationLabel.textContent += " · No walking route";
     return;
   }
+  if (feedback && route.length) tileEffect('waypoint', { x, y });
   function advance(index) {
     const step = route[index];
     if (!step) return;
     const facing = step.x < player.x ? 1 : step.x > player.x ? 2 : step.y < player.y ? 3 : 0;
+    if (feedback && !reducedMotion.matches) {
+      if (index > 0 && player.facing !== facing) tileEffect('turn', step);
+      else if (index % 3 === 0) tileEffect('footstep', step);
+    }
     player = { x: step.x, y: step.y, facing, frame: 1 + index % 3 };
     draw();
     walkTimer = setTimeout(() => {
       if (index + 1 < route.length) advance(index + 1);
       else {
         player.frame = 0;
+        if (feedback) tileEffect('arrive', player);
         draw();
       }
     }, 180);
@@ -348,6 +381,8 @@ mapSurface.addEventListener("click", event => {
       const touch = event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents;
       const open = !touch || (tappedNpc === hit.id && inspection.held(hit.id));
       if (hit.pausable !== false) pauseNpc(hit.id);
+      const effect = window.waterfrontFx?.actorEffect(hit.id, hit.index);
+      effects?.play(open ? effect : 'npc-pause', hit.x + 10, hit.y, { spriteSize: hit.spriteSize });
       tappedNpc = touch ? hit.id : null;
       if (hit.profile) {
         mapSurface.dispatchEvent(new CustomEvent("waterfront:roamer-select", { detail: hit.profile }));
@@ -358,7 +393,7 @@ mapSurface.addEventListener("click", event => {
     }
     tappedNpc = null;
     mapSurface.dispatchEvent(new Event("waterfront:leader-clear"));
-    walkTo(x, y);
+    walkTo(x, y, true);
     return;
   }
   const tile = select.value;
@@ -674,6 +709,7 @@ function animateHarbor(now) {
 
 function syncAnimation() {
   cancelAnimationFrame(frameId);
+  if (!window.waterfrontAccess.canPlay() || document.hidden) effects?.clear();
   if (!window.waterfrontAccess.canPlay() || document.hidden || reducedMotion.matches) {
     sceneTime = null;
     paintMap();
@@ -754,6 +790,7 @@ if (companion) {
     setFollowing(following) {
       if (!available()) return false;
       companion.setFollowing(following);
+      companionEffect(following ? 'follow' : 'stay');
       requestMapPaint();
       return true;
     },
@@ -776,14 +813,29 @@ if (companion) {
       if (!available()) return { ok: false, code: "companion_unavailable" };
       const hit = npcHits.find(actor => actor.id === id);
       const result = companion.interact(action, hit, player, tileSize, performance.now());
-      if (result.ok && (action === "play" || action === "spar")) pauseNpc(hit.id);
+      if (result.ok) {
+        if (action === "play" || action === "spar") pauseNpc(hit.id);
+        if (result.encounter.objective) tileEffect('npc-job', result.encounter.objective);
+        if (action === "talk") companionEffect('npc-hello');
+        if (action === "play" || action === "spar") companionEffect('npc-offer');
+      }
       requestMapPaint();
       return result;
     },
     advance(choice) {
       if (!available()) return { ok: false, code: "companion_unavailable" };
-      const hit = npcHits.find(actor => actor.id === companion.active?.target.id);
+      const before = companion.active;
+      const hit = npcHits.find(actor => actor.id === before?.target.id);
       const result = companion.advance(choice, player, tileSize, performance.now(), hit);
+      if (result.ok) {
+        const { encounter } = result;
+        if (choice === 'report') companionEffect('task-complete');
+        else {
+          if (!reducedMotion.matches) companionEffect('move-' + choice);
+          const verdict = encounter.wins > before.wins ? 'win' : encounter.losses > before.losses ? 'loss' : 'draw';
+          companionEffect('round-' + verdict, { delay: 230 });
+        }
+      }
       requestMapPaint();
       return result;
     },

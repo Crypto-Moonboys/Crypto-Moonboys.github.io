@@ -115,11 +115,11 @@ function bootMap(district) {
       window.connectWaterfrontStories = connectWaterfrontStories;
       window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=92-ground-crew');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=94-ground-debris');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=32-harbor-stories');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=33-animated-fx');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=22');
+      await import('./leader-dialog.js?lore=23-animated-fx');
     })().catch(error => {
       mapStartup = null;
       throw error;

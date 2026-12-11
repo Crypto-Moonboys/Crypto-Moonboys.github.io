@@ -4226,6 +4226,10 @@
     return reward && typeof reward === 'object' && !Array.isArray(reward) ? reward : {};
   }
 
+  function showMoonpetActionEffect(action, payload, result, before, after, ceremony) {
+    window.MoonpetEffects?.showResult(action, payload, result, before, after, resultRewardMap(result), ceremony);
+  }
+
   // TEST-EXPORT: journeyActionProgress:start
   function journeyProgressSnapshot(snapshot) {
     return {
@@ -4584,6 +4588,7 @@
     noticeVisibilityChanged = false;
     var visible = notices.slice(0, 1);
     haptic('success');
+    window.MoonpetEffects?.showNotice(visible[0]);
     tell(visible[0].title + (visible[0].detail ? ' - ' + visible[0].detail : ''));
     try {
       var requestGeneration = beginStateRequest();
@@ -4815,7 +4820,10 @@
           if (staleDisplayedPet) {
             // Never merge Pet B into Pet A's old snapshot. Block further clicks
             // until a complete authoritative projection has replaced the view.
-            if (!actionAccepted) animateAction('blocked', false, 2800, payload);
+            if (!actionAccepted) {
+              animateAction('blocked', false, 2800, payload);
+              showMoonpetActionEffect(action, payload, data.result, stateBeforeAction, stateBeforeAction);
+            }
             var staleMessage = resultMessage(data.result, stateBeforeAction, stateBeforeAction);
             petActionRefreshRequired = true;
             tell(staleMessage + (actionAccepted ? ' // SAVE CONFIRMED' : '') + ' // REFRESHING LIVE SAVE...', actionAccepted ? '' : 'danger');
@@ -4842,6 +4850,7 @@
           tell(message + (actionAccepted ? ' // SAVE CONFIRMED' : ''), actionAccepted ? '' : 'danger');
           haptic(actionAccepted ? 'success' : 'error');
           render();
+          showMoonpetActionEffect(action, payload, data.result, stateBeforeAction, state);
           scheduleFastActionStateRefresh(4000);
         }
         return;
@@ -4857,6 +4866,7 @@
         tell(resultMessage(data.result, stateBeforeAction, stateBeforeAction) + (actionAccepted ? ' // SAVE CONFIRMED' : '') + ' // DISPLAY SYNC FAILED. TAP REFRESH.', actionAccepted ? '' : 'danger');
         haptic(actionAccepted ? 'success' : 'error');
         animateAction(action, actionAccepted, 2800, payload);
+        showMoonpetActionEffect(action, payload, data.result, stateBeforeAction, stateBeforeAction);
         return;
       }
       var beforePhase = String(stateBeforeAction && stateBeforeAction.lifecycle && stateBeforeAction.lifecycle.phase || '');
@@ -4884,6 +4894,7 @@
       tell(message, data.result && data.result.accepted ? '' : 'danger');
       haptic(data.result && data.result.accepted ? 'success' : 'error');
       render({ discardCallsignDraft: action === 'rename' && Boolean(data.result && data.result.accepted) });
+      showMoonpetActionEffect(action, payload, data.result, stateBeforeAction, nextState, plannedCeremony);
       // Keep the rejection and retry instructions visible. Queued unlock notices
       // remain unacknowledged until the next successful action or refresh.
       if (actionAccepted) await showPendingNotices();
@@ -5276,6 +5287,7 @@
     }
     passiveRefreshInFlight = true;
     var beforePresentation = livePresentationFingerprint(state);
+    var beforeEffects = state;
     var polledScreen = activeScreen;
     var before = multiplayerFingerprint(state);
     var beforeActivity = state.guidance && state.guidance.activity;
@@ -5338,6 +5350,7 @@
         var atBottom = screen.scrollHeight - screen.clientHeight - scrollTop <= 1;
         render();
         screen.scrollTop = atBottom ? screen.scrollHeight : scrollTop;
+        if (activeScreen === 'explore') window.MoonpetEffects?.showLiveResult(beforeEffects, state);
       }
       var after = multiplayerFingerprint(state);
       if (before !== after && activeScreen === 'explore') {
@@ -6386,6 +6399,10 @@
           mutationInFlight = false;
           if (receipt.accepted && !receipt.duplicate) {
             saved.push(task.label);
+            if (available() && completionGeneration === generation && !receipt.refresh_state
+                && (!receipt.pet?.pet_id || receipt.pet.pet_id === approved.petId)) {
+              window.MoonpetEffects?.showResult(task.action, {}, receipt, snapshot, snapshot, resultRewardMap(receipt));
+            }
             if (sleepLatched) setSleepLatch(false, snapshot);
             try {
               window.dispatchEvent(new CustomEvent('moonpet:action-accepted', {

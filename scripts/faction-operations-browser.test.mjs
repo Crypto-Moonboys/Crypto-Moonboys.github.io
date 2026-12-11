@@ -2548,6 +2548,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const sample = (time, held = false, visible = null) => {
         const hits = [];
         const frames = [];
+        const debris = new Set();
         const render = document.createElement('canvas').getContext('2d');
         const drawImage = render.drawImage.bind(render);
         const atlases = new Set(waterfrontRoamers.map(({ atlas }) => atlas.image));
@@ -2555,12 +2556,21 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
           if (atlases.has(image)) frames.push(args[0] / cell % 4);
           drawImage(image, ...args);
         };
-        window.drawWaterfront(render, rows, player, district, time, 0, [], null, null, visible, {
-          hit: actor => { if (actor.id.startsWith('roamer:')) hits.push(actor); },
-          held: id => held && id.startsWith('roamer:'),
-          time: (_, clock) => held ? 0 : clock,
-        });
-        return { hits, frames };
+        const paintDebris = window.drawRoamerDebris;
+        window.drawRoamerDebris = (ctx, style, ...args) => {
+          debris.add(style === mechDebris ? 'feet' : style.tracks.length === 2 ? 'car' : 'bike');
+          paintDebris(ctx, style, ...args);
+        };
+        try {
+          window.drawWaterfront(render, rows, player, district, time, 0, [], null, null, visible, {
+            hit: actor => { if (actor.id.startsWith('roamer:')) hits.push(actor); },
+            held: id => held && id.startsWith('roamer:'),
+            time: (_, clock) => held ? 0 : clock,
+          });
+        } finally {
+          window.drawRoamerDebris = paintDebris;
+        }
+        return { hits, frames, debris: [...debris] };
       };
       const idle = sample(null);
       const beforeWalk = sample(20);
@@ -2585,6 +2595,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
           const before = beforeWalk.hits.find(({ id }) => id === actor.id);
           return before && (actor.x !== before.x || actor.y !== before.y);
         }),
+        groundEffects: [...new Set([beforeWalk, walking, sample(20.48), sample(21), sample(24)]
+          .flatMap(view => view.debris))].sort(),
+        stoppedEffects: [...idle.debris, ...held.debris],
         idleFrames: idle.frames.every(frame => frame === 0),
         heldFrames: held.frames.every(frame => frame === 0),
         walkFrames: walking.frames.some(frame => frame > 0),
@@ -2610,6 +2623,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.ok(roaming.onPath, 'walking actors stay on accessible terrain');
     assert.ok(roaming.advances, 'each roamer advances');
     assert.ok(roaming.idleFrames && roaming.heldFrames && roaming.walkFrames);
+    assert.deepEqual(roaming.groundEffects, ['bike', 'car', 'feet']);
+    assert.deepEqual(roaming.stoppedEffects, [], 'still and held roamers emit no ground debris');
     const harborLife = await page.evaluate(() => {
       const display = document.createElement('canvas');
       display.width = district.harborWidth * district.tileSize;

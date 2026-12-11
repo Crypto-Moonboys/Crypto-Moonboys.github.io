@@ -1875,33 +1875,77 @@ body.page-standalone-tool {
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* A soft reflection from above and to the left, confined to the top rail's gold bands. */
+  /* Follow the outer gold band on the upper-left part of the top rail. */
   [data-moonpet-desk] #moonpet-app[data-moonpet-frame-theme="01-jade-mint"] .moonpet-frame-horizontal::before {
-    --moonpet-gold-outer: calc(14px * var(--moonpet-frame-scale));
-    --moonpet-gold-inner: calc(28px * var(--moonpet-frame-scale));
-    --moonpet-gold-band: calc(5px * var(--moonpet-frame-scale));
-    --moonpet-reflection-width: clamp(8px, 18%, 28px);
-    --moonpet-reflection-stops: transparent, var(--moonpet-gold-reflection), transparent;
-    background-image: linear-gradient(90deg, var(--moonpet-reflection-stops)),
-      linear-gradient(90deg, var(--moonpet-reflection-stops)), var(--moonpet-rail-horizontal);
-    background-size: var(--moonpet-reflection-width) var(--moonpet-gold-band),
-      var(--moonpet-reflection-width) var(--moonpet-gold-band),
+    --moonpet-gold-band-top: calc(14px * var(--moonpet-frame-scale));
+    --moonpet-gold-band-height: calc(5px * var(--moonpet-frame-scale));
+    background-image: linear-gradient(90deg, transparent, var(--moonpet-gold-reflection), transparent),
+      var(--moonpet-rail-horizontal);
+    background-size: clamp(8px, 14%, 22px) var(--moonpet-gold-band-height),
       var(--moonpet-rail-repeat) var(--moonpet-rail-width);
-    background-repeat: no-repeat, no-repeat, repeat-x;
-    background-blend-mode: screen, screen, normal;
+    background-repeat: no-repeat, repeat-x;
+    background-blend-mode: screen, normal;
     animation: moonpet-gold-reflection 7s ease-in-out infinite alternate;
   }
 }
 
 @keyframes moonpet-gold-reflection {
   from {
-    --moonpet-gold-reflection: rgb(255 220 146 / .08);
-    background-position: calc(24% - 3px) var(--moonpet-gold-outer),
-      calc(24% - 3px) var(--moonpet-gold-inner), left top;
+    --moonpet-gold-reflection: rgb(255 220 146 / .06);
+    background-position: calc(24% - 3px) var(--moonpet-gold-band-top), left top;
   }
   to {
-    --moonpet-gold-reflection: rgb(255 220 146 / .28);
-    background-position: calc(24% + 3px) var(--moonpet-gold-outer),
-      calc(24% + 3px) var(--moonpet-gold-inner), left top;
+    --moonpet-gold-reflection: rgb(255 220 146 / .21);
+    background-position: calc(24% + 3px) var(--moonpet-gold-band-top), left top;
   }
+}
+
+/* Fixed overlays keep sprite feedback clear of the frame rails and controls. */
+.moonpet-vfx {
+  position: fixed;
+  z-index: 200;
+  width: var(--moonpet-vfx-size);
+  height: var(--moonpet-vfx-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.moonpet-vfx canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moonpet-vfx-label {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border: 1px solid #c9a869;
+  border-radius: 4px;
+  background: #0a1412;
+  color: #f8e6b7;
+  box-shadow: 0 3px 9px #000b;
+  font: 700 clamp(10px, 1.3vw, 13px)/1.25 system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.moonpet-vfx-loading::after {
+  position: absolute;
+  inset: 32%;
+  border: 1px solid #e6c57f;
+  border-radius: 50%;
+  content: "";
+  animation: moonpet-vfx-tap .32s ease-out both;
+}
+
+@keyframes moonpet-vfx-tap {
+  from { opacity: .8; transform: scale(.6); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonpet-vfx-loading::after { animation: none; opacity: .55; }
 }

@@ -103,3 +103,11 @@ GK island now contains exactly 240 land cells (columns 1–30, rows 0–7), five
 ## Natural GK island floor
 
 The three supplied `gk-natural-floor-{2,3,4}-master.jpg` textures replace the grouted paving. Each registered 256-square runtime WebP draws as a full tile. Coordinate-seeded selection distributes all three across the island consistently across frames and reloads. No grid lines are painted, including during loading. Existing floor masters remain preserved; terrain, collision, saves and sea margin are unchanged.
+
+## Waterfront action effects
+
+The [effects directory](assets/effects) contains seven transparent master PNGs with registered lossless WebP derivatives. The sheet rows in [fx-catalog.mjs](fx-catalog.mjs) follow the Waterfront FX Pack. Each sequence contains eight 96 × 96 frames with its own playback rate. The 80 sequences cover the interface, movement and moves, results, shared NPC reactions, bots, bears and individual faction leaders.
+
+[fx.mjs](fx.mjs) loads a runtime sheet on its first in-view use. The interface shows short control feedback. The map draws world effects below speech bubbles, anchored to feet, body or head as appropriate. Reduced-motion mode displays a single still. The canvas overlays leave controls, keyboard focus and map hit targets available.
+
+Round and match results use the game’s existing outcomes. Saved progress and first-time job or rematch effects use the companion journal response. The atlas includes spare art for score streaks, water footsteps and scenarios that do not yet have Waterfront events. These frames remain available to future integrations without inventing reward or NPC state changes.

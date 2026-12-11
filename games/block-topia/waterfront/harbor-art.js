@@ -766,6 +766,48 @@ function patrolPosition(route, distance, start, reverse) {
   return { x: from.x + dx * blend, y: from.y + dy * blend, dx, dy, checkpoint: from.checkpoint };
 }
 
+const mechDebris = { cadence: 3 / 7, life: 0.35, rear: 3, tracks: [0], kick: 9 };
+const patrolDebris = {
+  "roamer:police-robot": mechDebris,
+  "roamer:police-car": { cadence: 0.22, life: 0.2, rear: 11, tracks: [-5, 5], kick: 8 },
+  "roamer:police-bike": { cadence: 0.27, life: 0.24, rear: 8, tracks: [0], kick: 6 },
+};
+const dirtDebris = ["#917951", "#68543c", "#b8a07a"];
+const roadDebris = ["#75757c", "#4d515a", "#acaa9e"];
+
+function drawRoamerDebris(ctx, style, beat, age, x, y, dx, dy, colors) {
+  const [dust, darkRock, lightRock] = colors;
+  const drift = age * style.kick;
+  const spread = 1 + age * 3;
+  const fan = beat % 2 ? 1 : -1;
+  const alpha = ctx.globalAlpha;
+  ctx.save();
+  for (const track of style.tracks) {
+    const side = style === mechDebris ? fan * 5 : track;
+    const contactX = x - dx * style.rear - dy * side;
+    const contactY = y - dy * style.rear * 0.55 + dx * side * 0.4;
+    const puffX = Math.round(contactX - dx * drift);
+    const puffY = Math.round(contactY - dy * drift * 0.55 - age * 3);
+    ctx.globalAlpha = alpha * 0.55 * (1 - age);
+    ctx.fillStyle = dust;
+    ctx.fillRect(puffX - spread, puffY - 1, spread * 2 + 1, 2);
+    ctx.fillRect(puffX - spread + 1, puffY - 2, spread * 2 - 1, 4);
+    ctx.globalAlpha = alpha * 0.88 * (1 - age);
+    for (let chip = 0; chip < 3; chip++) {
+      const scatter = (chip - 1) * fan * spread;
+      const hop = 4 * age * (1 - age) * (3 + chip * 2);
+      const throwBack = drift * (0.75 + chip * 0.35);
+      const px = Math.round(contactX - dx * throwBack - dy * scatter);
+      const py = Math.round(contactY - dy * throwBack * 0.55 + dx * scatter * 0.45 - hop);
+      ctx.fillStyle = darkRock;
+      ctx.fillRect(px, py, chip ? 2 : 3, 2);
+      ctx.fillStyle = lightRock;
+      ctx.fillRect(px + 1, py, 1, 1);
+    }
+  }
+  ctx.restore();
+}
+
 const seawallPaintSeconds = 16;
 const seawallCycleSeconds = [49, 54, 58];
 const seawallStartOffsets = [4, 18, 36];
@@ -1004,7 +1046,7 @@ function pedestrianPosition(id, route, start, reverse, pace, time, held, entranc
 }
 
 const roamerMotion = new Map();
-window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null, stories = null) {
+window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, time = null, _discussionElapsed = null, leaderStates = [], selectedAvatar = null, conversations = null, visible = null, inspection = null, repaintArt = null, companionView = null, stories = null, effects = null) {
   const { tileSize: size, tiles } = district;
   const width = rows[0].length;
   const rect = (color, x, y, w, h) => {
@@ -1125,6 +1167,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const px = Math.round(artist.x * size);
       const feet = Math.round(artist.y * size);
       const { dx, dy, activity } = artist;
+      effects?.observe(id, activity, activity === "spray" ? "bot-spray" : null, px + dx * 6, feet - 10);
       const step = Math.floor(clock * 6);
       queue(feet, () => {
         const frame = activity === "walk" ? 1 + step % 3 :
@@ -1809,6 +1852,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const exiting = worker.carrying && worker.exiting ? Math.max(0, 1 - progress) : 0;
       const y = Math.round((from.y + worker.dy * fraction) * size + 23 - 25 * (entering + exiting));
       const load = worker.carrying && worker.load;
+      effects?.observe(id, Boolean(load), load ? "bot-pickup" : "bot-dropoff", x, y - (load ? 10 : 0));
       queue(y, () => {
         const atDoor = entering > 0 || exiting > 0;
         bot(worker.model, x, y, atDoor ? 0 : worker.dx, entering > 0 ? -1 : exiting > 0 ? 1 : worker.dy,
@@ -2027,6 +2071,26 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const phase = Math.floor(clock * 7 / (pedestrian ? pedestrianPaceMultiplier : 1) + index);
       const frame = moving ? (atlas.guest ? phase % 4 : 1 + phase % 3) : 0;
       const lift = flying ? 12 + (moving ? Math.round(Math.sin(clock * 6) * 2) : 0) : 0;
+      const debris = atlas.file.startsWith("roamers-mechs.") ? mechDebris : patrolDebris[id];
+      if (debris && moving && !door) {
+        // Sample the route at the impact so dust stays behind at the point of contact.
+        const phaseOffset = index * 0.11;
+        const beat = Math.floor((patrolClock + phaseOffset) / debris.cadence);
+        const impactTime = beat * debris.cadence - phaseOffset;
+        const age = Math.max(0, patrolClock - impactTime) / debris.life;
+        if (age < 1 && impactTime >= 0) {
+          const impact = patrolPosition(islandLoop, impactTime / stepTime, start, index % 2 === 0);
+          const col = Math.floor(impact.x);
+          const row = Math.floor(impact.y);
+          const tile = tileAt(col, row);
+          if (tile !== "d" && district.tiles[tile]?.walkable) {
+            const natural = "mtf".includes(tile) || (tile === "p" && (col >= district.harborWidth || row >= district.harborHeight));
+            const origin = actorFeet(impact);
+            queue(Math.min(py, origin.y), () => drawRoamerDebris(ctx, debris, beat, age,
+              origin.x, origin.y, impact.dx, impact.dy, natural ? dirtDebris : roadDebris));
+          }
+        }
+      }
       if (!door) {
         const actor = { id, x: px, y: py - lift, spriteSize: height };
         if (!atlas.guest) ambientActors.push(actor);
@@ -2193,6 +2257,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   queue(player.y * size + 22, actor);
   objects.sort((a, b) => a.depth - b.depth).forEach(({ draw }) => draw());
   beacons.forEach(([x, y]) => beacon(x, y, true));
+  effects?.paint(ctx);
   drawFactionLabel();
   for (const { x, y, paused, talking } of factionHits) {
     if (!paused) continue;
@@ -2245,7 +2310,11 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     const lines = time === null ? (staticLine ? [staticLine] : []) :
       conversations.tick(visibleActors, Date.now(), { district, events });
     for (const { id, text } of lines) {
-      bubbles.push({ text, speaker: byId.get(id) });
+      const speaker = byId.get(id);
+      if (speaker && time !== null) {
+        effects?.observe(id, text, 'npc-talk', speaker.x + 13, speaker.y - speaker.spriteSize + 3);
+      }
+      bubbles.push({ text, speaker });
     }
   }
   if (companionTarget) {

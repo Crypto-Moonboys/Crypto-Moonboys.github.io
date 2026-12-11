@@ -1,4 +1,4 @@
-import { setupCompanionProfile } from './companion-profile-ui.mjs?v=2';
+import { setupCompanionProfile } from './companion-profile-ui.mjs?v=3-animated-fx';
 
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const panel = document.getElementById('waterfront-companion');
@@ -222,21 +222,26 @@ function applyProfile(result, current) {
   }
 }
 
-async function updateProfile(operation, busyText, successText) {
+async function updateProfile(operation, busyText, successText, feedbackTarget) {
   if (!accountReady() || profileBusy) return;
   const current = session;
   profileBusy = true;
   setText(status, busyText);
   renderProfileControls();
+  window.waterfrontFx?.playUi('sync-wait', feedbackTarget, {
+    guard: () => session === current && profileBusy,
+  });
   try {
     const result = await operation(current.signal);
     if (session !== current || !accountReady()) return;
     applyProfile(result, current);
     setText(status, successText(appearance));
+    window.waterfrontFx?.playUi('sync-done', feedbackTarget, { guard: accountReady });
   } catch (error) {
     if (session === current && accountReady()) {
       setText(status, error?.message || 'Couldn’t sync your companion. Try Sync Now.');
       source.value = appearance?.id ?? '';
+      window.waterfrontFx?.playUi('blocked', feedbackTarget, { guard: accountReady });
     }
   } finally {
     if (session === current) {
@@ -247,7 +252,7 @@ async function updateProfile(operation, busyText, successText) {
 }
 
 const syncProfile = (manual = false) => updateProfile(signal => account().load({ signal }), 'Syncing your companion…',
-  () => manual ? 'Companion synced.' : '');
+  () => manual ? 'Companion synced.' : '', manual ? sync : null);
 
 const progression = setupCompanionProfile({
   account, map, isActive: accountReady, appearance: () => appearance,
@@ -326,7 +331,9 @@ function respond(result, fromCommand = false) {
     const text = result.code === 'cooldown'
       ? 'Try this interaction again in ' + Math.ceil(result.retryAfterMs / 1000) + ' seconds.'
       : responseMessages[result.code] || 'That interaction is unavailable now.';
-    setText(fromCommand ? commandStatus : encounterStatus, text);
+    const feedback = fromCommand ? commandStatus : encounterStatus;
+    setText(feedback, text);
+    window.waterfrontFx?.playUi('blocked', feedback);
     speak(text);
     return;
   }
@@ -335,6 +342,12 @@ function respond(result, fromCommand = false) {
   const encounter = result.encounter;
   if (!encounter) return;
   if (fromCommand) encounterTitle.focus();
+  const fx = window.waterfrontFx;
+  if (encounter.complete && (encounter.action === 'play' || encounter.action === 'spar')) {
+    fx?.playUi(fx.resultEffect(encounter.wins, encounter.losses), encounterTitle, { impact: true });
+  } else if (encounter.complete && (encounter.action === 'task' || encounter.action === 'job')) {
+    fx?.playUi('task-complete', encounterTitle, { impact: true });
+  }
   void progression.record(encounter);
   const lines = [encounter.message && encounter.target.name + ': ' + encounter.message,
     encounter.companionMessage && (appearance?.name ?? 'Companion') + ': ' + encounter.companionMessage];
@@ -372,7 +385,11 @@ async function toggleTalk() {
     const text = await account().listen({
       signal: current.signal,
       onStatus(message) {
-        if (voiceRequest === current && accountReady()) setText(commandStatus, message);
+        if (voiceRequest !== current || !accountReady()) return;
+        setText(commandStatus, message);
+        if (message.startsWith('Listening.')) {
+          window.waterfrontFx?.playUi('mic-listening', mic, { guard: () => recording && voiceRequest === current });
+        }
       },
     });
     if (voiceRequest === current && accountReady()) runCommand(text);
@@ -470,6 +487,7 @@ form.addEventListener('submit', event => {
 mic.addEventListener('click', () => { void toggleTalk(); });
 mute.addEventListener('click', () => {
   muted = !muted;
+  window.waterfrontFx?.playUi(muted ? 'toggle-off' : 'toggle-on', mute);
   if (muted) account()?.stopSpeaking();
   try { window.localStorage.setItem('waterfront:companion:muted', muted ? '1' : '0'); } catch { /* Session mute still works. */ }
   renderProfileControls();
