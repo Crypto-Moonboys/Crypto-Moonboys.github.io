@@ -179,9 +179,12 @@ body.page-standalone-tool .clan-leader-dialog fieldset {
    across that area: put the fieldset rail below its contents instead. */
 #waterfront-game #waterfront-companion fieldset,
 body.page-standalone-tool .clan-leader-dialog fieldset {
-  background-image: none;
+  background-image: linear-gradient(90deg, transparent, #286b50 10%, #d0a74f 50%, #286b50 90%, transparent);
+  background-size: 100% 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
   border-top: 0;
-  padding-top: .5rem;
+  padding-block: .5rem .85rem;
   margin-block: .8rem;
 }
 #waterfront-game #waterfront-companion fieldset > legend,
@@ -257,4 +260,12 @@ body.page-standalone-tool .clan-leader-dialog :is(button,textarea) {
   body.page-standalone-tool .clan-leader-dialog,
   #waterfront-game .clan-leader-lore [role="log"] { scrollbar-color: auto; }
   #waterfront-game :is(#waterfront-companion details, #map-tools details, .leader-map-details details, .companion-guide) { background-image: none; }
+}
+
+@media (forced-colors: active) {
+  #waterfront-game #waterfront-companion fieldset,
+  body.page-standalone-tool .clan-leader-dialog fieldset {
+    background-image: none;
+    border-bottom: 1px solid CanvasText;
+  }
 }
