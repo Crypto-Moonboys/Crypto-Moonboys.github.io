@@ -55,3 +55,17 @@ export function buildPetRegionDirectory(level = 1, mastery = {}) {
     };
   });
 }
+
+export function recommendPetDistrictMission(regions) {
+  const next = regions.find((region) => region.requirements_met === false);
+  const training = next && next.prerequisite_mastery < next.mastery_required
+    ? regions.find((region) => region.key === next.prerequisite_region && region.available)
+    : null;
+  const target = training || regions.find((region) => region.available && !region.completed);
+  if (!target) return null;
+  const goal = training ? `${next.title} opens at level ${next.min_level} with ${next.mastery_required} ${training.title} mastery. Current mastery: ${next.prerequisite_mastery}. ` : '';
+  return {
+    key: 'district_mission', title: `Build ${target.title} mastery`, action: 'district_mission', destination: 'explore',
+    detail: `${goal}A mission costs 10 energy. Compare clear odds, mastery and rewards before choosing an approach. Clear the district boss to cross each 100-mastery checkpoint.`,
+  };
+}

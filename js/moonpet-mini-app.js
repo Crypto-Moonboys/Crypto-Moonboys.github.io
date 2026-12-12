@@ -2041,6 +2041,7 @@
   // These use the existing signed inventory/crafting handlers. Bag food is
   // not a Care Feed action and cannot multiply the seven-mission credit.
   function renderFoodCounter() {
+    var egg = state.lifecycle && state.lifecycle.phase === 'egg';
     var foodKeys = ['street_pizza', 'moon_burger', 'garden_veggies', 'moon_snack'];
     var food = (state.inventory || []).filter(function (item) {
       return foodKeys.includes(item.key || item.item_key) && Number(item.count || item.quantity || 0) > 0;
@@ -2058,13 +2059,15 @@
           detail: item.description
         });
     }).join('');
-    var empty = stateNeedsFullHydration(state) ? 'BAG IS LOADING.' : 'NO COOKED MEALS IN THE BAG.';
+    var empty = 'NO COOKED MEALS IN THE BAG.';
+    if (stateNeedsFullHydration(state)) empty = egg ? 'For egg care, open Secret Bot Actions.' : 'BAG IS LOADING.';
     var canCook = unlockedCraftingRecipes(state).some(function (recipe) {
       return recipe.output && foodKeys.includes(recipe.output.item_key);
     });
-    return panel('FOOD COUNTER // CHOOSE A MEAL', '<div class="line muted">Pizza, burgers and veggie boxes have different hunger, energy and happiness effects. Cooked meals share a 45-second account cooldown with Care Feed. Using a meal consumes one saved bag item, but does not count as another Feed action.</div>' +
+    return panel(egg ? 'FOOD COUNTER // HATCH REQUIRED' : 'FOOD COUNTER // CHOOSE A MEAL', '<div class="line muted">Pizza, burgers and veggie boxes have different hunger, energy and happiness effects. Cooked meals share a 45-second account cooldown with Care Feed. Using a meal consumes one saved bag item, but does not count as another Feed action.</div>' +
       (controls ? '<div class="button-grid one">' + controls + '</div>' : '<div class="line muted">' + empty + '</div>') +
-      (canCook ? '<div class="button-grid one">' + routeButton('COOK MORE MEALS', { screen: 'economy', focus: 'crafting' }, 'Compare recipes and their material costs.') + '</div>' : ''), 'food-counter');
+      (canCook ? '<div class="button-grid one">' + routeButton('COOK MORE MEALS', { screen: 'economy', focus: 'crafting' }, 'Compare recipes and their material costs.') + '</div>' : ''), 'food-counter',
+      egg ? 'Hatch your Secret Bot to eat meals from your bag.' : '');
   }
 
 
@@ -3415,22 +3418,32 @@
           : (kaiju.result ? '<div class="combat-recap"><strong>LAST KAIJU RESULT // ' + escapeHtml(words(kaiju.result.outcome || kaiju.result.result)) + '</strong><span>CATEGORY // ' + escapeHtml(kaiju.result.category ? kaiju.result.category.name : words(kaiju.result.category_key)) + '</span>' + (kaiju.result.score ? '<span>SCORE // ' + number(kaiju.result.score.player) + ' : ' + number(kaiju.result.score.opponent) + '</span>' : '') + '</div>' : '') + '<div class="line">PLAYER MATCHMAKING OR SOLO CRT BATTLES.</div><div class="button-grid">' + button('FIND KAIJU PLAYER', 'kaiju_matchmake') + button('START SOLO KAIJU', 'kaiju_start') + '</div>';
     }
     kaijuBody = renderKaijuHowTo(kaiju) + kaijuBody;
-    var regions = (state.regions || []).filter(function (region) {
+    var districtDirectory = state.regions || [];
+    var nextDistrict = hatched && districtDirectory.find(function (region) { return region.requirements_met === false; });
+    var districtGate = '';
+    if (nextDistrict) {
+      var prerequisite = districtDirectory.find(function (region) { return region.key === nextDistrict.prerequisite_region; });
+      districtGate = '<div class="line signal">NEXT DISTRICT // ' + escapeHtml(nextDistrict.title) + '</div><div class="line muted">PET LEVEL ' + number(state.pet.level) + '/' + number(nextDistrict.min_level)
+        + (prerequisite ? ' // ' + escapeHtml(prerequisite.title) + ' MASTERY ' + number(nextDistrict.prerequisite_mastery) + '/' + number(nextDistrict.mastery_required) : '') + '</div>';
+    }
+    var regions = districtDirectory.filter(function (region) {
       return hatched ? region.requirements_met === true || region.pending_choice_key || region.settling : region.pending_choice_key || region.settling;
     }).map(function (region) {
       var mission = region.mission || {};
       var opponent = mission.opponent || {};
       var decisions = (mission.choices || []).map(function (choice) {
-        return button(choice.label, 'district_mission', { region_key: region.key, approach_key: choice.key }, {
+        return button(choice.label, 'district_mission', { region_key: region.key, approach_key: choice.key, preview_key: region.preview_key }, {
           disabled: !region.available || Number(state.pet.energy) < 10,
           detail: (region.settling ? 'SETTLEMENT IN PROGRESS // ' : '') + '10 ENERGY // ' + number(choice.success_percent) + '% CLEAR // +' + number(choice.mastery_success) + ' MASTERY // ' + number(Math.round(Number(choice.reward_multiplier) * 100)) + '% REWARD // ' + choice.detail,
         });
       }).join('');
-      if (region.pending_choice_key) decisions = button('RESUME SAVED DISTRICT CHOICE', 'district_mission', { region_key: region.key, approach_key: region.pending_choice_key }, { disabled: !region.available || !region.retry_energy_charged && Number(state.pet.energy) < 10, detail: region.retry_energy_charged ? 'Energy already paid. Resume the original decision and reward.' : '10 energy. Resume the original decision.' });
+      if (region.pending_choice_key) decisions = button('RESUME SAVED DISTRICT CHOICE', 'district_mission', { region_key: region.key, approach_key: region.pending_choice_key, preview_key: region.preview_key }, { disabled: !region.available || !region.retry_energy_charged && Number(state.pet.energy) < 10, detail: region.retry_energy_charged ? 'Energy already paid. Resume the original decision and reward.' : '10 energy. Resume the original decision.' });
       var brief = mission.title
         ? '<div class="district-mission"><div class="line signal"><strong>' + escapeHtml(mission.title) + '</strong> // THREAT ' + number(mission.threat) + '/5' + (mission.boss ? ' // BOSS CHECKPOINT' : '') + '</div><div class="line">' + escapeHtml(mission.intro) + '</div><div class="line muted">OBJECTIVE // ' + escapeHtml(mission.objective) + '</div>' + (mission.material_reward ? '<div class="line muted">MATERIAL ON CLEAR // ' + escapeHtml(words(mission.material_reward)) + ' // 1 on a clear, 3 when a boss checkpoint is defeated. Setbacks give none; reward caps apply.</div>' : '') + (opponent.name ? '<div class="run-opponent"><strong>' + escapeHtml(opponent.name) + '</strong> // ' + escapeHtml(words(opponent.role)) + '<small>' + escapeHtml(opponent.intro || '') + '</small></div>' : '') + '</div>'
         : '';
-      return '<div class="region-entry ' + (region.playable ? 'complete' : 'locked') + '"><div class="line"><strong>' + escapeHtml(region.title) + '</strong> // ' + escapeHtml(region.used_today ? 'ATTEMPT USED' : region.playable ? 'ONLINE' : region.status.toUpperCase()) + '</div><div class="line muted">' + escapeHtml(region.strapline) + '</div><div class="line">' + escapeHtml(region.lore) + '</div><div class="line">MASTERY ' + number(region.mastery_xp) + ' // BOSS: ' + escapeHtml(words(region.boss)) + ' // FOCUS: ' + escapeHtml(region.focus.map(words).join(' + ')) + '</div>' + brief + (region.lock_reason ? '<div class="line locked">LOCK: ' + escapeHtml(region.lock_reason) + '</div>' : region.used_today ? '<div class="line muted">NEXT DISTRICT ATTEMPT ' + countdownMarkup(region.cooldown, 'in ') + '</div>' : '<div class="button-grid district-decisions">' + decisions + '</div>') + '</div>';
+      return '<div class="region-entry ' + (region.playable ? 'complete' : 'locked') + '"><div class="line"><strong>' + escapeHtml(region.title) + '</strong> // ' + escapeHtml(region.used_today ? 'ATTEMPT USED' : region.playable ? 'ONLINE' : region.status.toUpperCase()) + '</div><div class="line muted">' + escapeHtml(region.strapline) + '</div><div class="line">' + escapeHtml(region.lore) + '</div><div class="line">MASTERY ' + number(region.mastery_xp) + ' // BOSS: ' + escapeHtml(words(region.boss)) + ' // FOCUS: ' + escapeHtml(region.focus.map(words).join(' + ')) + '</div>'
+        + (region.key === 'moon_alley' ? '<div class="line muted">The Alley King checkpoint awards district mastery. For evolution credit, defeat Alley King in room 10 of the official Daily Run.</div>' : '')
+        + brief + (region.lock_reason ? '<div class="line locked">LOCK: ' + escapeHtml(region.lock_reason) + '</div>' : region.used_today ? '<div class="line muted">NEXT DISTRICT ATTEMPT ' + countdownMarkup(region.cooldown, 'in ') + '</div>' : '<div class="button-grid district-decisions">' + decisions + '</div>') + '</div>';
     }).join('');
     var live = state.live_systems || {};
     var chains = (live.chains || []).filter(function (chain) { return hatched || chain.pending_choice_key || chain.settling; }).map(function (chain) {
@@ -3451,10 +3464,13 @@
       var detail = seasonal.pending_move ? 'Resume the original attack. ' + (paid ? 'Energy already paid.' : number(choice.energy) + ' energy.') : number(choice.energy) + ' ENERGY // ' + (choice.damage != null ? number(choice.chance) + '%: ' + number(choice.damage) + ' DAMAGE' + (choice.chance < 100 ? ' // SETBACK: ' + number(choice.setback_damage) + ' DAMAGE' : '') + ' // ' : '') + choice.detail;
       if (seasonal.settling) detail = 'SETTLEMENT IN PROGRESS // ' + detail;
       if (Number(state.pet.level) < Number(seasonal.min_level)) detail = 'REQUIRES LEVEL ' + number(seasonal.min_level) + ' // ' + detail;
-      return button(seasonal.pending_move ? 'RESUME SAVED RAID ATTACK' : choice.label, 'seasonal_boss', { pet_id: state.pet.pet_id, move: choice.key }, { disabled: !seasonal.available || !paid && Number(state.pet.energy) < choice.energy, statusLabel: seasonalStatusLabel, cooldown: seasonalDefeated ? null : seasonal.cooldown, detail: detail });
+      return button(seasonal.pending_move ? 'RESUME SAVED RAID ATTACK' : choice.label, 'seasonal_boss', { pet_id: state.pet.pet_id, move: choice.key, preview_key: seasonal.preview_key }, { disabled: !seasonal.available || !paid && Number(state.pet.energy) < choice.energy, statusLabel: seasonalStatusLabel, cooldown: seasonalDefeated ? null : seasonal.cooldown, detail: detail });
     }).join('');
     var raidClaims = savedRaidButtons(seasonal);
-    var seasonalBody = '<div class="line">' + escapeHtml(words(seasonal.title || 'offline')) + ' // ' + number(seasonal.damage) + '/' + number(seasonal.hp) + ' DAMAGE // PHASE ' + number(seasonal.phase || 1) + '/' + number(seasonal.phases) + '</div><div class="line muted">WEAKNESS ' + escapeHtml(words(seasonal.weakness)) + ' // REWARD ' + escapeHtml(words(seasonal.reward)) + '</div><div class="line muted">One attack per pet / UTC day. Counter attacks change this hit’s damage; they do not apply ongoing Arena status effects.</div><div class="button-grid">' + raidButtons + raidClaims + '</div>';
+    var raidSchedule = '<div class="line muted">Seasonal Raid rotates Thursday at 00:00 UTC'
+      + (seasonal.rotation_ends_at ? ' (' + escapeHtml(seasonal.rotation_ends_at.slice(0, 10)) + ')' : '') + '.'
+      + (Number.isInteger(seasonal.attacks_remaining) ? ' Attack days left for this pet: ' + number(seasonal.attacks_remaining) + '.' : '') + '</div>';
+    var seasonalBody = '<div class="line">' + escapeHtml(words(seasonal.title || 'offline')) + ' // ' + number(seasonal.damage) + '/' + number(seasonal.hp) + ' DAMAGE // PHASE ' + number(seasonal.phase || 1) + '/' + number(seasonal.phases) + '</div><div class="line muted">WEAKNESS ' + escapeHtml(words(seasonal.weakness)) + ' // REWARD ' + escapeHtml(words(seasonal.reward)) + '</div>' + raidSchedule + '<div class="line muted">One attack per pet / UTC day. Counter attacks change this hit’s damage; they do not apply ongoing Arena status effects.</div><div class="button-grid">' + raidButtons + raidClaims + '</div>';
     var bossReward = valueText(boss.reward);
     var participationChallenge = boss.defeated && !boss.participation_completed;
     var bossStatusLabel = participationChallenge ? (Number(state.pet.level) < 5 ? 'LEVEL 5 REQUIRED' : Number(state.pet.energy) < 12 ? '12 ENERGY REQUIRED' : '') : boss.defeated ? 'DEFEATED' : boss.attempt_used ? 'USED TODAY' : Number(state.pet.level) < 5 ? 'LEVEL 5 REQUIRED' : Number(state.pet.energy) < 12 ? '12 ENERGY REQUIRED' : '';
@@ -3472,7 +3488,7 @@
       }).join('') +
       '<div class="line muted">HP ' + number(boss.remaining_hp) + '/' + number(boss.hp) + ' // DAMAGE ' + number(boss.damage) + ' // ATTEMPTS ' + number(boss.attempts) + '/' + number(boss.max_attempts || 7) + '</div>' +
       '<div class="line muted">WEAKNESS ' + escapeHtml(words(boss.weakness || 'unknown')) + ' // REWARD ' + escapeHtml(bossReward) + '</div>' +
-      '<div class="line muted">Level 5 after hatching. All moves cost 12 energy and share one account attempt per UTC day. Damage ranges include the listed bonuses; Endure does not heal or apply a defensive buff.</div>' +
+      '<div class="line muted">Level 5 after hatching. All moves cost 12 energy and share one account attempt per UTC day. Weekly Boss resets Monday at 00:00 UTC. Damage ranges include the listed bonuses; Endure does not heal or apply a defensive buff.</div>' +
       '<div class="line muted">After the shared victory, a pet missing its own attempt this Journey week can choose a 12-energy participation challenge. This records only its weekly attempt, with no extra victory reward or boss-win credit. Other Crest requirements still apply.</div>' +
       '<div class="button-grid one">' + weeklyChoices + '</div>' +
       (boss.last_attempt ? '<div class="line complete">TODAY’S SAVED ATTACK // ' + escapeHtml(words(boss.last_attempt.action)) + ' // ' + number(boss.last_attempt.damage) + ' DAMAGE</div>' : '') +
@@ -3484,7 +3500,7 @@
     var arenaVisible = hasSystemUnlocked('arena') || Boolean(arena || arenaQueue);
     var kaijuVisible = hasSystemUnlocked('kaiju') || Boolean(kaijuMatch || kaijuQueue);
     var panels = [];
-    if (regions) panels.push(panel('DISTRICT NETWORK', '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div><div class="line muted">One mission per pet, per district, per UTC day. Starting a mission costs 10 energy.</div>' + regions, 'districts'));
+    if (regions || districtGate) panels.push(panel('DISTRICT NETWORK', districtGate + '<div class="line muted">One mission per pet, per district, per UTC day. Starting a mission costs 10 energy.</div>' + regions, 'districts'));
     if (hatched || run) panels.push(panel('MOON RUN', '<div class="line muted">NEXT // ' + escapeHtml(exploreNextLine()) + '</div>' + runBody, 'moon-run'));
     if (hatched && adventure) panels.push(panel(adventure.title, '<div class="line">' + escapeHtml(adventure.intro) + '</div><div class="line muted">One adventure every 30 minutes per account. Entry energy is a requirement; actual costs depend on the outcome below. Base rewards remain subject to caps. Hunger costs increase hunger.</div>' + renderChoiceResult('adventure') + '<div class="button-grid">' + adventureButtons + '</div>', 'adventure'));
     if ((hatched && encounter) || savedEvents) panels.push(panel(encounter ? encounter.title : 'SAVED STREET EVENTS', '<div class="line">' + escapeHtml(encounter ? encounter.intro : 'RECOVER OR REVIEW THE SAVED EVENT BELOW.') + '</div>' + (encounter ? '<div class="line muted">Compare both outcomes before choosing. Base rewards are reduced by repeated-play scaling and daily caps; stat changes stop at their limits. Hunger costs increase hunger.</div>' + renderChoiceResult('street-event') + '<div class="button-grid">' + eventButtons + '</div>' : '') + '<div class="button-grid one">' + savedEvents + '</div>', 'street-event'));
@@ -3853,8 +3869,11 @@
     var identity = guidance.identity || {};
     var evolution = guidance.evolution;
     var currentPerk = guidance.current_evolution_perk || {};
+    var evolutionRunLink = evolution && (evolution.missing || []).some(function (entry) { return entry.key === 'boss:alley_king'; })
+      ? routeButton('OPEN RUN CHOICES', { screen: 'explore', focus: 'moon-run' }, 'Choose the official Daily Run to pursue Alley King in room 10.')
+      : '';
     var evoHtml = evolution
-      ? '<div class="line complete">CURRENT PERK // ' + escapeHtml(currentPerk.perk || 'Memories and traits are active.') + '</div><div class="line">NEXT: ' + escapeHtml(evolution.name) + '</div><div class="line muted">NEXT PERK // ' + escapeHtml(evolution.perk || '') + '</div>' + (evolution.missing || []).map(function (entry) { return '<div class="line muted">' + escapeHtml(entry.label) + ' ' + number(entry.current) + '/' + number(entry.required) + ' // ' + escapeHtml(entry.source || '') + '</div>'; }).join('') + '<div class="button-grid one">' + button('EVOLVE', 'evolve', { evolution_id: evolution.evolution_id }, { disabled: !evolution.ready }) + '</div>'
+      ? '<div class="line complete">CURRENT PERK // ' + escapeHtml(currentPerk.perk || 'Memories and traits are active.') + '</div><div class="line">NEXT: ' + escapeHtml(evolution.name) + '</div><div class="line muted">NEXT PERK // ' + escapeHtml(evolution.perk || '') + '</div>' + (evolution.missing || []).map(function (entry) { return '<div class="line muted">' + escapeHtml(entry.label) + ' ' + number(entry.current) + '/' + number(entry.required) + ' // ' + escapeHtml(entry.source || '') + '</div>'; }).join('') + '<div class="button-grid one">' + evolutionRunLink + button('EVOLVE', 'evolve', { evolution_id: evolution.evolution_id }, { disabled: !evolution.ready }) + '</div>'
       : '<div class="line complete">FINAL EVOLUTION ONLINE.</div><div class="line muted">' + escapeHtml(currentPerk.perk || '') + '</div>';
     var season = guidance.season || {};
     var tiers = (season.tiers || []).filter(function (tier) { return tier.unlocked || tier.claimed_at; }).map(function (tier) {
@@ -4352,6 +4371,9 @@
 
   function rejectionMessage(reason) {
     var messages = {
+      reload_game_to_review_encounter: 'reload the game to review the current encounter and its energy cost.',
+      district_preview_changed: 'review the current district encounter before choosing an approach. Reload the game if this message repeats.',
+      raid_preview_changed: 'review the current raid before choosing an attack. Reload the game if this message repeats.',
       economy_day_changed: 'the daily board changed. Nothing new was spent or awarded; review the refreshed board before choosing again.',
       daily_tactic_invalid: 'choose one of the offered checkpoint tactics.',
       daily_tactic_stale: 'that checkpoint has changed or its tactic is already chosen; use the refreshed run.',

@@ -484,18 +484,30 @@ test('meal cooldown affects cooked food only, never unrelated bag items', () => 
   for (const name of ['Moon Snack','Clean Wipe']) assert.doesNotMatch(card(name), / disabled/, name+' must not inherit cooked meal cooldown');
 });
 
-test('real Egg Food Counter renders but never allows a pre-hatch meal', () => {
+test('Food Counter shows the hatch gate from the first snapshot and enables saved meals after hatch', () => {
   const ctx = context();
-  ctx.panel = (title, body) => '<section><h2>' + title + '</h2>' + body + '</section>';
+  ctx.panel = (title, body, _id, description) => '<section><h2>' + title + '</h2>' + description + body + '</section>';
   ctx.state.lifecycle.phase = 'egg';
+  ctx.stateNeedsFullHydration = () => true;
+  delete ctx.state.inventory;
+  vm.runInContext(block('unlockedCraftingRecipes') + between('  function renderFoodCounter()', '  function renderPetEmotes()'), ctx);
+  const core = ctx.renderFoodCounter();
+  assert.match(core, /FOOD COUNTER \/\/ HATCH REQUIRED/);
+  assert.match(core, /Hatch your Secret Bot to eat meals from your bag/);
+  assert.doesNotMatch(core, /BAG IS LOADING|NO COOKED MEALS/);
+
   ctx.stateNeedsFullHydration = () => false;
   ctx.state.inventory = [{ key: 'street_pizza', title: 'Street Pizza', kind: 'usable_item', count: 1 }];
-  vm.runInContext(block('unlockedCraftingRecipes') + between('  function renderFoodCounter()', '  function renderPetEmotes()'), ctx);
-  const html=ctx.renderFoodCounter();
-  assert.match(html, /FOOD COUNTER \/\/ CHOOSE A MEAL/, 'the food counter remains visible on Egg Home');
+  const html = ctx.renderFoodCounter();
   assert.match(html, /Street Pizza/, 'saved food is not hidden');
   assert.match(html, /HATCH REQUIRED/, 'bag consumption is still gated until hatch');
   assert.match(html, /data-action="use_item"[^>]* disabled/, 'a pre-hatch meal cannot spend a bag item');
+
+  ctx.state.lifecycle.phase = 'young';
+  const hatched = ctx.renderFoodCounter();
+  assert.match(hatched, /FOOD COUNTER \/\/ CHOOSE A MEAL/);
+  assert.match(hatched, /data-action="use_item"/);
+  assert.doesNotMatch(hatched, /HATCH REQUIRED|data-action="use_item"[^>]* disabled/);
 });
 
 

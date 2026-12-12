@@ -1536,6 +1536,10 @@ assert.match(worker, /Chat gameplay controls are retired/);
 assert.equal(resolvePetCallbackRoute('pet:feed', true), 'mini_app', 'enabled callbacks must open only the Mini App launcher');
 assert.equal(resolvePetCallbackRoute('pet:feed', false), 'legacy', 'disabled callbacks must reach legacy gameplay routing');
 assert.equal(resolvePetCallbackRoute('other:feed', true), 'ignore');
+assert.equal(resolvePetCallbackRoute('pet:run:choices', false), 'legacy');
+const legacyRunChoices = worker.slice(worker.indexOf("if (payload === 'run:choices')"), worker.indexOf('const callbackLifecycle'));
+assert.match(legacyRunChoices, /petMiniAppLaunchUrl\('explore', 'moon-run'\)/);
+assert.match(legacyRunChoices, /return;/);
 assert.match(worker, /const PET_MINI_APP_COMMANDS = new Set\(\[\s*'moonpet',/, 'literal /moonpet command must open the Mini App launcher');
 assert.match(worker, /isPetMiniAppCommand\(cmdBase\)/, 'Mini App commands must be intercepted before legacy routing');
 assert.ok(

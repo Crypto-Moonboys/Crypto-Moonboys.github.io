@@ -125,9 +125,9 @@ for (const count of [2, 3]) for (const kind of ['district', 'story', 'raid']) fo
     f.sql.prepare('UPDATE telegram_pet_profiles SET pet_xp=500000').run();
     const snapshot = await state(f), region = snapshot.regions.find(r => r.available), chain = snapshot.live_systems.chains[0];
     const system = { district: 'district', story: 'event_chain', raid: 'seasonal_boss' }[kind];
-    const request = { district: { action: 'district_mission', region_key: region.key, approach_key: 'careful' },
+    const request = { district: { action: 'district_mission', region_key: region.key, preview_key: region.preview_key, approach_key: 'careful' },
       story: { action: 'event_chain', chain_key: chain.key, choice_key: chain.scene.choices[0].key },
-      raid: { action: 'seasonal_boss', move: 'strike', pet_id: source } }[kind];
+      raid: { action: 'seasonal_boss', preview_key: snapshot.live_systems.seasonal_boss.preview_key, move: 'strike', pet_id: source } }[kind];
     const progress = () => kind === 'district' ? JSON.parse(f.sql.prepare('SELECT region_mastery_json FROM telegram_pet_live_progression_state WHERE pet_id=?').get(source).region_mastery_json)[region.key] || 0
       : kind === 'story' ? f.sql.prepare('SELECT step_index FROM telegram_pet_event_chain_progress WHERE pet_id=?').get(source)?.step_index || 0
         : f.sql.prepare('SELECT damage FROM telegram_pet_seasonal_boss_progress WHERE pet_id=?').get(source)?.damage || 0;

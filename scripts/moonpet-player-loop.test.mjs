@@ -28,6 +28,13 @@ assert.equal(new Set(recommended.map(x => x.screen + ':' + x.focus)).size, recom
 recommended = options.recommendations({ ...guideState, cooldowns: { entries: [] }, guidance: {} });
 assert.ok(recommended.some(x => x.key === 'feed'));
 assert.equal(options.recommendations({ adopted: false }).length, 0);
+const districtPlan = {
+  adopted: true, pet: { energy: 50 }, lifecycle: { phase: 'young' }, regions: [{ available: true, completed: true }],
+  next: { key: 'district_mission', title: 'Build Neon Rooftops mastery', detail: 'Reach 300 mastery for Rugpull Mines.' },
+};
+const neededDistrict = options.recommendations(districtPlan).find((entry) => entry.focus === 'districts');
+assert.equal(neededDistrict.title, districtPlan.next.title, 'Home keeps the server’s unlock target after the first mastery checkpoint');
+assert.equal(neededDistrict.detail, districtPlan.next.detail);
 recommended = options.recommendations({ adopted: true, lifecycle: { phase: 'egg' } });
 assert.equal(recommended[0].key, 'incubate');
 assert.ok(!recommended.some(x => ['daily_chest', 'run', 'sleep'].includes(x.key)));
@@ -399,7 +406,9 @@ assert.ok(html.includes('/js/moonpet-mini-app.js?v=20261211-moonpet-guide-audit-
 
 // Execute the shipped fast-path handler with the refresh response held open.
 // A transaction race must refresh immediately and block a second mutation.
-const runActionSource = 'var authenticationFailure = false;\n' + client.slice(client.indexOf('  async function runAction('), client.indexOf('  function switchScreen(', client.indexOf('  async function runAction(')));
+const runActionSource = 'var authenticationFailure = false;\n'
+  + client.slice(client.indexOf('  function resultRewardMap('), client.indexOf('  // TEST-EXPORT: journeyActionProgress:start'))
+  + client.slice(client.indexOf('  async function runAction('), client.indexOf('  function switchScreen(', client.indexOf('  async function runAction(')));
 for (const { reason, accepted, refreshState, pet } of [
   ...['displayed_pet_required','displayed_pet_changed','source_pet_changed','pet_action_state_changed']
     .map(reason => ({ reason, accepted: false, refreshState: false })),
@@ -412,7 +421,7 @@ for (const { reason, accepted, refreshState, pet } of [
   let refreshStarted;
   const started = new Promise(resolve => {refreshStarted=resolve;});
   const actionContext=vm.createContext({
-    busy:false, petActionRefreshRequired:false, state:{pet:{pet_id:'shown-pet'}}, activeScreen:'home', fastActionStateDirty:true,
+    window: {}, busy:false, petActionRefreshRequired:false, state:{pet:{pet_id:'shown-pet'}}, activeScreen:'home', fastActionStateDirty:true,
     sleepLatched:false, crypto:{randomUUID:()=> 'request'},
     words:value=>value, lifecycleCeremonyActive:()=>false, shouldUseFastActionResponse:()=>true,
     actionAnimationFamily:()=> 'care', animateAction:()=>{}, tell:()=>{}, haptic:()=>{},
@@ -429,7 +438,10 @@ for (const { reason, accepted, refreshState, pet } of [
   actionContext.setStateSnapshot=(next)=>{actionContext.state=next;actionContext.petActionRefreshRequired=false;return true;};
   vm.runInContext(runActionSource,actionContext);
   const pending=actionContext.runAction('feed',{});
-  await started;
+  await Promise.race([
+    started,
+    pending.then(() => assert.fail('Action finished before requesting the authoritative refresh')),
+  ]);
   assert.equal(actionContext.busy,true,'controls remain blocked until refresh finishes');
   assert.equal(calls[0].body.displayed_pet_id,'shown-pet');
   await actionContext.runAction('feed',{});
@@ -453,7 +465,7 @@ for (const accepted of [true, false]) {
   const calls = [], messages = [], animations = [];
   let failRefresh = true;
   const actionContext = vm.createContext({
-    busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
+    window: {}, busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
     activeScreen: 'home', fastActionStateDirty: true, sleepLatched: false,
     crypto: { randomUUID: () => 'original-action-request' }, performance: { now: () => 1 },
     words: value => value, lifecycleCeremonyActive: () => false, shouldUseFastActionResponse: () => true,
@@ -502,7 +514,7 @@ for (const accepted of [true, false]) {
 for (const accepted of [true, false]) {
   const calls = [], messages = [];
   const actionContext = vm.createContext({
-    busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
+    window: {}, busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
     activeScreen: 'economy', fastActionStateDirty: false, sleepLatched: false,
     crypto: { randomUUID: () => 'original-purchase-request' }, performance: { now: () => 1 },
     words: value => value, lifecycleCeremonyActive: () => false, shouldUseFastActionResponse: () => false,
@@ -542,7 +554,7 @@ for (const accepted of [true, false]) {
 for (const fastResponse of [true, false]) for (const fault of ['transport', 'empty', 'malformed-result']) {
   const calls = [], messages = [];
   const actionContext = vm.createContext({
-    busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
+    window: {}, busy: false, petActionRefreshRequired: false, state: { adopted: true, pet: { pet_id: 'shown-pet' }, lifecycle: { phase: 'young' } },
     activeScreen: 'home', fastActionStateDirty: false, sleepLatched: false,
     crypto: { randomUUID: () => 'unconfirmed-request' }, performance: { now: () => 1 },
     words: value => value, lifecycleCeremonyActive: () => false, shouldUseFastActionResponse: () => fastResponse,
@@ -698,7 +710,7 @@ for (const moduleScreen of ['missions', 'profile']) {
     words: value => value, tell: () => {}, beginStateRequest: () => calls.length,
     stateRequestGate: { isCurrent: () => true }, readSleepLatch: () => false,
     hatchArtTransitionActive: () => false, selectBotArtForState: () => Promise.resolve(), scheduleCooldownRefresh: () => {},
-    renderHud: () => {}, renderNav: () => {}, ensureActiveScreenVisible: () => {}, syncViewportHeight: () => {}, renderCanvasTools: () => {},
+    renderMoonpetFrames: () => {}, renderHud: () => {}, renderNav: () => {}, ensureActiveScreenVisible: () => {}, syncViewportHeight: () => {}, renderCanvasTools: () => {},
     captureEditableState: () => null, rememberPanels: () => {}, restoreEditableState: () => {},
     panel: (_, body) => body, routeButton: () => '<button data-jump="home">RETURN HOME</button>', renderMenuStatus: () => '', renderRewardLifecycle: () => '', renderRecommended: () => '', renderPetSpaces: () => '',
     showPendingNotices: async () => {}, applyRequestedFocus: () => {},
@@ -806,18 +818,17 @@ for (const method of ['loadMoonpetBackground', 'loadMoonpetItemArtRegistry']) {
   assert.equal(attempts, 2, method + ' retries a failed registry');
 }
 
-console.log(`Moonpet player loop tests passed: ${new Set(actionButtons).size} literal action buttons.`);
-
 // The actual notice presenter rejects foreign/legacy provenance and acknowledges
 // only the one title the player sees, carrying its immutable source to the server.
 for (const mode of ['foreign-only', 'mixed', 'account']) {
-  const requests = [], displayed = [];
+  const requests = [], displayed = [], effects = [];
   const own = { key: 'owned-notice', scope: 'pet', pet_id: 'notice-pet', season_key: '2026-S3', title: 'Own achievement' };
   const other = { ...own, key: 'other-notice', pet_id: 'other-pet', title: 'Other pet achievement' };
   const legacy = { key: 'unassigned-old-notice', title: 'Legacy achievement' };
   const account = { key: 'account-notice', scope: 'account', pet_id: null, season_key: '2026-S2', title: 'Historical season reward' };
   const notices = mode === 'foreign-only' ? [other, legacy] : mode === 'account' ? [account] : [other, legacy, own, { ...own, key: 'later-owned-notice' }, account];
   const context = vm.createContext({
+    window: { MoonpetEffects: { showNotice: notice => effects.push(notice) } },
     state: { pet: { pet_id: own.pet_id, season_key: own.season_key }, notices }, document: { hidden: false }, noticesBusy: false, activeScreen: 'home',
     haptic: () => {}, tell: text => displayed.push(text), render: () => {},
     beginStateRequest: () => 1, setStateSnapshot: () => true, crypto: { randomUUID: () => 'notice-request' },
@@ -826,11 +837,14 @@ for (const mode of ['foreign-only', 'mixed', 'account']) {
   vm.runInContext(noticesSource, context);
   await context.showPendingNotices();
   if (mode === 'foreign-only') {
-    assert.equal(requests.length, 0); assert.equal(displayed.length, 0);
+    assert.equal(requests.length, 0); assert.equal(displayed.length, 0); assert.deepEqual(effects, []);
   } else {
     assert.equal(requests.length, 1); assert.equal(displayed.length, 1);
     const expected = mode === 'account' ? account : own;
     assert.equal(displayed[0], expected.title);
+    assert.deepEqual(effects, [expected]);
     assert.deepEqual(JSON.parse(JSON.stringify(requests[0].notices)), [{ key: expected.key, scope: expected.scope, pet_id: expected.pet_id, season_key: expected.season_key }]);
   }
 }
+
+console.log(`Moonpet player loop tests passed: ${new Set(actionButtons).size} literal action buttons.`);
