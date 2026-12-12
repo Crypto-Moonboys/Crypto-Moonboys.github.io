@@ -1863,9 +1863,9 @@ body.page-standalone-tool {
 
 /* Pocket Desk's Jade Mint uses near-black enamel to set off the gold trim. */
 :root[data-moonpet-desk]:has(#moonpet-app[data-moonpet-frame-theme="01-jade-mint"]) {
-  --moonpet-enamel: #163b2c;
-  --moonpet-night: #030806;
-  --moonpet-surface: #0a1a13;
+  --moonpet-enamel: #10271f;
+  --moonpet-night: #010302;
+  --moonpet-surface: #040c08;
 }
 
 @property --moonpet-gold-reflection {
