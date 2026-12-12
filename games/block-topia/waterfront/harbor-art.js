@@ -2111,18 +2111,18 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
 
   function drawCrew() {
     const speakers = [
-      { col: district.spawn.x - 2 },
-      { col: district.spawn.x + 2 }
+      { col: district.spawn.x - 2, curbOffset: -6 },
+      { col: district.spawn.x + 4, curbOffset: 0 }
     ];
     const row = district.spawn.y;
-    speakers.forEach(({ col }, index) => {
+    speakers.forEach(({ col, curbOffset }, index) => {
       if (!roadAt(col, row)) return;
       const id = "crew:" + index;
       const clock = inspection?.time(id, time) ?? time;
       const pace = clock === null ? 0 : Math.sin(clock * 0.9 + index * Math.PI);
       const feet = actorFeet({ x: col, y: row });
       const x = feet.x + Math.round(pace * 5);
-      const y = feet.y;
+      const y = feet.y + curbOffset;
       const facing = clock === null ? 0 : Math.cos(clock * 0.9 + index * Math.PI);
       const frame = clock === null ? 0 : 1 + Math.floor(clock * 6) % 3;
       queue(y, () => bot(index, x, y, facing, 0, frame, id));

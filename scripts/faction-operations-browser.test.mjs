@@ -2671,7 +2671,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const staticCrewSpoke = crewLines.join(' ').includes(firstCrewLine);
       const crewTile = { x: district.spawn.x - 2, y: district.spawn.y };
       const crewX = crewTile.x * district.tileSize + 16;
-      const passing = [-0.125, 0.125].map(offset => {
+      const passing = [-0.25, -0.125].map(offset => {
         const order = [];
         const passer = { ...player, x: crewTile.x, y: crewTile.y + offset, faction: 0, facing: 0, frame: 0 };
         const passerFeet = passer.y * district.tileSize + 23;
@@ -2692,8 +2692,28 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
           held: () => false,
           time: (_id, clock) => clock,
         });
-        return { onStreetAnchor: feet?.[0] === crewX && feet[1] === 22, order };
+        return { onStreetAnchor: feet?.[0] === crewX && feet[1] === 16, order };
       });
+      let rightCrew;
+      let apartmentBlocksCrew = false;
+      const renderPosts = document.createElement('canvas').getContext('2d');
+      const paintPost = renderPosts.drawImage.bind(renderPosts);
+      renderPosts.drawImage = (image, ...args) => {
+        if (rightCrew && image === waterfrontSprites.c.image && args.length === 4) {
+          const [left, top, width, height] = args;
+          const half = rightCrew.spriteSize / 2;
+          apartmentBlocksCrew ||= left < rightCrew.x + half && left + width > rightCrew.x - half &&
+            top < rightCrew.y && top + height > rightCrew.y - rightCrew.spriteSize;
+        }
+        paintPost(image, ...args);
+      };
+      window.drawWaterfront(renderPosts, rows, player, district, null, null, [], null, null, extent, {
+        hit(actor) { if (actor.id === 'crew:1') rightCrew = actor; },
+        held: () => false,
+        time: (_, clock) => clock,
+      });
+      const rightCrewClear = Boolean(rightCrew && !apartmentBlocksCrew &&
+        Math.floor(rightCrew.x / district.tileSize) === district.spawn.x + 4);
       const bubbleBoxes = [];
       const fill = context.fill.bind(context);
       context.fill = (...args) => {
@@ -2703,7 +2723,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       const text = 'Both speakers have a wide line of dialogue that would overlap on the same street.';
       window.drawWaterfront(context, rows, player, district, 0, 0, [], null, {
         holds: () => false,
-        tick: () => [{ id: 'crew:0', text }, { id: 'crew:1', text }],
+        tick: () => [{ id: 'crew:0', text }, { id: 'crew:0', text }, { id: 'crew:1', text }],
       }, extent);
       context.fill = fill;
       const quay = district.harborOffset.y + 2;
@@ -2737,7 +2757,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
         });
         cycle.set(stage, count === 3 && expected);
       }
-      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, passing, bubbleCount: bubbleBoxes.length,
+      return { maxRobots, delivered, crewSpoke, staticCrewSpoke, passing, rightCrewClear, bubbleCount: bubbleBoxes.length,
         paintCycle: [...cycle], staticArtists: drawArtists(null),
         botSizes: [...botSizes], factionSizes: [...factionSizes],
         detailedSourceSizes: [...detailedSourceSizes], assertDetailedSampling };
@@ -2754,7 +2774,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       { onStreetAnchor: true, order: ['passer', 'crew'] },
       { onStreetAnchor: true, order: ['crew', 'passer'] },
     ], 'crew uses street-level feet and draws between actors passing behind and in front');
-    assert.equal(harborLife.bubbleCount, 1, 'overlapping ambient bubbles render only one readable box');
+    assert.equal(harborLife.rightCrewClear, true, 'the eastern crew bot stands clear of the foreground apartment');
+    assert.equal(harborLife.bubbleCount, 2, 'duplicate bubbles are suppressed while both crew posts can speak');
     assert.deepEqual(harborLife.paintCycle, [['paint', true], ['walk', true], ['break', true], ['return', true]],
       'all three painters are drawn at their positions through a full painting cycle');
     assert.equal(harborLife.staticArtists, 0, 'the still map keeps the mural without animated painters');
