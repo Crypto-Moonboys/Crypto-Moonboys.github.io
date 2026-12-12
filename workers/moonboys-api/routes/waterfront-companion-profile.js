@@ -11,7 +11,13 @@ const HEARTBEAT_SECONDS = 35;
 const MATCH_SECONDS = 180;
 const RESULT_SECONDS = 300;
 const EXPIRED_NOTICE_SECONDS = 45;
+const CLOSED_NOTICE_SECONDS = 45;
 const ALIVE = `JOIN waterfront_seats s ON s.telegram_id = p.owner AND s.lease_id = p.lease AND s.expires_at > ?`;
+const MATCH_SEATS_ALIVE = `EXISTS (SELECT 1 FROM waterfront_seats s WHERE s.telegram_id = inviter
+    AND s.lease_id = inviter_lease AND s.expires_at > ?)
+  AND EXISTS (SELECT 1 FROM waterfront_seats s WHERE s.telegram_id = guest
+    AND s.lease_id = guest_lease AND s.expires_at > ?)`;
+const CLOSE_MATCH = "state = 'declined', expires_at = ?, pair_key = 'closed:' || id";
 
 async function journal(db, owner) {
   const { results } = await db.prepare(`SELECT npc, activity, COUNT(*) AS count
@@ -77,7 +83,7 @@ function projectMatch(row, owner, now) {
   };
 }
 
-async function sharedMatches(db, owner, now, lease = null) {
+async function sharedMatches(db, owner, lease, now, sharing = false) {
   const { results } = await db.prepare(`SELECT m.*, a.faction_id AS inviter_faction, b.faction_id AS guest_faction,
       p.public_id AS inviter_present, q.public_id AS guest_present
     FROM waterfront_companion_matches m
@@ -88,11 +94,13 @@ async function sharedMatches(db, owner, now, lease = null) {
     WHERE (m.inviter = ? OR m.guest = ?) AND (
       (m.state = 'complete' AND m.expires_at > ?) OR
       (((m.inviter = ? AND m.inviter_lease = ?) OR (m.guest = ? AND m.guest_lease = ?))
+        AND (? OR m.state = 'declined')
         AND (m.expires_at > ? OR (m.state IN ('pending', 'accepted') AND m.expires_at > ?)))
     )
     ORDER BY CASE WHEN m.state IN ('pending', 'accepted') AND m.expires_at > ? THEN 0 ELSE 1 END,
       m.expires_at DESC, m.id LIMIT 48`)
-    .bind(now, now, now, now, owner, owner, now, owner, lease, owner, lease, now, now - EXPIRED_NOTICE_SECONDS, now).all();
+    .bind(now, now, now, now, owner, owner, now, owner, lease, owner, lease, Number(sharing),
+      now, now - EXPIRED_NOTICE_SECONDS, now).all();
   return { matches: results.map(row => projectMatch(row, owner, now)), server_time: now };
 }
 
@@ -110,7 +118,7 @@ async function sharedState(db, me, now, knownArt) {
       ...projectWaterfrontExplorer({ explorer_x, explorer_y, explorer_facing, explorer_avatar }),
       ...(wantsArt && art_revision ? { art_revision, ...(!known.has(art_revision) ? { art: JSON.parse(art) } : {}) } : {}),
     })),
-    ...await sharedMatches(db, me.owner, now, me.lease),
+    ...await sharedMatches(db, me.owner, me.lease, now, true),
   };
 }
 
@@ -123,7 +131,10 @@ async function openMatch(db, body, me, now) {
   const pair = [me.owner, other.owner].sort().join(':');
   const result = await db.prepare(`INSERT INTO waterfront_companion_matches
     (pair_key,id,inviter,guest,inviter_lease,guest_lease,game,state,expires_at)
-    VALUES (?,?,?,?,?,?,?,'pending',?)
+    SELECT ?,?,?,?,?,?,?,'pending',? WHERE (
+      SELECT COUNT(*) FROM waterfront_companion_presence p ${ALIVE}
+      WHERE p.public_id IN (?,?) AND p.expires_at > ?
+    ) = 2
     ON CONFLICT(pair_key) DO UPDATE SET id=excluded.id, inviter=excluded.inviter, guest=excluded.guest,
       inviter_lease=excluded.inviter_lease, guest_lease=excluded.guest_lease, game=excluded.game,
       state='pending', inviter_moves=NULL, guest_moves=NULL, expires_at=excluded.expires_at
@@ -132,42 +143,44 @@ async function openMatch(db, body, me, now) {
          AND s.lease_id = waterfront_companion_matches.inviter_lease AND s.expires_at > ?)
        OR NOT EXISTS (SELECT 1 FROM waterfront_seats s WHERE s.telegram_id = waterfront_companion_matches.guest
          AND s.lease_id = waterfront_companion_matches.guest_lease AND s.expires_at > ?)`)
-    .bind(pair, crypto.randomUUID(), me.owner, other.owner, me.lease, other.lease, body.game, now + MATCH_SECONDS, now, now, now).run();
+    .bind(pair, crypto.randomUUID(), me.owner, other.owner, me.lease, other.lease, body.game, now + MATCH_SECONDS,
+      now, me.public_id, other.public_id, now, now, now, now).run();
   return result.meta.changes === 1;
 }
 
-async function changeMatch(db, body, me, now) {
+async function changeMatch(db, body, owner, lease, now, me) {
   if (!ID.test(body.id || '')) return false;
   const row = await db.prepare(`SELECT * FROM waterfront_companion_matches WHERE id = ? AND expires_at > ?
     AND ((inviter = ? AND inviter_lease = ?) OR (guest = ? AND guest_lease = ?))`)
-    .bind(body.id, now, me.owner, me.lease, me.owner, me.lease).first();
+    .bind(body.id, now, owner, lease, owner, lease).first();
   if (!row) return false;
-  const host = row.inviter === me.owner;
-  if (body.op === 'accept' || body.op === 'decline') {
-    const accepting = body.op === 'accept';
-    if (accepting) {
-      if (host) return false;
-      const other = await presence(db, row.inviter, row.inviter_lease, now);
-      if (!other || !nearby(me, other)) return false;
-    }
-    const result = await db.prepare(`UPDATE waterfront_companion_matches SET state = ?, expires_at = ?
+  const host = row.inviter === owner;
+  if (body.op === 'accept') {
+    if (host || !me) return false;
+    const other = await presence(db, row.inviter, row.inviter_lease, now);
+    if (!other || !nearby(me, other)) return false;
+    const result = await db.prepare(`UPDATE waterfront_companion_matches SET state = 'accepted', expires_at = ?
       WHERE id = ? AND state = 'pending' AND expires_at > ?`)
-      .bind(accepting ? 'accepted' : 'declined', now + (accepting ? MATCH_SECONDS : 20), row.id, now).run();
+      .bind(now + MATCH_SECONDS, row.id, now).run();
+    return result.meta.changes === 1;
+  }
+  if (body.op === 'decline') {
+    const result = await db.prepare(`UPDATE waterfront_companion_matches SET ${CLOSE_MATCH}
+      WHERE id = ? AND state IN ('pending', 'accepted') AND expires_at > ?`)
+      .bind(now + CLOSED_NOTICE_SECONDS, row.id, now).run();
     return result.meta.changes === 1;
   }
   if (!Array.isArray(body.moves) || body.moves.length !== 3 ||
       !body.moves.every(move => Number.isInteger(move) && move >= 0 && move <= 2)) return false;
   const own = host ? 'inviter_moves' : 'guest_moves';
   const theirs = host ? 'guest_moves' : 'inviter_moves';
-  const other = await presence(db, host ? row.guest : row.inviter, host ? row.guest_lease : row.inviter_lease, now);
-  if (!other) return false;
-  // The second submission frees the live pair slot and starts the result window atomically.
+  // Both seats must still be active. A short map-presence timeout cannot undo the accepted encounter.
   const result = await db.prepare(`UPDATE waterfront_companion_matches SET ${own} = ?,
     state = CASE WHEN ${theirs} IS NOT NULL THEN 'complete' ELSE state END,
     expires_at = CASE WHEN ${theirs} IS NOT NULL THEN ? ELSE expires_at END,
     pair_key = CASE WHEN ${theirs} IS NOT NULL THEN 'result:' || id ELSE pair_key END
-    WHERE id = ? AND expires_at > ? AND state = 'accepted' AND ${own} IS NULL`)
-    .bind(body.moves.join(''), now + RESULT_SECONDS, row.id, now).run();
+    WHERE id = ? AND expires_at > ? AND state = 'accepted' AND ${own} IS NULL AND ${MATCH_SEATS_ALIVE}`)
+    .bind(body.moves.join(''), now + RESULT_SECONDS, row.id, now, now, now).run();
   return result.meta.changes === 1;
 }
 
@@ -176,7 +189,7 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
   const { op } = body;
   if (op === 'journal') return respond({ ok: true, journal: await journal(db, owner) });
   if (op === 'wiki') return respond({ ok: true, wiki: await ownWiki(env, owner) });
-  if (op === 'results') return respond({ ok: true, ...await sharedMatches(db, owner, now) });
+  if (op === 'results') return respond({ ok: true, ...await sharedMatches(db, owner, lease, now) });
   if (op === 'record') {
     if (!validActivity(body.npc, body.activity)) return respond({ error: 'invalid_activity' }, 400);
     const day = new Date(now * 1000).toISOString().slice(0, 10);
@@ -190,9 +203,12 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
   if (op === 'unshare') {
     await db.batch([
       db.prepare('DELETE FROM waterfront_companion_presence WHERE owner = ? AND lease = ?').bind(owner, lease),
-      db.prepare("DELETE FROM waterfront_companion_matches WHERE state IN ('pending', 'accepted') AND ((inviter = ? AND inviter_lease = ?) OR (guest = ? AND guest_lease = ?))").bind(owner, lease, owner, lease),
+      db.prepare(`UPDATE waterfront_companion_matches SET ${CLOSE_MATCH}
+        WHERE state IN ('pending', 'accepted') AND expires_at > ?
+          AND ((inviter = ? AND inviter_lease = ?) OR (guest = ? AND guest_lease = ?))`)
+        .bind(now + CLOSED_NOTICE_SECONDS, now, owner, lease, owner, lease),
     ]);
-    return respond({ ok: true, players: [], ...await sharedMatches(db, owner, now) });
+    return respond({ ok: true, players: [], ...await sharedMatches(db, owner, lease, now) });
   }
   if (op === 'share') {
     const { x, y, facing, appearance } = body;
@@ -226,8 +242,9 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
     return respond({ ok: true, ...(me ? await sharedState(db, me, now, body.known_art) : { players: [], matches: [] }) });
   }
   if (!['wave', 'invite', 'accept', 'decline', 'moves'].includes(op)) return respond({ error: 'invalid_operation' }, 400);
+  const sharingRequired = ['wave', 'invite', 'accept'].includes(op);
   const me = await presence(db, owner, lease, now);
-  if (!me) return respond({ error: 'share_required' }, 409);
+  if (!me && sharingRequired) return respond({ error: 'share_required' }, 409);
   if (op === 'wave') {
     if (!ID.test(body.target || '')) return respond({ error: 'invalid_target' }, 400);
     const target = await db.prepare(`SELECT p.* FROM waterfront_companion_presence p ${ALIVE}
@@ -238,6 +255,10 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
       .bind(target.public_id, now + 18, owner, lease, now).run();
     return respond({ ok: true, ...await sharedState(db, me, now, body.known_art) });
   }
-  const changed = op === 'invite' ? await openMatch(db, body, me, now) : await changeMatch(db, body, me, now);
-  return changed ? respond({ ok: true, ...await sharedState(db, me, now, body.known_art) }) : respond({ error: 'encounter_unavailable' }, 409);
+  const changed = op === 'invite' ? await openMatch(db, body, me, now) : await changeMatch(db, body, owner, lease, now, me);
+  if (!changed) return respond({ error: 'encounter_unavailable' }, 409);
+  const state = me ? await sharedState(db, me, now, body.known_art) : {
+    players: [], ...await sharedMatches(db, owner, lease, now, true),
+  };
+  return respond({ ok: true, ...state });
 }

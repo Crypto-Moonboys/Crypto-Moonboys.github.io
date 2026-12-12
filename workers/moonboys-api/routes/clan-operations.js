@@ -345,16 +345,7 @@ export async function handleClanOperations(request, env, helpers) {
         const { status, ...result } = await handleWaterfrontMemory(env.DB, owner, body, time.getTime());
         return respond(result, status ?? 200);
       }
-      const applyTalk = async (target, option) => {
-        const start = clanLeaderStart(env);
-        if (start === null || time.getTime() / 1000 < start) return { error: 'leader_play_closed', status: 404 };
-        const membership = canonicalFactionProjection(await env.DB.prepare(CANONICAL_FACTION_READ_SQL).bind(owner).first());
-        if (!membership.joined) return { error: 'join_faction', status: 403 };
-        return slowClanLeader(env.DB, owner, membership.faction_id, {
-          target, option, request_id: crypto.randomUUID(),
-        }, time);
-      };
-      const { status, ...result } = await answerClanLeaderLore(env, owner, body, time, applyTalk);
+      const { status, ...result } = await answerClanLeaderLore(env, owner, body, time);
       return respond(result, status ?? 200);
     }
     if (!actionRequest && !slowdownRequest && body.campaign_rewards_ui === 1) {

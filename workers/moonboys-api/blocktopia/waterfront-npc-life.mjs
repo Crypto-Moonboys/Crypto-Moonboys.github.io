@@ -1,11 +1,14 @@
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
 import { waterfrontWorksite } from '../../../js/waterfront-worksites.mjs';
 
-const PERIOD_MS = 15 * 60 * 1000;
+export const WATERFRONT_LIFE_PERIOD_MS = 15 * 60 * 1000;
+const PERIOD_MS = WATERFRONT_LIFE_PERIOD_MS;
 const PERIODS_PER_DAY = 96;
-const MAX_CATCH_UP_PERIODS = PERIODS_PER_DAY;
+export const WATERFRONT_LIFE_CATCH_UP_PERIODS = PERIODS_PER_DAY;
+const MAX_CATCH_UP_PERIODS = WATERFRONT_LIFE_CATCH_UP_PERIODS;
 const MEMORY_LIMIT = 24;
 const PUBLIC_MEMORY_LIMIT = 6;
+const MEETING_DEFERRAL_PERIODS = 4;
 const LEADER_IDS = Object.keys(LEADERS);
 
 // Shift activities draw on the character profiles. They are game events, independent of published lore.
@@ -99,19 +102,32 @@ function relate(person, id, period, kind) {
   return { ...person, relationships: { ...person.relationships, [id]: relationship } };
 }
 
-function meet(leaders, meeting, period, at) {
+function scheduleMeeting(leaders, meeting, at) {
+  const [first, second, location] = meeting;
+  for (const [id, other] of [[first, second], [second, first]]) {
+    const name = LEADERS[other].character;
+    const person = { ...leaders[id], job: job(`Meet ${name}`, 'Meeting', location), job_started_at: at };
+    leaders[id] = remember(person, at, `Scheduled to meet ${name} at ${location}.`);
+  }
+}
+
+function finishMeeting(leaders, meeting, period, at) {
   const [first, second, location, subject] = meeting;
   for (const [id, other] of [[first, second], [second, first]]) {
     const name = LEADERS[other].character;
     const person = relate(leaders[id], other, period, 'meetings');
-    leaders[id] = remember({ ...person, job: job(`Meet ${name}`, 'Meeting', location), job_started_at: at }, at,
-      `Met ${name} at ${location} and ${subject}.`);
+    leaders[id] = remember(person, at, `Met ${name} at ${location} and ${subject}.`);
   }
 }
 
-function advancePeriod(previous, period) {
+function advancePeriod(previous, period, training, stories) {
   const at = new Date(period * PERIOD_MS).toISOString();
-  const meeting = MEETINGS.get(localPeriod(period));
+  const due = MEETINGS.get(localPeriod(period));
+  const appointments = (previous?.deferred_meetings ?? []).filter(original => period - original <= MEETING_DEFERRAL_PERIODS);
+  if (due) appointments.push(period);
+  const canAttend = id => !(training.get(period)?.has(id) || stories.get(period)?.has(id));
+  const meetingPeriod = appointments.find(original => MEETINGS.get(localPeriod(original))?.slice(0, 2).every(canAttend));
+  const meeting = meetingPeriod === undefined ? null : MEETINGS.get(localPeriod(meetingPeriod));
   const [first, second] = meeting ?? [];
   const leaders = {};
   for (const id of LEADER_IDS) {
@@ -131,19 +147,30 @@ function advancePeriod(previous, period) {
       ? remember(person, at, nextJob.phase === 'Off duty' ? 'Went off duty until the next shift.' : `${nextJob.title} · ${nextJob.location}.`)
       : person;
   }
-  if (meeting) meet(leaders, meeting, period, at);
-  return { ...previous, period, updated_at: at, leaders };
+  if (previous?.scheduled_meeting !== undefined && previous.period + 1 === period) {
+    const completed = MEETINGS.get(localPeriod(previous.scheduled_meeting));
+    if (completed) finishMeeting(leaders, completed, period, at);
+  }
+  if (due && meetingPeriod !== period) {
+    const [one, two, location] = due;
+    for (const [id, other] of [[one, two], [two, one]]) {
+      leaders[id] = remember(leaders[id], at, `Postponed the meeting with ${LEADERS[other].character} at ${location}.`);
+    }
+  }
+  if (meeting) scheduleMeeting(leaders, meeting, at);
+  return { ...previous, period, updated_at: at, leaders, scheduled_meeting: meetingPeriod,
+    deferred_meetings: appointments.filter(original => original !== meetingPeriod) };
 }
 
-export function advanceWaterfrontLife(previous, nowMs) {
+export function advanceWaterfrontLife(previous, nowMs, { training = new Map(), stories = new Map() } = {}) {
   if (!Number.isFinite(nowMs) || nowMs < 0) throw new RangeError('A valid world clock is required.');
   const latest = Math.floor(nowMs / PERIOD_MS);
-  if (!previous) return advancePeriod(null, latest);
+  if (!previous) return advancePeriod(null, latest, training, stories);
   if (latest <= previous.period) return previous;
 
   let state = previous;
   const first = Math.max(previous.period + 1, latest - MAX_CATCH_UP_PERIODS + 1);
-  for (let period = first; period <= latest; period++) state = advancePeriod(state, period);
+  for (let period = first; period <= latest; period++) state = advancePeriod(state, period, training, stories);
   return state;
 }
 
@@ -154,7 +181,7 @@ function relationshipLabel(relationship) {
   return [title, ...notes].join(' · ');
 }
 
-export function projectWaterfrontLife(state) {
+export function projectWaterfrontLife(state, storyActivity = () => []) {
   if (!state) return null;
   return {
     updated_at: state.updated_at,
@@ -164,7 +191,8 @@ export function projectWaterfrontLife(state) {
       const connections = Object.entries(relationships).sort((a, b) => b[1].last_period - a[1].last_period || a[0].localeCompare(b[0]));
       return [id, {
         job: { ...job, ...(point && { point, started_at: job_started_at ?? state.updated_at }) },
-        timeline: timeline.slice(0, PUBLIC_MEMORY_LIMIT).map(event => ({ ...event })),
+        timeline: [...timeline, ...storyActivity(id)].sort((left, right) => right.at.localeCompare(left.at))
+          .slice(0, PUBLIC_MEMORY_LIMIT).map(event => ({ ...event })),
         relationships: connections.map(([other, relationship]) => ({ id: other, label: relationshipLabel(relationship) })),
       }];
     })),

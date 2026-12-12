@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import {
   STORY_ROSTER, STORY_TICK, advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories,
+  publicWitnessedStoryActivity,
 } from '../workers/moonboys-api/blocktopia/waterfront-stories.mjs';
 import { handleWaterfrontStories, runWaterfrontStories } from '../workers/moonboys-api/routes/waterfront-stories.js';
 import { createStoryMotion } from '../games/block-topia/waterfront/stories.mjs';
@@ -65,14 +66,20 @@ test('witnesses and rumour recipients learn only their own evidence; public read
   const uninformed = Object.keys(STORY_ROSTER).find(actor => !later.memories[actor]);
   assert.ok(uninformed);
   const projection = publicWaterfrontStories(later, 2, at(1));
-  assert.deepEqual(Object.keys(projection), ['revision', 'serverTime', 'recent', 'contribution', 'scenes']);
+  assert.deepEqual(Object.keys(projection), ['revision', 'serverTime', 'recent', 'contribution', 'scenes', 'contributions']);
   assert.ok(!JSON.stringify(projection).includes(event.beliefs[recipient].text));
+  const jimmy = publicWitnessedStoryActivity(later, 'rugpull-miners', at(1));
+  assert.equal(jimmy.length, 1);
+  assert.match(jimmy[0].text, /The Missing Ninth Berth Crate/);
+  assert.deepEqual(publicWitnessedStoryActivity(later, 'graffpunks', at(1)), []);
+  assert.ok(!JSON.stringify(jimmy).includes(event.beliefs[recipient].text));
 });
 
 function sqliteD1(sqlite, beforeBatch) {
   function bind(sql, args) {
     return {
       first: async () => sqlite.prepare(sql).get(...args) ?? null,
+      all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
       run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
     };
   }
@@ -125,6 +132,30 @@ test('migration, schedule without viewers, repeat-safe events, stale writers, an
   const actual = await worker.fetch(request(), env, {});
   assert.equal(actual.status, 200);
   assert.equal((await actual.json()).revision, beforeRetry.revision);
+});
+
+test('recorded training prevents a scene double-booking and the story tick retries once the cast is free', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  sqlite.exec(migration);
+  sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/129_clan_leader_presence.sql', import.meta.url), 'utf8'));
+  const db = sqliteD1(sqlite);
+  const addRound = sqlite.prepare("INSERT INTO clan_leader_rounds VALUES (?, ?, '/games/')");
+  for (const faction of ['rugpull-miners', 'graffpunks', 'hard-fork-rockers']) addRound.run(faction, start / 1000);
+  await runWaterfrontStories(db, start, { training: true });
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total, 0);
+  // A slowdown voids the overlapping training round, so the leader can be cast.
+  addRound.run('rugpull-miners', at(1) / 1000);
+  const slot = at(1) / 1000;
+  sqlite.exec(`CREATE TABLE blocktopia_progression (telegram_id TEXT, xp INTEGER, gems INTEGER, updated_at TEXT);
+    CREATE TABLE blocktopia_progression_events (id TEXT, telegram_id TEXT, action TEXT, action_type TEXT, xp_change INTEGER, gems_change INTEGER, reason TEXT, created_at TEXT);`);
+  sqlite.prepare(`INSERT INTO clan_leader_slowdowns VALUES ('account','request','rugpull-miners','talk','territory',?,?,?,0,NULL,0)`)
+    .run(slot - 30, slot + 60, slot + 60);
+  await runWaterfrontStories(db, at(1), { training: true });
+  const getEvents = () => sqlite.prepare('SELECT event FROM waterfront_story_events ORDER BY id').all().map(row => JSON.parse(row.event));
+  assert.deepEqual(getEvents().map(event => event.premise), ['missing-crate']);
+  await runWaterfrontStories(db, at(1), { training: true });
+  assert.equal(getEvents().length, 1);
 });
 
 test('journal and NPC memory roll back together if the snapshot write fails', async t => {

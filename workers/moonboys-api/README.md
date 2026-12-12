@@ -218,10 +218,10 @@ Local replies and model replies use that same allowance. Faction members also ge
 one separate free slowdown each UTC day, shared across the same leaders.
 Set `CLAN_LEADER_LORE_SITE_LIMIT` only if needed to cap total model traffic by
 UTC day. In Waterfront,
-select a leader for details and double-click or double-tap to ask. Send closes
-the composer and the reply appears above the leader. The info button opens
-the full reply and sources. Lore questions do not affect rounds, scores or
-player balances.
+select a leader for details and choose **Ask a question**. Send closes
+the composer and keeps the full reply and sources in the character panel.
+A visible leader also shows a reply bubble. Use **Leader slowdowns** to
+change a leader’s schedule. Chat uses the question allowance only.
 
 ### Waterfront faction seats
 

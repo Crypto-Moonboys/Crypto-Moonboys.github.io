@@ -2870,6 +2870,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await composer.waitFor({ state: 'hidden' });
     const bubble = page.locator('.leader-map-bubble');
     await bubble.getByText('Thinking…').waitFor();
+    const latestReply = details.getByRole('region', { name: 'Latest reply' });
+    await latestReply.getByText('Thinking…').waitFor();
     assert.equal(await bubble.getByRole('link', { name: 'Nine Toes Joe' }).getAttribute('href'), '/wiki/nine-toes-joe.html');
     releaseFirstReply();
     await bubble.getByText(/The Nomad Bears are one of the two market factions/).waitFor();
@@ -2883,6 +2885,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(await full.locator('a[href="/wiki/nine-toes-joe.html"]').count(), 1);
     await full.getByRole('button', { name: 'Close full reply' }).click();
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
+    await latestReply.getByText(longReply, { exact: true }).waitFor();
 
     await details.getByRole('button', { name: 'Leader slowdowns' }).click();
     const slowdown = page.getByRole('dialog', { name: 'Nine Toes Joe', exact: true });
@@ -2894,10 +2897,18 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.deepEqual(body, { telegram_auth: { id: '123' }, target, option: 'defences', currency: null });
     await page.waitForFunction(() => factionHits.find(hit => hit.index === 1)?.paused);
     await slowdown.getByRole('button', { name: 'Close leader dialog' }).click();
-    await page.touchscreen.tap(position.x, position.y);
+    const tapPosition = await page.evaluate(({ x, y }) => {
+      const scroller = document.querySelector('.map-scroll');
+      const panel = document.querySelector('.leader-map-details');
+      const priorX = scroller.scrollLeft;
+      const clearX = (scroller.getBoundingClientRect().left + panel.getBoundingClientRect().left) / 2;
+      scroller.scrollLeft += x - clearX;
+      return { x: x + priorX - scroller.scrollLeft, y };
+    }, position);
+    await page.touchscreen.tap(tapPosition.x, tapPosition.y);
     await details.waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(() => tappedNpc), 'leader:1');
-    await page.touchscreen.tap(position.x, position.y);
+    await page.touchscreen.tap(tapPosition.x, tapPosition.y);
     await details.getByRole('button', { name: 'Ask a question' }).click();
     await composer.getByText('Conversation memory', { exact: true }).click();
     await composer.getByLabel('Save my NPC conversations').check();
@@ -2915,7 +2926,16 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(await composer.getByText('You — Where is the repair bench?').count(), 0);
     await composer.getByLabel('Talk as').selectOption('player');
     await composer.getByLabel('Question').fill('Who are their rivals?');
+    const priorScroll = await page.locator('.map-scroll').evaluate(scroller => {
+      const earlier = [scroller.scrollLeft, scroller.scrollTop];
+      scroller.scrollTo(scroller.scrollWidth, scroller.scrollHeight);
+      return earlier;
+    });
     await composer.getByRole('button', { name: 'Send' }).click();
+    await bubble.waitFor({ state: 'hidden' });
+    await latestReply.getByText(longReply, { exact: true }).waitFor();
+    assert.equal(await latestReply.getByRole('link', { name: 'Crypto Moonboys' }).getAttribute('href'), '/wiki/crypto-moonboys.html');
+    await page.locator('.map-scroll').evaluate((scroller, [x, y]) => scroller.scrollTo(x, y), priorScroll);
     await bubble.getByText(/The Nomad Bears are one of the two market factions/).waitFor();
     const { memory, ...loreRequest } = loreBodies[1];
     assert.equal(memory.speaker, 'player');
@@ -2934,6 +2954,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await details.getByText('Check the relief route', { exact: true }).waitFor();
 
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
+    await details.getByRole('button', { name: 'Close character details' }).click();
     const roamer = await page.evaluate(() => {
       const surface = document.querySelector('#map');
       const scroller = document.querySelector('.map-scroll');

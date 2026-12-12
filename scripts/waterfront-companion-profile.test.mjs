@@ -182,6 +182,53 @@ test('timed-out encounters stay visible briefly without revealing submitted move
   assert.deepEqual((await share(2, 3, now + 225)).matches, []);
 });
 
+test('an accepted match survives expired map presence while both original seats remain active', async t => {
+  const { call, share, now, sqlite, leases } = setup(t);
+  await share(1, 1);
+  await share(2, 3);
+  const [guest] = (await share(1, 1)).players;
+  const [{ id }] = (await call(1, 'invite', { target: guest.id, game: 'spar' })).matches;
+  await call(2, 'accept', { id });
+  // Both positions have expired, but their accepted match remains open on their actual seats.
+  const [{ submitted, opponent_online, rounds }] = (await call(1, 'moves', { id, moves: [0, 1, 2] }, now + 36)).matches;
+  assert.equal(submitted, true);
+  assert.equal(opponent_online, false);
+  assert.deepEqual(rounds, []);
+
+  const freshLease = 'c856798c-e12d-4595-a404-adcd7747251a';
+  sqlite.prepare('UPDATE waterfront_seats SET lease_id=? WHERE telegram_id=?').run(freshLease, '1');
+  assert.equal((await call(2, 'moves', { id, moves: [0, 1, 2] }, now + 37)).status, 409);
+  sqlite.prepare('UPDATE waterfront_seats SET lease_id=? WHERE telegram_id=?').run(leases[0], '1');
+  assert.equal((await call(2, 'moves', { id, moves: [0, 1, 2] }, now + 37)).matches[0].state, 'complete');
+});
+
+test('withdrawing sharing or cancelling a match closes it privately and frees a rematch', async t => {
+  const { call, share, now } = setup(t);
+  await share(1, 1);
+  await share(2, 3);
+  const [guest] = (await share(1, 1)).players;
+  const [{ id }] = (await call(1, 'invite', { target: guest.id, game: 'spar' })).matches;
+  await call(2, 'accept', { id });
+  await call(1, 'moves', { id, moves: [0, 1, 2] });
+  const [closed] = (await call(2, 'unshare')).matches;
+  assert.equal(closed.id, id);
+  assert.equal(closed.state, 'declined');
+  assert.deepEqual(closed.rounds, []);
+  assert.equal((await call(1, 'results')).matches[0].state, 'declined');
+  assert.deepEqual((await call(3, 'results')).matches, []);
+  assert.equal((await call(1, 'moves', { id, moves: [2, 2, 2] })).status, 409);
+  assert.deepEqual((await call(2, 'results', {}, now + 45)).matches, []);
+
+  const [opponent] = (await share(2, 3)).players;
+  const [rematch] = (await call(2, 'invite', { target: opponent.id, game: 'play' })).matches;
+  assert.equal(rematch.state, 'pending');
+  assert.notEqual(rematch.id, id);
+  await call(1, 'accept', { id: rematch.id });
+  const [cancelled] = (await call(1, 'decline', { id: rematch.id }, now + 1)).matches;
+  assert.equal(cancelled.id, rematch.id);
+  assert.equal(cancelled.state, 'declined');
+});
+
 test('presence expires independently of the Waterfront seat', async t => {
   const { share, now } = setup(t);
   await share(1, 1);

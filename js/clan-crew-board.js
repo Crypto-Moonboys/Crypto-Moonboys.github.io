@@ -177,7 +177,7 @@ if (cards && api && profiles && factionOrder?.length) {
       const activity = document.createElement('div');
       const paused = paused_until && paused_until * 1000 > Date.now();
       activity.textContent = `${rounds.toLocaleString()} leader rounds${paused ? (talking ? ' · In conversation' : ' · Paused')
-        : playing_until * 1000 > Date.now() ? ' · Playing a game' : ''}`;
+        : playing_until * 1000 > Date.now() ? ' · In training' : ''}`;
       const links = document.createElement('div');
       const faction = document.createElement('a');
       faction.href = faction_path;

@@ -1,13 +1,14 @@
 import {
-  advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories, requestCrateCrossCheck,
+  advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories, requestStoryCrossCheck, STORY_TICK,
 } from '../blocktopia/waterfront-stories.mjs';
+import { readWaterfrontTraining } from '../blocktopia/waterfront-occupancy.mjs';
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 
 const read = db => db.prepare('SELECT revision, state FROM waterfront_story_state WHERE singleton = 1').first();
 const LEASE_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 const ownsSeat = 'EXISTS (SELECT 1 FROM waterfront_seats WHERE telegram_id = ? AND lease_id = ? AND expires_at > ?)';
 
-export async function runWaterfrontStories(db, now) {
+export async function runWaterfrontStories(db, now, { training = false } = {}) {
   if (!db) throw new Error('World storage unavailable');
   let row = await read(db);
   if (!row) {
@@ -20,7 +21,8 @@ export async function runWaterfrontStories(db, now) {
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const previous = JSON.parse(row.state);
-    const { world, journal } = advanceWaterfrontStories(previous, now);
+    const slots = training ? await readWaterfrontTraining(db, previous.tick, Math.floor(now / STORY_TICK)) : undefined;
+    const { world, journal } = advanceWaterfrontStories(previous, now, slots);
     const saved = JSON.stringify(world);
     if (saved === row.state) return row.revision;
     // D1 executes the batch atomically. The losing revision writes neither its
@@ -60,7 +62,7 @@ async function handleContribution(request, env, { respond, authenticate, clock }
     const row = await read(env.DB);
     if (!row) return respond({ error: 'story_closed' }, 409);
     const world = JSON.parse(row.state);
-    const contribution = requestCrateCrossCheck(world, body.story_id, clock());
+    const contribution = requestStoryCrossCheck(world, body.story_id, clock());
     if (!contribution) return respond({ error: 'story_closed' }, 409);
     const saved = JSON.stringify(world);
     if (saved === row.state) return respond({ ok: true, contribution });
@@ -91,6 +93,6 @@ export async function handleWaterfrontStories(request, env, { respond, cors = {}
     return handleContribution(request, env, { respond, authenticate, clock });
   }
   const row = await read(env.DB);
-  if (!row) return respond({ revision: 0, serverTime: clock(), recent: [], scenes: [] });
+  if (!row) return respond({ revision: 0, serverTime: clock(), recent: [], scenes: [], contributions: [] });
   return respond(publicWaterfrontStories(JSON.parse(row.state), row.revision, clock()));
 }

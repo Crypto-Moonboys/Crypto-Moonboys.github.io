@@ -42,14 +42,35 @@ test('scheduled encounters are shared, reproducible, and remembered after restar
   const workers = projectWaterfrontLife(encounter).leaders;
   assert.deepEqual(workers[bulls].job.point, workers[miners].job.point);
   assert.equal(workers[bulls].job.started_at, new Date(at(9)).toISOString());
-  assert.match(encounter.leaders[bulls].timeline[0].text, /Jimmy Rugpull.*shift list/);
-  assert.match(encounter.leaders[miners].timeline[0].text, /Jack the Bull.*shift list/);
+  assert.match(encounter.leaders[bulls].timeline[0].text, /Scheduled to meet Jimmy Rugpull/);
+  assert.match(encounter.leaders[miners].timeline[0].text, /Scheduled to meet Jack the Bull/);
+  assert.equal(encounter.leaders[bulls].relationships[miners], undefined);
+  const concluded = advanceWaterfrontLife(encounter, at(9, 15));
+  assert.match(concluded.leaders[bulls].timeline[0].text, /Met Jimmy Rugpull.*shift list/);
+  assert.match(concluded.leaders[miners].timeline[0].text, /Met Jack the Bull.*shift list/);
   assert.equal(advanceWaterfrontLife(encounter, at(9, 1)), encounter);
   const restarted = JSON.parse(JSON.stringify(encounter));
   const resumed = advanceWaterfrontLife(restarted, at(10));
   assert.deepEqual(resumed, advanceWaterfrontLife(earlier, at(10)));
   assert.deepEqual(projectWaterfrontLife(resumed).leaders[bulls].relationships,
     [{ id: miners, label: 'Getting acquainted · 1 meeting' }]);
+});
+
+test('training and public story reservations postpone a meeting and count only the eventual attendance', () => {
+  const first = Math.floor(at(9) / (15 * 60_000));
+  const slots = {
+    training: new Map([[first, new Set([miners])]]),
+    stories: new Map([[first + 1, new Set([bulls])]]),
+  };
+  const busy = advanceWaterfrontLife(null, at(9), slots);
+  assert.match(busy.leaders[bulls].timeline[0].text, /Postponed the meeting with Jimmy Rugpull/);
+  assert.notEqual(busy.leaders[miners].job.phase, 'Meeting');
+  const scheduled = advanceWaterfrontLife(busy, at(9, 30), slots);
+  assert.equal(scheduled.leaders[bulls].job.phase, 'Meeting');
+  assert.equal(scheduled.leaders[bulls].relationships[miners], undefined);
+  const complete = advanceWaterfrontLife(scheduled, at(9, 45), slots);
+  assert.equal(complete.leaders[bulls].relationships[miners].meetings, 1);
+  assert.equal(advanceWaterfrontLife(complete, at(9, 50), slots), complete);
 });
 
 test('every on-duty job projects a playable Waterfront location and a stable start time', () => {
@@ -85,11 +106,11 @@ test('every on-duty job projects a playable Waterfront location and a stable sta
 });
 
 test('downtime catchup preserves earlier memory and simulates at most the latest UTC day', () => {
-  const start = advanceWaterfrontLife(null, at(9));
+  const start = advanceWaterfrontLife(advanceWaterfrontLife(null, at(9)), at(9, 15));
   const resumed = advanceWaterfrontLife(start, at(10, 0, 17));
   assert.equal(resumed.leaders[bulls].relationships[miners].meetings, 2);
   assert.equal(resumed.leaders[miners].relationships[bulls].meetings, 2);
-  assert.equal(resumed.period - start.period, 6 * 96 + 4);
+  assert.equal(resumed.period - start.period, 6 * 96 + 3);
   assert.equal(advanceWaterfrontLife(resumed, at(10, 0, 17)), resumed);
 });
 

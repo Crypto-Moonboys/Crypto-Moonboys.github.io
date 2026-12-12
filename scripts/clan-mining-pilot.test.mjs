@@ -2184,13 +2184,20 @@ test('leader lore answers from public sources before using the provider and budg
   assert.equal((await question({ npc: 'blockstars', question: 'Who are you?' })).data.error, 'lore_daily_limit');
   bankReceipt(sql, '999', 'graffpunks', '2026-11-20T10:00:00.000Z');
   assert.equal((await question()).data.error, 'lore_daily_limit', 'operation tiers cannot extend chat quota');
-  const slowdown = await question({ question: 'What is your faction working on today?' });
-  assert.equal(slowdown.data.paused_until, settings.time.getTime() / 1000 + 300, 'free slowdown works on your own leader after chat is used: ' + JSON.stringify(slowdown.data));
-  assert.match((await question({ npc: 'nomad-bears', question: 'Which part of the city would you defend first?' })).data.reply,
-    /free slowdown is used/);
-  assert.equal((await request({ id: '999', leaderAction: {
-    target: 'nomad-bears', option: 'territory', request_id: '00000000-0000-4000-8000-000000000011',
-  } })).data.error, 'daily_question_used', 'the slowdown button shares the same daily use as chat');
+  for (const prompt of ['What is your faction working on today?', 'What are your plans for today?',
+    'Which part of the city would you defend first?']) {
+    const chat = await question({ question: prompt });
+    assert.equal(chat.status, 429);
+    assert.equal(chat.data.error, 'lore_daily_limit', 'questions are handled only as chat');
+  }
+  const freeSlowdown = (target, option) => request({ id: '999', leaderAction: {
+    target, option, request_id: crypto.randomUUID(),
+  } });
+  const slowdown = await freeSlowdown('graffpunks', 'territory');
+  assert.equal(slowdown.data.paused_until, settings.time.getTime() / 1000 + 300,
+    'explicit free slowdown still works on your own leader after chat is used');
+  assert.equal((await freeSlowdown('nomad-bears', 'territory')).data.error, 'daily_question_used',
+    'the explicit slowdown allowance is shared across leaders');
   settings.loreSiteLimit = '1';
   assert.equal((await question({ question: 'Hello' }, { id: '998' })).status, 200);
   assert.equal((await question({}, { id: '998' })).status, 200, 'local chats leave the model budget available');
@@ -2200,7 +2207,7 @@ test('leader lore answers from public sources before using the provider and budg
   assert.equal((await question({}, { id: '998' })).status, 200, 'Hermes has no default site limit');
   settings.time = new Date('2026-11-21T00:00Z');
   assert.equal((await question()).status, 200, 'daily budget resets at midnight UTC');
-  assert.ok((await question({ npc: 'nomad-bears', question: 'Which part of the city would you defend first?' })).data.paused_until,
+  assert.ok((await freeSlowdown('nomad-bears', 'defences')).data.paused_until,
     'the slowdown also resets at midnight UTC');
   const overview = await question({
     npc: 'blockstars', question: providerOverview,
