@@ -238,7 +238,8 @@ function hatchContext() {
   const end = clientSource.indexOf('// TEST-EXPORT: hatchArtTransition:end');
   const animation = clientSource.slice(clientSource.indexOf('  function actionAnimationFamily('), clientSource.indexOf('  function hatchArtTransitionActive('));
   const action = clientSource.slice(clientSource.indexOf('  async function runAction('), clientSource.indexOf('  function switchScreen('));
-  vm.runInContext(animation + clientSource.slice(start, end) + action, ctx);
+  const feedback = clientSource.slice(clientSource.indexOf('  function resultRewardMap('), clientSource.indexOf('  // TEST-EXPORT: journeyActionProgress:start'));
+  vm.runInContext(animation + clientSource.slice(start, end) + feedback + action, ctx);
   return { ...time, ctx, loads, selected, drawn, actions, hatchRoles, acceptedHatch: async () => {
     ctx.state = { ...ctx.state, lifecycle: { phase: 'egg' } };
     ctx.actionResponse = { result: { accepted: true }, state: { ...ctx.state, lifecycle: { phase: 'street' } } };

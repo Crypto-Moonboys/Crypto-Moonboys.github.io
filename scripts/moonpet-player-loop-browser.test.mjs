@@ -706,7 +706,10 @@ try {
     await roadmapRoutes.first().waitFor();
     assert.equal(await roadmapRoutes.count(), 8);
     assert.equal(helperRetries.length, 1);
-    assert.equal(helperRetries[0].searchParams.get('v'), '20261118-journey-dashboard-v1');
+    const shippedVersion = await page.locator('script[src*="/js/moonpet-play-options.js"]:not([src*="moonpet_retry"])')
+      .evaluate(script => new URL(script.src).searchParams.get('v'));
+    assert.ok(shippedVersion);
+    assert.equal(helperRetries[0].searchParams.get('v'), shippedVersion);
 
     const routes = roadmap.locator('.journey-routes');
     await routes.locator('summary').click();
@@ -2062,7 +2065,10 @@ try {
     const raidPreview = raidBefore.live_systems.seasonal_boss.choices.find((c) => c.key === 'conserve');
     const raidResponse = page.waitForResponse((r) => r.url().endsWith('/telegram-pets/app/action') && r.request().postDataJSON()?.action === 'seasonal_boss');
     await raidButtons.filter({ hasText: 'CONSERVE ENERGY' }).click();
-    const raidResult = await (await raidResponse).json();
+    const raidHttp = await raidResponse;
+    assert.ok(raidBefore.live_systems.seasonal_boss.preview_key);
+    assert.equal(raidHttp.request().postDataJSON().preview_key, raidBefore.live_systems.seasonal_boss.preview_key);
+    const raidResult = await raidHttp.json();
     assert.equal(raidResult.result.accepted, true); assert.equal(raidResult.result.damage, raidPreview.damage);
     assert.equal(raidResult.state.pet.energy, 0);
     await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-action="seasonal_boss"]')).every((b) => b.disabled));
@@ -2136,6 +2142,19 @@ try {
     await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-action="work"]')).every((b) => b.disabled));
     sqlite.prepare("UPDATE telegram_pet_events SET created_at=datetime('now','-31 minutes') WHERE telegram_id=? AND event_type='work'").run(currentUser);
     assert.ok((await hooks.buildPetMiniAppState(db, currentUser, token)).guidance.jobs.some((job) => job.available));
+    await page.locator('[data-screen="explore"]').click();
+    const districts = page.locator('[data-panel="districts"]');
+    await districts.evaluate(panel => { panel.open = true; });
+    const districtButton = districts.locator('[data-action="district_mission"]:enabled').first();
+    const districtPayload = JSON.parse(await districtButton.getAttribute('data-payload'));
+    const districtPreview = workResult.state.regions.find(region => region.key === districtPayload.region_key);
+    assert.ok(districtPreview.preview_key);
+    const districtResponse = page.waitForResponse(r => r.url().endsWith('/telegram-pets/app/action') && r.request().postDataJSON()?.action === 'district_mission');
+    await districtButton.click();
+    const districtHttp = await districtResponse;
+    assert.equal(districtHttp.request().postDataJSON().preview_key, districtPreview.preview_key);
+    assert.equal((await districtHttp.json()).result.accepted, true);
+    await districts.getByText(/ATTEMPT USED/).first().waitFor({ state: 'attached' });
     // Standard runs use their original pet's energy; a bankable run can still
     // extract at zero energy, while a missing source pet cannot perform either move.
     currentUser = `browser-run-gates-${viewport.width}`;
@@ -2587,7 +2606,11 @@ try {
     await workshop.locator('[data-focus="districts"]').first().click();
     assert.equal(await page.locator('[data-panel="districts"]').count(), 1);
     assert.equal(gameplayCount(), beforePlanning, 'following a material route is navigation only');
-    assert.ok((await page.locator('[data-panel="districts"]').textContent()).includes('MATERIAL ON CLEAR'));
+    const planningDistricts = await page.locator('[data-panel="districts"]').textContent();
+    assert.ok(planningDistricts.includes('MATERIAL ON CLEAR'));
+    assert.match(planningDistricts, /NEXT DISTRICT \/\/ Neon Rooftops/);
+    assert.match(planningDistricts, /PET LEVEL \d+\/10 \/\/ Moon Alley MASTERY 0\/100/);
+    assert.match(planningDistricts, /defeat Alley King in room 10 of the official Daily Run/);
     await page.reload(); await page.waitForSelector('[data-panel="care"]');
     await page.locator('[data-panel="play-now"] [data-focus="crafting"]').click();
     assert.equal(await page.locator('#crafting-goal').inputValue(), 'street_rations', 'goal survives reload for this pet');

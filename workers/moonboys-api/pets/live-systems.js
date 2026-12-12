@@ -48,7 +48,7 @@ export function getActiveSeasonalBoss(now = new Date()) {
   const entries = Object.entries(PET_SEASONAL_BOSSES);
   const epochWeek = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 604800000);
   const [key, boss] = entries[((epochWeek % entries.length) + entries.length) % entries.length];
-  return { key, ...boss, season_instance: `${boss.season}:w${epochWeek}`, rotation_week: epochWeek, hp: boss.phases * 300, title: key.replaceAll('_', ' ') };
+  return { key, ...boss, season_instance: `${boss.season}:w${epochWeek}`, rotation_week: epochWeek, rotation_ends_at: new Date((epochWeek + 1) * 604800000).toISOString(), hp: boss.phases * 300, title: key.replaceAll('_', ' ') };
 }
 
 export function applyPetFactionBonus(rewards = {}, factionKey, system) {
@@ -160,6 +160,27 @@ function getDistrictMission(telegramId, pet, region, today = dayKey()) {
   return { key: encounterKey, ...encounter, boss, choices, material_reward: materialReward };
 }
 
+function districtPreviewKey(period, regionKey, mission) {
+  return [period, regionKey, mission.key, mission.complication?.key || '', mission.material_reward || '', mission.choices.map(choice => choice.risk_percent).join(',')].join(':');
+}
+
+function raidPreviewKey(boss, today, level) {
+  return [boss.season_instance, today, boss.key, level].join(':');
+}
+
+function encounterPreviewKey(event, freshKey) {
+  return event ? `resume:${event.id}` : freshKey;
+}
+
+// Only a new debit needs confirmation. Durable paid decisions also recover
+// through internal callers, which have no client preview to validate.
+function checkEncounterPreview(received, expected, charged, correctChoice, reason) {
+  if (received === undefined || charged) return null;
+  if (!received) return { accepted: false, reason: 'reload_game_to_review_encounter', refresh_state: true };
+  if (received !== expected || !correctChoice) return { accepted: false, reason, refresh_state: true };
+  return null;
+}
+
 function getEventChainScene(chain, stepIndex) {
   const step = chain.steps[stepIndex] || chain.steps[0];
   const authored = chain.step_content?.[step] || {};
@@ -184,7 +205,7 @@ export async function buildPetLiveSystemsState(db, telegramId, pet, runtime, gea
       : projectionReads.prepare("SELECT season_key, boss_key, damage, defeated_at, reward_claimed_at FROM telegram_pet_seasonal_boss_progress WHERE pet_id='' AND telegram_id = ? AND pet_season_key=''").bind(telegramId).all().then(requirePetReadResult),
     projectionReads.prepare('SELECT cosmetic_key, quantity, unlocked_at FROM telegram_pet_cosmetic_unlocks WHERE telegram_id = ?').bind(telegramId).all().then(requirePetReadResult),
     projectionReads.prepare('SELECT faction FROM blocktopia_progression WHERE telegram_id = ?').bind(telegramId).first().then(requirePetFirstReadResult),
-    projectionReads.prepare(`SELECT system_key, action_key, period_key, status, payload_json, updated_at FROM telegram_pet_system_events
+    projectionReads.prepare(`SELECT system_key, action_key, period_key, status, payload_json, updated_at, id FROM telegram_pet_system_events
       WHERE pet_id=? AND telegram_id=? AND season_key=? AND status IN ('pending','rejected','settling','completed')
         AND ((system_key IN ('district','event_chain') AND (period_key=? OR status IN ('pending','rejected','settling')))
           OR (system_key='seasonal_boss' AND period_key LIKE ?))
@@ -207,8 +228,9 @@ export async function buildPetLiveSystemsState(db, telegramId, pet, runtime, gea
   };
   const usedToday = new Set(events.filter((row) => row.status === 'completed').map((row) => `${row.system_key}:${row.action_key}`));
   const busyToday = new Set(events.filter((row) => row.status === 'settling' && busyOrComplete(row)).map((row) => `${row.system_key}:${row.action_key}`));
+  const pendingEvent = (system, key) => events.find((entry) => entry.system_key === system && entry.action_key === key && !busyOrComplete(entry));
   const pendingDecision = (system, key) => {
-    const event = events.find((entry) => entry.system_key === system && entry.action_key === key && !busyOrComplete(entry));
+    const event = pendingEvent(system, key);
     return event ? parse(event.payload_json, {}) : null;
   };
   const chainRows = new Map((chains.results || []).map((row) => [row.chain_key, row]));
@@ -250,15 +272,21 @@ export async function buildPetLiveSystemsState(db, telegramId, pet, runtime, gea
   const faction = normalizeFaction(factionRow?.faction);
   const bossUsedToday = usedToday.has(`seasonal_boss:${boss.key}`);
   const bossDefeated = Boolean(bossRow.defeated_at);
+  const bossSettling = busyToday.has(`seasonal_boss:${boss.key}`);
+  const attackDays = Math.ceil((Date.parse(boss.rotation_ends_at) - now.getTime()) / 86400000);
+  const attacksRemaining = bossDefeated ? 0 : attackDays - Number(bossUsedToday || bossSettling);
   const bossCooldown = bossUsedToday && !bossDefeated ? dailyCooldown : null;
   return {
     regions: buildPetRegionDirectory(visibleLevel, mastery).map((region) => {
       const dailyUsed = usedToday.has(`district:${region.key}`);
-      const mission = pendingDecision('district', region.key)?.decision?.mission || getDistrictMission(telegramId, pet, region, today);
-    return { ...region, completed: completed.includes(region.key), energy_cost: 10, mastery_gain: 25, mission, used_today: dailyUsed, settling: busyToday.has(`district:${region.key}`), available: region.playable && !dailyUsed && !busyToday.has(`district:${region.key}`), pending_choice_key: pendingDecision('district', region.key)?.approach_key || null, retry_energy_charged: Boolean(pendingDecision('district', region.key)?.energy_charged), cooldown: dailyUsed ? dailyCooldown : null, expires_at: dailyUsed ? dailyCooldown?.expires_at : null, remaining_seconds: dailyUsed ? dailyCooldown?.remaining_seconds || 0 : 0, server_time: dailyUsed ? dailyCooldown?.server_time : null };
+      const event = pendingEvent('district', region.key);
+      const pending = parse(event?.payload_json, {}) || {};
+      const period = event?.period_key || today;
+      const mission = pending.decision?.mission || getDistrictMission(telegramId, pet, region, period);
+      return { ...region, preview_key: encounterPreviewKey(event, districtPreviewKey(period, region.key, mission)), completed: completed.includes(region.key), energy_cost: 10, mastery_gain: 25, mission, used_today: dailyUsed, settling: busyToday.has(`district:${region.key}`), available: region.playable && !dailyUsed && !busyToday.has(`district:${region.key}`), pending_choice_key: event ? pending.approach_key || 'tactical' : null, retry_energy_charged: Boolean(pending.energy_charged), cooldown: dailyUsed ? dailyCooldown : null, expires_at: dailyUsed ? dailyCooldown?.expires_at : null, remaining_seconds: dailyUsed ? dailyCooldown?.remaining_seconds || 0 : 0, server_time: dailyUsed ? dailyCooldown?.server_time : null };
     }),
     chains: chainState.map((chain) => ({ ...chain, cooldown: chain.used_today ? dailyCooldown : null, expires_at: chain.used_today ? dailyCooldown?.expires_at : null, remaining_seconds: chain.used_today ? dailyCooldown?.remaining_seconds || 0 : 0, server_time: chain.used_today ? dailyCooldown?.server_time : null })),
-    seasonal_boss: { ...boss, damage: integer(bossRow.damage), defeated_at: bossRow.defeated_at || null, reward_claimed_at: bossRow.reward_claimed_at || null, attempted_today: bossUsedToday, settling: busyToday.has(`seasonal_boss:${boss.key}`), available: visibleLevel >= boss.min_level && !bossDefeated && !bossUsedToday && !busyToday.has(`seasonal_boss:${boss.key}`), cooldown: bossCooldown, expires_at: bossCooldown?.expires_at || null, remaining_seconds: bossCooldown?.remaining_seconds || 0, server_time: bossCooldown?.server_time || null,
+    seasonal_boss: { ...boss, preview_key: encounterPreviewKey(pendingEvent('seasonal_boss', boss.key), raidPreviewKey(boss, today, visibleLevel)), damage: integer(bossRow.damage), defeated_at: bossRow.defeated_at || null, reward_claimed_at: bossRow.reward_claimed_at || null, attempted_today: bossUsedToday, attacks_remaining: attacksRemaining, settling: bossSettling, available: visibleLevel >= boss.min_level && !bossDefeated && !bossUsedToday && !bossSettling, cooldown: bossCooldown, expires_at: bossCooldown?.expires_at || null, remaining_seconds: bossCooldown?.remaining_seconds || 0, server_time: bossCooldown?.server_time || null,
       choices: seasonalRaidChoices(visibleLevel, boss).map((choice) => ({ ...choice, affordable: Math.round(Number(pet.energy) || 0) >= choice.energy })),
       phase: Math.min(boss.phases, 1 + Math.floor(integer(bossRow.damage) / 300)),
       pending_move: pendingDecision('seasonal_boss', boss.key) ? pendingDecision('seasonal_boss', boss.key).attack?.key || 'strike' : null,
@@ -441,7 +469,7 @@ async function releaseSettlement(db, reservationId, token) {
     WHERE id=? AND status='settling' AND json_extract(payload_json, '$.claim_token')=?`).bind(reservationId, token).run();
 }
 
-export async function processPetDistrictMission(db, telegramId, regionKey, pet, runtime, awardReward, factionKey, approachKey, runtimeEventKey = null, now = new Date()) {
+export async function processPetDistrictMission(db, telegramId, regionKey, pet, runtime, awardReward, factionKey, approachKey, runtimeEventKey = null, now = new Date(), previewKey) {
   const authority = await resolveLivePetAuthority(db, telegramId, pet);
   if (!authority) return { accepted: false, reason: 'source_pet_authority_required' };
   const liveProgression = await getPetLiveProgressionState(db, telegramId, pet, runtime, authority);
@@ -454,6 +482,11 @@ export async function processPetDistrictMission(db, telegramId, regionKey, pet, 
   const period = saved?.period_key || dayKey(now);
   const savedPayload = parse(saved?.payload_json, {});
   let mission = savedPayload.decision?.mission || getDistrictMission(telegramId, pet, region, period);
+  if (saved?.status === 'completed') return { accepted: true, duplicate: true, reason: 'district_completed_today', region };
+  const districtPreview = encounterPreviewKey(saved, districtPreviewKey(period, region.key, mission));
+  const stale = checkEncounterPreview(previewKey, districtPreview, savedPayload.energy_charged,
+    !saved || (approachKey || 'tactical') === (savedPayload.approach_key || 'tactical'), 'district_preview_changed');
+  if (stale) return stale;
   const explicitApproach = String(savedPayload.approach_key || approachKey || '');
   let choice = mission.choices.find((entry) => entry.key === explicitApproach) || (!explicitApproach ? mission.choices.find((entry) => entry.key === 'tactical') : null);
   if (!choice) return { accepted: false, reason: 'district_approach_invalid', mission };
@@ -471,7 +504,7 @@ export async function processPetDistrictMission(db, telegramId, regionKey, pet, 
     const scale = succeeded ? choice.reward_multiplier : 0.55;
     const baseRewards = { pet_xp: Math.max(8, Math.floor((bossVictory ? 55 : 25) * scale)), moon_gold: Math.max(6, Math.floor((bossVictory ? 65 : 28) * scale)), materials: { [rewardMaterial]: bossVictory ? 3 : succeeded ? 1 : 0 } };
     const adjusted = applyPetFactionBonus(baseRewards, factionKey, 'runs');
-    const resultCopy = bossVictory ? `${mission.opponent.name} falls. Your crew owns the next district tier.` : succeeded ? `${mission.title} cleared via ${choice.label}. The district remembers the play.` : `${choice.label} breaks under pressure. You save the route and keep partial mastery.`;
+    const resultCopy = bossVictory ? `${mission.opponent.name} checkpoint cleared. +${masteryGain} ${region.title} district mastery (${nextMastery} total).` : succeeded ? `${mission.title} cleared via ${choice.label}. The district remembers the play.` : `${choice.label} breaks under pressure. You save the route and keep partial mastery.`;
     return { mission, choice, succeeded, masteryGain, nextMastery, bossVictory, adjusted, resultCopy };
   };
   const reservation = saved || await reserveSystemEvent(db, telegramId, 'district', region.key, period, {
@@ -484,6 +517,10 @@ export async function processPetDistrictMission(db, telegramId, regionKey, pet, 
   });
   if (reservation.status === 'stale') return { accepted: false, reason: 'district_state_changed', refresh_state: true };
   if (reservation.status === 'completed') return { accepted: true, duplicate: true, reason: 'district_completed_today', region };
+  // Another request may have reserved a different approach after our read.
+  if (!saved && !reservation.fresh && previewKey !== undefined && !parse(reservation.payload_json, {}).energy_charged) {
+    return { accepted: false, reason: 'district_preview_changed', refresh_state: true };
+  }
   const claim = await claimEnergySettlement(db, reservation, telegramId, 10, authority);
   if (claim.state !== 'settling') return { accepted: false, reason: claim.state === 'busy' ? 'district_busy' : 'pet_tired' };
   const savedChoice = { accepted: true, reason: 'district_settlement_pending', reward_pending: true,
@@ -650,14 +687,15 @@ export async function claimPetSeasonalBossReward(db, telegramId, pet, awardRewar
   });
 }
 
-export async function processPetSeasonalBoss(db, telegramId, pet, awardReward, move, now = new Date()) {
+export async function processPetSeasonalBoss(db, telegramId, pet, awardReward, move, now = new Date(), previewKey) {
   const authority = await resolveLivePetAuthority(db, telegramId, pet);
   if (!authority) return { accepted: false, reason: 'source_pet_authority_required' };
   const boss = getActiveSeasonalBoss(now);
   const visibleLevel = getRuntimePetLevel(pet);
   const period = `${boss.season_instance}:${dayKey(now)}`;
   const saved = await readSystemEvent(db, authority, 'seasonal_boss', boss.key, period);
-  const charged = Boolean(parse(saved?.payload_json, {}).energy_charged);
+  const savedPayload = parse(saved?.payload_json, {});
+  const charged = Boolean(savedPayload.energy_charged);
   const existing = await db.prepare('SELECT damage, defeated_at, reward_claimed_at FROM telegram_pet_seasonal_boss_progress WHERE pet_id=? AND telegram_id=? AND pet_season_key=? AND season_key=? AND boss_key=?').bind(authority.pet_id, telegramId, authority.season_key, boss.season_instance, boss.key).first().then(requirePetFirstReadResult);
   const settleReward = () => claimPetSeasonalBossReward(db, telegramId, pet, awardReward, { pet_id: authority.pet_id, boss_key: boss.key, season_instance: boss.season_instance });
   if (existing?.defeated_at && !charged) {
@@ -666,6 +704,11 @@ export async function processPetSeasonalBoss(db, telegramId, pet, awardReward, m
     return { ...recovered, accepted: Boolean(recovered.accepted), duplicate: Boolean(recovered.duplicate), attempt_replayed: true,
       boss, progress: { damage: boss.hp, hp: boss.hp, defeated: true } };
   }
+  if (saved?.status === 'completed') return { accepted: true, duplicate: true, reason: 'seasonal_boss_attempt_used' };
+  const raidPreview = encounterPreviewKey(saved, raidPreviewKey(boss, dayKey(now), visibleLevel));
+  const stale = checkEncounterPreview(previewKey, raidPreview, charged,
+    !saved || (move ?? 'strike') === (savedPayload.attack?.key || 'strike'), 'raid_preview_changed');
+  if (stale) return stale;
   if (!charged && visibleLevel < boss.min_level) return { accepted: false, reason: 'seasonal_boss_locked', required_level: boss.min_level };
   const choice = seasonalRaidChoices(visibleLevel, boss).find((entry) => entry.key === (move === undefined ? 'strike' : move));
   if (!choice) return { accepted: false, reason: 'seasonal_boss_move_invalid' };
@@ -673,6 +716,9 @@ export async function processPetSeasonalBoss(db, telegramId, pet, awardReward, m
   const reservation = saved || await reserveSystemEvent(db, telegramId, 'seasonal_boss', boss.key, period,
     { attack: resolveSeasonalRaidAttack(visibleLevel, boss, choice.key, crypto.getRandomValues(new Uint32Array(1))[0] % 100) }, authority);
   if (reservation.status === 'completed') return { accepted: true, duplicate: true, reason: 'seasonal_boss_attempt_used' };
+  if (!saved && !reservation.fresh && previewKey !== undefined && !parse(reservation.payload_json, {}).energy_charged) {
+    return { accepted: false, reason: 'raid_preview_changed', refresh_state: true };
+  }
   // Existing pre-tactics reservations retain the original 18-energy strike.
   const attack = parse(reservation.payload_json, {}).attack || resolveSeasonalRaidAttack(visibleLevel, boss, 'strike');
   const claim = await claimEnergySettlement(db, reservation, telegramId, attack.energy, authority);

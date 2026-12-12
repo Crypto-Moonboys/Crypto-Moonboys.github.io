@@ -1385,7 +1385,7 @@ button, input, select, textarea {
 }
 [data-moonpet-desk] #moonpet-pocket-talk {
   grid-column: 1 / -1;
-  min-height: clamp(44px, 8dvh, 72px);
+  min-height: clamp(44px, 12dvh, 72px);
   border-color: #a0e2ff;
   background: var(--desk-accent);
   color: #0c1e2c;

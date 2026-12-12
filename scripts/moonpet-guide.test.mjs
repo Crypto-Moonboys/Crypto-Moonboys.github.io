@@ -8,6 +8,8 @@ import { PET_WEEKLY_JOURNEY_OBJECTIVES } from '../workers/moonboys-api/pets/week
 import { PET_DAILY_CHALLENGES } from '../workers/moonboys-api/pets/daily-moon-run.js';
 import { PET_ARENA_MIN_LEVEL, PET_WEEKLY_BOSS_MIN_LEVEL } from '../workers/moonboys-api/pets/combat-eligibility.js';
 import { PET_JOB_COOLDOWN_SECONDS, PET_ADVENTURE_COOLDOWN_SECONDS } from '../workers/moonboys-api/pets/roguelite-foundation.js';
+import { buildPetRegionDirectory } from '../workers/moonboys-api/pets/game-content.js';
+import { getActiveSeasonalBoss } from '../workers/moonboys-api/pets/live-systems.js';
 import { FINALE_BUILDS, newFinale, readDailyCompletion } from '../workers/moonboys-api/pets/completion-features.js';
 import { DAILY_RUN_CHECKPOINTS, DAILY_RUN_TACTICS } from '../workers/moonboys-api/pets/daily-run-tactics.js';
 import { CONTRACT_REDRAW_COST, CONTRACT_SIDE_GOALS, CONTRACT_SIDE_RANK } from '../workers/moonboys-api/pets/continuing-contracts.js';
@@ -29,6 +31,8 @@ test('website guide and About blocks are exactly the shared in-game copy', () =>
   for (const page of [howTo, wiki]) {
     assert.equal((page.match(/id="moonpet-devices"/g) || []).length, 1);
     assert.ok(page.includes(section('devices')));
+    assert.equal((page.match(/id="moonpet-waterfront"/g) || []).length, 1);
+    assert.ok(page.includes(section('waterfront')));
   }
   const unsharedWiki = wiki.replace(/<!-- MOONPET_(?:ABOUT|START):BEGIN -->[\s\S]*?<!-- MOONPET_(?:ABOUT|START):END -->/g, '');
   assert.doesNotMatch(unsharedWiki, /choose Delete|Deletion archives|Delete And Start A New Pet/i, 'deletion instructions must stay in the shared guide block');
@@ -36,6 +40,10 @@ test('website guide and About blocks are exactly the shared in-game copy', () =>
   const helper = client.split('// TEST-EXPORT: guideMarkup:start')[1].split('// TEST-EXPORT: guideMarkup:end')[0];
   const markup = new Function('window', helper + '; return guideMarkup();')({ MoonpetGuide: guide });
   assert.ok(markup.startsWith(guide.game(guide.sections)));
+  assert.ok(markup.includes(section('waterfront')));
+  for (const target of ['/games/block-topia/waterfront/', '/how-to-play.html#waterfront-companions']) {
+    assert.ok(section('waterfront').includes('href="' + target + '"'));
+  }
   const html = read('moonpet-game.html');
   const guideAsset = '/js/moonpet-guide.js?v=20261211-moonpet-guide-audit-v1';
   const appAsset = '/js/moonpet-mini-app.js?v=20261211-moonpet-guide-audit-v1';
@@ -103,6 +111,33 @@ test('every published stage gate and consumed material matches evolution content
   }
   assert.match(plain(section('incubation')), /UNKNOWN through Stages 0, 1 and 2.*Stage 3/);
   assert.match(lifecycle, /MOONPET_IDENTITY_REVEAL_STAGE = 3/);
+});
+
+test('district and evolution guidance tells players which wins and mastery count', () => {
+  const directory = buildPetRegionDirectory();
+  const items = [...section('districts').matchAll(/<li>(.*?)<\/li>/g)].map(match => plain(match[1]));
+  assert.equal(items.length, directory.length);
+  for (const [index, region] of directory.entries()) {
+    assert.ok(items[index].startsWith(region.title));
+    assert.ok(items[index].includes('level ' + region.min_level));
+    if (region.prerequisite_region) {
+      const prerequisite = directory.find(entry => entry.key === region.prerequisite_region);
+      assert.ok(items[index].includes(region.mastery_required.toLocaleString('en-US') + ' mastery in ' + prerequisite.title));
+    }
+  }
+  assert.match(plain(section('districts')), /keep gaining mastery after.*100-mastery completion/);
+  for (const stage of guide.stages.filter(stage => stage.bosses)) {
+    assert.ok(section('evolution').includes(stage.bosses + ' Alley King victories (Official Daily Moon Run, room 10)'));
+  }
+  assert.match(plain(section('evolution')), /Moon Alley district checkpoint awards district mastery/);
+});
+
+test('raid help uses the Seasonal Raid rotation and explains which daily attacks remain', () => {
+  const before = getActiveSeasonalBoss(new Date('2026-12-16T23:59:59Z'));
+  const after = getActiveSeasonalBoss(new Date('2026-12-17T00:00:00Z'));
+  assert.notEqual(after.season_instance, before.season_instance);
+  assert.match(plain(section('explore')), /Thursday at 00:00 UTC.*Today counts if you still have your attack/);
+  assert.match(plain(section('endings')), /Weekly Boss and weekly competition rotate Monday at 00:00 UTC.*Seasonal Raid rotates Thursday at 00:00 UTC/);
 });
 
 test('care effects, rewards and account cooldowns match the Worker', () => {

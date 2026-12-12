@@ -6,6 +6,8 @@
   const panel = document.getElementById('moonpet-pocket-voice');
   if (!care || !panel) return;
   const talk = document.getElementById('moonpet-pocket-talk');
+  // The frame and crest are appended beside the button's original text node.
+  const talkLabel = talk.firstChild;
   const form = document.getElementById('moonpet-pocket-command-form');
   const command = document.getElementById('moonpet-pocket-command');
   const status = document.getElementById('moonpet-pocket-voice-status');
@@ -64,7 +66,7 @@
     }
     talk.hidden = !hasMic;
     talk.disabled = !available || !idle && !listening;
-    talk.textContent = listening ? 'Finish talking' : deskMode ? 'Talk' : 'Talk to pet';
+    talkLabel.textContent = listening ? 'Finish talking' : deskMode ? 'Talk' : 'Talk to pet';
     talk.setAttribute('aria-pressed', String(listening));
     command.disabled = !idle;
     form.querySelector('[type="submit"]').disabled = !idle;
@@ -389,9 +391,18 @@
     syncControls();
   }
 
+  function setDeskMode(enabled) {
+    deskMode = enabled;
+    const url = new URL(window.location.href);
+    url.searchParams.set('mode', 'pocket');
+    if (enabled) url.searchParams.set('desk', '1');
+    else url.searchParams.delete('desk');
+    window.history.replaceState(window.history.state, '', url);
+  }
+
   async function enterDeskMode() {
     if (!desk.available() || deskMode) return;
-    deskMode = true;
+    setDeskMode(true);
     syncControls();
     (hasMic ? talk : command).focus();
     if (!page.requestFullscreen || document.fullscreenElement) return;
@@ -404,7 +415,7 @@
   }
 
   function leaveDeskMode() {
-    deskMode = false;
+    setDeskMode(false);
     const shouldExit = deskFullscreen && document.fullscreenElement === page;
     deskFullscreen = false;
     discardVoiceWork();

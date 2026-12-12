@@ -1,3 +1,4 @@
+import { dispatchRenderedPetAction } from './moonpet-mini-app-action-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -62,7 +63,7 @@ function fixture(action) {
   }
   const body = { action, displayed_pet_id: source, pet_id: source, move: 'strike', care_type: 'warm',
     region_key: 'moon_alley', approach_key: 'careful', chain_key: 'lost_delivery_drone', request_id: 'settlement-request' };
-  const act = () => hooks.processPetMiniAppAction(db, owner, { id: owner }, body, 'fixture-token');
+  const act = () => dispatchRenderedPetAction(db, owner, { id: owner }, body, 'fixture-token');
   const isSettlement = statements => statements.some(statement => {
     if (action === 'weekly_boss') return statement.query.includes('INSERT OR IGNORE INTO telegram_pet_weekly_boss_events');
     return statement.query.includes('INSERT OR IGNORE INTO telegram_pet_lifecycle_events_by_pet')

@@ -14,7 +14,7 @@ const renderProfile = new Function('state', 'panel', `
   function renderPetHouse() { return ''; }
   function renderFurnitureShop() { return ''; }
   function button(label) { return label; }
-  function routeButton(label) { return label; }
+  function routeButton(label, route) { return label + ' ' + route.screen + '/' + route.focus; }
   function number(value) { return Number(value || 0); }
   function words(value) { return String(value || '').replaceAll('_', ' '); }
   function escapeHtml(value) { return String(value || ''); }
@@ -30,6 +30,7 @@ const state = {
   pet: { callsign: 'Saved callsign', evolution_stage: 3 },
   lifecycle: { phase: 'young', evolution_stage: 3 },
   guidance: {
+    evolution: { name: 'Moon Runner', missing: [{ key: 'boss:alley_king', label: 'Alley King victories', current: 1, required: 3, source: 'Official Daily Run room 10.' }] },
     features: [
       ...retiredFeatures.map(key => ({ key, title: 'Retired ' + key, available: false })),
       { key: 'pet_arena', title: 'Pet Arena', available: false, detail: 'Requires Level 10.' },
@@ -40,6 +41,7 @@ const state = {
 renderProfile(state, (title, body, key) => { panels.set(key || title, { title, body }); return body; });
 for (const key of ['prestige', 'sanctuary', 'future-systems']) assert.equal(panels.has(key), false);
 for (const key of ['evolution', 'season', 'tracks', 'callsign', 'alerts', 'leaderboard']) assert.ok(panels.has(key), key + ' remains playable');
+assert.match(panels.get('evolution').body, /Alley King victories 1\/3.*Official Daily Run room 10.*OPEN RUN CHOICES explore\/moon-run/);
 assert.match(panels.get('callsign').body, /Saved callsign|SAVE CALLSIGN/, 'Profile keeps callsign editing');
 assert.doesNotMatch(panels.get('features').body, /Pet Arena/, 'locked arena stays hidden');
 assert.match(panels.get('features').body, /\[ONLINE\] Daily Missions/);
