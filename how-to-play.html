@@ -110,7 +110,7 @@
       <p>Open <a href="/games/leaderboard.html#unified-leaderboard">Unified Rankings</a>, pick a view, then choose Daily, Weekly, Monthly or Seasonal. Days and months use UTC calendar boundaries. Weeks start Monday at 00:00 UTC. Seasonal follows the configured community season dates.</p>
       <ul>
         <li><strong>Global · Hardest Grinder</strong> includes every eligible player, in or out of a faction.</li>
-        <li><strong>Factions</strong> adds member points, eligible NPC rounds and weekly leader boosts for each of the nine factions.</li>
+        <li><strong>Factions</strong> adds member points, eligible NPC training rounds and weekly leader boosts for each of the nine factions.</li>
         <li><strong>Games</strong> ranks Grinder Points from the selected game alone and shows your Global rank alongside.</li>
         <li><strong>Clan Players</strong> shows points credited to your selected faction. <strong>No Clan</strong> shows activity without a faction on its record or weekly crew roster. Both views still show the Global rank.</li>
       </ul>
@@ -123,7 +123,7 @@
 
     <section class="section guide-faq" id="faction-boosts" aria-labelledby="faction-boost-title">
       <h2 id="faction-boost-title">Help your faction climb</h2>
-      <p>Join a faction in the <a href="/community.html#clan-crew-progress-title">Battle Chamber</a> and enter its weekly crew roster to credit eligible activity without its own faction record. Bank task tiers and complete Daily WTF Signals to build your faction’s total. NPC leaders also earn 12 faction points per eligible completed round.</p>
+      <p>Join a faction in the <a href="/community.html#clan-crew-progress-title">Battle Chamber</a> and enter its weekly crew roster to credit eligible activity without its own faction record. Bank task tiers and complete Daily WTF Signals to build your faction’s total. An eligible simulated NPC training round adds 12 points to faction rankings and the faction’s Leader Power. Player Arcade runs and rewards use their own results.</p>
       <details open>
         <summary>How the weekly boost level is decided</summary>
         <p>Once unified weeks begin settling, the finalized weekly Factions chart sets the following week’s Battle Chamber leader boost level. First place gets level 9, second gets level 8, down to level 1 for ninth. The level applies to one perk chosen when the week closes. Crews with fewer than two-thirds of their roster banking get Crew Rally to reward active member-days. Otherwise, crews averaging at least eight banks per active banker get Signal Relay. The rest get Supply Dock.</p>
@@ -136,7 +136,7 @@
       </details>
       <details open>
         <summary>Why slow a rival leader?</summary>
-        <p>An overlapping pause cancels the rival’s NPC round. If those lost points change the final weekly rank, they can also lower the rival’s next boost level. Look for rival leaders on the <a href="/games/block-topia/waterfront/">Waterfront</a> or through the Battle Chamber’s crew progress controls.</p>
+        <p>An overlapping pause cancels the rival’s scheduled training round. If those lost points change the final weekly rank, they can also lower the rival’s next boost level. Look for rival leaders on the <a href="/games/block-topia/waterfront/">Waterfront</a> or through the Battle Chamber’s crew progress controls.</p>
         <p>Use one free slowdown question per UTC day for 5, 10 or 20 minutes. Paid options pause a leader for one hour or 24 hours. The controls show the price and availability. A leader who is already paused or recovering cannot be slowed again yet.</p>
       </details>
     </section>
@@ -166,48 +166,55 @@
     <section class="section" id="waterfront" aria-labelledby="waterfront-title">
       <h2 id="waterfront-title">How to Play Waterfront</h2>
       <p>Lumina’s Waterfront is a shared harbor that keeps going 24/7. Come back after a shift and you might find the same crew still arguing, settling their differences, or working together. You can follow those stories, get to know the characters and take on activities with a companion.</p>
-      <p><a href="/games/block-topia/waterfront/">Open Lumina’s Waterfront</a>. Sign in with Telegram, join a faction if you need to, then choose <strong>Enter Waterfront</strong> when your faction seat is available.</p>
+      <p><a href="/games/block-topia/waterfront/">Open Lumina’s Waterfront</a>. Sign in with Telegram, join a faction if you need to, then choose <strong>Enter Waterfront</strong>. The beta has one active seat per faction. If someone from your faction is playing, wait and select <strong>Check again</strong>.</p>
       <nav class="guide-jumps" aria-label="Waterfront guide sections">
         <a href="#waterfront-world">The 24/7 world</a>
         <a href="#waterfront-npcs">Meet and talk to NPCs</a>
         <a href="#waterfront-companions">Companion activities</a>
+        <a href="#waterfront-editor">Local map editor</a>
       </nav>
 
       <h3 id="waterfront-world">Follow the 24/7 world</h3>
       <p>Waterfront has one live timeline. The server checks for due events every five minutes, even with nobody playing. Two stories can be underway at once. A missing crate, a painted-over name or a dark watch lamp can lead to a quick settlement, a feud lasting several shifts, a brief scuffle or a new alliance. NPCs act on what they’ve seen or been told. An old grudge, a promise or someone failing to show up can change what happens next.</p>
       <ol>
         <li>Open <strong>Info → Harbor log</strong> to see recent public events and their times, including what happened while you were away.</li>
-        <li>Choose a location button in the log to centre the map there. Click or tap a walkable tile to move there yourself. You can also drag or swipe to pan and scroll or pinch to zoom.</li>
-        <li>Watch NPCs leave their usual routes for a meeting. When a scene is underway, stay nearby to read what they say. Private plans and what individual characters believe can emerge through later encounters.</li>
+        <li>Choose a location button in the log to centre the map there. Click or tap a walkable tile to move there yourself. On a keyboard, use Tab to focus the map and the arrow keys to walk a tile at a time. Drag or swipe to pan and scroll or pinch to zoom.</li>
+        <li>Watch NPCs leave their usual routes for a meeting. When a scene is underway, stay nearby to read what they say. Open <strong>Scene recap</strong> on a recent story in Harbor log to read the public dialogue you missed. Earlier entries show their public summary.</li>
       </ol>
+      <p>For <strong>The Missing Ninth Berth Crate</strong>, look in the Harbor log for <strong>Request cargo ledger check</strong> before the first meeting. Each shared incident accepts one request from any seated player. At the meeting, the inspector can use the ledger to help settle the dispute. The result appears in the log and affects the shared story.</p>
 
       <h3 id="waterfront-npcs">Meet and talk to NPCs</h3>
       <p>The nine faction leaders have shifts, jobs, meetings and relationships. Around them, patrols keep the streets moving, freight bots handle cargo, painters work on the seawall and other roamers go about their day. Some can witness an incident or pass on what they heard. You can <a href="/wiki/the-ninth-berth.html">meet the nine faction leaders</a> and <a href="/wiki/waterfront-roamers.html">read the Waterfront roamer profiles</a>.</p>
       <ul>
-        <li><strong>Inspect a character.</strong> Hover on desktop or tap once on touch to pause an NPC where supported. Click or tap again for character details where available.</li>
-        <li id="waterfront-leader-lives"><strong>Follow a faction leader.</strong> Open their <strong>World journal</strong> for recent shifts, meetings and relationships. The faction leader picker under <strong>Info</strong> can open their details when they’re off duty.</li>
+        <li><strong>Inspect a character.</strong> Hover on desktop or tap once on touch to pause an NPC where supported. Click or tap again for character details where available. While the map has keyboard focus, press Enter for the closest character with a profile. You can also open <strong>Info → Nearby character profiles</strong>, pick a character and select <strong>Show character details</strong>.</li>
+        <li id="waterfront-leader-lives"><strong>Follow a faction leader.</strong> Open their <strong>World journal</strong> for recent shifts, meetings and relationships. Select <strong>Find them</strong> to centre the map on the leader or their current worksite. The faction leader picker under <strong>Info</strong> can open their details when they’re off duty.</li>
         <li><strong>Ask a leader a question.</strong> Where <strong>Ask a question</strong> is available, try “What are you working on today?” or “Who did you meet?” The journal can inform those replies. Follow the Character Wiki link for the published biography.</li>
-        <li><strong>Take part with a companion.</strong> Walk up to a named NPC and open <strong>Companion → Nearby characters</strong>. Choose a character to see the activities they offer. NPC decisions drive the shared story outcomes. Companion activities build your own familiarity and progress with the characters.</li>
+        <li><strong>Take part with a companion.</strong> Walk up to a named NPC and open <strong>Companion → Nearby characters</strong>. Choose a character to see the activities they offer. Companion activities build your own familiarity and progress with the characters.</li>
       </ul>
 
       <h3>Remember your own conversations</h3>
       <p>NPCs keep their own memories of world events. If you want a leader to remember a question you submitted, open <strong>Conversation memory</strong> in their question panel and turn on <strong>Save my NPC conversations</strong>. New exchanges are saved for 90 days. <strong>Myself</strong>, <strong>My selected Moonpet</strong> and <strong>My Waterfront character</strong> each have a separate history with that leader. Return on the same Telegram account with the same speaker and ask “What did we talk about last time?”</p>
       <p><strong>View conversation history</strong> shows saved exchanges. <strong>Clear this conversation</strong> removes the selected thread. Turning saving off stops new history and recall. If you dictate a question, check the transcript and select <strong>Send</strong> to include it in the conversation.</p>
       <p>For optional desktop replies, <a href="https://github.com/Crypto-Moonboys/Crypto-Moonboys.github.io/blob/main/games/block-topia/waterfront/README.md#ollama-on-your-pc">set up Ollama on your PC</a>. In the leader’s question panel, open <strong>Ollama on this PC</strong>, select <strong>Find local models</strong>, choose a model and turn on <strong>Use my PC for World Journal replies</strong>. The setting lasts for this page session. If the model is unavailable, the game returns the recorded journal reply.</p>
+      <h3 id="waterfront-editor">Make a local map edit</h3>
+      <p>Open <strong>Info → Local map editor</strong>, choose a tile and select <strong>Edit tiles</strong>. Click a square to place the tile, or focus the map, move the cursor with the arrow keys and press Space. Your changes save to this browser’s editor. The editor stops sharing your companion and explorer. Select <strong>Return to live map</strong> to resume the published world, then turn sharing on again if you want it.</p>
     </section>
 
     <section class="section" id="waterfront-companions" aria-labelledby="waterfront-companions-title">
       <h2 id="waterfront-companions-title">Bring a companion to Waterfront</h2>
-      <p>Sign in with Telegram, take your faction seat in <a href="/games/block-topia/waterfront/">Lumina’s Waterfront</a> and open <strong>Companion</strong>. Pick your selected Moonpet, the face of a paired ESP32, a portrait from Avatar Builder, your own art or an approved image from your published Community Wiki Profile. You can use a portrait or walking sprite without adopting a Moonpet or pairing a board.</p>
+      <p>Sign in with Telegram, take your faction seat in <a href="/games/block-topia/waterfront/">Lumina’s Waterfront</a> and open <strong>Companion</strong>. Choose your selected Moonpet, <strong>My ESP32 companion</strong>, a portrait from Avatar Builder, your own art or an approved image from your published Community Wiki Profile. You can use a portrait or walking sprite without adopting a Moonpet or pairing a board.</p>
       <h3>Choose how your character looks</h3>
       <p>Under <strong>Appearance and sync</strong>, open <strong>Use an Avatar Builder portrait</strong> to import a PNG, JPEG or WebP up to 5 MB. Use the portrait on its own or select <strong>Harbor walker</strong> or <strong>Street trainer</strong> to give it a walking body. A full custom sheet uses a square 4 × 4 grid. Put down, left, right and up on separate rows, with idle first and three walking frames after it. Your browser keeps imported art and your appearance choice for your signed-in account. <strong>Sync Now</strong> refreshes the selected Telegram Moonpet and paired-board access.</p>
+      <p><strong>My ESP32 companion</strong> shows the selected Moonpet on your paired Telegram account, including its current growth stage. If you have a paired board and no selected pet, Waterfront shows the board’s built-in face. Select <strong>Sync Now</strong> after changing pets.</p>
       <h3>Talk, take jobs and spar</h3>
-      <p>Choose <strong>Follow</strong> or <strong>Stay</strong>, then walk up to someone on the map and choose them under <strong>Nearby characters</strong>. The panel shows the actions that person offers, such as <strong>Chat</strong>, <strong>Take a task</strong>, <strong>Play a game</strong> or <strong>Practice sparring</strong>. Follow the instructions in the activity card. For voice or text input, open <strong>Voice and typed commands</strong>. Try “follow me”, “do a task” or “spar with them”, and use <strong>Mute replies</strong> to silence spoken replies.</p>
-      <p>Finishing activities builds your account’s <strong>Scout, Performer and Sparring</strong> journal and familiarity with that NPC. Familiar task-givers can offer two-stop jobs. Visit both markers and report back to the same NPC. After your first saved spar with Nobby, he offers a five-round rematch. The journal tracks companion progress and familiarity.</p>
+      <p>Choose <strong>Follow</strong> or <strong>Stay</strong>, then walk up to someone on the map and choose them under <strong>Nearby characters</strong>. The panel shows the actions that person offers, such as <strong>Chat</strong>, <strong>Take a task</strong>, <strong>Play a game</strong> or <strong>Practice sparring</strong>. For voice or text input, open <strong>Voice and typed commands</strong>. Try “follow me”, “do a task” or “spar with them”, and use <strong>Mute replies</strong> to silence spoken replies.</p>
+      <p>Use <strong>Your first companion task</strong> in the Companion panel for a walkthrough. Once a patrol or technician offers a job, select <strong>Take a task</strong>, then <strong>Show task marker</strong>. Visit the marker with your companion, then return to the same character and select <strong>Report back</strong>. An off-screen <strong>Task marker</strong> can centre the map on your destination.</p>
+      <p>Finishing eligible activities with faction leaders and named roamers builds your <strong>Scout, Performer and Sparring</strong> journal and familiarity. You can save one completion per character and activity per UTC day, up to 20 total. Familiar task-givers can offer two-stop jobs. Visit both markers before reporting back. After your first saved spar with Nobby, he offers a five-round rematch.</p>
       <h3>Connect your Community Wiki</h3>
       <p>Open <strong>Companion profile and Wiki</strong> to see the bio from your linked, published Profile and equip its approved art. Add a line such as <code>Home district: East Harbor.</code> near the top of your published World page to show a home district. After a saved milestone, <strong>Draft latest milestone</strong> creates a private draft for you to review in GitHub before publishing it through your usual Wiki workflow. <a href="/my-moonboy.html#mm-community-wiki">Set up your Community Wiki</a></p>
       <h3>Meet other players’ companions</h3>
-      <p>Under <strong>Other players’ companions</strong>, turn on <strong>Show my companion to other players</strong>. Players who also opt in see your equipped Moonpet, PFP, paired ESP32 face, walking sprite or Wiki art alongside your faction. Nearby players can wave or invite you to play or spar. The other player must accept, then both players submit three moves before the results appear. Turn sharing off to hide your companion, or let it end with your seat or presence.</p>
+      <p>Under <strong>Other players’ companions</strong>, turn on <strong>Show my companion to other players</strong>. Players who also opt in see your equipped Moonpet, PFP, ESP32 appearance, walking sprite or Wiki art alongside your faction. Nearby players can wave or send a play or spar invite. Each invite gives the other player three minutes to accept, then both players have three minutes to submit three moves. Open the same panel within five minutes to see the result with an active faction seat. You can see your result after turning sharing off, and you can start a rematch right away.</p>
+      <p>While sharing a companion, you can also turn on <strong>Also show my explorer</strong>. This separately shares the position, facing and appearance of your chosen Waterfront character alongside your companion. Both settings start off.</p>
     </section>
 
     <section class="section guide-faq" id="game-help">

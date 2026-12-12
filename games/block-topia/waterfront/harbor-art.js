@@ -1973,32 +1973,38 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
     const now = Date.now();
     waterfrontCharacterNames.forEach((name, index) => {
       const state = leaderStates[index];
-      if (index === selectedAvatar || state?.playingUntil > now) return;
-      const paused = state?.pausedUntil > now;
       const id = "leader:" + index;
+      const sharedScene = stories?.assigned(id);
+      const activePause = state?.pausedUntil > now;
       const encounter = companionView?.encounter;
       const finishingEncounter = encounter?.target.id === id && !encounter.complete;
-      if (state?.offDutyUntil > now && !paused && !finishingEncounter) return;
-      const holding = inspection?.held(id) || conversations?.holds(id);
-      const storyHold = stories?.holds(id) && !pedestrianMotion.get(id)?.visit;
+      const offDuty = state?.offDutyUntil > now && !activePause && !finishingEncounter;
+      if (state?.playingUntil > now || (!sharedScene && (index === selectedAvatar || offDuty))) {
+        stories?.hide(id);
+        return;
+      }
+      const paused = activePause && !sharedScene;
+      const holding = !sharedScene && (inspection?.held(id) || conversations?.holds(id));
+      const work = state?.work?.expiresAt > now ? state.work : null;
       const { route, start, reverse } = islandLoop ? pedestrianTrack(rows, district, index) :
         { route: routes[index], start: 0, reverse: false };
-      const base = pedestrianPosition(id, route, start, reverse,
-        (1.05 + index * 0.045) * pedestrianPaceMultiplier, time, paused || holding || storyHold, entrances);
+      let base = pedestrianPosition(id, route, start, reverse, (1.05 + index * 0.045) * pedestrianPaceMultiplier,
+        time, paused || holding || work || stories?.holds(id), entrances);
+      if ((work || sharedScene) && (!base || base.door)) base = patrolPosition(route, 0, start, reverse);
       const position = stories?.pose(id, base, roadAt,
-        paused || holding || encounter?.target.id === id) ?? base;
+        paused || holding || encounter?.target.id === id, work) ?? base;
       if (!position) return;
       const { dx, dy, door } = position;
       const { x, y } = actorFeet(position);
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
-      const frame = paused || holding || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 / pedestrianPaceMultiplier + index) % 3;
+      const frame = paused || holding || position.idle || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 / pedestrianPaceMultiplier + index) % 3;
       queue(y, () => {
         if (!door) markNpc(id, x, y, factionSpriteSize, { index, name });
         factionCharacter(index, x, y, facing, frame);
       });
       if (door) return;
-      if (stories?.holds(id) && !state?.talking) storyActors.set(id, { id, x, y, spriteSize: factionSpriteSize });
-      factionHits.push({ index, x, y, paused, talking: state?.talking });
+      if (sharedScene) storyActors.set(id, { id, x, y, spriteSize: factionSpriteSize });
+      factionHits.push({ index, x, y, paused, talking: state?.talking, sharedScene });
       const separation = Math.hypot(x - (player.x * size + 16), y - (player.y * size + 22));
       if (separation < size && (!nearestFaction || separation < nearestFaction.separation)) {
         nearestFaction = { name, x, y, separation };
@@ -2099,7 +2105,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       if (!door) {
         const actor = { id, x: px, y: py - lift, spriteSize: height };
         if (!atlas.guest) ambientActors.push(actor);
-        if (stories?.holds(id)) storyActors.set(id, actor);
+        if (stories?.assigned(id)) storyActors.set(id, actor);
       }
       queue(py, () => {
         if (!door) markNpc(id, px, py - lift, height, { profile });
@@ -2253,8 +2259,14 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
           visitor.y < visible.top || visitor.y >= visible.bottom)) continue;
       const px = (visitor.x + 0.5) * size, py = visitor.y * size + 22;
       queue(py, () => {
-        drawCompanion(px, py, { facing: visitor.facing, frame: 0, pose: visitor.waving ? "talk" : "idle" }, visitor.look);
-        rect("#74f0c1", px - 3, py + 2, 6, 2);
+        if (visitor.look.type === "explorer") {
+          if (Number.isInteger(visitor.look.avatar)) factionCharacter(visitor.look.avatar, px, py, visitor.facing, visitor.frame);
+          else person(px, py, "#c17362", "#39778c", visitor.frame === 2 ? 1 : 0, true);
+          rect("#8edbff", px - 3, py + 2, 6, 2);
+        } else {
+          drawCompanion(px, py, { facing: visitor.facing, frame: visitor.frame ?? 0, pose: visitor.waving ? "talk" : "idle" }, visitor.look);
+          rect("#74f0c1", px - 3, py + 2, 6, 2);
+        }
       });
     }
   }
@@ -2275,10 +2287,10 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   }
   const bubbles = [];
   const [viewLeft, viewTop, viewWidth, viewHeight] = waterBounds;
-  const inShot = ({ id, x, y }) => !inspection?.held(id) &&
+  const inViewport = ({ x, y }) =>
     x >= viewLeft && x <= viewLeft + viewWidth && y >= viewTop && y <= viewTop + viewHeight;
   if (stories) {
-    const visible = new Map([...storyActors].filter(([, actor]) => inShot(actor)));
+    const visible = new Map([...storyActors].filter(([, actor]) => inViewport(actor)));
     for (const line of stories.turns(visible)) {
       const speaker = visible.get(line.actor);
       if (!speaker) continue;
@@ -2301,7 +2313,8 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
           y: player.y * size + 22, spriteSize: factionSpriteSize });
       }
     }
-    const visibleActors = ambientActors.filter(actor => !stories?.holds(actor.id) && inShot(actor));
+    const visibleActors = ambientActors.filter(actor =>
+      !stories?.holds(actor.id) && !inspection?.held(actor.id) && inViewport(actor));
     const byId = new Map(visibleActors.map(speaker => [speaker.id, speaker]));
     const events = (event, tile) => {
       if (event === "kaiju") return window.harborKaijuActive(rows);

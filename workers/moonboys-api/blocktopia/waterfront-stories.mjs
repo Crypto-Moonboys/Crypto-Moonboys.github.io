@@ -134,7 +134,11 @@ function publish(world, journal, story, tick, kind, lines, { publicText, place, 
   const event = { id: world.nextEvent++, story: story.id, premise: definition.key, related: story.related ?? null, tick, kind,
     place: place?.name ?? null, participants: lines.map(line => line.actor), lines, beliefs, outcome: outcome ?? null };
   if (publicText) {
-    event.public = { id: event.id, at: tick * STORY_TICK, title: definition.title, text: publicText, place: event.place, point: { x: place.x, y: place.y } };
+    event.public = {
+      id: event.id, at: tick * STORY_TICK, title: definition.title, text: publicText,
+      place: event.place, point: { x: place.x, y: place.y },
+      lines: lines.map(({ actor, text }) => ({ speaker: name(actor), text })),
+    };
     world.recent = [event.public, ...world.recent].slice(0, MAX_RECENT);
     story.scene = { id: event.id, kind, startsAt: tick, endsAt: tick + 1, place, lines };
   }
@@ -177,6 +181,23 @@ function evidenceFor(world, story, actor) {
   return world.memories[actor]?.recent.findLast(item => item.story === story.id && item.kind === 'reported');
 }
 
+function crateContribution(story, now) {
+  if (!story || stories[story.template]?.key !== 'missing-crate') return null;
+  const requested = story.crateCrossCheck === true;
+  const closesAt = (story.due + (story.stage === 'inquiry' ? 1 : 0)) * STORY_TICK;
+  const open = !requested && story.rounds === 0 && story.stage !== 'closed' && now < closesAt;
+  if (!open && !requested) return null;
+  return { storyId: story.id, title: stories[story.template].title, open, closesAt, requested };
+}
+
+export function requestCrateCrossCheck(world, storyId, now) {
+  const story = world.active.find(candidate => candidate.id === storyId);
+  const choice = crateContribution(story, now);
+  if (!choice) return null;
+  if (!choice.requested) story.crateCrossCheck = true;
+  return { ...choice, open: false, requested: true };
+}
+
 function advanceStory(world, journal, story, tick) {
   const { lead, partner, inspector, alternate, subject, places } = stories[story.template];
   if (story.stage === 'inquiry') {
@@ -204,33 +225,48 @@ function advanceStory(world, journal, story, tick) {
     return;
   }
   const evidence = evidenceFor(world, story, partner);
-  const shared = other === partner && evidence?.confidence >= 0.8;
+  let verifiedCause = other === partner && evidence?.confidence >= 0.8 ? evidence.text : null;
+  const crossCheck = story.crateCrossCheck === true && story.rounds === 0;
+  if (crossCheck) {
+    // The inspector checks the ledger against the harbor records before the meeting.
+    verifiedCause = story.cause;
+    publish(world, journal, story, tick, 'verification', [report(inspector, verifiedCause)], {
+      place: places[1],
+      beliefs: {
+        [inspector]: { kind: 'witnessed', confidence: 1, text: verifiedCause },
+        [other]: { kind: 'reported', confidence: 0.95, source: inspector, text: verifiedCause },
+      },
+    });
+  }
   const trust = relationship(world, lead, other);
-  const resolveChance = Math.min(0.93, (shared ? 0.65 : 0.15) + trust * 0.035 + story.rounds * 0.13 +
-    (willingnessToSettle[lead] ?? 0));
+  const resolveChance = Math.min(0.93, (verifiedCause ? 0.65 : 0.15) + trust * 0.035 + story.rounds * 0.13 +
+    (willingnessToSettle[lead] ?? 0) + (crossCheck ? 0.2 : 0));
   const roll = random(world);
+  const ledgerNote = crossCheck ? ' The crews checked the ledger at a visitor’s request.' : '';
   if (roll < resolveChance) {
     const ally = story.rounds > 0 && (trust >= 1 || random(world) < 0.35);
     const outcome = ally ? 'alliance' : 'settled';
     relate(world, lead, other, ally ? 3 : 1);
     publish(world, journal, story, tick, outcome, [
-      report(other, shared ? evidence.text : 'We have enough to sort the handover. We can leave the argument here.'),
+      report(other, verifiedCause ?? 'We have enough to sort the handover. We can leave the argument here.'),
       report(lead, ally ? 'Come with me. Next time we check it together.' : 'Put it on the board so the next shift knows.'),
-    ], { place: places[2], outcome, publicText: name(lead) + (ally ? ' and ' + name(other) + ' agreed to work the next handover together.' : ' settled the dispute over the ' + subject + '.') });
+    ], { place: places[2], outcome, publicText: name(lead) + (ally ? ' and ' + name(other) + ' agreed to work the next handover together.' : ' settled the dispute over the ' + subject + '.') + ledgerNote });
     story.stage = 'closed';
     return;
   }
 
-  const fight = !shared && story.tension > 0 && roll > 0.72;
+  const fight = !verifiedCause && story.tension > 0 && roll > 0.72;
   story.tension++;
   story.rounds++;
   relate(world, lead, other, fight ? -3 : -1);
+  const dispute = crossCheck ? 'The ledger shows what happened. We still disagree on who should finish the handover.'
+    : 'That still doesn’t explain what happened. I’ll wait for a second account.';
   publish(world, journal, story, tick, fight ? 'scuffle' : 'feud', [
-    report(lead, fight ? 'Back off. Everyone clear the lane.' : 'That still doesn’t explain what happened. I’ll wait for a second account.'),
+    report(lead, fight ? 'Back off. Everyone clear the lane.' : dispute),
     report(other, fight ? 'I’m leaving. We can talk again when people cool off.' : 'I’m taking the long way round until we get this straight.'),
   ], { place: places[1], outcome: 'feud',
-    publicText: fight ? 'A brief scuffle broke out. The crews separated and the dispute is still open.'
-      : name(lead) + ' and ' + name(other) + ' left the meeting without an agreement.' });
+    publicText: (fight ? 'A brief scuffle broke out. The crews separated and the dispute is still open.'
+      : name(lead) + ' and ' + name(other) + ' left the meeting without an agreement.') + ledgerNote });
 
   if (story.rounds % 2 === 0) {
     // Independent verification is a new memory, not a rewrite of the old rumour.
@@ -266,7 +302,8 @@ export function advanceWaterfrontStories(previous, now) {
 
 export function publicWaterfrontStories(world, revision, now) {
   const tick = Math.floor(now / STORY_TICK);
-  return { revision, serverTime: now, recent: world.recent, scenes: world.active.flatMap(story => {
+  const contribution = world.active.map(story => crateContribution(story, now)).find(Boolean);
+  return { revision, serverTime: now, recent: world.recent, ...(contribution && { contribution }), scenes: world.active.flatMap(story => {
     const { scene } = story;
     if (!scene || tick < scene.startsAt || tick >= scene.endsAt) return [];
     return [{ ...scene, startsAt: scene.startsAt * STORY_TICK, endsAt: scene.endsAt * STORY_TICK }];

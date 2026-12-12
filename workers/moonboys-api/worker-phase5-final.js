@@ -373,12 +373,15 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, '');
     if (path === '/blocktopia/waterfront/stories') {
+      const cors = corsHeadersFor(request, env);
       const respond = (value, status = 200) => Response.json(value, { status, headers: {
-        ...corsHeadersFor(request, env),
-        'Cache-Control': status === 200 ? 'public, max-age=15' : 'no-store',
+        ...cors,
+        'Cache-Control': request.method === 'GET' && status === 200 ? 'public, max-age=15' : 'no-store',
       } });
       try {
-        return await handleWaterfrontStories(request, env, { respond });
+        return await handleWaterfrontStories(request, env, {
+          respond, cors, authenticate: body => verifyTelegramIdentityFromBody(body, env, verifyTelegramAuth),
+        });
       } catch {
         return respond({ error: 'unavailable' }, 503);
       }

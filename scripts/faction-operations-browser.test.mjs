@@ -2160,7 +2160,9 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       if (url.pathname === '/blocktopia/waterfront/stories') return route.fulfill({ json: {
         revision: 12, serverTime: Date.now(), scenes: [],
         recent: [{ id: 14, at: Date.now(), title: 'The Missing Ninth Berth Crate',
-          text: 'The crews met by the lighthouse.', place: 'Lighthouse entrance', point: { x: 21, y: 12 } }],
+          text: 'The crews met by the lighthouse.', place: 'Lighthouse entrance', point: { x: 21, y: 12 },
+          lines: [{ speaker: 'Jack the Bull', text: 'The missing crate is here.' },
+            { speaker: 'Jimmy Rugpull', text: 'Let’s check the receipt.' }] }],
       } });
       if (url.pathname === '/js/identity-gate.js') return route.fulfill({
         contentType: 'application/javascript',
@@ -2203,7 +2205,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
                 [target]: {
                   job: worldOffDuty
                     ? { title: 'Rest between shifts', phase: 'Off duty', location: 'Away from the harbor' }
-                    : { title: 'Check the relief route', phase: 'On shift', location: 'Lighthouse crossing' },
+                    : { title: 'Check the relief route', phase: 'On shift', location: 'Lighthouse crossing',
+                      point: { x: 21, y: 12 }, started_at: eventAt },
                   timeline: [{ at: eventAt, text: 'Marked a second way home.' }],
                   relationships: [{ id: 'hard-fork-rockers', label: 'Route repair partner' }],
                 },
@@ -2434,7 +2437,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
       return {
         width: columns, height: initial.length, land, islandTerrainOnly, harborChanges,
         walkableRegions: regions.size, allLandReachable: reachable.size === walkableLand,
-        restoredEdit: rows[14][19], spawn,
+        liveTile: rows[14][19], restoredEdit: sandboxRows[14][19], spawn,
         bridgePatrolled: Array.from({ length: 8 }, (_, i) => 48 + i).every(x =>
           loop.some(point => point.x === x && point.y === 19)),
         allRegionsVisited: new Set(loop.map(({x, y}) => key(x, y))).size === regions.size,
@@ -2451,7 +2454,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.deepEqual(layout, {
       width: 84, height: 60, land: previousLand * 2 + 8 + gkIslandLand - formerGkIslandLand, islandTerrainOnly: true,
       allLandReachable: true, bridgePatrolled: true, allRegionsVisited: true, loopWalkable: true,
-      restoredEdit: 'p', spawn: waterfrontDistrict.spawn,
+      liveTile: 'r', restoredEdit: 'p', spawn: waterfrontDistrict.spawn,
     });
     const gkIsland = await page.evaluate(() => ({
       fullLot: district.rows.slice(0, 8).every(row => /^[.k]{30}$/.test(row.slice(1, 31))),
@@ -2782,32 +2785,38 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await page.getByRole('button', { name: 'Info', exact: true }).click();
     await page.getByText('Harbor log', { exact: true }).click();
     await page.getByText(/The Missing Ninth Berth Crate.*The crews met by the lighthouse/).waitFor();
+    await page.getByText('Scene recap', { exact: true }).click();
+    await page.getByText('Jimmy Rugpull · Let’s check the receipt.', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Lighthouse entrance', exact: true }).click();
     await page.getByRole('button', { name: 'Info', exact: true }).click();
     const storyAtLighthouse = await page.evaluate(async () => {
-      const { createStoryMotion } = await import('/games/block-topia/waterfront/stories.mjs?v=1');
+      const { createStoryMotion } = await import('/games/block-topia/waterfront/stories.mjs');
       const motion = createStoryMotion(findRoute);
       motion.update([{ id: 14, startsAt: 0, endsAt: 20_000, place: { x: 21, y: 12 },
         lines: [{ actor: 'leader:0', text: 'The missing crate is here.' }, { actor: 'leader:3', text: 'Let’s check the receipt.' }],
-      }], 1_000, rows, true);
+      }], 4_000, rows, true);
       const display = document.createElement('canvas');
       display.width = district.tileSize * district.harborWidth;
       display.height = district.tileSize * district.harborHeight;
       const context = display.getContext('2d');
       const words = [];
       context.fillText = text => words.push(text);
-      const actors = [];
-      window.drawWaterfront(context, rows, player, district, null, null, [], null, null, null,
-        { hit: actor => actors.push(actor), held: () => false, time: (_id, clock) => clock }, null, null, motion);
+      const states = [{ offDutyUntil: Date.now() + 60_000 }];
+      const inspector = { hit() {}, held: id => id === 'leader:0', time: (_id, clock) => clock };
+      const hits = window.drawWaterfront(context, rows, player, district, null, null, states, 0, null, null, inspector, null, null, motion);
+      states[3] = { playingUntil: Date.now() + 60_000 };
+      const playing = window.drawWaterfront(context, rows, player, district, null, null, states, 0, null, null, inspector, null, null, motion);
       return {
         words: words.join(' '),
-        positions: actors.filter(actor => actor.id === 'leader:0' || actor.id === 'leader:3').map(actor =>
+        positions: hits.filter(actor => actor.index === 0 || actor.index === 3).map(actor =>
           [Math.floor(actor.x / district.tileSize), Math.floor(actor.y / district.tileSize)]),
+        playingHidden: !playing.some(actor => actor.index === 3),
       };
     });
     assert.match(storyAtLighthouse.words, /The missing crate is here/);
     assert.ok(storyAtLighthouse.positions.some(([x, y]) => x === 21 && y === 12));
     assert.equal(new Set(storyAtLighthouse.positions.map(point => point.join(','))).size, 2);
+    assert.equal(storyAtLighthouse.playingHidden, true, 'an Arcade absence takes precedence over a harbor scene');
     const position = await page.evaluate(() => {
       const hit = factionHits.find(item => item.index === 1);
       const map = document.querySelector('#map');
@@ -2831,6 +2840,16 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await details.getByText('Check the relief route', { exact: true }).waitFor();
     await details.getByText('On shift · Lighthouse crossing', { exact: true }).waitFor();
     await details.getByText('World journal', { exact: true }).click();
+    await details.getByRole('button', { name: 'Find them' }).click();
+    const location = await page.evaluate(() => {
+      const hit = factionHits.find(item => item.index === 1);
+      const tile = [Math.floor(hit.x / district.tileSize), Math.floor(hit.y / district.tileSize)];
+      const map = document.querySelector('#map');
+      const scroll = document.querySelector('.map-scroll');
+      const x = hit.x * map.clientWidth / mapWidth - scroll.scrollLeft;
+      return { tile, centered: Math.abs(x - scroll.clientWidth / 2) <= 1 };
+    });
+    assert.deepEqual(location, { tile: [21, 12], centered: true });
     await details.getByText(/UTC · Marked a second way home\./u).waitFor();
     await details.getByText('Nobby · Route repair partner', { exact: true }).waitFor();
     await details.getByText('World journal', { exact: true }).click();
@@ -3058,7 +3077,7 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     assert.equal(loreBodies[3].npc, target, 'the faction picker still supports a reply while a leader is away');
     await bubble.getByRole('button', { name: 'Dismiss reply' }).click();
     await details.getByRole('button', { name: 'Close character details' }).click();
-    await page.getByText('Map editor', { exact: true }).click();
+    await page.locator('#editor > summary').click();
     await page.getByRole('button', { name: 'Edit tiles' }).click();
     const editedTile = await page.evaluate(() => {
       const y = spawn.y + 2;
@@ -3088,7 +3107,8 @@ test('Waterfront hides playing leaders and pauses NPCs on hover and tap, opens d
     await page.reload();
     await page.getByRole('button', { name: 'Enter Waterfront' }).click();
     await page.locator('#map').waitFor();
-    assert.equal(await page.evaluate(({ x, y }) => rows[y][x], editedTile), 'p');
+    assert.notEqual(await page.evaluate(({ x, y }) => rows[y][x], editedTile), 'p');
+    assert.equal(await page.evaluate(({ x, y }) => sandboxRows[y][x], editedTile), 'p');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

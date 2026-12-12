@@ -1,4 +1,5 @@
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
+import { createSharedMotion } from './shared-motion.mjs?v=1';
 
 const identity = window.MOONBOYS_IDENTITY;
 const gate = document.querySelector('#bt-gate');
@@ -28,6 +29,7 @@ const notify = () => window.dispatchEvent(new Event('waterfront:access'));
 window.waterfrontAccess = Object.freeze({
   canPlay,
   faction: () => faction,
+  contributeToStory,
   reload: async () => {
     leavingPage = true;
     await clearSeat('Checking access…');
@@ -61,6 +63,26 @@ function seatRequest(action, telegramAuth, currentLease) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, lease_id: currentLease, telegram_auth: telegramAuth }),
   }).then(response => response.json()).catch(() => ({ error: 'admission_unavailable' }));
+}
+
+async function contributeToStory(storyId) {
+  if (!canPlay() || !proof || String(proof.id) !== String(identity.getTelegramId?.() ?? '')) {
+    return { error: 'seat_lost' };
+  }
+  const api = window.MOONBOYS_API?.getApiBase?.({ mode: 'write' });
+  if (!api) return { error: 'unavailable' };
+  const admittedGeneration = generation;
+  try {
+    const response = await fetch(api + '/blocktopia/waterfront/stories', {
+      method: 'POST', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegram_auth: proof, lease_id: lease, story_id: storyId }),
+    });
+    const result = await response.json();
+    return admittedGeneration === generation && canPlay() ? result : { error: 'seat_lost' };
+  } catch {
+    return { error: 'unavailable' };
+  }
 }
 
 function clearSeat(message, button) {
@@ -99,11 +121,12 @@ function bootMap(district) {
       ] = await Promise.all([
         import('./nature-island.mjs?v=6'),
         import('./npc-dialogue.mjs?v=6'),
-        import('./stories.mjs?v=1'),
-        import('./companion.mjs?v=2'),
-        import('./companion-account.mjs?v=4'),
+        import('./stories.mjs?v=2-waterfront-audit'),
+        import('./companion.mjs?v=3-waterfront-audit'),
+        import('./companion-account.mjs?v=5-waterfront-audit'),
       ]);
       window.createWaterfrontCompanion = createWaterfrontCompanion;
+      window.createWaterfrontSharedMotion = createSharedMotion;
       window.waterfrontCompanionAccount = createWaterfrontCompanionAccount(() => {
         if (!canPlay() || !proof || String(proof.id) !== String(identity.getTelegramId?.() ?? '')) return null;
         return { owner: String(proof.id), telegramAuth: proof, lease };
@@ -115,11 +138,11 @@ function bootMap(district) {
       window.connectWaterfrontStories = connectWaterfrontStories;
       window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=96-info-bot-posts');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=97-waterfront-audit');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=33-animated-fx');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=34-waterfront-audit');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=23-animated-fx');
+      await import('./leader-dialog.js?lore=24-waterfront-audit');
     })().catch(error => {
       mapStartup = null;
       throw error;

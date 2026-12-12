@@ -6,6 +6,7 @@ import { createWaterfrontConversations, waterfrontConversationPlaces, waterfront
 import { factionConversationPacks } from '../waterfront/faction-conversations.mjs';
 import { crewConversationPacks, streetConversationPacks } from '../waterfront/street-conversation-packs.mjs';
 import { localClanCanonReply } from '../../../workers/moonboys-api/shared/clan-leader-canon-library.js';
+import { answerClanLeaderLore } from '../../../workers/moonboys-api/shared/clan-leader-lore.js';
 
 test('the nine representatives each have distinct identities, owning pages', () => {
   const roster = Object.entries(LEADERS);
@@ -22,57 +23,103 @@ test('the nine representatives each have distinct identities, owning pages', () 
   }
 });
 
-test('Gemini receives the character bio, faction pages and a named page while local biographies spend no fetches', async t => {
-  const { answerClanLeaderLore } = await import('../../../workers/moonboys-api/shared/clan-leader-lore.js');
-  const leader = LEADERS['nomad-bears'];
-  const home = '/battle-chamber/factions/nomad-bears.html';
-  const guide = '/community.html';
+const bears = LEADERS['nomad-bears'];
+const guide = '/community.html';
+
+function loreFixture(t, gemini) {
   const calls = [];
   const env = {
     CLAN_LEADER_LORE_PROVIDER: 'gemini', CLAN_LEADER_LORE_ENABLED: 'true',
     CLAN_LEADER_GEMINI_KEY: 'fixture', CLAN_LEADER_GATEWAY_TOKEN: 'fixture',
     CLAN_LEADER_GEMINI_GATEWAY: 'https://gateway.ai.cloudflare.com/v1/' + '1'.repeat(32) + '/fixture',
+    CLAN_LEADER_GEMINI_SEARCH: 'false',
     DB: { prepare: () => ({ bind: () => ({ first: async () => ({ questions: 1 }) }) }) },
   };
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    const { origin, pathname } = new URL(url);
-    calls.push(pathname);
+    const target = new URL(url);
+    const { origin, pathname } = target;
+    calls.push(target);
     if (origin === 'https://gateway.ai.cloudflare.com') {
-      const payload = JSON.parse(init.body);
-      assert.match(payload.systemInstruction.parts[0].text, /Nine Toes Joe, the Bears scout/);
-      const refs = JSON.parse(payload.contents[0].parts[0].text).publicReferences;
-      for (const title of ['Nine Toes Joe Wiki', 'Nomad Bears Wiki', 'Nomad Bears Faction Chamber', 'community']) {
-        assert.ok(refs.some(ref => ref.title === title), title);
-      }
-      assert.match(refs.find(ref => ref.title === 'Nine Toes Joe Wiki').excerpt, /repairs small boats/);
+      const reply = gemini?.(JSON.parse(init.body));
       return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text:
-        JSON.stringify({ mode: 'canon', reply: 'The guide explains the Battle Chamber.', sources: [1] }) }] } }] });
+        JSON.stringify(reply) }] } }] });
     }
-    assert.equal(origin, 'https://cryptomoonboys.com');
-    if (pathname === '/js/wiki-index.json') return Response.json([]);
-    if (pathname === '/sitemap.xml') return new Response('<urlset></urlset>');
+    if (origin !== 'https://cryptomoonboys.com') return new Response(null, { status: 404 });
+    if (pathname === '/js/wiki-index.json') return Response.json([{ title: 'Nine Toes Joe Wiki', url: bears.bio }]);
     if (pathname === '/js/leader-lore-sources.json') return Response.json([guide]);
-    if (pathname === leader.bio) return new Response('<main><p>Nine Toes Joe repairs small boats and keeps a way home open.</p></main>');
-    assert.ok([guide, home, leader.wiki].includes(pathname));
-    return new Response('<main><p>The guide explains the Battle Chamber and how the crew can find its next destination.</p></main>');
+    if (pathname === bears.bio) return new Response('<main><p>Nine Toes Joe repairs small boats and keeps a way home open.</p></main>');
+    if (pathname === guide) return new Response('<main><p>The guide explains the Battle Chamber and how the crew can find its next destination.</p></main>');
+    return new Response(null, { status: 404 });
   });
-  const answer = question => answerClanLeaderLore(env, '1', { npc: 'nomad-bears', question }, new Date('2026-11-24'));
+  const answer = (question, npc = 'nomad-bears') => answerClanLeaderLore(env, '1', { npc, question }, new Date('2026-11-24'));
+  return { answer, calls };
+}
+
+test('all nine introductions and agendas use biography and faction sources without any fetches', async t => {
+  const { answer, calls } = loreFixture(t);
   const identity = await answer('Tell me about your clan');
   assert.match(identity.reply, /Bears scout.*wanderers/);
-  assert.deepEqual(identity.sources.map(source => source.path), [leader.bio, leader.wiki, home]);
+  assert.deepEqual(identity.sources.map(source => source.path), [bears.bio, bears.wiki, '/battle-chamber/factions/nomad-bears.html']);
   for (const [npc, profile] of Object.entries(LEADERS)) {
-    const ask = question => answerClanLeaderLore(env, '1', { npc, question }, new Date('2026-11-24'));
-    const intro = await ask("What's your name?");
+    const intro = await answer("What's your name?", npc);
     assert.ok(intro.reply.includes(profile.character));
     assert.ok(intro.reply.includes(profile.intro));
     assert.equal(intro.sources[0].path, profile.bio);
-    const plan = await ask('What are you working on?');
+    const plan = await answer('What are you working on?', npc);
     assert.ok(plan.reply.includes(profile.agenda));
     assert.equal(plan.sources[0].path, profile.bio);
   }
   assert.deepEqual(calls, []);
-  assert.equal((await answer('What is explained at /community.html?')).ok, true);
-  assert.ok(calls.includes(home) && calls.includes(leader.wiki) && calls.includes(guide));
+});
+
+test('explicit factual questions use only the named public page and abstain when it lacks evidence', async t => {
+  const { answer, calls } = loreFixture(t);
+  const published = await answer('What is explained at /community.html?');
+  assert.equal(published.ok, true);
+  assert.equal(published.local, true);
+  assert.match(published.reply, /explains the Battle Chamber/);
+  assert.deepEqual(published.sources.map(source => source.path), [guide]);
+
+  const missing = await answer('What is the dishwasher warranty at /community.html?');
+  assert.equal(missing.local, true);
+  assert.match(missing.reply, /can.t pin that down/);
+  assert.deepEqual(missing.sources, []);
+  assert.ok(calls.every(url => url.origin === 'https://cryptomoonboys.com'), 'factual questions never call Gemini');
+  assert.deepEqual([...new Set(calls.map(url => url.pathname).filter(path => path.endsWith('.html')))], [guide]);
+});
+
+test('Gemini receives the leader persona for open chat and approved excerpts only for labeled fiction', async t => {
+  const prompts = [];
+  let reply = { mode: 'chat', reply: 'Ask someone what they enjoyed this week.', sources: [] };
+  const { answer } = loreFixture(t, payload => {
+    prompts.push(payload);
+    return reply;
+  });
+  const openQuestion = 'What are some fun conversation starters?';
+  const open = await answer(openQuestion);
+  assert.equal(open.reply, reply.reply);
+  assert.deepEqual(open.sources, []);
+
+  reply = { mode: 'fiction', reply: 'Joe repaired the little boat by lantern light.', sources: [1] };
+  const fictionQuestion = 'Write a short story about repairing small boats based on ' + bears.bio;
+  const fiction = await answer(fictionQuestion);
+  assert.equal(fiction.reply, 'Non-canon fiction\n\n' + reply.reply);
+  assert.deepEqual(fiction.sources, [{ path: bears.bio, title: 'Nine Toes Joe Wiki' }]);
+
+  reply = { mode: 'canon', reply: 'Joe repaired the little boat by lantern light.', sources: [1] };
+  const unsupported = await answer(fictionQuestion);
+  assert.match(unsupported.reply, /can.t pin that down/);
+  assert.deepEqual(unsupported.sources, []);
+
+  assert.equal(prompts.length, 3);
+  for (const payload of prompts) assert.match(payload.systemInstruction.parts[0].text, /Nine Toes Joe, the Bears scout/);
+  const request = payload => JSON.parse(payload.contents[0].parts[0].text);
+  assert.equal(request(prompts[0]).question, openQuestion);
+  assert.deepEqual(request(prompts[0]).publicReferences, []);
+  assert.equal(request(prompts[1]).question, fictionQuestion);
+  assert.deepEqual(request(prompts[1]).publicReferences, [{
+    id: 1, title: 'Nine Toes Joe Wiki', excerpt: 'Nine Toes Joe repairs small boats and keeps a way home open.',
+  }]);
 });
 
 const packs = [...factionConversationPacks, ...streetConversationPacks, ...crewConversationPacks];

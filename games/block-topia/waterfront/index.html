@@ -27,6 +27,11 @@ a{color:#91efe3}
 #leader-presence-notices p{margin:0;padding:.55rem .75rem;background:#13131cfa;color:#eaf5f2;border:1px solid #658782;border-radius:.25rem;font-size:.875rem}
 #map{cursor:pointer}
 #map-view{position:absolute;top:0;left:0;pointer-events:none;display:block}
+.viewport:has(#map:focus-visible)::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffdd90;pointer-events:none}
+.map-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#map-sandbox-notice,#waterfront-task-marker{position:absolute;z-index:1;left:50%;bottom:3.25rem;transform:translateX(-50%);max-width:calc(100% - 2rem)}
+#map-sandbox-notice{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem .7rem;width:max-content;padding:.4rem .7rem;background:#13131cf5;border:1px solid #658782}
+#map-sandbox-notice[hidden],#waterfront-task-marker[hidden],.viewport[data-sandbox] :is([data-published-play],.leader-map-bubble){display:none}
 #map[data-editing=true]{cursor:crosshair}
 #map.is-npc{cursor:help}
 #map.is-panning{cursor:grabbing}
@@ -93,10 +98,16 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </section>
 <div class="viewport" id="waterfront-game" hidden inert>
 <div class="map-scroll">
-<div id="map" role="img" aria-describedby="movement-help" aria-label="Waterfront harbor and island trails through tree groves and wildflower meadows"></div>
+<div id="map" role="application" tabindex="0" aria-describedby="movement-help" aria-label="Waterfront map"></div>
 </div>
 <canvas id="map-view" aria-hidden="true"></canvas>
 <p id="location"></p>
+<p id="map-keyboard-status" class="map-announcement" role="status"></p>
+<button id="waterfront-task-marker" type="button" hidden></button>
+<div id="map-sandbox-notice" hidden>
+<span>Local map editor</span>
+<button id="map-sandbox-exit" type="button">Return to live map</button>
+</div>
 <div class="waterfront-hud">
 <div class="waterfront-toolbar">
 <div class="map-audio" data-arcade-audio-controls></div>
@@ -110,21 +121,28 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </div>
 <div class="waterfront-alerts">
 <div id="kaiju-warning" role="status" aria-label="Kaiju attack" hidden></div>
-<div id="leader-presence-notices" role="status" aria-live="polite" aria-atomic="false"></div>
+<div id="leader-presence-notices" role="status" aria-live="polite" aria-atomic="false" data-published-play></div>
 </div>
 <div id="map-tools" class="tools" role="region" aria-label="Map information" hidden>
 <a href="../" target="_blank" rel="noopener noreferrer">← Block Topia</a>
 <section class="movement" aria-label="Explore the harbor">
-<p id="movement-help">Click or tap to walk. Drag or swipe to pan. Scroll or pinch to zoom. Hover over an NPC or tap once to pause it for 30 seconds. Click or tap again for character details when available.</p>
+<p id="movement-help">Click or tap to walk, drag or swipe to pan, and scroll or pinch to zoom. Tab to the map to move with the arrow keys. Press Enter to inspect the closest character with a profile.</p>
+<p>Hover over a character or tap once to pause them for 30 seconds. Click or tap again for character details when available.</p>
 <p><a href="/how-to-play.html#waterfront" target="_blank" rel="noopener noreferrer">How to Play Waterfront (opens in a new tab)</a></p>
 <p><a href="/wiki/waterfront-roamers.html" target="_blank" rel="noopener noreferrer">Meet the Waterfront roamers</a></p>
 </section>
-<details id="waterfront-stories">
+<details id="map-characters" data-published-play>
+<summary>Nearby character profiles</summary>
+<label for="map-character">Character</label>
+<select id="map-character" disabled></select>
+<button id="map-character-details" type="button" disabled>Show character details</button>
+</details>
+<details id="waterfront-stories" data-published-play>
 <summary>Harbor log</summary>
 <p data-story-status role="status">Waiting for the next harbor report.</p>
 <ol></ol>
 </details>
-<details id="map-landmarks">
+<details id="map-landmarks" data-published-play>
 <summary>Landmarks and crossings</summary>
 <p>The location badge shows column first, then row, starting at 1. These directions use the original layout.</p>
 <ul>
@@ -137,16 +155,20 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <li><strong>East Shore crossing approach · 46, 25.</strong> Follow the lower crossing east from the south street.</li>
 </ul>
 </details>
+<div data-published-play>
 <p id="player-faction"></p>
 <label for="waterfront-avatar">Explore as a faction leader</label>
 <select id="waterfront-avatar"><option value="">Your explorer</option></select>
+</div>
 <button id="waterfront-leave" type="button">Leave Waterfront</button>
-<div id="map-leader-controls" hidden>
+<p id="waterfront-refresh-status" role="status" hidden></p>
+<button id="waterfront-refresh" type="button" hidden>Reload Waterfront</button>
+<div id="map-leader-controls" data-published-play hidden>
 <label for="map-leader-faction">Faction leader</label>
 <select id="map-leader-faction"></select>
 <button id="map-leader-talk" type="button">Show details</button>
 </div>
-<details id="build-discussion" hidden>
+<details id="build-discussion" data-published-play hidden>
 <summary>Build crew conversations</summary>
 <p>Daily crew briefing · <strong id="crew-briefing-topic"></strong></p>
 <ol id="crew-briefing-lines"></ol>
@@ -156,12 +178,12 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </div>
 </details>
 <details id="editor">
-<summary>Map editor</summary>
+<summary>Local map editor</summary>
 <fieldset aria-label="Edit your map">
 <button id="edit" type="button" aria-pressed="false">Edit tiles</button>
 <label for="tile">Tile</label>
 <select id="tile"></select>
-<p><small>Turn on Edit tiles, then select a square inside the highlighted district. Edits save in this browser. Download the layout to share it.</small></p>
+<p id="map-editor-help"><small>Choose a tile, turn on Edit tiles, then click a square. With the map focused, move the cursor with the arrow keys and press Space to place a tile. Edits save in this browser. Use Return to live map to resume play.</small></p>
 <button id="download" type="button">Download map</button>
 <button id="reset" type="button">Reset map</button>
 <p id="status" role="status"></p>
@@ -190,6 +212,15 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     <legend>Nearby characters</legend>
     <p id="waterfront-companion-nearby">Walk near a Waterfront character to interact.</p>
     <button id="waterfront-companion-equip" type="button" hidden>Choose an appearance</button>
+    <details>
+      <summary>Your first companion task</summary>
+      <ol>
+        <li>Choose an appearance and select <strong>Follow</strong>.</li>
+        <li>Walk near a character. Open <strong>Companion</strong>, choose their name and look for <strong>Take a task</strong>.</li>
+        <li>Select <strong>Show task marker</strong> to find the marked square, then walk there together.</li>
+        <li>Return to the same character, open <strong>Companion</strong> and select <strong>Report back</strong>.</li>
+      </ol>
+    </details>
     <div id="waterfront-companion-picker" hidden>
       <label for="waterfront-companion-target">Choose a character</label>
       <select id="waterfront-companion-target" aria-describedby="waterfront-companion-nearby"></select>
@@ -205,6 +236,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     <section id="waterfront-companion-encounter" aria-labelledby="waterfront-companion-encounter-title" hidden>
       <h3 id="waterfront-companion-encounter-title" tabindex="-1"></h3>
       <p id="waterfront-companion-objective" role="status"></p>
+      <button id="waterfront-companion-track" type="button" hidden>Show task marker</button>
       <div id="waterfront-companion-choices" class="companion-actions"></div>
       <p id="waterfront-companion-reaction" role="status"></p>
       <p id="waterfront-companion-reply" role="status"></p>
@@ -267,6 +299,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
   <details id="waterfront-companion-neighbors">
     <summary>Other players’ companions</summary>
     <label><input id="waterfront-companion-share" type="checkbox"> Show my companion to other players</label>
+    <label id="waterfront-companion-explorer-option" hidden><input id="waterfront-companion-share-explorer" type="checkbox" disabled> Also show my explorer</label>
     <p>Sharing shows your selected companion artwork and faction to other players who also share.</p>
     <p id="waterfront-companion-shared-status" role="status"></p>
     <div id="waterfront-companion-shared-list"></div>
@@ -279,8 +312,8 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <script data-cfasync="false" src="/js/api-config.js"></script>
 <script data-cfasync="false" src="/js/identity-gate.js"></script>
 <script data-cfasync="false" type="module" src="fx.mjs?v=1"></script>
-<script data-cfasync="false" type="module" src="entry.js?v=86-info-bot-posts"></script>
-<script data-cfasync="false" type="module" src="companion-ui.js?v=5-animated-fx"></script>
+<script data-cfasync="false" type="module" src="entry.js?v=87-waterfront-audit"></script>
+<script data-cfasync="false" type="module" src="companion-ui.js?v=7-waterfront-audit"></script>
 <script type="module" src="/js/arcade/core/radio.js?v=arcade-audio-20261125"></script>
 </body>
 </html>

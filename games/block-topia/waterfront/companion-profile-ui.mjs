@@ -1,4 +1,4 @@
-import { captureSharedArt, renderSharedArt } from './companion-shared-art.mjs';
+import { captureSharedArt, renderSharedArt } from './companion-shared-art.mjs?v=2-waterfront-audit';
 
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const profilePanel = byId('profile');
@@ -12,6 +12,9 @@ const draft = byId('draft');
 const draftText = byId('draft-text');
 const draftLink = byId('draft-link');
 const share = byId('share');
+const explorerShare = byId('share-explorer');
+const explorerOption = byId('explorer-option');
+const sharedPanel = byId('neighbors');
 const sharedStatus = byId('shared-status');
 const neighbors = byId('shared-list');
 const matches = byId('matches');
@@ -27,10 +30,10 @@ function addButton(parent, text, action) {
 }
 
 function labelFaction(faction) {
-  return faction.split('-').map(part => part[0]?.toUpperCase() + part.slice(1)).join(' ');
+  return faction ? faction.split('-').map(part => part[0]?.toUpperCase() + part.slice(1)).join(' ') : 'another companion';
 }
 
-export function setupCompanionProfile({ account, map, isActive, appearance, canShareArt, apply, speak }) {
+export function setupCompanionProfile({ account, map, isActive, appearance, canShareArt, canShareExplorer, apply, speak }) {
   let journal;
   let wiki;
   let nearbyNPC;
@@ -47,9 +50,22 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
   let interval;
   let presenceKey = '';
   let matchesKey = '';
+  let board = [];
+  let matchWrites = 0;
+  let serverClock;
+  let matchTimer;
+  let countdowns = [];
+  const moveDrafts = new Map();
   let revision = 0;
   let seen = new Set();
   let waveSeen = new Set();
+
+  const serverNow = () => serverClock
+    ? serverClock.seconds + (performance.now() - serverClock.observed) / 1000 : Date.now() / 1000;
+  const isOpenMatch = match => ['pending', 'accepted'].includes(match.state);
+  const hasActiveMatch = () => isActive() && share.checked && (matchWrites > 0 || board.some(match =>
+    isOpenMatch(match) && (!Number.isFinite(match.expires_at) || match.expires_at > serverNow())));
+  window.waterfrontSharedMatchActive = hasActiveMatch;
 
   function renderRelationship() {
     const count = nearbyNPC && journal?.relationships[nearbyNPC.id];
@@ -144,12 +160,16 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
   function update(op, payload = {}) {
     const run = epoch;
     const write = revision;
+    const changesMatch = ['invite', 'accept', 'moves'].includes(op);
+    if (changesMatch) matchWrites++;
     pending = pending.catch(() => {}).then(async () => {
       if (run !== epoch || !isActive() || write !== revision) return;
       try {
         const state = await account().operation(op, { ...payload, known_art: [...displayArt.keys()] });
         if (run !== epoch || write !== revision || !isActive()) return;
-        if (share.checked) {
+        if (!share.checked && sharedPanel.open && (op === 'results' || op === 'unshare')) {
+          renderMatches(state);
+        } else if (share.checked && op !== 'results') {
           if (op === 'share') sharedStatus.textContent = 'Your selected look is shared.';
           else if (op !== 'unshare') sharedStatus.textContent = op === 'wave' ? 'Wave sent.' : 'Encounter updated.';
           renderShared(state);
@@ -160,16 +180,25 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
           }
         }
       } catch {
-        if (run === epoch && write === revision && isActive()) sharedStatus.textContent = 'That update is unavailable. Try again with both companions nearby.';
+        if (run === epoch && write === revision && isActive()) {
+          sharedStatus.textContent = op === 'results' ? 'Recent results are unavailable. Reopen this section to retry.' :
+            'That update is unavailable. Try again with both companions nearby.';
+        }
       }
+    }).finally(() => {
+      if (changesMatch && run === epoch && write === revision) matchWrites--;
     });
     return pending;
   }
 
-  function renderShared({ players = [], matches: board = [] }) {
+  function renderShared(state) {
+    const { players = [] } = state;
     const currentArt = new Map();
     const drawn = [];
     for (const player of players) {
+      if (player.explorer) {
+        drawn.push({ ...player.explorer, id: player.id + ':explorer', look: { type: 'explorer', avatar: player.explorer.avatar } });
+      }
       if (!player.art_revision) continue;
       const look = displayArt.get(player.art_revision) ?? renderSharedArt(player.appearance, player.art);
       if (!look) continue;
@@ -199,31 +228,72 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
         neighbors.append(row);
       }
     }
+    renderMatches(state);
+  }
 
-    const nextMatches = JSON.stringify(board);
-    if (nextMatches === matchesKey) return;
+  function updateCountdowns() {
+    let ticking = false;
+    for (const { row, timer, match } of countdowns) {
+      const left = Math.max(0, Math.ceil(match.expires_at - serverNow()));
+      row.disabled = left === 0;
+      const text = left ? 'Time left ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') :
+        match.state === 'pending' ? 'Invitation expired.' : 'Encounter expired.';
+      if (timer.textContent !== text) timer.textContent = text;
+      if (left) ticking = true;
+    }
+    if (ticking && !matchTimer) matchTimer = setInterval(updateCountdowns, 1000);
+    if (!ticking && matchTimer) {
+      clearInterval(matchTimer);
+      matchTimer = undefined;
+    }
+  }
+
+  function renderMatches({ matches: nextBoard = [], server_time: serverTime }) {
+    if (Number.isFinite(serverTime)) serverClock = { seconds: serverTime, observed: performance.now() };
+    const nextMatches = JSON.stringify(nextBoard);
+    board = nextBoard;
+    if (nextMatches === matchesKey) {
+      updateCountdowns();
+      return;
+    }
     matchesKey = nextMatches;
+    countdowns = [];
+    const drafting = new Set(board.filter(match => match.state === 'accepted' && !match.submitted).map(match => match.id));
+    for (const id of moveDrafts.keys()) if (!drafting.has(id)) moveDrafts.delete(id);
     matches.replaceChildren();
     for (const match of board) {
       const row = document.createElement('fieldset');
       const title = document.createElement('legend');
       title.textContent = (match.game === 'spar' ? 'Spar with ' : 'Play with ') + labelFaction(match.faction);
       row.append(title);
+      if (isOpenMatch(match) && Number.isFinite(match.expires_at)) {
+        const timer = document.createElement('p');
+        countdowns.push({ row, timer, match });
+        row.append(timer);
+      }
+      const online = match.opponent_online !== false;
+      if (isOpenMatch(match) && !online) row.append('Waiting for the other companion to reconnect. ');
       let reveal;
       if (match.state === 'pending' && match.incoming) {
-        addButton(row, 'Accept', () => update('accept', { id: match.id }));
+        addButton(row, 'Accept', () => update('accept', { id: match.id })).disabled = !online;
         addButton(row, 'Decline', () => update('decline', { id: match.id }));
       } else if (match.state === 'pending') {
         row.append('Invitation sent. ');
         addButton(row, 'Cancel invite', () => update('decline', { id: match.id }));
       } else if (match.state === 'declined') {
         row.append('Invitation closed.');
+      } else if (match.state === 'expired') {
+        row.append('This invitation or encounter expired.');
       } else if (match.state === 'accepted' && !match.submitted) {
+        const picks = moveDrafts.get(match.id) ?? [0, 0, 0];
+        moveDrafts.set(match.id, picks);
         const inputs = Array.from({ length: 3 }, (_, i) => {
           const label = document.createElement('label');
           label.textContent = 'Round ' + (i + 1) + ' ';
           const select = document.createElement('select');
           select.append(...MOVES[match.game].map((move, index) => new Option(move, String(index))));
+          select.value = String(picks[i]);
+          select.addEventListener('change', () => { picks[i] = Number(select.value); });
           label.append(select);
           row.append(label);
           return select;
@@ -233,6 +303,7 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
           await update('moves', { id: match.id, moves: inputs.map(el => Number(el.value)) });
           button.disabled = false;
         });
+        button.disabled = !online;
       } else if (match.state === 'accepted') {
         row.append('Moves saved. Waiting for the other player.');
       } else if (match.state === 'complete') {
@@ -246,11 +317,13 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
           reveal = () => fx?.playUi(fx.resultEffect(wins, losses), title, { impact: true });
           speak('Encounter finished. We won ' + wins + ' out of three rounds.');
           seen.add(match.id);
+          if (seen.size > 48) seen.delete(seen.values().next().value);
         }
       }
       matches.append(row);
       reveal?.();
     }
+    updateCountdowns();
   }
 
   function heartbeat() {
@@ -266,10 +339,12 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
         void update('unshare');
       }
     }
-    const point = map()?.snapshot().position;
+    const snapshot = map()?.snapshot();
+    const point = snapshot?.position;
     if (!point || !capturedArt) return;
+    const explorer = canShareExplorer() && explorerShare?.checked ? snapshot.explorer : null;
     heartbeatPending = true;
-    void update('share', { x: point.x, y: point.y, facing: point.facing, appearance: actor.type, art: capturedArt })
+    void update('share', { x: point.x, y: point.y, facing: point.facing, appearance: actor.type, art: capturedArt, ...(explorer ? { explorer } : {}) })
       .finally(() => {
         heartbeatPending = false;
         if (refreshAfterHeartbeat) {
@@ -283,12 +358,21 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
     clearInterval(interval);
     interval = undefined;
     revision++;
+    matchWrites = 0;
     share.checked = false;
+    if (explorerShare) {
+      explorerShare.checked = false;
+      explorerShare.disabled = true;
+    }
     refreshAfterHeartbeat = false;
     capturedActor = capturedArt = null;
     displayArt.clear();
     presenceKey = matchesKey = '';
-    seen = new Set();
+    board = [];
+    countdowns = [];
+    serverClock = undefined;
+    moveDrafts.clear();
+    updateCountdowns();
     waveSeen = new Set();
     sharedStatus.textContent = '';
     neighbors.replaceChildren();
@@ -310,6 +394,7 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
       return;
     }
     sharedStatus.textContent = 'Sharing your selected look…';
+    if (explorerShare) explorerShare.disabled = !canShareExplorer();
     revision++;
     if (heartbeatPending) refreshAfterHeartbeat = true;
     else heartbeat();
@@ -317,6 +402,14 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
     interval = setInterval(heartbeat, 11_000);
   });
 
+  explorerShare?.addEventListener('change', () => {
+    if (!share.checked || !canShareExplorer()) return;
+    if (heartbeatPending) refreshAfterHeartbeat = true;
+    else heartbeat();
+  });
+  sharedPanel.addEventListener('toggle', () => {
+    if (sharedPanel.open && !share.checked && isActive()) void update('results');
+  });
   profilePanel.addEventListener('toggle', () => { if (profilePanel.open) void load(); });
   wikiArt.addEventListener('click', async () => {
     if (!wiki || !isActive()) return;
@@ -349,13 +442,21 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
     } finally { if (run === epoch) draft.disabled = false; }
   });
 
-  return { load, record,
+  return { load, record, hasActiveMatch,
+    unshareForSandbox() {
+      if (share.checked) stopSharing(true);
+    },
     target(npc) {
       if (nearbyNPC?.id === npc?.id) return;
       nearbyNPC = npc;
       renderRelationship();
     },
     changed(option) {
+      if (explorerOption) explorerOption.hidden = !canShareExplorer();
+      if (explorerShare) {
+        explorerShare.disabled = !share.checked || !canShareExplorer();
+        if (!canShareExplorer()) explorerShare.checked = false;
+      }
       if (share.checked && (!option || option.id === 'off' || !canShareArt())) stopSharing(true);
       else if (share.checked) {
         if (heartbeatPending) refreshAfterHeartbeat = true;
@@ -371,6 +472,7 @@ export function setupCompanionProfile({ account, map, isActive, appearance, canS
       epoch++;
       loaded = journalRequested = false;
       journal = wiki = nearbyNPC = null;
+      seen = new Set();
       stopSharing(false);
       renderJournal();
       renderWiki();

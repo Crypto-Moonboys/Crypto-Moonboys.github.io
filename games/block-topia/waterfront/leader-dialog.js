@@ -1,6 +1,7 @@
 import { listDesktopModels, resolveDesktopDialogue } from './desktop-dialogue.mjs?v=1';
 import { mountLeaderMemory } from './leader-memory.js?v=2';
 import { LEADERS } from '/js/waterfront-faction-identities.mjs?v=2';
+import { waterfrontWorksite } from '/js/waterfront-worksites.mjs?v=1';
 import {
   clanLeaderQuestionError, clanLeaderSourceLinks, getClanLeaderBoard, mountClanLeaderDialog, sendClanLeaderQuestion, sendClanLeaderRequest,
 } from '/js/clan-leader-dialog.js?lore=8';
@@ -23,13 +24,14 @@ details.setAttribute('aria-labelledby', 'leader-map-name');
 details.hidden = true;
 details.innerHTML = `
   <button type="button" data-close aria-label="Close character details">×</button>
-  <h2 id="leader-map-name"></h2>
+  <h2 id="leader-map-name" tabindex="-1"></h2>
   <p data-leader-status><span data-role></span> <span data-activity></span></p>
   <div class="leader-world-life" data-world-life hidden>
     <p><span data-world-work-label>Current work</span><br><strong data-world-job></strong><br><span data-world-phase></span></p>
     <details>
       <summary>World journal</summary>
       <p data-world-updated></p>
+      <button type="button" data-find-leader hidden>Find them</button>
       <h3>Recent activity</h3>
       <ul data-world-events></ul>
       <h3>Relationships</h3>
@@ -160,6 +162,7 @@ mapViewport.append(details, questionBox, bubble, replyBox, announcement);
 const histories = new Map();
 const worldLife = details.querySelector('[data-world-life]');
 const worldJournal = worldLife.querySelector('details');
+const findLeader = worldLife.querySelector('[data-find-leader]');
 const worldTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const WORLD_STALE_MS = 30 * 60 * 1000;
 let board;
@@ -168,6 +171,7 @@ let asking;
 let reply;
 let sequence = 0;
 let returnTimer;
+let detailsOrigin;
 
 function lookup(key) {
   return board?.crews.find(crew => crew.faction_id === key);
@@ -176,6 +180,17 @@ function lookup(key) {
 function journalTime(value) {
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) ? worldTime.format(timestamp) + ' UTC' : '';
+}
+
+function leaderLocation(key) {
+  const index = keys.indexOf(key);
+  const state = leaderStates[index];
+  const now = Date.now();
+  if (state?.playingUntil > now) return null;
+  const hit = factionHits.find(actor => actor.index === index);
+  if (hit) return { x: hit.x / tileSize, y: hit.y / tileSize };
+  if (index === selectedAvatar || state?.offDutyUntil > now || !(state?.work?.expiresAt > now)) return null;
+  return { x: state.work.x + 0.5, y: state.work.y + 0.5 };
 }
 
 function showJournal(key) {
@@ -190,6 +205,7 @@ function showJournal(key) {
   worldLife.querySelector('[data-world-job]').textContent = character.job.title;
   worldLife.querySelector('[data-world-phase]').textContent = [character.job.phase, character.job.location].filter(Boolean).join(' · ');
   worldLife.querySelector('[data-world-updated]').textContent = (stale ? 'Updates delayed. Last recorded ' : 'Updated ') + updated;
+  findLeader.hidden = !leaderLocation(key);
   const activity = (character.timeline ?? []).slice(0, 4).flatMap(event => {
     const at = journalTime(event.at);
     return at && event.text ? [at + ' · ' + event.text] : [];
@@ -210,7 +226,12 @@ function showJournal(key) {
   }
 }
 
-function showDetails(key) {
+function focusDetails(origin) {
+  detailsOrigin = origin;
+  if (origin) details.querySelector('h2').focus({ preventScroll: true });
+}
+
+function showDetails(key, origin) {
   if (selected !== key) worldJournal.open = false;
   selected = key;
   const presence = lookup(key)?.presence;
@@ -220,7 +241,9 @@ function showDetails(key) {
   const playing = presence?.playing_until * 1000 > Date.now();
   const paused = presence?.paused_until * 1000 > Date.now();
   const offDuty = leaderStates[keys.indexOf(key)]?.offDutyUntil > Date.now();
-  details.querySelector('[data-activity]').textContent = playing ? '· Playing a game' : paused ? '· Paused' : offDuty ? '· Off duty' : '· In Waterfront';
+  const sharedScene = factionHits.some(actor => actor.index === keys.indexOf(key) && actor.sharedScene);
+  details.querySelector('[data-activity]').textContent = playing ? '· Playing a game' : sharedScene ? '· In a harbor story'
+    : paused ? '· Paused' : offDuty ? '· Off duty' : '· In Waterfront';
   const characterPage = details.querySelector('[data-character-page]');
   characterPage.href = LEADERS[key].bio;
   characterPage.hidden = false;
@@ -228,9 +251,10 @@ function showDetails(key) {
   details.querySelector('[data-slow]').hidden = !board?.controls;
   showJournal(key);
   details.hidden = false;
+  if (origin !== undefined) focusDetails(origin);
 }
 
-function showRoamerDetails({ name, wiki, role }) {
+function showRoamerDetails({ name, wiki, role, focus }) {
   selected = null;
   details.querySelector('h2').textContent = name;
   const characterPage = details.querySelector('[data-character-page]');
@@ -244,6 +268,7 @@ function showRoamerDetails({ name, wiki, role }) {
   details.querySelector('[data-slow]').hidden = true;
   worldLife.hidden = true;
   details.hidden = false;
+  focusDetails(focus);
 }
 
 function openQuestion(key) {
@@ -262,9 +287,10 @@ function openQuestion(key) {
 function positionBubble() {
   if (!reply) return;
   const index = keys.indexOf(reply.key);
-  const hit = index === selectedAvatar
+  const rendered = factionHits.find(actor => actor.index === index);
+  const hit = index === selectedAvatar && !rendered?.sharedScene
     ? { x: player.x * tileSize + 16, y: player.y * tileSize + 22 }
-    : factionHits.find(actor => actor.index === index);
+    : rendered;
   const frame = mapScroller.getBoundingClientRect();
   const parent = mapViewport.getBoundingClientRect();
   let x, y;
@@ -306,9 +332,11 @@ function showSpeech(key, text, sources = [], suggestions, replyMode = '') {
   positionBubble();
 }
 
-function clearSelection() {
+function clearSelection({ returnFocus = false } = {}) {
   selected = null;
   details.hidden = true;
+  if (returnFocus) detailsOrigin?.focus({ preventScroll: true });
+  detailsOrigin = null;
 }
 
 const presenceNotices = document.querySelector('#leader-presence-notices');
@@ -339,10 +367,11 @@ function paintPresence() {
   clearTimeout(returnTimer);
   const now = Date.now();
   updatePresenceNotices(now);
-  const ends = leaderStates.flatMap(state => [state.playingUntil, state.pausedUntil, state.offDutyUntil]).filter(time => time > now);
+  const ends = leaderStates.flatMap(state =>
+    [state.playingUntil, state.pausedUntil, state.offDutyUntil, state.work?.expiresAt]).filter(time => time > now);
   if (ends.length) returnTimer = setTimeout(paintPresence, Math.min(...ends) - now + 30);
-  if (selected) showDetails(selected);
   paintMap();
+  if (selected) showDetails(selected);
 }
 
 async function refresh() {
@@ -352,13 +381,24 @@ async function refresh() {
     if (!window.waterfrontAccess.canPlay()) return;
     board = next;
     const worldExpires = Date.parse(board?.world?.updated_at) + WORLD_STALE_MS;
+    const worksiteSlots = new Map();
     leaderStates = keys.map((key, index) => {
       const presence = lookup(key)?.presence;
       const pausedUntil = (presence?.paused_until ?? 0) * 1000;
       const playingUntil = (presence?.playing_until ?? 0) * 1000;
+      const job = board?.world?.leaders?.[key]?.job;
+      const point = job?.point ?? waterfrontWorksite(job?.location);
+      const startedAt = Date.parse(job?.started_at ?? board?.world?.updated_at);
+      let work = null;
+      if (point && Number.isFinite(startedAt)) {
+        const site = point.x + ',' + point.y;
+        const slot = worksiteSlots.get(site) ?? 0;
+        worksiteSlots.set(site, slot + 1);
+        work = { ...point, startedAt, slot, expiresAt: worldExpires };
+      }
       return {
-        pausedUntil, playingUntil, talking: presence?.talking,
-        offDutyUntil: board?.world?.leaders?.[key]?.job?.phase === 'Off duty' ? worldExpires : 0,
+        pausedUntil, playingUntil, talking: presence?.talking, work,
+        offDutyUntil: job?.phase === 'Off duty' ? worldExpires : 0,
         sceneTime: leaderStates[index]?.pausedUntil === pausedUntil ? leaderStates[index].sceneTime : sceneTime,
       };
     });
@@ -369,14 +409,25 @@ async function refresh() {
   }
 }
 
-map.addEventListener('waterfront:leader-select', ({ detail: { index } }) => showDetails(keys[index]));
+map.addEventListener('waterfront:leader-select', ({ detail: { index, focus } }) => showDetails(keys[index], focus ?? null));
 map.addEventListener('waterfront:roamer-select', ({ detail }) => showRoamerDetails(detail));
 map.addEventListener('waterfront:leader-clear', clearSelection);
 map.addEventListener('waterfront:map-painted', positionBubble);
 mapScroller.addEventListener('scroll', positionBubble, { passive: true });
 mapViewport.addEventListener('fullscreenchange', positionBubble);
-document.querySelector('#map-leader-talk').addEventListener('click', () => showDetails(pick.value));
-details.querySelector('[data-close]').addEventListener('click', clearSelection);
+document.querySelector('#map-leader-talk').addEventListener('click', event => showDetails(pick.value, event.currentTarget));
+details.querySelector('[data-close]').addEventListener('click', () => clearSelection({ returnFocus: true }));
+details.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    clearSelection({ returnFocus: true });
+  }
+});
+findLeader.addEventListener('click', () => {
+  const location = leaderLocation(selected);
+  if (location) centerWaterEncounter(location);
+});
 details.querySelector('[data-ask]').addEventListener('click', () => openQuestion(selected));
 details.querySelector('[data-slow]').addEventListener('click', () => {
   const leader = lookup(selected);

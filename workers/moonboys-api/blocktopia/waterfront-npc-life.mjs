@@ -1,4 +1,5 @@
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
+import { waterfrontWorksite } from '../../../js/waterfront-worksites.mjs';
 
 const PERIOD_MS = 15 * 60 * 1000;
 const PERIODS_PER_DAY = 96;
@@ -103,7 +104,7 @@ function meet(leaders, meeting, period, at) {
   for (const [id, other] of [[first, second], [second, first]]) {
     const name = LEADERS[other].character;
     const person = relate(leaders[id], other, period, 'meetings');
-    leaders[id] = remember({ ...person, job: job(`Meet ${name}`, 'Meeting', location) }, at,
+    leaders[id] = remember({ ...person, job: job(`Meet ${name}`, 'Meeting', location), job_started_at: at }, at,
       `Met ${name} at ${location} and ${subject}.`);
   }
 }
@@ -116,8 +117,12 @@ function advancePeriod(previous, period) {
   for (const id of LEADER_IDS) {
     const current = previous?.leaders[id];
     const nextJob = shiftJob(id, period);
-    let person = { ...current, job: nextJob, timeline: current?.timeline ?? [], relationships: current?.relationships ?? {} };
-    const arrived = !current || current.job.title !== nextJob.title;
+    const arrived = !current || current.job.title !== nextJob.title ||
+      current.job.location !== nextJob.location || current.job.phase !== nextJob.phase;
+    let person = {
+      ...current, job: nextJob, job_started_at: arrived ? at : current.job_started_at ?? previous.updated_at,
+      timeline: current?.timeline ?? [], relationships: current?.relationships ?? {},
+    };
     const hasMeeting = id === first || id === second;
     if (arrived && !hasMeeting && current?.job.phase === 'Working' && previous.period + 1 === period) {
       person = remember(person, at, `Finished “${current.job.title}” at ${current.job.location}.`);
@@ -154,10 +159,11 @@ export function projectWaterfrontLife(state) {
   return {
     updated_at: state.updated_at,
     leaders: Object.fromEntries(LEADER_IDS.map(id => {
-      const { job, timeline, relationships } = state.leaders[id];
+      const { job, job_started_at, timeline, relationships } = state.leaders[id];
+      const point = waterfrontWorksite(job.location);
       const connections = Object.entries(relationships).sort((a, b) => b[1].last_period - a[1].last_period || a[0].localeCompare(b[0]));
       return [id, {
-        job: { ...job },
+        job: { ...job, ...(point && { point, started_at: job_started_at ?? state.updated_at }) },
         timeline: timeline.slice(0, PUBLIC_MEMORY_LIMIT).map(event => ({ ...event })),
         relationships: connections.map(([other, relationship]) => ({ id: other, label: relationshipLabel(relationship) })),
       }];
@@ -192,13 +198,13 @@ export function applyWaterfrontPlan(state, npc, choiceId, nowMs) {
   const person = { ...leaders[npc], planned_period: state.period };
   if (choiceId === 'extra-work') {
     const [title, location] = SHIFTS[npc].extra;
-    leaders[npc] = remember({ ...person, job: job(title, 'Working', location) }, at, `${title} · ${location}.`);
+    leaders[npc] = remember({ ...person, job: job(title, 'Working', location), job_started_at: at }, at, `${title} · ${location}.`);
   } else {
     const peer = choiceId.slice('help:'.length);
     const other = leaders[peer];
     const name = LEADERS[peer].character;
     const help = job(`Help ${name}`, 'Helping', other.job.location);
-    leaders[npc] = remember({ ...relate(person, peer, state.period, 'help'), job: help }, at,
+    leaders[npc] = remember({ ...relate(person, peer, state.period, 'help'), job: help, job_started_at: at }, at,
       `Helped ${name} at ${help.location}.`);
     leaders[peer] = remember(relate(other, npc, state.period, 'help'), at,
       `${LEADERS[npc].character} helped with the work at ${help.location}.`);

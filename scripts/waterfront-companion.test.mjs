@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createWaterfrontCompanion } from '../games/block-topia/waterfront/companion.mjs';
+import { runInNewContext } from 'node:vm';
+import { createWaterfrontCompanion, waterfrontCompanionRole } from '../games/block-topia/waterfront/companion.mjs';
 
 const TILE = 32;
 const START = { x: 2, y: 3 };
@@ -28,6 +30,16 @@ function fixture(rows = Array.from({ length: 8 }, () => '........')) {
   }
   return createWaterfrontCompanion({ canWalk, findRoute });
 }
+
+test('every playable map roamer has a shared encounter role', () => {
+  const source = readFileSync(new URL('../games/block-topia/waterfront/harbor-art.js', import.meta.url), 'utf8');
+  const cast = runInNewContext(source + '\nwaterfrontRoamers', {
+    window: {}, document: { baseURI: 'https://example.test/' }, URL,
+  });
+  assert.ok(cast.length > 0);
+  for (const { id } of cast) assert.ok(waterfrontCompanionRole(id), id);
+  assert.equal(waterfrontCompanionRole('roamer:fake-mech'), null);
+});
 
 test('companion follows the walkable route, stays on request and resumes without teleporting', () => {
   const companion = fixture(['......', '.###..', '......']);

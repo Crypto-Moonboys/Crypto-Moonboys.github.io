@@ -3,11 +3,13 @@ const SHEET_EDGE = 64;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/u;
 
 export function normalizeSharedArt(type, art) {
-  if (!art || typeof art !== 'object') return null;
-  if (type === 'esp32') {
-    return ['egg', 'face'].includes(art.variant) ? { variant: art.variant } : null;
-  }
+  if (!art || typeof art !== 'object' || Array.isArray(art)) return null;
   const { width, height, pixels, variant } = art;
+  if (type === 'esp32' && variant !== undefined) {
+    // Existing board look records and unadopted accounts can use the board's built-in art.
+    return ['egg', 'face'].includes(variant) && width === undefined && height === undefined && pixels === undefined
+      ? { variant } : null;
+  }
   const validSize = type === 'sprite'
     ? width === SHEET_EDGE && height === SHEET_EDGE
     : Number.isInteger(width) && Number.isInteger(height) &&
@@ -22,10 +24,12 @@ export function normalizeSharedArt(type, art) {
 }
 
 export function captureSharedArt(appearance) {
-  if (appearance.type === 'esp32') return { variant: appearance.egg ? 'egg' : 'face' };
   const sheet = appearance.type === 'sprite';
   const image = sheet ? appearance.sheet : appearance.image;
-  if (!image) return null;
+  if (!image) {
+    return appearance.type === 'esp32' && !appearance.loadImage
+      ? { variant: appearance.egg ? 'egg' : 'face' } : null;
+  }
   const sourceWidth = image.naturalWidth || image.width;
   const sourceHeight = image.naturalHeight || image.height;
   if (!sourceWidth || !sourceHeight) return null;
@@ -40,13 +44,15 @@ export function captureSharedArt(appearance) {
   ctx.drawImage(image, 0, 0, width, height);
   const data = ctx.getImageData(0, 0, width, height).data;
   const pixels = btoa(String.fromCharCode(...data));
-  return normalizeSharedArt(appearance.type, { width, height, pixels, variant: appearance.outfit ?? 'harbor' });
+  const art = { width, height, pixels };
+  if (appearance.type === 'walker') art.variant = appearance.outfit ?? 'harbor';
+  return normalizeSharedArt(appearance.type, art);
 }
 
 export function renderSharedArt(type, value) {
   const art = normalizeSharedArt(type, value);
   if (!art) return null;
-  if (type === 'esp32') return { type, egg: art.variant === 'egg' };
+  if (type === 'esp32' && !art.pixels) return { type, egg: art.variant === 'egg' };
   const canvas = document.createElement('canvas');
   canvas.width = art.width;
   canvas.height = art.height;
