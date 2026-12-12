@@ -153,7 +153,7 @@ export function createWaterfrontConversations(storage) {
           const scenes = scenesByPair.get(key);
           if (!scenes || now < (pairRest.get(key) ?? 0)) continue;
           const crew = left.id.startsWith('crew:') && right.id.startsWith('crew:');
-          const proximity = size * (crew ? 4.5 : 1.2);
+          const proximity = size * (crew ? 6.5 : 1.2);
           if (distance(left, right) > proximity) continue;
           const position = midpoint(left, right);
           const tile = { x: Math.floor(position.x / size), y: Math.floor(position.y / size) };

@@ -254,7 +254,8 @@ test('sea sightings use matching actors and event context, with independent scen
 test('arrival crew can speak across spawn and silently rest between complete exchanges', () => {
   const engine = createWaterfrontConversations();
   const crew = actors('crew:0', 'crew:1', 20, 14);
-  crew[1].x = crew[0].x + 4 * district.tileSize;
+  crew[1].x = crew[0].x + 6.25 * district.tileSize;
+  crew[1].y += 6;
   assert.match(engine.staticCrewLine().text, /Lumina’s blue lantern/);
   assert.match(play(engine, crew)[0].text, /Lumina’s blue lantern/);
   assert.deepEqual(engine.tick(crew, epoch + 30_000, { district }), []);
