@@ -19,7 +19,7 @@ const retries=[];
 for(const step of [10,60,3600]){
  const f=fixture(String(975700+step)),clock=clockFixture(f);const id='current-'+f.owner;
  for(const table of ['telegram_pet_instances','telegram_pet_profiles']) f.sql.prepare(`UPDATE ${table} SET hunger=0,happiness=100,cleanliness=100,energy=100,health=100,last_decay_at=?,updated_at=?`).run(clock.now(),clock.now());
- const body={action:'weekly_boss',move:'strike',pet_id:id,request_id:'same-attempt'};
+ const body={action:'weekly_boss',move:'strike',pet_id:id,preview_key:(await f.state()).guidance.weekly_boss.preview_key,request_id:'same-attempt'};
  const firstResponse=await httpAction(f,body);assert.equal(firstResponse.status,200);const first=firstResponse.body.result;assert.equal(first.accepted,true,JSON.stringify(first));
  const ledger=f.sql.prepare('SELECT COUNT(*) n FROM telegram_pet_events').get().n;
  for(let second=step;second<=3600;second+=step){clock.advance(step*1000);const reply=await httpAction(f,body);assert.equal(reply.status,200);const r=reply.body.result;assert.equal(r.accepted,true,JSON.stringify(r));assert.equal(r.duplicate,true,JSON.stringify(r));}
@@ -44,7 +44,7 @@ console.log('Moonpet care frequency: elapsed care survives sub-minute reads and 
     const before=await f.state();assert.equal(before.pet.health,80);assert.equal(before.pet.energy,80);
     const choice=before.guidance.weekly_boss.choices.find(entry=>entry.key===move);
     const others=f.sql.prepare("SELECT * FROM telegram_pet_instances WHERE pet_id<>'boss-source' ORDER BY pet_id").all();
-    const response=await httpAction(f,{action:'weekly_boss',move,request_id:'fractional-preview'});
+    const response=await httpAction(f,{action:'weekly_boss',move,preview_key:before.guidance.weekly_boss.preview_key,request_id:'fractional-preview'});
     assert.equal(response.status,200);const result=response.body.result;assert.equal(result.accepted,true);
     assert.equal(result.damage,roll===0?choice.minimum_damage:choice.maximum_damage,`${move}: roll ${roll}, saved health ${savedHealth} must match displayed stats`);
     assert.equal(f.sql.prepare("SELECT damage FROM telegram_pet_weekly_boss_events WHERE telegram_id=?").get(f.owner).damage,result.damage);
@@ -91,7 +91,7 @@ console.log('Moonpet care frequency: elapsed care survives sub-minute reads and 
  const f=fixture('976602'),clock=clockFixture(f);
  try {
   f.sql.prepare('UPDATE telegram_pet_instances SET energy=11.75,last_decay_at=?').run(clock.now());
-  const response=await httpAction(f,{action:'weekly_boss',move:'strike',request_id:'meter-threshold'});
+  const response=await httpAction(f,{action:'weekly_boss',move:'strike',preview_key:(await f.state()).guidance.weekly_boss.preview_key,request_id:'meter-threshold'});
   assert.equal(response.body.result.accepted,true);
   assert.equal(f.sql.prepare('SELECT energy FROM telegram_pet_instances').get().energy,0);
  } finally {clock.restore();f.sql.close();}

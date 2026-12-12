@@ -493,7 +493,8 @@ try {
       await help.locator(':scope > summary').press('Enter');
       await measureDisclosureTarget(page, lifecycleSelector, true);
       assert.match(await help.textContent(), /DAILY RESET.*00:00 UTC/);
-      assert.match(await help.textContent(), /WEEKLY ROTATION.*MONDAY 00:00 UTC/);
+      assert.match(await help.textContent(), /WEEKLY BOSS AND COMPETITION.*MONDAY 00:00 UTC/);
+      assert.match(await help.textContent(), /SEASONAL RAID.*THURSDAY 00:00 UTC/);
       assert.match(await help.textContent(), /pet, XP, owned items and saved sessions persist/);
       await page.locator('[data-utility="sync"]').click();
       await page.waitForFunction(() => document.querySelector('#terminal-output')?.textContent.includes('LIVE SAVE REFRESHED.'));
@@ -1526,7 +1527,7 @@ try {
     await page.waitForSelector('[data-action="run_extract"]');
     const dailyText = await page.locator('[data-panel="moon-run"]').textContent();
     assert.ok(dailyText.includes('OFFICIAL DAILY MOON RUN') && dailyText.includes('ROOM 1/10'));
-    assert.ok(!dailyText.includes('UNBANKED //') && !dailyText.includes('ENDLESS MOON RUN'));
+    assert.ok(!dailyText.includes('UNBANKED //') && !dailyText.includes('STANDARD MOON RUN // DISTRICT TIER'));
     assert.equal(await page.locator('[data-action="run_step"]').getAttribute('data-payload').then(JSON.parse).then((x) => x.expected_step_index), 0);
     assert.equal(await page.locator('[data-action="run_extract"]').isDisabled(), true, 'empty run extraction must explain its lock');
     await page.locator('[data-screen="missions"]').click();
@@ -1973,6 +1974,17 @@ try {
       VALUES (?,?,?,?,?,'extractable',2,2,100,100,24,9)`).run(standardId, standardId, currentUser, standardStart.pet.pet_id, standardStart.pet.season_key);
     sqlite.prepare(`INSERT INTO telegram_pet_run_steps (id,run_id,telegram_id,pet_id,step_index,choice_key,choice_type,event_key,success)
       VALUES (?,?,?,?,2,'fight','fight',?,1)`).run(standardId + '-step', standardId, currentUser, standardStart.pet.pet_id, standardId + '-step');
+    sqlite.prepare('UPDATE telegram_pet_runs SET unbanked_items=? WHERE run_id=?').run(JSON.stringify({ lucky_charm: 1, moon_snack: 2 }), standardId);
+    await page.reload();
+    await page.waitForSelector('[data-panel="care"]');
+    await page.locator('[data-screen="explore"]').click();
+    const standardPanel = page.locator('[data-panel="moon-run"]');
+    assert.match(await standardPanel.textContent(), /STANDARD MOON RUN/);
+    for (const summary of [standardPanel.locator('.run-stakes'), standardPanel.locator('[data-action="run_extract"]')]) {
+      const text = await summary.textContent();
+      assert.match(text, /Lucky Charm ×1/);
+      assert.match(text, /Moon Snack ×2/);
+    }
     failStandardReward = true;
     await assert.rejects(hooks.processPetRunExtract(db, currentUser, standardId), /interrupted_standard_reward/);
     assert.equal(sqlite.prepare('SELECT status FROM telegram_pet_runs WHERE run_id=?').get(standardId).status, 'extracted');

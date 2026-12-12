@@ -13,6 +13,10 @@ export async function dispatchRenderedPetAction(db, owner, user, body, token) {
       ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END, claimed_at ASC LIMIT 1`).bind(String(owner)).first();
     body = { ...body, session_id: activity?.id || null };
   }
+  if (body.action === 'weekly_boss' && ['strike', 'outsmart', 'endure'].includes(body.move) && !Object.hasOwn(body, 'preview_key')) {
+    const guidance = await hooks.buildPetGuidanceState(db, owner);
+    body = { ...body, preview_key: guidance?.weekly_boss.preview_key };
+  }
   const needsPreview = ['district_mission', 'seasonal_boss'].includes(body.action) && !Object.hasOwn(body, 'preview_key');
   if (needsPreview || !Object.hasOwn(body, 'displayed_pet_id')) {
     const pet = await hooks.getPetProfile(db, owner);

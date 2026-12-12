@@ -29,6 +29,7 @@
       [/use.item|inventory/, 'economy', 'inventory'],
       [/daily.chest|daily.cache/, 'home', 'care'],
       [/incubat|hatch/, 'home', 'incubation'],
+      [/egg_emotes/, 'home', 'pet-emotes'],
       [/feed|sleep|clean|play|health|train|care|dance|cuddle|energy.drink/, 'home', 'care'],
       [/rare.morph/, 'profile', 'rare-morph'],
       [/evol/, 'profile', 'evolution'], [/season/, 'profile', 'season'],
@@ -131,13 +132,27 @@
     return { step: source && !run.settlement_pending && (Boolean(run.daily) || energy > 0), extract: source && progress > 0 };
   }
 
+  function itemMealCooldown(snapshot, item) {
+    if (!item || !['street_pizza', 'moon_burger', 'garden_veggies'].includes(item.key || item.item_key)) return null;
+    return (snapshot && snapshot.cooldowns && snapshot.cooldowns.entries || []).find(function (entry) {
+      return entry && entry.key === 'action:meal' && Number(entry.remaining_seconds) > 0;
+    }) || null;
+  }
+
+  function hasUsableBagItem(snapshot) {
+    return (snapshot.inventory || []).some(function (item) {
+      return item && (item.usable || item.kind === 'usable_item')
+        && Number(item.count == null ? item.quantity : item.count) > 0 && !itemMealCooldown(snapshot, item);
+    });
+  }
+
   // Recommendations only. The server still validates every gameplay action.
   function bountyRouteOptions(bounty, snapshot) {
     var s = snapshot || {}, g = s.guidance || {}, energy = Number(s.pet && s.pet.energy || 0);
     var ready = function (event) {
       if (!s.adopted || !s.lifecycle || s.lifecycle.phase === 'egg') return false;
       var cooldown = (s.cooldowns && s.cooldowns.entries || []).some(function (entry) {
-        return entry.key === 'action:' + event && Number(entry.remaining_seconds) > 0;
+        return entry && entry.key === 'action:' + event && Number(entry.remaining_seconds) > 0;
       });
       if (cooldown) return false;
       if (['feed', 'play', 'clean'].includes(event)) return true;
@@ -162,9 +177,7 @@
         var capability = s.capabilities && s.capabilities.systems && s.capabilities.systems.kaiju;
         return s.capabilities_version === 1 && Boolean(capability && capability.state === 'AVAILABLE' && capability.unlocked === true && capability.active === true);
       }
-      if (event === 'use_item' || event === 'use_item_reward') return (s.inventory || []).some(function (item) {
-        return Number(item.count == null ? item.quantity : item.count) > 0 && (item.usable || item.kind === 'usable_item');
-      });
+      if (event === 'use_item' || event === 'use_item_reward') return hasUsableBagItem(s);
       return false;
     };
     return bountyRoutes(bounty).map(function (target) {
@@ -175,6 +188,12 @@
       return Object.assign({}, target, { available: available,
         detail: available ? 'A qualifying action is available in the latest game state. Review its costs before playing.' : 'No qualifying action is ready here now. Open to review its unlocks, cooldowns or resources; Contracts remain available.' });
     });
+  }
+
+  function bagStackSpace(snapshot, itemKey) {
+    var item = (snapshot.inventory || []).find(function (entry) { return (entry.key || entry.item_key) === itemKey; }) || {};
+    var count = Math.max(0, Math.floor(Number(item.count == null ? item.quantity : item.count) || 0));
+    return 999999 - count;
   }
 
   function craftingGoal(snapshot, recipeKey) {
@@ -189,9 +208,9 @@
       return { key: entry[0], title: material.label || label(entry[0]), owned: owned, required: required, missing: Math.max(0, required - owned) };
     });
     var missing = ingredients.filter(function (m) { return m.missing > 0; });
-    var output = (s.inventory || []).find(function (i) { return (i.key || i.item_key) === recipe.output.item_key; }) || {};
-    var outputCount = amount(output.count == null ? output.quantity : output.count);
-    var full = outputCount > 999999 - amount(recipe.output.quantity);
+    var space = bagStackSpace(s, recipe.output.item_key);
+    var outputCount = 999999 - space;
+    var full = space < amount(recipe.output.quantity);
     var hatched = Boolean(s.lifecycle && s.lifecycle.phase !== 'egg');
     var routes = [];
     var needed = function (reward) { return missing.filter(function (m) { return amount(reward && reward.materials && reward.materials[m.key]) > 0; }); };
@@ -210,7 +229,7 @@
       (economy.market_offers || []).forEach(function (offer) {
         if (offer.purchased || !offer.unlocked || !offer.affordable || offer.capacity && !offer.capacity.available || offer.available === false) return;
         var direct = amount(offer.reward && offer.reward.items && offer.reward.items[recipe.output.item_key]);
-        if (direct && outputCount + direct > 999999) return;
+        if (direct && direct > space) return;
         if (!needed(offer.reward).length && !direct) return;
         routes.push({ screen: 'economy', focus: 'market', title: 'MARKET // ' + offer.title,
           detail: (direct ? 'Buy the finished item instead of crafting. ' : 'Buy missing materials. ') + 'Cost: ' + Object.entries(offer.cost || {}).map(function (entry) { return amount(entry[1]) + ' ' + label(entry[0]); }).join(' + ') + '. One purchase of this offer today.' });
@@ -273,16 +292,14 @@
     if (!egg) {
       var garden = s.pet_garden;
       if (garden && garden.available === true && garden.pet_id === s.pet?.pet_id) {
-        if (garden.status === 'ready') add('garden_harvest', 'HARVEST VEGGIES', 'One Garden Veggie Box is ready in this pet’s saved Garden plot. Collect it once; no harvest XP.', homeDestination('garden','garden'));
+        if (garden.status === 'ready' && s.hydration?.full !== false && bagStackSpace(s, 'garden_veggies') >= 1) add('garden_harvest', 'HARVEST VEGGIES', 'One Garden Veggie Box is ready in this pet’s saved Garden plot. Collect it once; no harvest XP.', homeDestination('garden','garden'));
         else if (garden.status === 'empty') add('garden_plant', 'PLANT VEGGIE PATCH', 'Optional free six-hour Garden plot. Choose Garden in Home Customization if it is not the selected room.', homeDestination('garden','garden'));
       }
       var recipes = (live.crafting || []).filter(function (item) {
         if (!item || !['pizza_night','moon_grill','veggie_patch'].includes(item.key)) return false;
-        // Use the same output-stack capacity guard as craftingGoal(). A recipe
-        // can be affordable but still rejected when its Bag stack is full.
         return item.unlocked === true && item.affordable === true &&
           Boolean(item.output && item.output.item_key && Number(item.output.quantity) > 0) &&
-          Boolean(craftingGoal(s,item.key) && !craftingGoal(s,item.key).output_full);
+          s.hydration?.full !== false && bagStackSpace(s, item.output.item_key) >= item.output.quantity;
       });
       if (recipes.length) add('kitchen_ready', 'COOK AVAILABLE MEAL', 'Your saved recipe data shows ' + recipes.length + ' affordable unlocked Kitchen recipe(s). Review ingredients and choose Cook.', homeDestination('kitchen','kitchen'));
       var pet = s.pet || {}, activity = g.activity;
@@ -303,7 +320,11 @@
     }
     if (s.contracts && s.contracts.available) add('contract', s.contracts.run && s.contracts.run.status === 'active' ? 'CONTINUE CONTRACT' : 'CONTINUING CONTRACTS', 'Choose a quest, build and route length. Saved rank and upgrade drafts. New quests after every finish; no pet energy cost.');
     if (egg) {
-      add('incubate', 'SECRET BOT CARE', 'Care and reveal remain server-controlled. Hatch to unlock Contracts.');
+      var incubation = s.lifecycle.incubation || {};
+      if (incubation.ready) add('hatch', 'HATCH BOT', 'Your Secret Bot is ready for breakout. Open the chamber to hatch when you choose.');
+      else if (incubation.daily_cap > 0 && incubation.actions_today >= incubation.daily_cap) {
+        add('egg_emotes', 'PLAY PET EMOTES', 'Signal care returns at 00:00 UTC. Play a free animation while your egg grows.');
+      } else add('incubate', 'SECRET BOT CARE', 'Care and reveal remain server-controlled. Hatch to unlock Contracts.');
       return choices;
     }
     if (!g.activity && (g.activity_options || []).length) add('activity', 'CHOOSE A BACKGROUND ACTIVITY', 'Compare four activities and duration rewards. Keep playing contracts while it accumulates.');
@@ -359,7 +380,7 @@
       else if (entry.key === 'contract' && s.contracts.run && s.contracts.run.status === 'active') rank = 22;
       else if (entry.key === 'district_retry') rank = 23;
       else if (entry.key === 'finale') rank = (s.season_finales.pets || []).some(function (pet) { return pet.status === 'won' && !pet.claimed; }) ? 10 : 24;
-      else if (entry.key === 'incubate') rank = 25;
+      else if (entry.key === 'incubate' || entry.key === 'hatch') rank = 25;
       else if (entry.key === 'daily_chest') rank = 30;
       else if (entry.key === 'bounty_target') rank = 38;
       else if (entry.key === 'garden_harvest') rank = 27;
@@ -405,7 +426,7 @@
           add('craft', 'REVIEW READY RECIPES', 'You can craft an item. Choose a recipe and check its material cost.', route({ key: 'craft' }), 74);
         }
       }
-      if ((s.inventory || []).some(function (item) { return Number(item.count == null ? item.quantity : item.count) > 0 && (item.usable || item.kind === 'usable_item'); })) {
+      if (hasUsableBagItem(s)) {
         add('inventory', 'REVIEW USABLE ITEMS', 'You have items in your bag. Check each effect before choosing whether to use one.', route({ key: 'inventory' }), 72);
       }
       if ((g.economy && g.economy.market_offers || []).some(function (offer) {
@@ -752,7 +773,7 @@
     return { count: count, countLowerBound: shown.some(function (entry) { return entry.countLowerBound; }), kind: kind, activeCount: active.reduce(function (sum, entry) { return sum + entry.count; }, 0) };
   }
 
-  var api = { journeyDashboardVersion: 1, menuStatuses: menuStatuses, menuBadge: menuBadge, missionStatus: missionStatus, missionClaims: missionClaims, legendaryRoadmap: legendaryRoadmap, recommendations: recommendations, route: route, objectiveRoutes: objectiveRoutes, bountyRoutes: bountyRoutes, bountyRouteOptions: bountyRouteOptions, runAvailability: runAvailability, craftingGoal: craftingGoal, options: options };
+  var api = { journeyDashboardVersion: 1, menuStatuses: menuStatuses, menuBadge: menuBadge, missionStatus: missionStatus, missionClaims: missionClaims, legendaryRoadmap: legendaryRoadmap, recommendations: recommendations, route: route, objectiveRoutes: objectiveRoutes, bountyRoutes: bountyRoutes, bountyRouteOptions: bountyRouteOptions, itemMealCooldown: itemMealCooldown, runAvailability: runAvailability, bagStackSpace: bagStackSpace, craftingGoal: craftingGoal, options: options };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MoonpetPlayOptions = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,6 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { __petMediaTestHooks as hooks } from '../workers/moonboys-api/worker.js';
 import { PET_INSTANCE_AUTHORITY_VERSION } from '../workers/moonboys-api/pets/wallet-reconciliation.js';
 import { mock } from 'node:test';
+import { readPetInstanceWithAtomicCareDecay } from '../workers/moonboys-api/pets/care-decay.js';
+import { fixture, clockFixture, httpAction, worker } from './moonpet-audit-regression-fixture.mjs';
 import { readPetWeeklyBossParticipation } from '../workers/moonboys-api/pets/weekly-boss-participation.js';
 import { recoverPetWeeklyBossVictories } from '../workers/moonboys-api/pets/weekly-boss-recovery.js';
 import { reconcileEvolutionGrowthMarks, awardPetWeeklyCrest } from '../workers/moonboys-api/pets/season-completion.js';
@@ -317,3 +319,161 @@ assert.equal(count('telegram_pet_growth_marks', completeOwner), 242);
 assert.equal((await readPetWeeklyBossParticipation(db, owner, { pet_id: later, season_key: winner.season_key })).qualification_week, 2);
 mock.timers.reset();
 console.log('Moonpet weekly source dates, per-pet participation and lifetime completion regressions passed.');
+
+// Exercise the same signed HTTP action and projected choices as the Mini App.
+const bossBoard = async f => (await f.state()).guidance.weekly_boss;
+const hit = (f, board, requestId) => httpAction(f, {
+  action: 'weekly_boss', move: 'strike', request_id: requestId,
+  displayed_pet_id: 'current-' + f.owner, pet_id: 'current-' + f.owner, preview_key: board?.preview_key,
+}).then(reply => reply.body.result);
+const energyOf = (f, pet = 'current-' + f.owner) => f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(pet).energy;
+const accountHits = f => f.sql.prepare('SELECT COUNT(*) AS n FROM telegram_pet_weekly_boss_events').get().n;
+
+// Both a new day of the same fight and a new Monday rotation need a fresh decision.
+for (const [ownerId, start, weekChanges] of [
+  ['981001', '2026-12-12T23:59:59.000Z', false],
+  ['981002', '2026-12-13T23:59:59.000Z', true],
+]) {
+  const f = fixture(ownerId), clock = clockFixture(f, start);
+  try {
+    f.sql.prepare('UPDATE telegram_pet_instances SET last_decay_at=?').run(clock.now());
+    const yesterday = await bossBoard(f), energyBefore = energyOf(f);
+    const unquoted = await hit(f, null, 'old-client');
+    assert.equal(unquoted.reason, 'reload_game_to_review_encounter');
+    assert.equal(unquoted.refresh_state, true);
+    clock.advance(2000);
+    const stale = await hit(f, yesterday, 'old-preview');
+    assert.equal(stale.accepted, false); assert.equal(stale.reason, 'weekly_boss_preview_changed');
+    assert.equal(stale.refresh_state, true);
+    assert.equal(accountHits(f), 0); assert.equal(energyOf(f), energyBefore);
+    const today = await bossBoard(f);
+    assert.equal(today.week_key !== yesterday.week_key, weekChanges);
+    assert.notEqual(today.preview_key, yesterday.preview_key);
+    const fresh = await hit(f, today, 'new-preview');
+    assert.equal(fresh.accepted, true); assert.equal(fresh.duplicate, false);
+    assert.equal(energyOf(f), energyBefore - 12); assert.equal(accountHits(f), 1);
+  } finally { clock.restore(); f.sql.close(); }
+}
+
+for (const [ownerId, start, newWeek] of [
+  ['981003', '2026-12-13T23:59:59.000Z', true],
+  ['981007', '2026-12-12T23:59:59.000Z', false],
+]) {
+  const f = fixture(ownerId), clock = clockFixture(f, start);
+  try {
+    f.sql.prepare('UPDATE telegram_pet_instances SET last_decay_at=?').run(clock.now());
+    const oldBoard = await bossBoard(f);
+    f.sql.prepare('INSERT INTO telegram_pet_weekly_boss_progress(telegram_id,week_key,boss_id,damage,attempts) VALUES(?,?,?,?,1)')
+      .run(f.owner, oldBoard.week_key, oldBoard.boss_id, oldBoard.hp - 1);
+    f.sql.exec("CREATE TRIGGER hold_weekly_payout BEFORE UPDATE OF reward_claimed_at ON telegram_pet_weekly_boss_progress BEGIN SELECT RAISE(IGNORE); END");
+    const accepted = await hit(f, oldBoard, 'saved-winning-hit');
+    assert.equal(accepted.reason, 'boss_defeated'); assert.equal(accepted.reward_pending, true);
+    const energy = energyOf(f);
+    const gold = f.sql.prepare('SELECT moon_gold FROM telegram_pet_profiles').get().moon_gold;
+    clock.advance(2000);
+    f.sql.exec('DROP TRIGGER hold_weekly_payout');
+    // A retry of the original accepted request can come from an old client with no quote.
+    const replay = await hit(f, null, 'saved-winning-hit');
+    assert.equal(replay.accepted, true); assert.equal(replay.duplicate, true);
+    assert.equal(replay.boss.boss_id, oldBoard.boss_id); assert.equal(replay.progress.week_key, oldBoard.week_key);
+    assert.equal(replay.energy_cost, 0); assert.equal(replay.reward_pending, false);
+    assert.equal(energyOf(f), energy); assert.equal(accountHits(f), 1);
+    assert.equal(f.sql.prepare('SELECT moon_gold FROM telegram_pet_profiles').get().moon_gold, gold);
+    assert.ok(f.sql.prepare('SELECT reward_claimed_at FROM telegram_pet_weekly_boss_progress WHERE week_key=?').get(oldBoard.week_key).reward_claimed_at);
+    assert.equal((await bossBoard(f)).available, newWeek);
+  } finally { clock.restore(); f.sql.close(); }
+}
+
+{
+  const f = fixture('981004'), clock = clockFixture(f, '2026-12-12T12:00:00.000Z');
+  try {
+    const firstPet = 'current-' + f.owner, winner = 'other-winner', season = 'pet-s2026-003';
+    f.pet(winner, season, 10000, 2);
+    f.sql.prepare('UPDATE telegram_pet_instances SET last_decay_at=?').run(clock.now());
+    const fight = await bossBoard(f), energyBefore = energyOf(f);
+    f.active(winner, season);
+    f.sql.prepare('INSERT INTO telegram_pet_weekly_boss_progress(telegram_id,week_key,boss_id,damage,attempts) VALUES(?,?,?,?,1)')
+      .run(f.owner, fight.week_key, fight.boss_id, fight.hp - 1);
+    const winnerBoard = await bossBoard(f);
+    const win = await httpAction(f, { action: 'weekly_boss', pet_id: winner, move: 'strike', preview_key: winnerBoard.preview_key, request_id: 'other-wins' });
+    assert.equal(win.body.result.reason, 'boss_defeated');
+    f.active(firstPet);
+    const stale = await hit(f, fight, 'old-fight');
+    assert.equal(stale.reason, 'weekly_boss_preview_changed'); assert.equal(stale.refresh_state, true);
+    assert.equal(energyOf(f), energyBefore);
+    const challenge = await bossBoard(f);
+    assert.equal(challenge.participation_available, true); assert.notEqual(challenge.preview_key, fight.preview_key);
+    const result = await hit(f, challenge, 'reviewed-challenge');
+    assert.equal(result.accepted, true); assert.equal(result.participation_only, true); assert.equal(energyOf(f), energyBefore - 12);
+    clock.advance(86400000);
+    const base = await bossBoard(f);
+    await readPetInstanceWithAtomicCareDecay(f.db, { pet_id: firstPet }, new Date());
+    const recoveredEnergy = energyOf(f);
+    const replay = await hit(f, challenge, 'reviewed-challenge');
+    assert.equal(replay.duplicate, true); assert.equal(replay.participation_only, true); assert.equal(replay.energy_cost, 0);
+    assert.equal(energyOf(f), recoveredEnergy); assert.equal(base.week_key, fight.week_key);
+    assert.equal(accountHits(f), 1);
+  } finally { clock.restore(); f.sql.close(); }
+}
+
+// A victory committed after preview validation but before the atomic attack
+// insertion never spends energy on participation or creates another account hit.
+{
+  const f = fixture('981005'), clock = clockFixture(f);
+  try {
+    f.sql.prepare('UPDATE telegram_pet_instances SET last_decay_at=?').run(clock.now());
+    const board = await bossBoard(f), energyBefore = energyOf(f);
+    let interleaved = false;
+    f.db.beforeBatch = statements => {
+      if (!statements.some(statement => statement.query.includes('INSERT OR IGNORE INTO telegram_pet_weekly_boss_events'))) return;
+      f.db.beforeBatch = null; interleaved = true;
+      f.sql.prepare('INSERT INTO telegram_pet_weekly_boss_progress(telegram_id,week_key,boss_id,damage,attempts,defeated_at) VALUES(?,?,?,?,1,?)')
+        .run(f.owner, board.week_key, board.boss_id, board.hp, clock.now());
+    };
+    const raced = await hit(f, board, 'during-victory');
+    assert.equal(interleaved, true); assert.equal(raced.accepted, false); assert.equal(raced.refresh_state, true);
+    assert.equal(accountHits(f), 0); assert.equal(energyOf(f), energyBefore);
+    assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM telegram_pet_events WHERE reason='weekly_boss_participation'").get().n, 0);
+  } finally { clock.restore(); f.sql.close(); }
+}
+console.log('Weekly Boss signed previews, stale tabs, encounter races and historical reward replays passed.');
+
+// Rollback-mode Telegram keyboards and unquoted typed commands enter the
+// same confirmation flow. Only a current, rendered callback may spend.
+{
+  const f = fixture('981006'), clock = clockFixture(f, '2026-12-13T23:59:59.000Z');
+  const originalFetch = globalThis.fetch, messages = [];
+  const user = { id: Number(f.owner), first_name: 'Player' }, chat = { id: Number(f.owner), type: 'private' };
+  const secret = 'fixture-webhook-token_0123456789';
+  const env = { DB: f.db, TELEGRAM_WEBHOOK_SECRET: secret, TELEGRAM_BOT_TOKEN: 'fixture-weekly-bot', PET_MINI_APP_ENABLED: 'false' };
+  const send = async update => {
+    messages.length = 0;
+    const reply = await worker.fetch(new Request('https://moonboys-api.test/telegram/webhook', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret },
+      body: JSON.stringify(update),
+    }), env);
+    assert.equal(reply.status, 200);
+    return messages.flatMap(message => message.reply_markup?.inline_keyboard?.flat() || [])
+      .find(button => button.callback_data?.startsWith('pet:boss:strike:'))?.callback_data;
+  };
+  const callback = (id, data) => ({ callback_query: { id, from: user, message: { chat, message_id: 20 }, data } });
+  try {
+    f.sql.prepare('UPDATE telegram_pet_instances SET last_decay_at=?').run(clock.now());
+    const initial = energyOf(f);
+    globalThis.fetch = async (url, options) => {
+      assert.ok(String(url).startsWith('https://api.telegram.org/botfixture-weekly-bot/'));
+      if (options?.body) messages.push(JSON.parse(options.body));
+      return Response.json({ ok: true, result: { message_id: 20 } });
+    };
+    const typed = await send({ message: { message_id: 10, from: user, chat, text: '/petboss strike' } });
+    assert.ok(typed); assert.ok(Buffer.byteLength(typed) <= 64); assert.equal(accountHits(f), 0);
+    const fromOldButton = await send(callback('legacy', 'pet:boss:strike'));
+    assert.equal(fromOldButton, typed); assert.equal(energyOf(f), initial);
+    clock.advance(2000);
+    const current = await send(callback('stale', typed));
+    assert.ok(current); assert.notEqual(current, typed); assert.equal(accountHits(f), 0); assert.equal(energyOf(f), initial);
+    await send(callback('current', current));
+    assert.equal(accountHits(f), 1); assert.equal(energyOf(f), initial - 12);
+  } finally { globalThis.fetch = originalFetch; clock.restore(); f.sql.close(); }
+}
+console.log('Legacy Telegram Weekly Boss choices require the current board.');

@@ -48,8 +48,9 @@ function seeded(owner,at='2026-10-03T12:00:00.000Z'){
  try{
   const week='2026-W40',boss=hooks.getPetWeeklyBoss(week);
   f.sql.prepare('INSERT INTO telegram_pet_weekly_boss_progress(telegram_id,week_key,boss_id,damage,attempts) VALUES(?,?,?,?,1)').run(f.owner,week,boss.boss_id,boss.hp-1);
+  const previewKey=(await f.state()).guidance.weekly_boss.preview_key;
   f.sql.exec('CREATE TRIGGER ignore_weekly_ack BEFORE UPDATE OF reward_claimed_at ON telegram_pet_weekly_boss_progress BEGIN SELECT RAISE(IGNORE); END');
-  const r=await httpAction(f,{action:'weekly_boss',move:'strike',pet_id:id,request_id:'winning-hit'});assert.equal(r.status,200);assert.equal(r.body.result.accepted,true);
+  const r=await httpAction(f,{action:'weekly_boss',move:'strike',pet_id:id,preview_key:previewKey,request_id:'winning-hit'});assert.equal(r.status,200);assert.equal(r.body.result.accepted,true);
   reports.push({finding:'weekly_victory_pending_flag',result:r.body.result,source_marker:f.sql.prepare('SELECT reward_claimed_at FROM telegram_pet_weekly_boss_progress').get().reward_claimed_at});
  }finally{clock.restore();f.sql.close();}
 }

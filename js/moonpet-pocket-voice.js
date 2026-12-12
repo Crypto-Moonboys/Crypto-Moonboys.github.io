@@ -445,7 +445,7 @@
 
   window.addEventListener('moonpet:pocket-status', () => {
     const petId = care.petId();
-    const changedPet = petId !== voicePetId;
+    const changedPet = voicePetId !== null && petId !== voicePetId;
     voicePetId = petId;
     if (changedPet && !panel.hidden) {
       discardVoiceWork();

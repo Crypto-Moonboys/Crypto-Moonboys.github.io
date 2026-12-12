@@ -1,6 +1,7 @@
 import { dispatchRenderedPetAction } from './moonpet-mini-app-action-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import vm from 'node:vm';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { __petMediaTestHooks as hooks } from '../workers/moonboys-api/worker.js';
@@ -319,6 +320,59 @@ test('a finishing finale move forwards an already paid reward when its acknowled
   assert.equal((await f.act(finaleBody(f,'finale_claim'))).duplicate,true);
   assert.equal(f.sql.prepare('SELECT pet_xp FROM telegram_pet_instances WHERE pet_id=?').get(f.petId).pet_xp,300);
   assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM telegram_pet_reward_claims WHERE source='pet_season_finale'").get().n,1);
+});
+
+test('Missions and full state preview each saved Finale against the settlement-day XP cap and recognise a recorded payment', async () => {
+  const f = fixture('finale-preview');
+  const previous = 'pet-s2025-001';
+  const other = 'selected-elsewhere';
+  f.pet(other, 2); f.active(other);
+  f.sql.prepare(`INSERT INTO telegram_pet_season_finales
+    (pet_id,telegram_id,season_key,competition_season_key,reward_key,status,state_json,defeated_at)
+    VALUES (?,?,?,?,?,'won',?,'2025-01-30 23:59:59')`).run(f.petId, f.owner, season, previous,
+      `season-finale-quarter:${f.petId}:${previous}`, JSON.stringify({ ...newFinale('guardian'), boss_health: 0 }));
+  f.event('work', '2025-01-30', 'accepted', 1200);
+  f.event('work', today, 'accepted', 1165);
+
+  const client = fs.readFileSync(new URL('../js/moonpet-mini-app.js', import.meta.url), 'utf8');
+  const render = client.slice(client.indexOf('  function renderSeasonFinales('), client.indexOf('  function renderLegendaryRoadmap('));
+  const visible = client.slice(client.indexOf('  function visibleFinalePets('), client.indexOf('  function moonpetSectionVisibility('));
+  function claims(snapshot) {
+    const buttons = [];
+    vm.runInNewContext(visible + render + '\nrenderSeasonFinales();', {
+      state: snapshot, number: String, words: String, meter: () => '', panel: () => '', routeButton: () => '', escapeHtml: String,
+      button(label, action, payload, options) { buttons.push({ label, action, ...payload, detail: options.detail }); return ''; },
+    });
+    return buttons;
+  }
+  for (const mode of ['missions', 'full']) {
+    const snapshot = await hooks.buildPetMiniAppState(f.db, f.owner, 'test-token', { mode });
+    assert.equal(snapshot.guidance.daily_pet_xp_remaining, 35);
+    const [claim] = claims(snapshot);
+    assert.equal(claim.label, 'CLAIM FINALE REWARD');
+    assert.equal(claim.pet_id, f.petId);
+    assert.equal(claim.competition_season_key, previous);
+    assert.match(claim.detail, /winning pet in slot 1.*pet-s2025-001.*35 Pet XP.*200 Gold and 5 Style.*UTC payment date/);
+    const olderSnapshot = { ...snapshot, guidance: { ...snapshot.guidance } };
+    delete olderSnapshot.guidance.daily_pet_xp_remaining;
+    assert.match(claims(olderSnapshot)[0].detail, /Refresh to check the remaining Pet XP cap/);
+  }
+  f.event('work', today, 'accepted', 35);
+  const capped = await hooks.buildPetMiniAppState(f.db, f.owner, 'test-token', { mode: 'missions' });
+  assert.equal(capped.guidance.daily_pet_xp_remaining, 0);
+  assert.match(claims(capped)[0].detail, /0 Pet XP available/);
+  const payload = finaleBody(f, 'finale_claim', { competition_season_key: previous });
+  f.db.beforeRun = statement => { if (statement.query.startsWith('UPDATE telegram_pet_season_finales SET claimed_at')) throw Error('ack_offline'); };
+  const paid = await f.act(payload);
+  assert.equal(paid.pet_xp_awarded, 0);
+  assert.equal(paid.rewards.moon_gold, 200);
+  f.db.beforeRun = null;
+  const snapshot = await hooks.buildPetMiniAppState(f.db, f.owner, 'test-token', { mode: 'missions' });
+  const [confirmation] = claims(snapshot);
+  assert.equal(confirmation.label, 'CONFIRM PAID FINALE REWARD');
+  assert.match(confirmation.detail, /Payment already recorded/);
+  assert.equal((await f.act(payload)).duplicate, true);
+  assert.equal(claims(await hooks.buildPetMiniAppState(f.db, f.owner, 'test-token', { mode: 'missions' })).length, 0);
 });
 
 test('migration 077 upgrades a pre-feature database and is safely re-runnable', async () => {
