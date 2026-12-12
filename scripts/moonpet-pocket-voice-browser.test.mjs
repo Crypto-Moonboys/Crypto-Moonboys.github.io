@@ -219,6 +219,7 @@ async function verifyPiDesk(harness) {
     const exit = page.locator('#moonpet-desk-exit');
     const mute = page.locator('#moonpet-desk-mute');
     const talk = page.locator('#moonpet-pocket-talk');
+    const talkFrame = talk.locator(':scope > .moonpet-frame-art');
     const approve = page.locator('#moonpet-pocket-confirm');
     const signal = page.locator('#moonpet-desk-signal');
     const desk = page.locator('html[data-moonpet-desk="true"]');
@@ -226,6 +227,8 @@ async function verifyPiDesk(harness) {
     await desk.waitFor({ state: 'attached' });
     assert.equal(await page.evaluate(() => document.fullscreenElement === document.documentElement), true);
     assert.equal(await talk.evaluate(node => document.activeElement === node), true);
+    assert.equal(await talkFrame.count(), 1, 'the idle Talk button retains its frame');
+    assert.match(await talkFrame.evaluate(node => getComputedStyle(node, '::after').backgroundImage), /crest-overlay-runtime\.webp/);
     const bounds = await talk.boundingBox();
     assert.ok(bounds && bounds.height >= 70 && bounds.y >= 0 && bounds.y + bounds.height <= 600,
       'the Pi landscape display fits a large Talk button on screen');
@@ -236,6 +239,9 @@ async function verifyPiDesk(harness) {
     await expectSpeech(page, 1);
     await recordCommand(page, async () => {
       await waitForActivity(page, 'listening');
+      assert.equal(await talk.getAttribute('aria-pressed'), 'true');
+      assert.equal(await talk.textContent(), 'Finish talking');
+      assert.equal(await talkFrame.count(), 1, 'changing the recording label preserves the frame');
       await page.waitForFunction(() => window.moonpetCanvasFixture.listened);
       assert.equal(await signal.evaluate(node => getComputedStyle(node).animationName), 'moonpet-desk-listen');
     });
@@ -276,9 +282,20 @@ async function verifyPiDesk(harness) {
     await exit.click();
     await desk.waitFor({ state: 'detached' });
 
-    await page.goto(`${harness.origin}/moonpet-game.html?mode=pocket&desk=1`);
+    const pocketUrl = `${harness.origin}/moonpet-game.html?mode=pocket&source=pi#companion`;
+    const deskUrl = pocketUrl.replace('#', '&desk=1#');
+    await page.goto(deskUrl);
     await talk.waitFor({ state: 'visible' });
     assert.equal(await desk.count(), 1, 'the Pi kiosk URL opens the desk layout directly');
+    await exit.click();
+    assert.equal(page.url(), pocketUrl);
+    await page.reload();
+    await enter.waitFor({ state: 'visible' });
+    assert.equal(await desk.count(), 0, 'refresh after Exit stays in Pocket');
+    await enter.click();
+    assert.equal(page.url(), deskUrl);
+    await page.reload();
+    await desk.waitFor({ state: 'attached' });
     assert.equal(await page.evaluate(() => window.moonpetFullscreenFixture.requests), 0);
     assert.equal(await mute.getAttribute('aria-pressed'), 'true', 'mute persists through a kiosk reload');
     await recordCommand(page);

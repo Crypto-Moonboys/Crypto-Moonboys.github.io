@@ -1,7 +1,8 @@
+import { buildPetLiveSystemsState } from '../workers/moonboys-api/pets/live-systems.js';
 import { __petMediaTestHooks as hooks } from '../workers/moonboys-api/worker.js';
 
 // Model a current client request using the pet and activity rendered before dispatch.
-// Explicit IDs, including null/empty ones, must never be repaired.
+// Explicit IDs and encounter previews, including null/empty ones, must never be repaired.
 // Missing-ID regressions call the real dispatcher directly.
 // HTTP/browser request handlers call the real dispatcher directly.
 export async function dispatchRenderedPetAction(db, owner, user, body, token) {
@@ -12,12 +13,15 @@ export async function dispatchRenderedPetAction(db, owner, user, body, token) {
       ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END, claimed_at ASC LIMIT 1`).bind(String(owner)).first();
     body = { ...body, session_id: activity?.id || null };
   }
-  if (Object.hasOwn(body, 'displayed_pet_id')) {
-    return hooks.processPetMiniAppAction(db, owner, user, body, token);
+  const needsPreview = ['district_mission', 'seasonal_boss'].includes(body.action) && !Object.hasOwn(body, 'preview_key');
+  if (needsPreview || !Object.hasOwn(body, 'displayed_pet_id')) {
+    const pet = await hooks.getPetProfile(db, owner);
+    body = { displayed_pet_id: pet?.pet_id || null, ...body };
+    if (needsPreview && pet) {
+      const live = await buildPetLiveSystemsState(db, owner, pet, {});
+      const target = body.action === 'district_mission' ? live.regions.find(region => region.key === body.region_key) : live.seasonal_boss;
+      body.preview_key = target?.preview_key;
+    }
   }
-  const pet = await hooks.getPetProfile(db, owner);
-  return hooks.processPetMiniAppAction(db, owner, user, {
-    displayed_pet_id: pet?.pet_id || null,
-    ...body,
-  }, token);
+  return hooks.processPetMiniAppAction(db, owner, user, body, token);
 }

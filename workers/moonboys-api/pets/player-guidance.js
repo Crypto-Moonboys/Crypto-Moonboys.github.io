@@ -161,7 +161,7 @@ export function choosePetNextAction(state = {}) {
   if (state.evolution?.ready) return { key: 'evolve', title: `Evolve into ${state.evolution.name}`, detail: 'Every requirement is complete; this unlocks the next content tier.', label: '🧬 Evolve Now', callback_data: 'pet:evolve' };
   if (state.evolution && Array.isArray(state.evolution.missing) && state.evolution.missing.length) {
     const missing = state.evolution.missing[0];
-    return { key: `evolution-grind:${missing.key || 'requirement'}`, title: `Work toward ${state.evolution.name}`, detail: `${missing.label}: ${positiveInteger(missing.current)}/${positiveInteger(missing.required)}. ${missing.source || 'Keep progressing to obtain it.'}`, label: missing.callback_data?.includes('boss') ? '👑 Fight Boss' : '🏃 Start Moon Run', callback_data: missing.callback_data || 'pet:run' };
+    return { key: `evolution-grind:${missing.key || 'requirement'}`, title: `Work toward ${state.evolution.name}`, detail: `${missing.label}: ${positiveInteger(missing.current)}/${positiveInteger(missing.required)}. ${missing.source || 'Keep progressing to obtain it.'}`, label: missing.action_label || (missing.callback_data?.includes('boss') ? '👑 Fight Boss' : '🏃 Start Moon Run'), callback_data: missing.callback_data || 'pet:run' };
   }
   const economyAction = [...(state.economy_actions || [])]
     .filter((entry) => entry?.callback_data)

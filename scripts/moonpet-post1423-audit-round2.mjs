@@ -180,9 +180,9 @@ for (const count of [2, 3]) for (const kind of ['district', 'story', 'raid']) fo
     const snapshot = await state(f);
     const region = snapshot.regions.find(r => r.available);
     const chain = snapshot.live_systems.chains[0];
-    const request = { district: { action: 'district_mission', region_key: region.key, approach_key: 'careful' },
+    const request = { district: { action: 'district_mission', region_key: region.key, preview_key: region.preview_key, approach_key: 'careful' },
       story: { action: 'event_chain', chain_key: chain.key, choice_key: chain.scene.choices[0].key },
-      raid: { action: 'seasonal_boss', move: 'strike', pet_id: source } }[kind];
+      raid: { action: 'seasonal_boss', preview_key: snapshot.live_systems.seasonal_boss.preview_key, move: 'strike', pet_id: source } }[kind];
     const target = { district: 'UPDATE OF region_mastery_json ON telegram_pet_live_progression_state',
       story: 'INSERT ON telegram_pet_event_chain_progress', raid: 'INSERT ON telegram_pet_seasonal_boss_progress' }[kind];
     if (mode !== 'healthy') f.sql.exec(`CREATE TRIGGER audit_progress BEFORE ${target} BEGIN SELECT RAISE(${mode === 'ignore' ? 'IGNORE' : "ABORT,'audit_progress_failure'"}); END`);

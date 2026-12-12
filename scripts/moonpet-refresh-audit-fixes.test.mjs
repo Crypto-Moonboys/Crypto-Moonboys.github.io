@@ -22,7 +22,7 @@ function clientContext() {
     Date: { now: () => now, parse: Date.parse }, performance: { now: () => now }, nav: {}, screen: { appendChild() {}, scrollTop: 0, innerHTML: '' },
     window: { clearTimeout(id) { timers.delete(id); }, setTimeout(fn, delay) { const id = ++sequence; timers.set(id, { fn, delay, at: now + delay }); return id; } },
     document: { getElementById: () => null }, panel: (title, body) => title + body, routeButton: label => label,
-    captureEditableState: () => null, rememberPanels() {}, renderHud() {}, renderNav() {}, syncViewportHeight() {}, renderCanvasTools() {}, restoreEditableState() {},
+    captureEditableState: () => null, rememberPanels() {}, renderMoonpetFrames() {}, renderHud() {}, renderNav() {}, syncViewportHeight() {}, renderCanvasTools() {}, restoreEditableState() {},
     renderMenuStatus: () => '', renderRewardLifecycle: () => '', renderRecommended: () => '', renderPetSpaces: () => '', screens: { home: () => 'READY', explore: () => 'READY', work: () => 'READY', profile: () => 'READY', missions: () => 'READY' }, applyRequestedFocus() {}, words: s => s,
     tell(message) { messages.push(message); }, haptic() {}, showPendingNotices: async () => {}, playOptionsReady: () => true,
     crypto: { randomUUID: () => 'local-action' }, actionAnimationFamily: () => 'equip', animateAction() {},
@@ -40,6 +40,7 @@ function clientContext() {
   vm.runInContext(block('progressiveVisibility'), ctx);
   vm.runInContext(between('  function render(options)', '  // TEST-EXPORT: actionResultFeedback:start'), ctx);
   vm.runInContext(between('  async function syncState()', '  function applyRequestedFocus()'), ctx);
+  vm.runInContext(between('  function resultRewardMap(', '  // TEST-EXPORT: journeyActionProgress:start'), ctx);
   vm.runInContext(between('  async function runAction(', '  screen.addEventListener('), ctx);
   return { ctx, requests, timers, messages, now: () => now, tick: async ms => {
     now += ms;

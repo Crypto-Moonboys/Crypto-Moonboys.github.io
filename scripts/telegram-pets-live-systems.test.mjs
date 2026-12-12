@@ -15,7 +15,7 @@ import {
 } from '../workers/moonboys-api/pets/live-system-ownership-classification.js';
 import { __petMediaTestHooks } from '../workers/moonboys-api/worker.js';
 import { awardPetReward, PET_REWARD_SOURCES } from '../workers/moonboys-api/pets/roguelite-foundation.js';
-import { buildPetRegionDirectory, PET_REGION_LORE } from '../workers/moonboys-api/pets/game-content.js';
+import { buildPetRegionDirectory, PET_REGION_LORE, recommendPetDistrictMission } from '../workers/moonboys-api/pets/game-content.js';
 import {
   PET_ACCOUNT_WALLET_RECOVERY_REQUIRED_EVENT_KEY,
   PET_ACCOUNT_WALLET_RECOVERY_REQUIRED_SOURCE,
@@ -45,6 +45,13 @@ const clientSource = normalizeSourceWhitespace(client);
 
 assert.equal(Object.keys(PET_REGION_CONTENT).length, 6);
 assert.ok(Object.values(PET_REGION_LORE).every((region) => region.status === 'live'), 'all six districts must be live');
+const trainingRegions = buildPetRegionDirectory(20, { moon_alley: 100, neon_rooftops: 100 })
+  .map((region) => ({ ...region, available: region.playable, completed: region.mastery_xp >= 100 }));
+const training = recommendPetDistrictMission(trainingRegions);
+assert.equal(training.title, 'Build Neon Rooftops mastery');
+assert.match(training.detail, /Rugpull Mines opens at level 20 with 300 Neon Rooftops mastery. Current mastery: 100/);
+trainingRegions.find((region) => region.key === 'neon_rooftops').available = false;
+assert.equal(recommendPetDistrictMission(trainingRegions), null, 'a used attempt is not a ready training route');
 const unlocked = buildPetRegionDirectory(100, { moon_alley: 100, neon_rooftops: 300, rugpull_mines: 700, blockchain_sewers: 1400, kaiju_district: 3000 });
 assert.ok(unlocked.every((region) => region.playable), 'district gates must use the preceding district mastery');
 assert.equal(Object.keys(PET_DISTRICT_ENCOUNTERS).length, 18, 'every district encounter needs an authored brief');
@@ -762,6 +769,27 @@ for (const definition of Object.values(PET_SEASONAL_BOSSES)) {
     assert.equal(resolveSeasonalRaidAttack(level, definition, '__proto__'), null);
   }
 }
+
+seedPlayer('raid-rotation-preview');
+const rotationPet = livePet('raid-rotation-preview');
+const lastAttackDay = new Date('2026-12-16T23:59:59.999Z');
+const raidAt = async (when) => (await buildPetLiveSystemsState(d1, 'raid-rotation-preview', rotationPet, {}, [], [], when)).seasonal_boss;
+const beforeRotation = await raidAt(lastAttackDay);
+assert.equal(beforeRotation.rotation_ends_at, '2026-12-17T00:00:00.000Z');
+assert.equal(beforeRotation.attacks_remaining, 1, 'the final UTC attack day includes an unused attempt');
+assert.equal((await processPetSeasonalBoss(d1, 'raid-rotation-preview', rotationPet, reward, 'strike', lastAttackDay)).accepted, true);
+assert.equal((await raidAt(lastAttackDay)).attacks_remaining, 0, 'the last attack uses up this rotation');
+const changeRaidLease = runtimeDb.prepare("UPDATE telegram_pet_system_events SET status='settling', updated_at=? WHERE telegram_id='raid-rotation-preview' AND system_key='seasonal_boss'");
+changeRaidLease.run('2026-12-16 23:59:30');
+assert.equal((await raidAt(lastAttackDay)).attacks_remaining, 0, 'an attack already settling occupies the last slot');
+changeRaidLease.run('2026-12-16 23:50:00');
+assert.equal((await raidAt(lastAttackDay)).attacks_remaining, 1, 'a recoverable attack can still use the final slot');
+runtimeDb.prepare("UPDATE telegram_pet_system_events SET status='completed' WHERE telegram_id='raid-rotation-preview' AND system_key='seasonal_boss'").run();
+const afterRotation = await raidAt(new Date(beforeRotation.rotation_ends_at));
+assert.notEqual(afterRotation.season_instance, beforeRotation.season_instance);
+assert.equal(afterRotation.rotation_ends_at, '2026-12-24T00:00:00.000Z');
+assert.equal(afterRotation.attacks_remaining, 7);
+assert.equal(afterRotation.damage, 0);
 
 const boss = getActiveSeasonalBoss();
 seedPlayer('raid-conserve', { energy: 12 });

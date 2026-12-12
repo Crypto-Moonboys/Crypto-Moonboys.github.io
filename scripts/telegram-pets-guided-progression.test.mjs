@@ -161,6 +161,13 @@ const d1 = new D1DatabaseAdapter(db);
 const identity = { current_stage: { evolution_id: 'moon_egg', stage: 0 } };
 const blockedEvolution = await hooks.getPetEvolutionGuidance(d1, 'player-1', { pet_xp: 4200 }, identity);
 assert.equal(blockedEvolution.name, 'Street Moonpet');
+const stageTwo = await hooks.getPetEvolutionGuidance(d1, 'player-1', { pet_xp: 4200 }, { current_stage: { stage: 1 } });
+const alleyGate = stageTwo.missing.find((entry) => entry.key === 'boss:alley_king');
+assert.equal(alleyGate.required, 3);
+assert.match(alleyGate.source, /room 10 of the official Daily Run/);
+const alleyRoute = choosePetNextAction({ pet: healthyPet, evolution: { ...stageTwo, missing: [alleyGate] } });
+assert.equal(alleyRoute.label, '🏃 Open Run Choices');
+assert.equal(alleyRoute.callback_data, 'pet:run:choices');
 assert.deepEqual(blockedEvolution.missing.map(({ key, current, required }) => ({ key, current, required })), [
   { key: 'material:scrap_metal', current: 3, required: 5 },
 ]);

@@ -359,10 +359,12 @@ test('a new-day story click finishes the saved step before starting another one'
 test('recovery does not charge an unstarted district reservation, and its later retry keeps the frozen decision', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 8, 26, 12) });
   const f = fixture('uncharged-district'), sourcePet = 'current-' + f.owner;
+  const region = snapshot => snapshot.regions.find(r => r.key === 'moon_alley');
+  const originalPreview = region(await f.state()).preview_key;
   f.db.beforeBatch = statements => {
     if (statements.some(s => s.query.includes("SET status='settling', payload_json=json_set"))) throw Error('before_energy_charge');
   };
-  const body = { action: 'district_mission', region_key: 'moon_alley', approach_key: 'careful', request_id: 'uncharged' };
+  const body = { action: 'district_mission', region_key: 'moon_alley', approach_key: 'careful', preview_key: originalPreview, request_id: 'uncharged' };
   await assert.rejects(f.act(body), /before_energy_charge/);
   const saved = f.sql.prepare("SELECT * FROM telegram_pet_system_events WHERE system_key='district'").get();
   const decision = JSON.parse(saved.payload_json).decision;
@@ -372,7 +374,13 @@ test('recovery does not charge an unstarted district reservation, and its later 
   await recoverPetLiveSystemEndings(f.db, f.owner, args => hooks.awardPetReward(f.db, args));
   assert.equal(f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(sourcePet).energy, 100);
   assert.equal(f.sql.prepare('SELECT status FROM telegram_pet_system_events WHERE id=?').get(saved.id).status, 'pending');
-  const retry = await f.act({ ...body, approach_key: 'bold', request_id: 'new-day-charge' });
+  const pending = region(await f.state());
+  assert.equal(pending.pending_choice_key, 'careful');
+  assert.notEqual(originalPreview, pending.preview_key);
+  assert.equal((await f.act(body)).reason, 'district_preview_changed');
+  assert.equal((await f.act({ ...body, preview_key: pending.preview_key, approach_key: 'bold' })).reason, 'district_preview_changed');
+  assert.equal(f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(sourcePet).energy, 100);
+  const retry = await f.act({ ...body, preview_key: pending.preview_key, request_id: 'new-day-charge' });
   assert.equal(retry.accepted, true); assert.equal(retry.choice.key, 'careful');
   assert.equal(retry.outcome.success, decision.succeeded);
   assert.equal(f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(sourcePet).energy, 90);
@@ -558,4 +566,88 @@ for (const pending of [false, true]) test(`a next-day story reservation rechecks
   assert.equal(later.accepted, false, 'a fresh reservation must recheck saved source order and current scene');
   assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM telegram_pet_system_events WHERE system_key='event_chain'").get().n, 1);
   assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM telegram_pet_reward_claims WHERE telegram_id=? AND source='pet_event_chain'").get(f.owner).n, pending ? 0 : 1);
+});
+
+for (const [septemberDay, rotates] of [[22, false], [23, true]]) {
+  test(`stale Explore buttons cannot start an attempt after ${rotates ? 'raid rotation' : 'UTC midnight'}`, async t => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 8, septemberDay, 23, 59, 59) });
+    const f = fixture('explore-preview-' + septemberDay);
+    const petId = 'current-' + f.owner;
+    f.sql.prepare('UPDATE telegram_pet_instances SET pet_xp=400000 WHERE pet_id=?').run(petId);
+    f.sql.prepare('UPDATE telegram_pet_profiles SET pet_xp=400000 WHERE telegram_id=?').run(f.owner);
+    f.reveal(petId);
+    const district = snapshot => snapshot.regions.find(r => r.key === 'moon_alley');
+    const raid = snapshot => snapshot.live_systems.seasonal_boss;
+    const old = await f.state();
+    t.mock.timers.tick(2000);
+    const fresh = await f.state();
+    assert.equal(raid(old).key !== raid(fresh).key, rotates);
+    const districtBody = { action: 'district_mission', region_key: district(old).key, approach_key: 'careful' };
+    const raidBody = { action: 'seasonal_boss', pet_id: petId, move: 'counter' };
+    const energy = () => f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(petId).energy;
+    const before = energy();
+    for (const [action, previous, current, reason] of [
+      [districtBody, district(old), district(fresh), 'district_preview_changed'],
+      [raidBody, raid(old), raid(fresh), 'raid_preview_changed'],
+    ]) {
+      assert.ok(previous.preview_key && current.preview_key);
+      assert.notEqual(previous.preview_key, current.preview_key);
+      for (const preview of [{}, { preview_key: previous.preview_key }]) {
+        const result = await hooks.processPetMiniAppAction(f.db, f.owner, { id: f.owner },
+          { ...action, displayed_pet_id: petId, ...preview }, 'fixture-token');
+        assert.equal(result.reason, preview.preview_key ? reason : 'reload_game_to_review_encounter');
+        assert.equal(result.refresh_state, true);
+        assert.equal(result.accepted, false);
+      }
+    }
+    assert.equal(energy(), before);
+    assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM telegram_pet_system_events WHERE system_key IN ('district','seasonal_boss')").get().n, 0);
+    const mission = await f.act({ ...districtBody, preview_key: district(fresh).preview_key });
+    assert.equal(mission.accepted, true, JSON.stringify(mission));
+    assert.equal(mission.mission.title, district(fresh).mission.title);
+    const hit = await f.act({ ...raidBody, preview_key: raid(fresh).preview_key });
+    assert.equal(hit.accepted, true, JSON.stringify(hit));
+    assert.equal(hit.boss.key, raid(fresh).key);
+    assert.equal(energy(), before - 10 - raid(fresh).choices.find(choice => choice.key === 'counter').energy);
+  });
+}
+
+test('a level change invalidates displayed raid damage, and an interrupted strike cannot charge a competing conserve click', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 8, 22, 12) });
+  const f = fixture('raid-preview-cost');
+  const petId = 'current-' + f.owner;
+  f.reveal(petId);
+  const setXp = xp => {
+    f.sql.prepare('UPDATE telegram_pet_instances SET pet_xp=? WHERE pet_id=?').run(xp, petId);
+    f.sql.prepare('UPDATE telegram_pet_profiles SET pet_xp=? WHERE telegram_id=?').run(xp, f.owner);
+  };
+  const energy = () => f.sql.prepare('SELECT energy FROM telegram_pet_instances WHERE pet_id=?').get(petId).energy;
+  const raidState = async () => (await f.state()).live_systems.seasonal_boss;
+  const attack = (move, key) => f.act({ action: 'seasonal_boss', pet_id: petId, move, preview_key: key });
+  setXp(300000);
+  const old = await raidState();
+  setXp(400000);
+  const fresh = await raidState();
+  assert.equal(old.key, fresh.key);
+  assert.notEqual(old.choices[0].damage, fresh.choices[0].damage);
+  assert.equal((await attack('conserve', old.preview_key)).reason, 'raid_preview_changed');
+
+  f.db.beforeRun = async statement => {
+    if (!statement.query.includes('INSERT OR IGNORE INTO telegram_pet_system_events') || !statement.args.includes('seasonal_boss')) return;
+    f.db.beforeRun = null;
+    f.db.beforeBatch = statements => {
+      if (statements.some(s => s.query.includes("SET status='settling', payload_json=json_set"))) throw Error('before_energy_charge');
+    };
+    await assert.rejects(attack('strike', fresh.preview_key), /before_energy_charge/);
+    f.db.beforeBatch = null;
+  };
+  assert.equal((await attack('conserve', fresh.preview_key)).reason, 'raid_preview_changed');
+  const pending = await raidState();
+  assert.equal(pending.pending_move, 'strike');
+  assert.notEqual(pending.preview_key, fresh.preview_key);
+  assert.equal((await attack('conserve', pending.preview_key)).reason, 'raid_preview_changed');
+  assert.equal(energy(), 100);
+  const retry = await attack('strike', pending.preview_key);
+  assert.equal(retry.accepted, true);
+  assert.equal(energy(), 82);
 });

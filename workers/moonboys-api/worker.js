@@ -123,7 +123,7 @@ import {
 } from './pets/economy-expansion.js';
 import { PET_CRAFTING_MATERIALS, PET_CRAFTING_RECIPES, getActivePetSetBonuses } from './pets/economy-phase-3.js';
 import { PET_ELITE_JOBS, canStartPetEliteJob } from './pets/content-phase-4.js';
-import { PET_JOB_LORE, buildPetRegionDirectory } from './pets/game-content.js';
+import { PET_JOB_LORE, recommendPetDistrictMission } from './pets/game-content.js';
 import { PET_VISIBLE_LEVEL_CURVE, getPetVisibleLevel, getPetVisibleLevelSql, getPetXpToNextVisibleLevel } from './pets/progression-phase-2.js';
 import { previewEncounterChoice, previewChoiceAffordability } from './pets/choice-preview.js';
 import {
@@ -11172,20 +11172,18 @@ async function projectPetMiniAppState(db, telegramId, botToken, options, now, ti
   }
   const guidedNext = guidance ? choosePetNextAction(guidance) : null;
   const affordableUpgrade = liveSystems.upgrades.find((item) => item.affordable && !item.maxed);
-  const availableDistrict = liveSystems.regions.find((region) => region.available && !region.completed);
+  const districtMission = recommendPetDistrictMission(liveSystems.regions);
   const affordableCosmetic = liveSystems.cosmetics.find((item) => item.affordable && (!item.unlocked || item.repeatable));
   const activeChain = liveSystems.chains.find((chain) => chain.available);
   const liveNext = affordableUpgrade
       ? { key: 'gear_upgrade', title: `Upgrade ${String(affordableUpgrade.item_key).replaceAll('_', ' ')}`, detail: `Cost: ${Object.entries(affordableUpgrade.cost).map(([key, value]) => `${value} ${key.replaceAll('_', ' ')}`).join(' + ')}. Reward: gear level ${affordableUpgrade.target_level}.`, action: 'gear_upgrade', destination: 'economy' }
       : liveSystems.seasonal_boss.available
         ? { key: 'seasonal_boss', title: `Raid ${liveSystems.seasonal_boss.title}`, detail: `Requires Level ${liveSystems.seasonal_boss.min_level}. Cost: 18 Energy. Defeat reward: 150 XP, 250 Gold, 8 Gems, 8 ${String(liveSystems.seasonal_boss.reward).replaceAll('_', ' ')} and 1 Mastery Token.`, action: 'seasonal_boss', destination: 'explore' }
-        : availableDistrict
-          ? { key: 'district_mission', title: `Build ${availableDistrict.title} mastery`, detail: `Cost: 10 Energy. Choose safe, balanced or bold: the server previews clear odds, mastery and reward ceiling. Setbacks bank partial mastery; crossing each 100-mastery line requires a district boss clear.`, action: 'district_mission', destination: 'explore' }
-          : affordableCosmetic
+        : districtMission || (affordableCosmetic
             ? { key: 'cosmetic_unlock', title: `Unlock ${String(affordableCosmetic.key).replaceAll('_', ' ')}`, detail: `Cost: ${Object.entries(affordableCosmetic.cost).map(([key, value]) => `${value} ${key.replaceAll('_', ' ')}`).join(' + ')}. Reward: permanent Style Lab unlock${affordableCosmetic.repeatable ? ' that may be collected again' : ''}.`, action: 'cosmetic_unlock', destination: 'economy' }
             : activeChain
               ? { key: 'event_chain', title: `Continue ${String(activeChain.key).replaceAll('_', ' ')}`, detail: `Current step ${activeChain.step_index + 1}/${activeChain.steps.length}: ${String(activeChain.current_step).replaceAll('_', ' ')}. Choose one of two authored routes; each choice adds its shown bonus to the protected base reward.`, action: 'event_chain', destination: 'explore' }
-              : null;
+              : null);
   let next = lifecycle?.phase === 'egg'
     ? { key: 'incubate', title: lifecycle.incubation.ready ? 'Start EGGYONE BREAKOUT' : 'Awaken EGGYONE', detail: lifecycle.incubation.ready ? 'The Secret Bot is answering. Start BREAKOUT when ready.' : `Build ${lifecycle.incubation.target} signal with at least three kinds of care.`, action: lifecycle.incubation.ready ? 'hatch' : 'incubate', destination: 'home' }
     : lifecycle?.rare?.ready
@@ -11692,7 +11690,7 @@ async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
     const identity = await getMoonpetIdentityWithLifecycle(db, telegramId);
     const runtime = await getOrCreatePetRuntimeState(db, telegramId, getPetDayKey(new Date()), activePetRewardAuthority(petRaw));
     const faction = await db.prepare('SELECT faction FROM blocktopia_progression WHERE telegram_id=?').bind(telegramId).first();
-    const result = await processPetDistrictMission(db, telegramId, body.region_key, serializePet(petRaw, identity), runtime, (args) => awardPetReward(db, args), faction?.faction, body.approach_key, `runtime:mini:${eventKey}`);
+    const result = await processPetDistrictMission(db, telegramId, body.region_key, serializePet(petRaw, identity), runtime, (args) => awardPetReward(db, args), faction?.faction, body.approach_key, `runtime:mini:${eventKey}`, new Date(), body.preview_key || '');
     return recoverPetMiniAppRuntimeAwards(db, telegramId, result, 'explore');
   }
   if (action === 'event_chain') {
@@ -11707,7 +11705,7 @@ async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
     if (!petRaw) return { accepted: false, reason: 'pet_not_adopted' };
     if (body.pet_id && body.pet_id !== petRaw.pet_id) return { accepted: false, reason: 'source_pet_changed' };
     const identity = await getMoonpetIdentityWithLifecycle(db, telegramId);
-    const result = await processPetSeasonalBoss(db, telegramId, serializePet(petRaw, identity), (args) => awardPetReward(db, args), body.move);
+    const result = await processPetSeasonalBoss(db, telegramId, serializePet(petRaw, identity), (args) => awardPetReward(db, args), body.move, new Date(), body.preview_key || '');
     return recoverPetMiniAppRuntimeAwards(db, telegramId, result, 'run_boss');
   }
   if (action === 'seasonal_boss_claim') {
@@ -16992,6 +16990,15 @@ async function handleTelegramUpdate(update, env) {
       }
       /* Legacy callback routing is retained below for rollback safety. */
       const payload = data.slice(4);
+      if (payload === 'run:choices') {
+        await answerTelegramCallback(tok, query.id);
+        const url = petMiniAppLaunchUrl('explore', 'moon-run');
+        const link = query.message?.chat?.type === 'private' ? { web_app: { url } } : { url };
+        await sendTelegramMessage(tok, chatId, 'Open Explore and choose the official Daily Run. Defeat Alley King in room 10 for evolution credit.', {
+          reply_markup: { inline_keyboard: [[{ text: 'Open Run Choices', ...link }]] },
+        });
+        return;
+      }
       const callbackLifecycle = await getMoonpetLifecycle(db, telegramId);
       if (callbackLifecycle?.phase === 'egg') {
         await answerTelegramCallback(tok, query.id, 'Complete EGGYONE BREAKOUT first');
@@ -17780,7 +17787,12 @@ async function getPetEvolutionGuidance(db, telegramId, pet, identity) {
     const current = bossCounts.get(bossId) || 0;
     if (current < Number(required)) missing.push({
       key: `boss:${bossId}`, label: `${bossId.replaceAll('_', ' ')} victories`, current, required,
-      source: 'Defeat this boss at the end of Moon Runs.', callback_data: 'pet:run',
+      source: bossId === 'alley_king'
+        ? 'In Explore, defeat Alley King in room 10 of the official Daily Run for evolution credit.'
+        : 'Defeat this boss at the end of Moon Runs.',
+      ...(bossId === 'alley_king'
+        ? { action_label: '🏃 Open Run Choices', callback_data: 'pet:run:choices' }
+        : { callback_data: 'pet:run' }),
     });
   }
   const requiredRelics = Math.max(0, Number(next.requirements.relics_owned) || 0);
@@ -19247,7 +19259,9 @@ async function cmdPetEvolve(db, tok, chatId, telegramId, evolutionIdRaw = '', ev
     const missing = progress?.missing?.length
       ? progress.missing.map((entry) => `• ${escapeHtml(entry.label)}: ${entry.current}/${entry.required}\n  <i>${escapeHtml(entry.source)}</i>`).join('\n')
       : '• Requirements changed; open Coach to refresh them.';
-    const evolveMarkup = { inline_keyboard: [[{ text: '🏃 Grind Moon Run', callback_data: 'pet:run' }, { text: '🧭 Coach', callback_data: 'pet:coach' }], ...buildPetProgressMenuReplyMarkup().inline_keyboard] };
+    const runSource = progress?.missing?.find((entry) => entry.key === 'boss:alley_king');
+    const runButton = runSource ? { text: runSource.action_label, callback_data: runSource.callback_data } : { text: '🏃 Grind Moon Run', callback_data: 'pet:run' };
+    const evolveMarkup = { inline_keyboard: [[runButton, { text: '🧭 Coach', callback_data: 'pet:coach' }], ...buildPetProgressMenuReplyMarkup().inline_keyboard] };
     await sendTelegramMessage(tok, chatId, `<b>🧬 ${escapeHtml(next.name)} is not ready</b>\n${missing}\n\n${escapeHtml(getPetEvolutionPerk(next.stage).perk)}`, { reply_markup: evolveMarkup });
     return;
   }
