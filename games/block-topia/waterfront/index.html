@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumina’s Waterfront | Block Topia</title>
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="/css/clan-leader-dialog.css?lore=5">
+<link rel="stylesheet" href="/css/clan-leader-dialog.css?lore=6">
 <link rel="stylesheet" href="companion-ui.css?v=4">
 <link rel="stylesheet" href="fx.css?v=1">
 <style>
@@ -139,6 +139,10 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 </details>
 <details id="waterfront-stories" data-published-play>
 <summary>Harbor log</summary>
+<section data-live-scenes aria-labelledby="waterfront-live-scenes-title" hidden>
+  <h3 id="waterfront-live-scenes-title">Live scenes</h3>
+  <ul></ul>
+</section>
 <p data-story-status role="status">Waiting for the next harbor report.</p>
 <ol></ol>
 </details>
@@ -161,6 +165,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <select id="waterfront-avatar"><option value="">Your explorer</option></select>
 </div>
 <button id="waterfront-leave" type="button">Leave Waterfront</button>
+<p id="waterfront-leave-status" role="status" hidden></p>
 <p id="waterfront-refresh-status" role="status" hidden></p>
 <button id="waterfront-refresh" type="button" hidden>Reload Waterfront</button>
 <div id="map-leader-controls" data-published-play hidden>
@@ -208,6 +213,8 @@ fieldset button{margin:.2rem .15rem .2rem 0}
     </div>
   </div>
   <p id="waterfront-companion-status" role="status">Checking your companion…</p>
+  <p id="waterfront-companion-journal-save" role="status"></p>
+  <button id="waterfront-companion-journal-retry" type="button" hidden>Retry journal save</button>
   <fieldset id="waterfront-companion-encounters">
     <legend>Nearby characters</legend>
     <p id="waterfront-companion-nearby">Walk near a Waterfront character to interact.</p>
@@ -218,7 +225,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
         <li>Choose an appearance and select <strong>Follow</strong>.</li>
         <li>Walk near a character. Open <strong>Companion</strong>, choose their name and look for <strong>Take a task</strong>.</li>
         <li>Select <strong>Show task marker</strong> to find the marked square, then walk there together.</li>
-        <li>Return to the same character, open <strong>Companion</strong> and select <strong>Report back</strong>.</li>
+        <li>Select <strong>Find task giver</strong> if the character moved. Return to them, open <strong>Companion</strong> and select <strong>Report back</strong>.</li>
       </ol>
     </details>
     <div id="waterfront-companion-picker" hidden>
@@ -237,6 +244,7 @@ fieldset button{margin:.2rem .15rem .2rem 0}
       <h3 id="waterfront-companion-encounter-title" tabindex="-1"></h3>
       <p id="waterfront-companion-objective" role="status"></p>
       <button id="waterfront-companion-track" type="button" hidden>Show task marker</button>
+      <button id="waterfront-companion-find-giver" type="button" hidden>Find task giver</button>
       <div id="waterfront-companion-choices" class="companion-actions"></div>
       <p id="waterfront-companion-reaction" role="status"></p>
       <p id="waterfront-companion-reply" role="status"></p>
@@ -312,8 +320,8 @@ fieldset button{margin:.2rem .15rem .2rem 0}
 <script data-cfasync="false" src="/js/api-config.js"></script>
 <script data-cfasync="false" src="/js/identity-gate.js"></script>
 <script data-cfasync="false" type="module" src="fx.mjs?v=1"></script>
-<script data-cfasync="false" type="module" src="entry.js?v=87-waterfront-audit"></script>
-<script data-cfasync="false" type="module" src="companion-ui.js?v=7-waterfront-audit"></script>
+<script data-cfasync="false" type="module" src="entry.js?v=88-waterfront-followup"></script>
+<script data-cfasync="false" type="module" src="companion-ui.js?v=8-waterfront-followup"></script>
 <script type="module" src="/js/arcade/core/radio.js?v=arcade-audio-20261125"></script>
 </body>
 </html>

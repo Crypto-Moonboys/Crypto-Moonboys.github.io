@@ -147,6 +147,8 @@ let leaderStates = [];
 const npcPauseSeconds = 30;
 const npcPauses = new Map();
 let npcHits = [];
+let taskGiverId;
+let taskGiverPoint;
 let hoverPoint;
 let hoveredNpc;
 let tappedNpc;
@@ -155,6 +157,9 @@ let compactArtReady = false;
 let streamDetailArt = false;
 const inspection = {
   hit(actor) { npcHits.push(actor); },
+  locate(id, x, y) {
+    if (id === taskGiverId) taskGiverPoint = { x: x / tileSize, y: y / tileSize };
+  },
   held(id) { return (npcPauses.get(id)?.until ?? 0) > performance.now(); },
   time(id, time) {
     const pause = npcPauses.get(id);
@@ -288,6 +293,9 @@ function paintMap() {
   const companionView = companionPosition && {
     position: companionPosition, appearance: companionAppearance, encounter: companion.active, shared: sharedMotion.frame(performance.now(), reducedMotion.matches),
   };
+  const encounter = companionView?.encounter;
+  taskGiverId = encounter?.objective?.visited && !encounter.complete ? encounter.target.id : undefined;
+  taskGiverPoint = undefined;
   scheduleCompanionCatchup();
   const renderedFactions = window.drawWaterfront(ctx, rows, { ...player, faction: selectedAvatar }, district, editing ? null : sceneTime,
     null, editing ? [] : leaderStates, selectedAvatar,
@@ -649,16 +657,18 @@ function keepTileVisible(tile) {
 }
 
 function renderTaskMarker(marker) {
-  if (!marker || marker.visited) {
+  const point = marker?.visited && taskGiverPoint
+    ? { x: taskGiverPoint.x - 0.5, y: taskGiverPoint.y - 0.5 } : marker;
+  if (!point || marker.visited && !taskGiverPoint) {
     taskMarker.hidden = true;
     return;
   }
-  const { x, y } = screenTile(marker);
+  const { x, y } = screenTile(point);
   const vertical = y < 0 ? "north" : y > mapScroll.clientHeight ? "south" : "";
   const horizontal = x < 0 ? "west" : x > mapScroll.clientWidth ? "east" : "";
   const direction = vertical + horizontal;
   taskMarker.hidden = !direction;
-  const text = "Task marker · " + direction;
+  const text = (marker.visited ? "Task giver · " : "Task marker · ") + direction;
   if (direction && taskMarker.textContent !== text) taskMarker.textContent = text;
 }
 
@@ -669,7 +679,19 @@ function showTaskMarker() {
   mapSurface.focus({ preventScroll: true });
   keyboardStatus.textContent = marker.label + " · " + (marker.x + 1) + ", " + (marker.y + 1);
 }
-taskMarker.addEventListener("click", showTaskMarker);
+
+function showTaskGiver() {
+  const encounter = companion?.active;
+  if (editing || !window.waterfrontAccess.canPlay() || !taskGiverPoint ||
+      !encounter?.objective?.visited || encounter.complete || encounter.target.id !== taskGiverId) return;
+  centerWaterEncounter(taskGiverPoint);
+  mapSurface.focus({ preventScroll: true });
+  keyboardStatus.textContent = "Return to " + encounter.target.name + " to report back.";
+}
+taskMarker.addEventListener("click", () => {
+  if (companion?.active?.objective?.visited) showTaskGiver();
+  else showTaskMarker();
+});
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
@@ -936,6 +958,15 @@ refreshButton?.addEventListener('click', async () => {
     refreshStatus.textContent = 'Finish your movement, activity, match or edit before reloading.';
     return;
   }
+  const journal = window.waterfrontJournalSaveStatus?.();
+  if (journal?.saving) {
+    refreshStatus.textContent = 'Wait for your companion journal to finish saving before reloading.';
+    return;
+  }
+  if (journal?.failed && !window.confirm('You have unsaved companion activities. Reload anyway?')) {
+    refreshStatus.textContent = 'Open Companion to retry the journal save.';
+    return;
+  }
   refreshing = true;
   refreshButton.disabled = true;
   await window.waterfrontAccess.reload();
@@ -964,14 +995,8 @@ if (companion) {
   window.waterfrontCompanionMap = Object.freeze({
     setAppearance(option) {
       if (!window.waterfrontAccess.canPlay()) return;
-      const appearance = option?.id && option.id !== "off" ? option : null;
-      if (appearance?.id !== companionAppearance?.id) {
-        const wasFollowing = companionAppearance ? companion.following : true;
-        companion.reset();
-        companion.setFollowing(wasFollowing);
-        companionPosition = null;
-      }
-      companionAppearance = appearance;
+      companionAppearance = option?.id && option.id !== "off" ? option : null;
+      if (!companionAppearance) companionPosition = null;
       requestMapPaint();
     },
     setFollowing(following) {
@@ -992,13 +1017,14 @@ if (companion) {
     snapshot() {
       return {
         following: companion.following, encounter: editing ? null : companion.active,
+        taskGiverAvailable: Boolean(taskGiverPoint),
         position: companionPosition ? { ...companionPosition } : null,
         explorer: editing || !window.waterfrontAccess.canPlay() ? null
           : { x: player.x, y: player.y, facing: player.facing ?? 0, avatar: selectedAvatar },
         targets: nearbyCompanionTargets(),
       };
     },
-    showTaskMarker,
+    showTaskMarker, showTaskGiver,
     perform(action, id) {
       if (!available()) return { ok: false, code: "companion_unavailable" };
       const hit = npcHits.find(actor => actor.id === id);

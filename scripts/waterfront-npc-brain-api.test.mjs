@@ -7,6 +7,7 @@ import {
   advanceWaterfrontOnSchedule, answerWaterfrontLife, handleWaterfrontBrain, readWaterfrontLife,
 } from '../workers/moonboys-api/routes/waterfront-npc-brain.js';
 import { answerClanLeaderLore } from '../workers/moonboys-api/shared/clan-leader-lore.js';
+import { runWaterfrontStories } from '../workers/moonboys-api/routes/waterfront-stories.js';
 import worker from '../workers/moonboys-api/deployment-entry.js';
 
 const path = '/blocktopia/waterfront/brain';
@@ -22,6 +23,7 @@ function setup(t) {
     sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + migration, import.meta.url), 'utf8'));
   }
   env.WATERFRONT_BRAIN_TOKEN = token;
+  env.WATERFRONT_STORIES_ENABLED = 'false';
   let clock = start;
   const now = () => clock;
   const elapse = ms => { clock += ms; };
@@ -51,6 +53,21 @@ test('production entry authenticates the brain and the read projection contains 
   assert.deepEqual(Object.keys(world).sort(), ['leaders', 'updated_at']);
   assert.deepEqual(Object.keys(world.leaders[npc]).sort(), ['job', 'relationships', 'timeline']);
   assert.equal(await readWaterfrontLife({ ...env, WATERFRONT_BRAIN_TOKEN: '' }), null);
+});
+
+test('witnessed public story beats reach the correct journals and leader replies', async t => {
+  const { env, sqlite, poll, now } = setup(t);
+  sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/152_waterfront_stories.sql', import.meta.url), 'utf8'));
+  env.WATERFRONT_STORIES_ENABLED = 'true';
+  assert.equal((await poll(true)).job, null, 'the daemon waits for the shared schedule');
+  await runWaterfrontStories(env.DB, now());
+  await advanceWaterfrontOnSchedule(env, now(), { stories: true });
+  const journal = await readWaterfrontLife(env, now());
+  assert.ok(journal.leaders['rugpull-miners'].timeline.some(entry => entry.source === 'harbor-log' && /Missing Ninth Berth Crate/.test(entry.text)));
+  assert.ok(!journal.leaders[npc].timeline.some(entry => entry.source === 'harbor-log'));
+  const ask = faction => answerWaterfrontLife(env, faction, 'What happened to the missing crate?', { now });
+  assert.match((await ask('rugpull-miners')).reply, /Missing Ninth Berth Crate/);
+  assert.match((await ask(npc)).reply, /don’t have a firsthand entry/);
 });
 
 test('player dialogue takes priority and holds the only inference lease until completion', async t => {
@@ -168,12 +185,13 @@ test('Jimmy answers a current-work question when leader slowdowns are closed', a
     return response.json();
   }
 
-  const answer = await ask(question);
-  assert.equal(answer.waterfront_life, true, answer.reply);
-  assert.ok(answer.reply.includes(job.title));
-  assert.ok(answer.reply.includes(job.location));
-  assert.equal(answer.paused_until, undefined);
-  assert.equal((await ask('What is your faction working on today?')).reply, 'Leader slowdowns are currently closed.');
+  for (const prompt of [question, 'What is your faction working on today?', 'What are your plans for today?']) {
+    const answer = await ask(prompt);
+    assert.equal(answer.waterfront_life, true, answer.reply);
+    assert.ok(answer.reply.includes(job.title));
+    assert.ok(answer.reply.includes(job.location));
+    assert.equal(answer.paused_until, undefined);
+  }
 });
 
 

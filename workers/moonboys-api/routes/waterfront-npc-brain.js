@@ -2,8 +2,10 @@ import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
 import { readBoundedJson } from '../shared/read-bounded-json.mjs';
 import {
   advanceWaterfrontLife, applyWaterfrontPlan, projectWaterfrontLife,
-  waterfrontNextPlanner, waterfrontPlanOptions,
+  waterfrontNextPlanner, waterfrontPlanOptions, WATERFRONT_LIFE_PERIOD_MS, WATERFRONT_LIFE_CATCH_UP_PERIODS,
 } from '../blocktopia/waterfront-npc-life.mjs';
+import { publicWitnessedStoryActivity } from '../blocktopia/waterfront-stories.mjs';
+import { hasWaterfrontTraining, readWaterfrontStoryReservations, readWaterfrontTraining } from '../blocktopia/waterfront-occupancy.mjs';
 
 const encoder = new TextEncoder();
 const RECEIPT = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
@@ -37,11 +39,21 @@ async function verifiedBrain(request, env) {
   return difference === 0;
 }
 
-async function tickWorld(db, now, connected = false) {
+async function tickWorld(db, now, { connected = false, advance = true, training = false, stories = false } = {}) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const row = await stateById(db);
     const previous = row ? JSON.parse(row.state) : null;
-    const current = advanceWaterfrontLife(previous, now);
+    if (!previous && !advance) return null;
+    let current = previous;
+    const latest = Math.floor(now / WATERFRONT_LIFE_PERIOD_MS);
+    if (advance && (!previous || previous.period < latest)) {
+      const first = Math.max(previous ? previous.period + 1 : latest, latest - WATERFRONT_LIFE_CATCH_UP_PERIODS + 1);
+      const [trainingSlots, storyReservations] = await Promise.all([
+        training ? readWaterfrontTraining(db, first, latest) : undefined,
+        stories ? readWaterfrontStoryReservations(db, first, latest) : undefined,
+      ]);
+      current = advanceWaterfrontLife(previous, now, { training: trainingSlots, stories: storyReservations });
+    }
     const heartbeatDue = connected && (!row || now - row.heartbeat_at >= HEARTBEAT_INTERVAL);
     if (current === previous && !heartbeatDue) return current;
 
@@ -63,16 +75,23 @@ async function tickWorld(db, now, connected = false) {
   throw new Error('waterfront_world_busy');
 }
 
-export async function advanceWaterfrontOnSchedule(env, now) {
-  if (waterfrontBrainEnabled(env)) await tickWorld(env.DB, now);
+export async function advanceWaterfrontOnSchedule(env, now, { stories = false } = {}) {
+  if (waterfrontBrainEnabled(env)) await tickWorld(env.DB, now, { training: hasWaterfrontTraining(env, now), stories });
 }
 
-export async function readWaterfrontLife(env) {
+async function projectPublicLife(env, state, now) {
+  const row = env.WATERFRONT_STORIES_ENABLED === 'false' ? null : await env.DB.prepare(
+    'SELECT state FROM waterfront_story_state WHERE singleton = 1',
+  ).first().catch(() => null);
+  const stories = row ? JSON.parse(row.state) : null;
+  return projectWaterfrontLife(state, faction => publicWitnessedStoryActivity(stories, faction, now));
+}
+
+export async function readWaterfrontLife(env, now = Date.now()) {
   if (!waterfrontBrainEnabled(env)) return null;
   const row = await stateById(env.DB);
   if (!row) return null;
-  const world = projectWaterfrontLife(JSON.parse(row.state));
-  return world;
+  return projectPublicLife(env, JSON.parse(row.state), now);
 }
 
 function lifeContext(current) {
@@ -186,10 +205,12 @@ export async function handleWaterfrontBrain(request, env, now = Date.now) {
   try {
     const time = now();
     if (body?.op === 'next' && typeof body.plan === 'boolean') {
-      const state = await tickWorld(env.DB, time, true);
-      const period = body.plan ? state.period : null;
+      // The cron owns the shared clock when public scenes or training can reserve a cast.
+      const advance = env.WATERFRONT_STORIES_ENABLED === 'false' && !hasWaterfrontTraining(env, time);
+      const state = await tickWorld(env.DB, time, { connected: true, advance });
+      const period = body.plan ? (state?.period ?? null) : null;
       let job = await takeJob(env.DB, time, period);
-      if (!job && body.plan && await queuePlanner(env.DB, state, time)) {
+      if (!job && body.plan && state && await queuePlanner(env.DB, state, time)) {
         job = await takeJob(env.DB, time, period);
       }
       return respond({ ok: true, job });
@@ -205,9 +226,18 @@ export async function handleWaterfrontBrain(request, env, now = Date.now) {
 }
 
 export function isWaterfrontLifeQuestion(question) {
-  const text = question.toLowerCase().replace(/[’']/gu, '');
-  return /^(?:hows (?:your )?(?:work|shift|day)|(?:how|what) (?:have you|youve) been (?:doing|working on)|any (?:waterfront |harbor )?news)\b/u.test(text) ||
+  const text = question.toLowerCase().replace(/[’']/gu, '').trim();
+  return /^(?:what (?:is|s) your (?:faction|crew|clan|team) working on (?:today|right now)|what is your (?:faction|crew|clan) doing today|what are your plans for today)[?.!]?$/u.test(text) ||
+    /^(?:hows (?:your )?(?:work|shift|day)|(?:how|what) (?:have you|youve) been (?:doing|working on)|any (?:waterfront |harbor )?news)\b/u.test(text) ||
     /\b(?:what (?:did|have|are|were) you (?:do|done|doing|working on)|whats your (?:job|shift|next shift)|who (?:did|have|do) you (?:meet|met|worked with|work with|talked to|talk to)|who are your (?:friends|colleagues)|what happened (?:while i was away|today|overnight)|your (?:recent|latest) (?:activity|journal|shift)|how was your (?:shift|day))\b/u.test(text);
+}
+
+function requestedStoryTitle(question) {
+  if (!/^\s*(?:what happened to|did you see|do you remember|can you tell me what happened to)\s+(?:the\s+)?/iu.test(question)) return null;
+  if (/\bmissing (?:ninth berth )?crate\b/iu.test(question)) return 'The Missing Ninth Berth Crate';
+  if (/\b(?:name under the paint|wall credit)\b/iu.test(question)) return 'The Name Under the Paint';
+  if (/\b(?:watch lamp|dark lamp|missing lamp)\b/iu.test(question)) return 'The Watch Lamp Went Dark';
+  return null;
 }
 
 async function queueDialogue(db, npc, question, current, now, memory, relevant, followUp) {
@@ -259,13 +289,19 @@ async function awaitReply(db, id, time, runtime) {
 export async function answerWaterfrontLife(env, npc, question, {
   now = Date.now, sleep = pause, waitMs = 18_000, memory, relevant, followUp = false, preferDesktop = false,
 } = {}) {
+  const storyTitle = requestedStoryTitle(question);
   if (!waterfrontBrainEnabled(env) || !Object.hasOwn(LEADERS, npc) ||
-      !(followUp ? memory && relevant?.length : isWaterfrontLifeQuestion(question))) return null;
+      !(followUp ? memory && relevant?.length : storyTitle || isWaterfrontLifeQuestion(question))) return null;
   const row = await stateById(env.DB);
   const clock = now();
   if (!row) return null;
-  const current = projectWaterfrontLife(JSON.parse(row.state)).leaders[npc];
+  const current = (await projectPublicLife(env, JSON.parse(row.state), clock)).leaders[npc];
   if (!current) return null;
+  if (storyTitle) {
+    const event = current.timeline.find(entry => entry.source === 'harbor-log' && entry.text.startsWith(storyTitle + ':'));
+    return { ok: true, local: true, waterfront_life: true, reply: event?.text ?? 'I don’t have a firsthand entry for that incident.',
+      sources: [{ title: 'Waterfront · Harbor log', path: '/games/block-topia/waterfront/' }] };
+  }
   const online = clock - row.heartbeat_at < HEARTBEAT_FRESHNESS;
   const desktop = preferDesktop && !memory && !followUp;
   const reply = online && !desktop
@@ -274,11 +310,15 @@ export async function answerWaterfrontLife(env, npc, question, {
     : '';
   const recorded = current.timeline[0]?.text;
   const source = { title: LEADERS[npc].character + ' · Waterfront character profile', path: LEADERS[npc].bio };
-  if (reply) return { ok: true, reply, sources: [source], waterfront_life: true };
+  const sources = [source];
+  if (current.timeline.some(entry => entry.source === 'harbor-log')) {
+    sources.push({ title: 'Waterfront · Harbor log', path: '/games/block-topia/waterfront/' });
+  }
+  if (reply) return { ok: true, reply, sources, waterfront_life: true };
   if (followUp) return null;
   const shift = `${current.job.title} · ${current.job.phase} · ${current.job.location}.`;
   return { ok: true, reply: [online ? 'Current shift: ' + shift : 'Last recorded shift: ' + shift,
-    recorded ? 'Latest journal entry: ' + recorded : ''].filter(Boolean).join('\n\n'), sources: [source],
+    recorded ? 'Latest journal entry: ' + recorded : ''].filter(Boolean).join('\n\n'), sources,
     waterfront_life: true, local: true,
     ...(desktop && { desktop_dialogue: brainMessages(npc, { ...lifeContext(current), question }, 'dialogue') }),
   };

@@ -121,7 +121,7 @@ function bootMap(district) {
       ] = await Promise.all([
         import('./nature-island.mjs?v=6'),
         import('./npc-dialogue.mjs?v=6'),
-        import('./stories.mjs?v=2-waterfront-audit'),
+        import('./stories.mjs?v=3-waterfront-followup'),
         import('./companion.mjs?v=3-waterfront-audit'),
         import('./companion-account.mjs?v=5-waterfront-audit'),
       ]);
@@ -138,11 +138,11 @@ function bootMap(district) {
       window.connectWaterfrontStories = connectWaterfrontStories;
       window.createWaterfrontConversations ??= createWaterfrontConversations;
       window.waterfrontCharacterNames = Object.values(LEADERS).map(leader => leader.character);
-      if (!window.drawWaterfront) await script('harbor-art.js?v=97-waterfront-audit');
+      if (!window.drawWaterfront) await script('harbor-art.js?v=98-waterfront-followup');
       if (!window.waterfrontCrewBriefing) await script('crew-briefing.js?v=1');
-      if (!window.waterfrontMapLoaded) await script('map.js?v=34-waterfront-audit');
+      if (!window.waterfrontMapLoaded) await script('map.js?v=35-waterfront-followup');
       if (!window.waterfrontMapLoaded) throw new Error('map_load_failed');
-      await import('./leader-dialog.js?lore=24-waterfront-audit');
+      await import('./leader-dialog.js?lore=25-waterfront-followup');
     })().catch(error => {
       mapStartup = null;
       throw error;
@@ -241,7 +241,22 @@ async function checkSeat(action = 'status') {
 
 buttons.enter.addEventListener('click', () => checkSeat('join'));
 buttons.retry.addEventListener('click', () => checkSeat());
+const leaveStatus = document.querySelector('#waterfront-leave-status');
 document.querySelector('#waterfront-leave').addEventListener('click', async () => {
+  if (!canPlay()) return;
+  const journal = window.waterfrontJournalSaveStatus?.();
+  if (journal?.saving) {
+    leaveStatus.hidden = false;
+    leaveStatus.textContent = 'Wait for your companion journal to finish saving before leaving.';
+    return;
+  }
+  const encounter = window.waterfrontCompanionMap?.snapshot().encounter;
+  const warnings = [
+    (encounter && !encounter.complete || window.waterfrontSharedMatchActive?.()) && 'Your current activity will end.',
+    journal?.failed && 'You have unsaved companion activities.',
+  ].filter(Boolean);
+  if (warnings.length && !window.confirm(warnings.join(' ') + ' Leave Waterfront?')) return;
+  leaveStatus.hidden = true;
   await clearSeat('You left Waterfront.', 'retry');
   checkSeat();
 });

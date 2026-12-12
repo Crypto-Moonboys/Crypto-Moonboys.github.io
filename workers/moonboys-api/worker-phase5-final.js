@@ -23,6 +23,7 @@ import { claimTagRunCommand, runClaimedTagRunCommand } from './tag-run/command-d
 import { advanceWaterfrontOnSchedule, handleWaterfrontBrain } from './routes/waterfront-npc-brain.js';
 import { purgeWaterfrontMemory } from './routes/waterfront-npc-memory.js';
 import { handleWaterfrontStories, runWaterfrontStories } from './routes/waterfront-stories.js';
+import { hasWaterfrontTraining } from './blocktopia/waterfront-occupancy.mjs';
 
 const PROGRESSION_API_ACTIONS = Object.freeze({
   feed: 'feed',
@@ -39,6 +40,20 @@ const PROGRESSION_API_ACTIONS = Object.freeze({
   run_step: 'run_step',
   run_extract: 'run_extract',
 });
+
+async function advanceWaterfrontSchedule(env, time, training) {
+  let stories = false;
+  if (env.WATERFRONT_STORIES_ENABLED !== 'false') {
+    try {
+      await runWaterfrontStories(env.DB, time, { training });
+      stories = true;
+    } catch (error) {
+      console.warn('[Waterfront] Story tick unavailable', String(error?.message || error));
+    }
+  }
+  await advanceWaterfrontOnSchedule(env, time, { stories })
+    .catch(() => console.warn('[Waterfront] World schedule unavailable'));
+}
 
 const CORS_ALLOWED_ORIGINS = new Set([
   'https://cryptomoonboys.com',
@@ -600,14 +615,12 @@ export default {
 
   async scheduled(event, env, ctx) {
     const tasks = phase5CronTasks(event, env);
-    if (event?.cron === MOONBOYS_CRON.timed) {
-      ctx.waitUntil(advanceWaterfrontOnSchedule(env, Number(event.scheduledTime) || Date.now())
-        .catch(() => console.warn('[Waterfront] World schedule unavailable')));
-      ctx.waitUntil(purgeWaterfrontMemory(env.DB, Number(event.scheduledTime) || Date.now()).catch(() => {}));
-      if (env.WATERFRONT_STORIES_ENABLED !== 'false') {
-        ctx.waitUntil(runWaterfrontStories(env.DB, Number(event.scheduledTime) || Date.now())
-          .catch(error => console.warn('[Waterfront] Story tick unavailable', String(error?.message || error))));
-      }
+    const waterfrontTick = event?.cron === MOONBOYS_CRON.timed;
+    const waterfrontTime = Number(event?.scheduledTime) || Date.now();
+    const training = waterfrontTick && hasWaterfrontTraining(env, waterfrontTime);
+    if (waterfrontTick) {
+      ctx.waitUntil(purgeWaterfrontMemory(env.DB, waterfrontTime).catch(() => {}));
+      if (!training) ctx.waitUntil(advanceWaterfrontSchedule(env, waterfrontTime, false));
     }
     if (event?.cron === "*/30 * * * *" && env.MOONPET_PAUSED !== 'true') {
       ctx.waitUntil(runCareShadowTick(event, env));
@@ -669,9 +682,11 @@ export default {
           String(error?.message || error));
       }));
     }
-    if (typeof baseWorker.scheduled === 'function') {
-      return baseWorker.scheduled(event, env, ctx);
-    }
-    return undefined;
+    const scheduled = typeof baseWorker.scheduled === 'function' ? baseWorker.scheduled(event, env, ctx) : undefined;
+    // The base tick awaits leader round writes before returning. Read those
+    // recorded slots before choosing who can attend each Waterfront scene.
+    if (training) ctx.waitUntil(Promise.resolve(scheduled).catch(() => {})
+      .then(() => advanceWaterfrontSchedule(env, waterfrontTime, true)));
+    return scheduled;
   },
 };

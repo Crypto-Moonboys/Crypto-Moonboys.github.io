@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { API, ID, SITE, fixture, loggedIn } from './lib/telegram-website-auth-fixtures.mjs';
 import {
-  advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories, requestCrateCrossCheck, STORY_TICK,
+  advanceWaterfrontStories, newWaterfrontStories, publicWaterfrontStories, requestStoryCrossCheck, STORY_TICK,
 } from '../workers/moonboys-api/blocktopia/waterfront-stories.mjs';
 import { handleWaterfrontStories, runWaterfrontStories } from '../workers/moonboys-api/routes/waterfront-stories.js';
 import worker from '../workers/moonboys-api/deployment-entry.js';
@@ -34,15 +34,15 @@ test('a visitor request makes the NPC check the world evidence and can change a 
   const before = publicWaterfrontStories(world, 1, meeting - 5000);
   assert.equal(before.contribution.open, true);
   assert.equal(before.contribution.closesAt, meeting);
-  assert.equal(requestCrateCrossCheck(world, 99, meeting - 5000), null);
-  assert.equal(requestCrateCrossCheck(world, 1, meeting), null);
+  assert.equal(requestStoryCrossCheck(world, 99, meeting - 5000), null);
+  assert.equal(requestStoryCrossCheck(world, 1, meeting), null);
   assert.equal(JSON.stringify(world), JSON.stringify(original));
 
-  const confirmation = requestCrateCrossCheck(world, 1, meeting - 5000);
+  const confirmation = requestStoryCrossCheck(world, 1, meeting - 5000);
   assert.equal(confirmation.requested, true);
   assert.equal(confirmation.open, false);
   const saved = JSON.stringify(world);
-  assert.deepEqual(requestCrateCrossCheck(world, 1, meeting - 4000), confirmation);
+  assert.deepEqual(requestStoryCrossCheck(world, 1, meeting - 4000), confirmation);
   assert.equal(JSON.stringify(world), saved, 'a retry does not mutate the world');
 
   const initialOutcome = advanceWaterfrontStories(original, meeting);
@@ -52,6 +52,27 @@ test('a visitor request makes the NPC check the world evidence and can change a 
   assert.equal(checkedOutcome.journal[1].lines[0].text, world.active[0].cause);
   assert.match(checkedOutcome.world.recent[0].text, /checked the ledger at a visitor’s request/);
   assert.deepEqual(advanceWaterfrontStories(checkedOutcome.world, meeting).journal, []);
+});
+
+test('visitors can choose independently among open records checks and training defers the investigator', () => {
+  const { world, meeting } = crateMeeting();
+  const [crate] = world.active;
+  const wall = { ...crate, id: 2, template: 1 };
+  const lamp = { ...crate, id: 3, template: 2 };
+  world.active.push(wall, lamp);
+  const feed = publicWaterfrontStories(world, 1, meeting - 1);
+  assert.deepEqual(feed.contributions.map(choice => choice.action), ['crate-ledger', 'wall-credit-photo', 'lamp-handover']);
+  assert.equal(feed.contribution.storyId, crate.id);
+  assert.equal(requestStoryCrossCheck(world, wall.id, meeting - 1).action, 'wall-credit-photo');
+  assert.equal(requestStoryCrossCheck(world, lamp.id, meeting - 1).action, 'lamp-handover');
+  assert.notEqual(crate.crossCheck, true);
+  const period = meeting / STORY_TICK;
+  const { world: delayed, journal } = advanceWaterfrontStories(world, meeting,
+    new Map([[period, new Set(['crypto-stoned-boys'])]]));
+  assert.ok(!journal.some(event => event.story === wall.id));
+  assert.equal(delayed.active.find(story => story.id === wall.id).due, period + 1);
+  assert.ok(journal.some(event => event.story === lamp.id && event.public?.text.includes('spare lamp and shift notes')));
+  assert.equal(publicWaterfrontStories(delayed, 2, meeting).contributions.find(choice => choice.storyId === wall.id)?.requested, true);
 });
 
 test('the deployed story route requires signed identity, an active seat and the current incident', async t => {

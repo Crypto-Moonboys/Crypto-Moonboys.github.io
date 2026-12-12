@@ -140,6 +140,7 @@ test('the deployed route uses signed website identity for memory settings', asyn
 test('only scoped conversation excerpts reach Ollama for a private follow-up and clearing suppresses the reply', async t => {
   const { env, settings, begin, save } = setup(t);
   env.WATERFRONT_BRAIN_TOKEN = 'test-waterfront-memory-brain-credential';
+  env.WATERFRONT_STORIES_ENABLED = 'false';
   await settings(true);
   await save(await begin(), 'I promised a lantern.');
   const memory = await begin();

@@ -3,7 +3,7 @@ import { answerPublishedTemplateQuestion, NFT_TEMPLATE_INDEX } from './published
 import { publicDocument, publishedLoreText, EDITORIAL_REFERENCE, UNPUBLISHED_OUTCOME } from './published-lore-text.mjs';
 export { publishedLoreText } from './published-lore-text.mjs';
 import { LEADERS } from '../../../js/waterfront-faction-identities.mjs';
-import { matchClanLeaderSlowdownQuestion, publicLeaderRoutes } from './clan-leader-presence.js';
+import { publicLeaderRoutes } from './clan-leader-presence.js';
 import { localClanCanonReply } from './clan-leader-canon-library.js';
 import { runSparkyBackup } from './sparky-backup.mjs';
 import { answerWaterfrontLife } from '../routes/waterfront-npc-brain.js';
@@ -598,7 +598,7 @@ function selectKnowledgeSources(catalog, question, query, previous) {
   return [...unique.values()].slice(0, 6);
 }
 
-export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
+export async function answerClanLeaderLore(env, owner, body, now) {
   if (!clanLeaderLoreEnabled(env)) return { error: 'leader_lore_closed', status: 404 };
   const configuredGemini = env.CLAN_LEADER_LORE_PROVIDER === 'gemini';
   const endpoint = configuredGemini ? geminiEndpoint(env) : hermesEndpoint(env);
@@ -607,23 +607,6 @@ export async function answerClanLeaderLore(env, owner, body, now, applyTalk) {
   const question = typeof body?.question === 'string' ? body.question.trim() : '';
   if (!Object.hasOwn(LEADERS, npc) || !question || question.length > 600) {
     return { error: 'invalid_lore_question', status: 400 };
-  }
-  const slowdown = matchClanLeaderSlowdownQuestion(question);
-  if (slowdown && applyTalk) {
-    const result = await applyTalk(npc, slowdown.id);
-    if (result.ok) {
-      return { ok: true, reply: result.reply + ' I’ll stay on the Waterfront for ' + slowdown.minutes + ' minutes.',
-        sources: [], paused_until: result.paused_until };
-    }
-    const notices = {
-      join_faction: 'Join a faction to use your free slowdown.',
-      daily_question_used: 'Your free slowdown is used for this UTC day.',
-      leader_unavailable: 'This leader is already paused or recovering.',
-      leader_play_closed: 'Leader slowdowns are currently closed.',
-    };
-    const notice = notices[result.error];
-    if (notice) return { ok: true, reply: notice, sources: [] };
-    return result;
   }
   const time = now.getTime();
   const memory = await startWaterfrontMemory(env.DB, owner, npc, body.memory, time).catch(() => null);

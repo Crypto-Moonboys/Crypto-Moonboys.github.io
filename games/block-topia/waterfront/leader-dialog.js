@@ -26,6 +26,12 @@ details.innerHTML = `
   <button type="button" data-close aria-label="Close character details">×</button>
   <h2 id="leader-map-name" tabindex="-1"></h2>
   <p data-leader-status><span data-role></span> <span data-activity></span></p>
+  <section class="leader-map-reply" data-map-reply aria-labelledby="leader-map-reply-title" hidden>
+    <details open>
+      <summary id="leader-map-reply-title">Latest reply</summary>
+      <div data-map-reply-body></div>
+    </details>
+  </section>
   <div class="leader-world-life" data-world-life hidden>
     <p><span data-world-work-label>Current work</span><br><strong data-world-job></strong><br><span data-world-phase></span></p>
     <details>
@@ -82,7 +88,7 @@ questionBox.innerHTML = `
       <label><input type="checkbox" data-desktop-enabled disabled> Use my PC for World Journal replies</label>
       <p data-desktop-status role="status"></p>
     </details>
-    <p>10 chat questions total across all faction leaders per UTC day, plus one free slowdown.</p>
+    <p>10 chat questions total across all faction leaders per UTC day. Use Leader slowdowns for the separate free slowdown.</p>
     <button type="submit">Send</button>
     <button type="button" data-cancel>Cancel</button>
   </form>`;
@@ -160,6 +166,10 @@ announcement.setAttribute('role', 'status');
 mapViewport.append(details, questionBox, bubble, replyBox, announcement);
 
 const histories = new Map();
+const latestReplies = new Map();
+const mapReply = details.querySelector('[data-map-reply]');
+const mapReplyDetails = mapReply.querySelector('details');
+const mapReplyBody = mapReply.querySelector('[data-map-reply-body]');
 const worldLife = details.querySelector('[data-world-life]');
 const worldJournal = worldLife.querySelector('details');
 const findLeader = worldLife.querySelector('[data-find-leader]');
@@ -169,6 +179,7 @@ let board;
 let selected;
 let asking;
 let reply;
+let renderedReply;
 let sequence = 0;
 let returnTimer;
 let detailsOrigin;
@@ -200,8 +211,12 @@ function showJournal(key) {
   worldLife.hidden = !character?.job || !updated;
   if (worldLife.hidden) return;
 
-  const stale = Date.now() - Date.parse(world.updated_at) > WORLD_STALE_MS;
-  worldLife.querySelector('[data-world-work-label]').textContent = stale ? 'Last recorded work' : 'Current work';
+  const now = Date.now();
+  const stale = now - Date.parse(world.updated_at) > WORLD_STALE_MS;
+  const index = keys.indexOf(key);
+  const busy = leaderStates[index]?.playingUntil > now || factionHits.some(actor => actor.index === index && actor.sharedScene);
+  const workLabel = stale ? 'Last recorded work' : 'Current work';
+  worldLife.querySelector('[data-world-work-label]').textContent = !stale && busy ? 'Scheduled work' : workLabel;
   worldLife.querySelector('[data-world-job]').textContent = character.job.title;
   worldLife.querySelector('[data-world-phase]').textContent = [character.job.phase, character.job.location].filter(Boolean).join(' · ');
   worldLife.querySelector('[data-world-updated]').textContent = (stale ? 'Updates delayed. Last recorded ' : 'Updated ') + updated;
@@ -242,7 +257,7 @@ function showDetails(key, origin) {
   const paused = presence?.paused_until * 1000 > Date.now();
   const offDuty = leaderStates[keys.indexOf(key)]?.offDutyUntil > Date.now();
   const sharedScene = factionHits.some(actor => actor.index === keys.indexOf(key) && actor.sharedScene);
-  details.querySelector('[data-activity]').textContent = playing ? '· Playing a game' : sharedScene ? '· In a harbor story'
+  details.querySelector('[data-activity]').textContent = playing ? '· In a training simulation' : sharedScene ? '· In a harbor story'
     : paused ? '· Paused' : offDuty ? '· Off duty' : '· In Waterfront';
   const characterPage = details.querySelector('[data-character-page]');
   characterPage.href = LEADERS[key].bio;
@@ -250,6 +265,7 @@ function showDetails(key, origin) {
   details.querySelector('[data-ask]').hidden = !board?.chat_enabled || playing;
   details.querySelector('[data-slow]').hidden = !board?.controls;
   showJournal(key);
+  updateMapReply();
   details.hidden = false;
   if (origin !== undefined) focusDetails(origin);
 }
@@ -267,6 +283,7 @@ function showRoamerDetails({ name, wiki, role, focus }) {
   details.querySelector('[data-ask]').hidden = true;
   details.querySelector('[data-slow]').hidden = true;
   worldLife.hidden = true;
+  updateMapReply();
   details.hidden = false;
   focusDetails(focus);
 }
@@ -313,10 +330,37 @@ function positionBubble() {
   bubble.style.top = Math.round(Math.max(bubble.offsetHeight + 5, y - parent.top - 8)) + 'px';
 }
 
-function showSpeech(key, text, sources = [], suggestions, replyMode = '') {
+function renderReply(container, entry) {
+  container.replaceChildren();
+  if (!entry) return;
+  const text = document.createElement('p');
+  text.textContent = entry.text;
+  container.append(text);
+  if (entry.mode) {
+    const label = document.createElement('small');
+    label.textContent = entry.mode;
+    container.append(label);
+  }
+  if (entry.sources.length || entry.suggestions) {
+    container.append(clanLeaderSourceLinks(entry.sources, entry.suggestions));
+  }
+}
+
+function updateMapReply() {
+  const entry = reply?.pending && reply.key === selected ? reply : latestReplies.get(selected);
+  if (entry === renderedReply) return;
+  renderedReply = entry;
+  renderReply(mapReplyBody, entry);
+  mapReply.hidden = !entry;
+  if (entry) mapReplyDetails.open = true;
+}
+
+function showSpeech(key, text, { sources = [], suggestions, mode = '', pending = false } = {}) {
   const bio = LEADERS[key].bio;
   const otherSources = sources.filter(source => source.path !== bio);
-  reply = { key, text, sources: otherSources, suggestions };
+  reply = { key, text, sources: otherSources, suggestions, mode, pending };
+  if (!pending) latestReplies.set(key, reply);
+  updateMapReply();
   const clipped = text.length > 145;
   const cut = text.slice(0, 140);
   const short = clipped ? (cut.replace(/\s+\S*$/u, '') || cut) + '…' : text;
@@ -325,16 +369,17 @@ function showSpeech(key, text, sources = [], suggestions, replyMode = '') {
   profileLink.textContent = names.get(key);
   bubble.querySelector('[data-speech]').textContent = short;
   const modeLabel = bubble.querySelector('[data-desktop-reply]');
-  modeLabel.textContent = replyMode;
-  modeLabel.hidden = !replyMode;
+  modeLabel.textContent = mode;
+  modeLabel.hidden = !mode;
   bubble.querySelector('[data-more]').hidden = !(clipped || otherSources.length || suggestions);
-  announcement.textContent = [names.get(key) + ': ' + text, replyMode].filter(Boolean).join(' · ');
+  announcement.textContent = [names.get(key) + ': ' + text, mode].filter(Boolean).join(' · ');
   positionBubble();
 }
 
 function clearSelection({ returnFocus = false } = {}) {
   selected = null;
   details.hidden = true;
+  updateMapReply();
   if (returnFocus) detailsOrigin?.focus({ preventScroll: true });
   detailsOrigin = null;
 }
@@ -353,7 +398,7 @@ function updatePresenceNotices(now) {
     if (previous === undefined || previous === playing) continue;
     activeNotices.get(key)?.remove();
     const notice = document.createElement('p');
-    notice.textContent = names.get(key) + (playing ? ' has left the room.' : ' is back in the game.');
+    notice.textContent = names.get(key) + (playing ? ' is away for training.' : ' has returned from training.');
     presenceNotices.append(notice);
     activeNotices.set(key, notice);
     setTimeout(() => {
@@ -473,7 +518,8 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   const previous = histories.get(historyKey) ?? [];
   questionBox.close();
   mapViewport.setAttribute('data-leader-question-pending', '');
-  showSpeech(key, 'Thinking…');
+  showSpeech(key, 'Thinking…', { pending: true });
+  if (selected === key) details.scrollTop = 0;
   window.waterfrontFx?.playUi('npc-think', bubble, { impact: true });
   replyRequest?.abort();
   const request = new AbortController();
@@ -493,7 +539,9 @@ questionBox.querySelector('form').addEventListener('submit', async event => {
   }
   mapViewport.removeAttribute('data-leader-question-pending');
   const replyMode = result.desktop_generated ? 'On this PC' : result.desktop_dialogue ? 'Recorded journal' : '';
-  if (result.ok) showSpeech(key, result.reply, result.sources, result.search_suggestions, replyMode);
+  if (result.ok) showSpeech(key, result.reply, {
+    sources: result.sources, suggestions: result.search_suggestions, mode: replyMode,
+  });
   else showSpeech(key, clanLeaderQuestionError(result.error));
   const fx = window.waterfrontFx;
   fx?.playUi(result.ok ? fx.actorEffect('', keys.indexOf(key)) : 'blocked', bubble, { impact: true });
@@ -505,16 +553,13 @@ bubble.querySelector('[data-dismiss]').addEventListener('click', () => {
   mapViewport.removeAttribute('data-leader-question-pending');
   reply = null;
   bubble.hidden = true;
+  updateMapReply();
 });
 bubble.querySelector('[data-more]').addEventListener('click', () => {
   if (!reply) return;
   replyBox.querySelector('h2').textContent = names.get(reply.key) + ' · Reply';
   replyBox.querySelector('[data-character-page]').href = LEADERS[reply.key].bio;
-  const full = replyBox.querySelector('[data-full-reply]');
-  const text = document.createElement('p');
-  text.textContent = reply.text;
-  full.replaceChildren(text);
-  if (reply.sources.length || reply.suggestions) full.append(clanLeaderSourceLinks(reply.sources, reply.suggestions));
+  renderReply(replyBox.querySelector('[data-full-reply]'), reply);
   replyBox.showModal();
 });
 
@@ -532,6 +577,7 @@ window.addEventListener('waterfront:access', () => {
     sequence++;
     mapViewport.removeAttribute('data-leader-question-pending');
     histories.clear();
+    latestReplies.clear();
     memoryPanel.reset();
     if (questionBox.open) questionBox.close();
     if (replyBox.open) replyBox.close();

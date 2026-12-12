@@ -1,4 +1,4 @@
-import { setupCompanionProfile } from './companion-profile-ui.mjs?v=5-waterfront-audit';
+import { setupCompanionProfile } from './companion-profile-ui.mjs?v=6-waterfront-followup';
 
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const panel = document.getElementById('waterfront-companion');
@@ -32,8 +32,11 @@ const reaction = byId('reaction');
 const companionReply = byId('reply');
 const objective = byId('objective');
 const track = byId('track');
+const findGiver = byId('find-giver');
 const choices = byId('choices');
 const dismiss = byId('dismiss');
+const journalSave = byId('journal-save');
+const journalRetry = byId('journal-retry');
 const activityTitles = { talk: 'Chat', task: 'Task', job: 'Job', play: 'Game', spar: 'Spar' };
 const actionButtons = [...panel.querySelectorAll('[data-companion-action]')];
 const map = () => window.waterfrontCompanionMap;
@@ -136,13 +139,14 @@ function renderScene() {
   follow.setAttribute('aria-pressed', String(equipped && snapshot.following));
   stay.setAttribute('aria-pressed', String(equipped && !snapshot.following));
 
-  renderEncounter(encounter, Boolean(selectedNpc), snapshot.following);
+  renderEncounter(encounter, { inRange: Boolean(selectedNpc), following: snapshot.following,
+    giverAvailable: snapshot.taskGiverAvailable, equipped });
   if (inProgress && focusedAction) {
     (choices.querySelector('button:not(:disabled)') ?? encounterTitle).focus({ preventScroll: true });
   }
 }
 
-function renderEncounter(encounter, inRange, following) {
+function renderEncounter(encounter, { inRange, following, giverAvailable, equipped }) {
   const marker = encounter?.objective;
   const moves = (encounter?.choices ?? []).map(choice => ({
     ...choice, disabled: Boolean(choice.disabled || !inRange),
@@ -152,13 +156,15 @@ function renderEncounter(encounter, inRange, following) {
     id: encounter.target.id, name: encounter.target.name, action: encounter.action,
     message: encounter.message, reply: encounter.companionMessage,
     companion: appearance?.name ?? 'Companion', round: encounter.round,
-    maxRounds: encounter.maxRounds, complete: encounter.complete, marker, inRange, following, moves,
+    maxRounds: encounter.maxRounds, complete: encounter.complete, marker, inRange, following, giverAvailable, equipped, moves,
   } : null;
   const updated = JSON.stringify(visible);
   if (updated === encounterKey) return;
   encounterKey = updated;
   encounterCard.hidden = !encounter;
-  track.hidden = !marker || marker.visited || encounter.complete;
+  track.hidden = !equipped || !marker || marker.visited || encounter.complete;
+  findGiver.hidden = !equipped || !marker?.visited || encounter.complete || inRange;
+  findGiver.disabled = !giverAvailable;
   if (!encounter) {
     choices.replaceChildren();
     return;
@@ -174,7 +180,10 @@ function renderEncounter(encounter, inRange, following) {
 
   let next = '';
   if (visible.complete && visible.action !== 'talk') next = 'Activity complete.';
-  else if (marker?.visited) next = inRange ? 'Marker checked. Select Report back.' : 'Marker checked. Return to ' + visible.name + ' to report back.';
+  else if (!equipped) next = 'Equip a companion to resume this interaction.';
+  else if (marker?.visited) next = inRange ? 'Marker checked. Select Report back.' : giverAvailable
+    ? 'Marker checked. Return to ' + visible.name + ' to report back.'
+    : 'Marker checked. ' + visible.name + ' is away. You can report back when they return.';
   else if (marker) next = following
     ? 'Go together to the marked tile · ' + marker.label + ' · ' + (marker.x + 1) + ', ' + (marker.y + 1)
     : 'Select Follow, then visit the marked tile together.';
@@ -225,8 +234,14 @@ function applyProfile(result, current) {
   }
 }
 
-async function updateProfile(operation, busyText, successText, feedbackTarget) {
+async function updateProfile(operation, busyText, successText, feedbackTarget, removingCompanion = false) {
   if (!accountReady() || profileBusy) return;
+  const encounter = map().snapshot().encounter;
+  const endingActivity = removingCompanion && (encounter && !encounter.complete || progression.hasActiveMatch());
+  if (endingActivity && !window.confirm('Removing your companion will end your current activity. Continue?')) {
+    source.value = appearance?.id ?? '';
+    return;
+  }
   const current = session;
   profileBusy = true;
   setText(status, busyText);
@@ -237,6 +252,7 @@ async function updateProfile(operation, busyText, successText, feedbackTarget) {
   try {
     const result = await operation(current.signal);
     if (session !== current || !accountReady()) return;
+    if (endingActivity && result?.selected === 'off') map().dismiss();
     applyProfile(result, current);
     setText(status, successText(appearance));
     window.waterfrontFx?.playUi('sync-done', feedbackTarget, { guard: accountReady });
@@ -262,7 +278,14 @@ const progression = setupCompanionProfile({
   canShareArt: () => profile?.sharedArt === true,
   canShareExplorer: () => profile?.sharedExplorer === true,
   apply: result => applyProfile(result, session), speak,
+  onJournalSave({ saving, failed, text }) {
+    setText(journalSave, text);
+    journalRetry.hidden = !failed;
+    journalRetry.disabled = saving;
+  },
 });
+window.waterfrontJournalSaveStatus = progression.saveStatus;
+journalRetry.addEventListener('click', progression.retryJournalSave);
 
 function cancelVoice() {
   voiceRequest?.abort();
@@ -424,6 +447,7 @@ panel.addEventListener('close', () => {
   cancelVoice();
   if (!accountReady() || inSandbox()) return;
   if (panel.returnValue === 'task-map') map().showTaskMarker();
+  else if (panel.returnValue === 'task-giver') map().showTaskGiver();
   else trigger.focus({ preventScroll: true });
 });
 panel.addEventListener('keydown', event => {
@@ -436,7 +460,7 @@ sync.addEventListener('click', () => { void syncProfile(true); });
 source.addEventListener('change', () => {
   const id = source.value;
   void updateProfile(signal => account().select(id, { signal }), 'Changing companion…',
-    () => '');
+    () => '', source, id === 'off');
 });
 upload.addEventListener('change', () => {
   const [file] = upload.files;
@@ -444,7 +468,8 @@ upload.addEventListener('change', () => {
   if (file) void updateProfile(() => account().importPortrait(file), 'Preparing portrait…', () => 'Avatar Builder portrait ready.');
 });
 clearPortrait.addEventListener('click', () => {
-  void updateProfile(() => account().clearPortrait(), 'Removing portrait…', () => 'Portrait removed from this browser.');
+  void updateProfile(() => account().clearPortrait(), 'Removing portrait…', () => 'Portrait removed from this browser.',
+    clearPortrait, ['pfp', 'walker', 'trainer'].includes(appearance?.id));
 });
 sprite.addEventListener('change', () => {
   const [file] = sprite.files;
@@ -452,7 +477,8 @@ sprite.addEventListener('change', () => {
   if (file) void updateProfile(() => account().importSprite(file), 'Preparing sprite…', () => 'Walking sprite ready.');
 });
 removeSprite.addEventListener('click', () => {
-  void updateProfile(() => account().removeSprite(), 'Removing sprite…', () => 'Sprite sheet removed from this browser.');
+  void updateProfile(() => account().removeSprite(), 'Removing sprite…', () => 'Sprite sheet removed from this browser.',
+    removeSprite, appearance?.id === 'sprite');
 });
 follow.addEventListener('click', () => changeFollowing(true));
 stay.addEventListener('click', () => changeFollowing(false));
@@ -479,6 +505,7 @@ choices.addEventListener('click', event => {
   if (button && !button.disabled) respond(map().advance(button.dataset.companionChoice));
 });
 track.addEventListener('click', () => panel.close('task-map'));
+findGiver.addEventListener('click', () => panel.close('task-giver'));
 dismiss.addEventListener('click', () => {
   map().dismiss();
   setText(encounterStatus, '');

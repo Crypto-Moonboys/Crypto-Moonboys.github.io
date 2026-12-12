@@ -1998,6 +1998,7 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       const { x, y } = actorFeet(position);
       const facing = dx < 0 ? 1 : dx > 0 ? 2 : dy < 0 ? 3 : 0;
       const frame = paused || holding || position.idle || time === null || !(dx || dy) ? 0 : 1 + Math.floor(time * 7 / pedestrianPaceMultiplier + index) % 3;
+      if (!door && finishingEncounter) inspection?.locate?.(id, x, y);
       queue(y, () => {
         if (!door) markNpc(id, x, y, factionSpriteSize, { index, name });
         factionCharacter(index, x, y, facing, frame);
@@ -2071,6 +2072,10 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
       if (!position) return;
       const { x, y, dx, dy, door } = position;
       const inView = x >= left && x < right && y >= top && y < bottom;
+      if (!door && companionView?.encounter?.target.id === id) {
+        const feet = actorFeet(position);
+        inspection?.locate?.(id, feet.x, feet.y);
+      }
       if (!atlas.image) {
         if (inView) loadDetailedAtlas(atlas, "auto", repaintArt);
         return;
@@ -2290,6 +2295,15 @@ window.drawWaterfront = function drawWaterfront(ctx, rows, player, district, tim
   const inViewport = ({ x, y }) =>
     x >= viewLeft && x <= viewLeft + viewWidth && y >= viewTop && y <= viewTop + viewHeight;
   if (stories) {
+    for (const point of stories.markers?.() ?? []) {
+      const x = (point.x + 0.5) * size, y = (point.y + 0.9) * size;
+      if (!inViewport({ x, y })) continue;
+      rect("#112333", x - 6, y - 7, 12, 6);
+      rect("#ffdd82", x - 4, y - 5, 2, 2);
+      rect("#ffdd82", x - 1, y - 5, 2, 2);
+      rect("#ffdd82", x + 2, y - 5, 2, 2);
+      rect("#112333", x - 1, y - 1, 3, 2);
+    }
     const visible = new Map([...storyActors].filter(([, actor]) => inViewport(actor)));
     for (const line of stories.turns(visible)) {
       const speaker = visible.get(line.actor);

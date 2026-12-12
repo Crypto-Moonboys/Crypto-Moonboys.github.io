@@ -1,4 +1,4 @@
-import { mountWaterfrontStoryContribution } from './story-contribution.mjs?v=1';
+import { mountWaterfrontStoryContribution } from './story-contribution.mjs?v=2';
 
 const MOVE_MS = 680;
 const POLL_MS = 30_000;
@@ -11,6 +11,13 @@ const sceneIsScuffle = scene => scene.kind === 'scuffle';
 // Leave time to reach the scene, then play each turn on the server's clock.
 const dialogueAt = scene => scene.startsAt + Math.min(TRAVEL_MS,
   Math.max(0, (scene.endsAt - scene.startsAt - scene.lines.length * LINE_MS) / 2));
+
+export function storySceneStatus(scene, now) {
+  const begins = dialogueAt(scene);
+  const ends = Math.min(scene.endsAt, begins + scene.lines.length * LINE_MS);
+  if (now >= ends) return null;
+  return { begins, ends, speaking: now >= begins };
+}
 
 function destination(place, slot, canWalk) {
   const sites = TILE_OFFSETS.map(([dx, dy]) => ({ x: place.x + dx, y: place.y + dy }))
@@ -127,6 +134,7 @@ export function createStoryMotion(findRoute) {
     hide(id) { trips.delete(id); },
     assigned: id => assignments.has(id),
     holds: id => assignments.has(id) || Boolean(trips.get(id)?.scene),
+    markers: () => activeScenes.map(scene => scene.place),
   };
 }
 
@@ -134,6 +142,10 @@ export function connectWaterfrontStories({ access, api, findRoute, log, repaint,
   const motion = createStoryMotion(findRoute);
   const status = log.querySelector('[data-story-status]');
   const list = log.querySelector('ol');
+  const liveScenes = log.querySelector('[data-live-scenes]');
+  const sceneList = liveScenes?.querySelector('ul');
+  const sceneCards = new Map();
+  const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
   let snapshot;
   let unavailable = false;
   let clockOffset = Date.now() - performance.now();
@@ -146,10 +158,46 @@ export function connectWaterfrontStories({ access, api, findRoute, log, repaint,
     log, submit: submitContribution, refresh() { clearTimeout(timer); void poll(); },
   });
 
+  function renderScenes(now) {
+    if (!sceneList) return;
+    const shown = new Set();
+    for (const scene of snapshot?.scenes ?? []) {
+      if (!scene.lines?.length || !Number.isInteger(scene.place?.x) || !Number.isInteger(scene.place?.y)) continue;
+      const phase = storySceneStatus(scene, now);
+      if (!phase) continue;
+      shown.add(scene.id);
+      let card = sceneCards.get(scene.id);
+      if (!card) {
+        const item = document.createElement('li');
+        const title = snapshot.recent.find(event => event.id === scene.id)?.title ?? 'Harbor scene';
+        const phaseLabel = document.createElement('span');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Show scene on map';
+        button.setAttribute('aria-label', 'Show scene on map at ' + scene.place.name);
+        button.addEventListener('click', () => center({ x: scene.place.x + 0.5, y: scene.place.y + 0.5 }));
+        item.append(document.createTextNode(title + ' · ' + scene.place.name + ' · '), phaseLabel, ' ', button);
+        sceneList.append(item);
+        card = { item, phaseLabel };
+        sceneCards.set(scene.id, card);
+      }
+      const text = phase.speaking ? 'Happening now' : 'Dialogue starts at ' + timeFormat.format(phase.begins);
+      if (card.phaseLabel.textContent !== text) card.phaseLabel.textContent = text;
+    }
+    for (const [id, card] of sceneCards) {
+      if (shown.has(id)) continue;
+      if (card.item.contains(document.activeElement)) log.querySelector('summary')?.focus();
+      card.item.remove();
+      sceneCards.delete(id);
+    }
+    liveScenes.hidden = shown.size === 0;
+  }
+
   function scheduleScenePaint() {
     clearTimeout(sceneTimer);
     if (!wanted || !snapshot) return;
     const now = performance.now() + clockOffset;
+    renderScenes(now);
     const changes = snapshot.scenes.flatMap(scene => [
       scene.startsAt, ...Array.from({ length: scene.lines.length + 1 }, (_, index) =>
         Math.min(scene.endsAt, dialogueAt(scene) + index * LINE_MS)),
@@ -217,7 +265,7 @@ export function connectWaterfrontStories({ access, api, findRoute, log, repaint,
       snapshot = next;
       clockOffset = next.serverTime - receivedAt;
       if (changed) renderLog();
-      contribution.render(next.contribution);
+      contribution.render(next.contributions ?? next.contribution);
       repaint();
       scheduleScenePaint();
     } catch {

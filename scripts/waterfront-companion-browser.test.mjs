@@ -300,6 +300,15 @@ test('Waterfront offers a manual reload and protects an unfinished activity', { 
   await walkTo(page, leader.tile);
   await page.locator('#waterfront-companion-target').selectOption(leader.id);
   await page.locator('[data-companion-action="task"]').click();
+  await openAppearance(page);
+  const source = page.locator('#waterfront-companion-source');
+  const removal = page.waitForEvent('dialog');
+  const removing = source.selectOption('off');
+  const removalPrompt = await removal;
+  assert.match(removalPrompt.message(), /end your current activity/i);
+  await removalPrompt.dismiss();
+  await removing;
+  assert.equal(await source.inputValue(), 'moonpet');
   await page.locator('#waterfront-companion-close').click();
   await page.evaluate(() => {
     const access = window.waterfrontAccess;
@@ -318,6 +327,14 @@ test('Waterfront offers a manual reload and protects an unfinished activity', { 
   await waitForText(page, '#waterfront-refresh-status', 'Finish');
   assert.equal(await reloads(), 0);
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.complete), false);
+  const leaving = page.waitForEvent('dialog');
+  const leaveClick = page.getByRole('button', { name: 'Leave Waterfront' }).click();
+  const leavePrompt = await leaving;
+  assert.match(leavePrompt.message(), /current activity will end/i);
+  await leavePrompt.dismiss();
+  await leaveClick;
+  assert.equal(await page.locator('#waterfront-game').isVisible(), true);
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.target.id), leader.id);
   await page.evaluate(() => {
     window.waterfrontCompanionMap.dismiss();
     window.waterfrontSharedMatchActive = () => true;
@@ -536,8 +553,22 @@ test('Waterfront map keyboard controls and saved edits stay in their respective 
 });
 
 test('Waterfront practice requires visiting the map objective and reporting to the same nearby character', { timeout: 45_000 }, async t => {
-  const { page, errors, blockedWrites, requests, signIn, enter, open } = await waterfrontBrowser(t, {
+  let releaseSave;
+  const failedSave = new Promise(resolve => { releaseSave = resolve; });
+  t.after(releaseSave);
+  const { page, errors, blockedWrites, requests, signIn, enter, open, setCompanion } = await waterfrontBrowser(t, {
     observeMap: true, voice: true,
+  });
+  setCompanion({ ok: true, pet: issuedPet, device: { appearance: 'esp32' } });
+  let writes = 0;
+  await page.route(origin + companionEndpoint, async route => {
+    if (route.request().postDataJSON()?.op !== 'record') return route.fallback();
+    if (++writes === 1) {
+      await failedSave;
+      return route.fulfill({ status: 503, json: { ok: false } });
+    }
+    return route.fulfill({ json: { ok: true, saved: true,
+      journal: { skills: { scout: 1, performer: 0, sparring: 0 }, relationships: {}, training: {} } } });
   });
   await page.goto(origin + entrance);
   await signIn();
@@ -581,6 +612,11 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   assert.equal(await report.isDisabled(), true);
   const objective = await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective);
   assert.equal(objective.visited, false);
+  await openAppearance(page);
+  await page.locator('#waterfront-companion-source').selectOption('esp32');
+  await waitForText(page, '#waterfront-companion-name', 'My ESP32 companion');
+  assert.deepEqual(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective), objective);
+  await choosePet(page);
 
   await page.getByRole('button', { name: 'Show task marker' }).click();
   await page.locator('#waterfront-companion').waitFor({ state: 'hidden' });
@@ -609,12 +645,44 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   assert.match(await target.locator('option:checked').textContent(), /out of range/i);
   assert.equal(await report.isDisabled(), true, 'Checking the marker does not enable reporting from out of range');
   await waitForText(page, '#waterfront-companion-objective', leaderName);
+  await page.evaluate(() => {
+    const scroll = document.querySelector('.map-scroll');
+    scroll.scrollLeft = scroll.scrollWidth;
+  });
+  await page.getByRole('button', { name: 'Find task giver' }).click();
+  await page.locator('#waterfront-companion').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement.id === 'map');
+  await page.waitForFunction(() => {
+    const scroll = document.querySelector('.map-scroll');
+    return scroll.scrollLeft < scroll.scrollWidth - scroll.clientWidth;
+  });
   await walkTo(page, leader.tile);
+  await open();
   await report.click();
   await page.locator('[data-waterfront-fx="task-complete"]').waitFor({ state: 'attached' });
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.complete);
   assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.target.id), leader.id);
   await actions.waitFor({ state: 'visible' });
+  await waitForText(page, '#waterfront-companion-journal-save', 'Saving');
+  await page.locator('#waterfront-companion-close').click();
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => refreshDeadline + 1;
+    try { refreshWaterfront(); }
+    finally { Date.now = now; }
+  });
+  await page.getByRole('button', { name: 'Info', exact: true }).click();
+  await page.getByRole('button', { name: 'Reload Waterfront' }).click();
+  await waitForText(page, '#waterfront-refresh-status', 'finish saving');
+  await page.getByRole('button', { name: 'Leave Waterfront' }).click();
+  await waitForText(page, '#waterfront-leave-status', 'finish saving');
+  await page.getByRole('button', { name: 'Info', exact: true }).click();
+  await open();
+  releaseSave();
+  await waitForText(page, '#waterfront-companion-journal-save', 'haven’t saved');
+  await page.getByRole('button', { name: 'Retry journal save' }).click();
+  await waitForText(page, '#waterfront-companion-journal-save', 'Activity saved');
+  assert.equal(writes, 2);
 
   await target.selectOption(leader.id);
   await page.locator('[data-companion-action="spar"]').click();
@@ -747,7 +815,72 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   assert.deepEqual(errors, []);
 });
 
-test('shared match results stay readable with sharing off and expired invitations show feedback', { timeout: 30_000 }, async t => {
+test('art sync preserves an accepted match and returning to the tab refreshes sharing immediately', { timeout: 30_000 }, async t => {
+  const { page, requests, signIn, enter, open, setCompanion, setOperation, errors } = await waterfrontBrowser(t);
+  const serverTime = 1_800_000_000;
+  const accepted = { id: 'active-match', faction: 'nomad-bears', game: 'spar', state: 'accepted',
+    expires_at: serverTime + 180, opponent_online: false, submitted: false };
+  const initialProfile = { ok: true, pet: null, pet_status: 'none',
+    device: { appearance: 'esp32', pet_art: false }, shared_art: true };
+  setCompanion(initialProfile);
+  setOperation('share', { ok: true, players: [], matches: [accepted], server_time: serverTime });
+  setOperation('decline', { ok: true, players: [],
+    matches: [{ ...accepted, state: 'declined' }], server_time: serverTime });
+  await page.addInitScript(() => {
+    const interval = window.setInterval;
+    window.setInterval = (callback, ms, ...args) => ms === 11_000 ? 0 : interval(callback, ms, ...args);
+    window.MoonpetBotArtLoader = { loadMoonpetBotArt: async () => {
+      await new Promise(resolve => { window.releaseFixtureMoonpetArt = resolve; });
+      const image = document.createElement('canvas');
+      image.width = image.height = 24;
+      image.getContext('2d').fillRect(0, 0, 24, 24);
+      return { roleMap: { idle: 'front_idle' }, assetsByRole: {
+        front_idle: { image, frames: [{ x: 0, y: 0, w: 24, h: 24 }] },
+      } };
+    } };
+  });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await openAppearance(page);
+  await page.locator('#waterfront-companion-source').selectOption('esp32');
+  await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().position);
+  await page.getByText('Other players’ companions', { exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Show my companion to other players' }).check();
+  await waitForText(page, '#waterfront-companion-shared-status', 'Your selected look is shared.');
+  assert.equal(await page.getByRole('button', { name: 'Send my three moves' }).isEnabled(), true);
+
+  setCompanion({ ...initialProfile, pet: issuedPet, pet_status: 'available', pet_eligible: true,
+    device: { appearance: 'esp32', pet_art: true } });
+  await page.getByRole('button', { name: 'Sync Now', exact: false }).click();
+  await page.waitForFunction(() => typeof window.releaseFixtureMoonpetArt === 'function');
+  await waitForText(page, '#waterfront-companion-shared-status', 'Still sharing the previous look');
+  assert.deepEqual(requests.findLast(({ body }) => body.op === 'share').body.art, { variant: 'face' });
+  assert.equal(requests.some(({ body }) => body.op === 'unshare'), false);
+  assert.equal(await page.evaluate(() => window.waterfrontSharedMatchActive()), true);
+  const shareNewArt = page.waitForRequest(request => request.url() === origin + companionEndpoint &&
+    request.postDataJSON()?.op === 'share' && Boolean(request.postDataJSON().art?.pixels));
+  await page.evaluate(() => window.releaseFixtureMoonpetArt());
+  await shareNewArt;
+  await waitForText(page, '#waterfront-companion-shared-status', 'Your selected look is shared.');
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const reconnect = page.waitForRequest(request => request.url() === origin + companionEndpoint && request.postDataJSON()?.op === 'share');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await reconnect;
+  await page.getByRole('button', { name: 'Cancel encounter' }).click();
+  await waitForText(page, '#waterfront-companion-matches', 'Invitation or encounter closed.');
+  assert.deepEqual(errors, []);
+});
+
+test('shared match results expire with sharing off and expired invitations show feedback', { timeout: 30_000 }, async t => {
   const { page, requests, signIn, enter, open, setCompanion, setOperation, errors } = await waterfrontBrowser(t);
   setCompanion({ ok: true, pet: null, pet_status: 'none', device: { appearance: 'esp32', pet_art: false }, shared_art: true });
   const serverTime = 1_800_000_000;
@@ -758,7 +891,7 @@ test('shared match results stay readable with sharing off and expired invitation
     state: 'pending', expires_at: serverTime + 2, opponent_online: true };
   const priorResult = { ok: true, matches: [result], server_time: serverTime };
   setOperation('results', priorResult);
-  setOperation('unshare', priorResult);
+  setOperation('unshare', { ...priorResult, matches: [{ ...result, expires_at: serverTime + 2 }] });
   setOperation('share', { ok: true, players: [], matches: [invite, result], server_time: serverTime });
   await page.goto(origin + entrance);
   await signIn();
@@ -786,6 +919,7 @@ test('shared match results stay readable with sharing off and expired invitation
   await share.uncheck();
   await waitForText(page, '#waterfront-companion-matches', 'Hop vs Wave · win');
   assert.equal(await accept.count(), 0);
+  await page.getByText('Hop vs Wave · win', { exact: false }).waitFor({ state: 'detached' });
   assert.deepEqual(errors, []);
 });
 
