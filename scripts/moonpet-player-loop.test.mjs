@@ -28,6 +28,13 @@ assert.equal(new Set(recommended.map(x => x.screen + ':' + x.focus)).size, recom
 recommended = options.recommendations({ ...guideState, cooldowns: { entries: [] }, guidance: {} });
 assert.ok(recommended.some(x => x.key === 'feed'));
 assert.equal(options.recommendations({ adopted: false }).length, 0);
+const districtPlan = {
+  adopted: true, pet: { energy: 50 }, lifecycle: { phase: 'young' }, regions: [{ available: true, completed: true }],
+  next: { key: 'district_mission', title: 'Build Neon Rooftops mastery', detail: 'Reach 300 mastery for Rugpull Mines.' },
+};
+const neededDistrict = options.recommendations(districtPlan).find((entry) => entry.focus === 'districts');
+assert.equal(neededDistrict.title, districtPlan.next.title, 'Home keeps the server’s unlock target after the first mastery checkpoint');
+assert.equal(neededDistrict.detail, districtPlan.next.detail);
 recommended = options.recommendations({ adopted: true, lifecycle: { phase: 'egg' } });
 assert.equal(recommended[0].key, 'incubate');
 assert.ok(!recommended.some(x => ['daily_chest', 'run', 'sleep'].includes(x.key)));

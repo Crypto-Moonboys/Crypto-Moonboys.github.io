@@ -17787,12 +17787,9 @@ async function getPetEvolutionGuidance(db, telegramId, pet, identity) {
     const current = bossCounts.get(bossId) || 0;
     if (current < Number(required)) missing.push({
       key: `boss:${bossId}`, label: `${bossId.replaceAll('_', ' ')} victories`, current, required,
-      source: bossId === 'alley_king'
-        ? 'In Explore, defeat Alley King in room 10 of the official Daily Run for evolution credit.'
-        : 'Defeat this boss at the end of Moon Runs.',
       ...(bossId === 'alley_king'
-        ? { action_label: '🏃 Open Run Choices', callback_data: 'pet:run:choices' }
-        : { callback_data: 'pet:run' }),
+        ? { source: 'In Explore, defeat Alley King in room 10 of the official Daily Run for evolution credit.', action_label: '🏃 Open Run Choices', callback_data: 'pet:run:choices' }
+        : { source: 'Defeat this boss at the end of Moon Runs.', callback_data: 'pet:run' }),
     });
   }
   const requiredRelics = Math.max(0, Number(next.requirements.relics_owned) || 0);
