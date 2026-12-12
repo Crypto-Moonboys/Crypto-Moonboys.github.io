@@ -84,7 +84,8 @@ function mapFixture() {
         } };
         const results = draw(...args);
         const { x, y } = args[2];
-        window.waterfrontDrawFixture = { hits, player: { x, y }, shared: args[12]?.shared ?? [],
+        window.waterfrontDrawFixture = { hits, player: { x, y }, rows: [...args[1]],
+          appearance: args[12]?.appearance, shared: args[12]?.shared ?? [],
           clearPoint: tile => clearPoint(hits, args[3].tileSize, tile) };
         return results;
       } });
@@ -286,6 +287,49 @@ test('Waterfront plays atlas frames on keyboard activation and holds one frame w
   assert.deepEqual(errors, []);
 });
 
+test('Waterfront offers a manual reload and protects an unfinished activity', { timeout: 30_000 }, async t => {
+  const { page, errors, signIn, enter, open } = await waterfrontBrowser(t, { observeMap: true });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await waitForText(page, '#waterfront-companion', issuedPet.name);
+  await choosePet(page);
+  const leader = await townLeader(page);
+  assert.ok(leader);
+  await walkTo(page, leader.tile);
+  await page.locator('#waterfront-companion-target').selectOption(leader.id);
+  await page.locator('[data-companion-action="task"]').click();
+  await page.locator('#waterfront-companion-close').click();
+  await page.evaluate(() => {
+    const access = window.waterfrontAccess;
+    window.waterfrontAuditReloads = 0;
+    window.waterfrontAccess = { ...access, reload: async () => { window.waterfrontAuditReloads++; } };
+    const now = Date.now;
+    Date.now = () => refreshDeadline + 1;
+    try { refreshWaterfront(); }
+    finally { Date.now = now; }
+  });
+  const reloads = () => page.evaluate(() => window.waterfrontAuditReloads);
+  assert.equal(await reloads(), 0);
+  await page.getByRole('button', { name: 'Info', exact: true }).click();
+  const update = page.getByRole('button', { name: 'Reload Waterfront' });
+  await update.click();
+  await waitForText(page, '#waterfront-refresh-status', 'Finish');
+  assert.equal(await reloads(), 0);
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter?.complete), false);
+  await page.evaluate(() => {
+    window.waterfrontCompanionMap.dismiss();
+    window.waterfrontSharedMatchActive = () => true;
+  });
+  await update.click();
+  assert.equal(await reloads(), 0);
+  await page.evaluate(() => { window.waterfrontSharedMatchActive = () => false; });
+  await update.click();
+  assert.equal(await reloads(), 1);
+  assert.deepEqual(errors, []);
+});
+
 test('Waterfront loads the signed current pet after admission, refreshes it, and clears it on identity loss', { timeout: 30_000 }, async t => {
   const { page, requests, errors, signIn, enter, open, setCompanion } =
     await waterfrontBrowser(t, { viewport: { width: 390, height: 844 } });
@@ -403,6 +447,94 @@ test('Waterfront records a spoken command and mute keeps later local replies sil
   assert.deepEqual(errors, []);
 });
 
+test('Waterfront map keyboard controls and saved edits stay in their respective maps', { timeout: 45_000 }, async t => {
+  const { page, errors, signIn, enter } = await waterfrontBrowser(t, { observeMap: true });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  const map = page.locator('#map');
+  const info = page.locator('#map-info');
+  const edit = page.locator('#edit');
+  const entry = await page.evaluate(() => {
+    const { spawn, rows, tiles } = window.waterfrontDistrict;
+    const moves = [['ArrowLeft', -1, 0], ['ArrowRight', 1, 0], ['ArrowUp', 0, -1], ['ArrowDown', 0, 1]];
+    const step = moves.map(([key, dx, dy]) => ({ key, x: spawn.x + dx, y: spawn.y + dy }))
+      .find(({ x, y }) => tiles[rows[y]?.[x]]?.walkable);
+    return { spawn, step };
+  });
+  assert.ok(entry.step, 'At least one direction is walkable from spawn');
+  await info.focus();
+  await page.keyboard.press(entry.step.key);
+  assert.deepEqual(await page.evaluate(() => window.waterfrontDrawFixture.player), {
+    x: entry.spawn.x, y: entry.spawn.y,
+  });
+  await map.focus();
+  await page.keyboard.press(entry.step.key);
+  assert.deepEqual(await page.evaluate(() => window.waterfrontDrawFixture.player), {
+    x: entry.step.x, y: entry.step.y,
+  });
+
+  const leader = await townLeader(page);
+  assert.ok(leader, 'The map offers a nearby character to inspect');
+  await walkTo(page, leader.tile);
+  await map.focus();
+  await page.keyboard.press('Enter');
+  const details = page.locator('.leader-map-details');
+  await details.waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'leader-map-name');
+  await page.keyboard.press('Escape');
+  await details.waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'map');
+
+  await info.click();
+  await page.locator('#map-characters > summary').click();
+  await page.locator('#map-character').selectOption(leader.id);
+  await page.locator('#map-character-details').click();
+  await details.waitFor();
+  await details.getByRole('button', { name: 'Close character details' }).click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'map-character-details');
+  await page.locator('#map-characters > summary').click();
+
+  await page.locator('#editor > summary').click();
+  await page.locator('#tile').selectOption('~');
+  await edit.click();
+  await page.locator('#map-sandbox-notice').waitFor();
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().explorer), null);
+  assert.equal(await page.locator('#waterfront-companion-open').isVisible(), false);
+  assert.equal(await page.locator('#waterfront-stories').isVisible(), false);
+
+  const edited = await page.evaluate(() => {
+    const { spawn, rows, tiles } = window.waterfrontDistrict;
+    const { player } = window.waterfrontDrawFixture;
+    return [['ArrowLeft', -1, 0], ['ArrowRight', 1, 0], ['ArrowUp', 0, -1], ['ArrowDown', 0, 1]]
+      .map(([key, dx, dy]) => ({ key, x: player.x + dx, y: player.y + dy }))
+      .find(({ x, y }) => (x !== spawn.x || y !== spawn.y) && tiles[rows[y]?.[x]]?.walkable);
+  });
+  assert.ok(edited);
+  await page.keyboard.press(edited.key);
+  await page.keyboard.press('Space');
+  const readTile = ({ x, y }) => window.waterfrontDrawFixture.rows[y][x];
+  assert.equal(await page.evaluate(readTile, edited), '~');
+  assert.equal(await page.evaluate(({ x, y }) => JSON.parse(localStorage.getItem('block-topia.waterfront.v10'))[y][x], edited), '~');
+
+  await page.locator('#map-sandbox-exit').click();
+  assert.equal(await page.locator('#waterfront-companion-open').isVisible(), true);
+  assert.notEqual(await page.evaluate(readTile, edited), '~');
+  assert.deepEqual(await page.evaluate(() => window.waterfrontDrawFixture.player), leader.tile);
+  await page.keyboard.press(edited.key);
+  assert.deepEqual(await page.evaluate(() => window.waterfrontDrawFixture.player), { x: edited.x, y: edited.y });
+
+  await page.reload();
+  await signIn();
+  await enter();
+  assert.notEqual(await page.evaluate(readTile, edited), '~');
+  await info.click();
+  await page.locator('#editor > summary').click();
+  await edit.click();
+  assert.equal(await page.evaluate(readTile, edited), '~');
+  assert.deepEqual(errors, []);
+});
+
 test('Waterfront practice requires visiting the map objective and reporting to the same nearby character', { timeout: 45_000 }, async t => {
   const { page, errors, blockedWrites, requests, signIn, enter, open } = await waterfrontBrowser(t, {
     observeMap: true, voice: true,
@@ -450,6 +582,26 @@ test('Waterfront practice requires visiting the map objective and reporting to t
   const objective = await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective);
   assert.equal(objective.visited, false);
 
+  await page.getByRole('button', { name: 'Show task marker' }).click();
+  await page.locator('#waterfront-companion').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement.id === 'map');
+  await page.evaluate(() => {
+    const scroll = document.querySelector('.map-scroll');
+    scroll.scrollLeft = scroll.scrollWidth;
+  });
+  const marker = page.locator('#waterfront-task-marker');
+  await marker.waitFor();
+  await marker.click();
+  await marker.waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.waterfrontCompanionMap.snapshot().encounter.objective.visited), false);
+  await page.locator('#map-info').click();
+  await page.locator('#editor > summary').click();
+  await page.locator('#edit').click();
+  await waitForText(page, '#status', 'Finish your current interaction before editing.');
+  assert.equal(await page.locator('#map-sandbox-notice').isVisible(), false);
+  await page.locator('#map-info').click();
+  await open();
+
   await walkTo(page, objective);
   await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().encounter?.objective?.visited);
   await page.waitForFunction(id => !window.waterfrontCompanionMap.snapshot().targets.some(npc => npc.id === id), leader.id);
@@ -494,7 +646,7 @@ test('Waterfront practice requires visiting the map objective and reporting to t
 
 test('Waterfront offers the paired ESP32 face and keeps an imported portrait scoped to the signed-in browser account', { timeout: 30_000 }, async t => {
   const { page, requests, blockedWrites, errors, signIn, enter, open, setCompanion } = await waterfrontBrowser(t);
-  setCompanion({ ok: true, pet_eligible: true, pet_status: 'none', pet: null, device: { appearance: 'esp32' } });
+  setCompanion({ ok: true, pet_eligible: true, pet_status: 'none', pet: null, device: { appearance: 'esp32', pet_art: false } });
   await page.goto(origin + entrance);
   await signIn();
   await enter();
@@ -595,7 +747,49 @@ test('custom sprite, saved journal, published Wiki portrait and opt-in neighbor 
   assert.deepEqual(errors, []);
 });
 
-test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork only while sharing', { timeout: 45_000 }, async t => {
+test('shared match results stay readable with sharing off and expired invitations show feedback', { timeout: 30_000 }, async t => {
+  const { page, requests, signIn, enter, open, setCompanion, setOperation, errors } = await waterfrontBrowser(t);
+  setCompanion({ ok: true, pet: null, pet_status: 'none', device: { appearance: 'esp32', pet_art: false }, shared_art: true });
+  const serverTime = 1_800_000_000;
+  const result = { id: 'previous-match', faction: 'nomad-bears', game: 'play', state: 'complete',
+    rounds: [{ mine: 1, theirs: 0, result: 'win' }, { mine: 1, theirs: 1, result: 'tie' },
+      { mine: 2, theirs: 0, result: 'loss' }] };
+  const invite = { id: 'short-invite', incoming: true, faction: 'nomad-bears', game: 'spar',
+    state: 'pending', expires_at: serverTime + 2, opponent_online: true };
+  const priorResult = { ok: true, matches: [result], server_time: serverTime };
+  setOperation('results', priorResult);
+  setOperation('unshare', priorResult);
+  setOperation('share', { ok: true, players: [], matches: [invite, result], server_time: serverTime });
+  await page.goto(origin + entrance);
+  await signIn();
+  await enter();
+  await open();
+  await openAppearance(page);
+  await page.locator('#waterfront-companion-source').selectOption('esp32');
+  await page.waitForFunction(() => window.waterfrontCompanionMap.snapshot().position);
+  await page.locator('#waterfront-companion-settings > summary').click();
+  await page.getByText('Other players’ companions', { exact: true }).click();
+  const share = page.getByRole('checkbox', { name: 'Show my companion to other players' });
+  assert.equal(await share.isChecked(), false);
+  await waitForText(page, '#waterfront-companion-matches', 'Hop vs Wave · win');
+  assert.equal(requests.some(({ body }) => body.op === 'share'), false);
+
+  await share.check();
+  const accept = page.getByRole('button', { name: 'Accept', exact: true });
+  await waitForText(page, '#waterfront-companion-matches', 'Time left');
+  assert.equal(await accept.isEnabled(), true);
+  assert.equal(await page.evaluate(() => window.waterfrontSharedMatchActive()), true);
+  await waitForText(page, '#waterfront-companion-matches', 'Invitation expired.');
+  assert.equal(await accept.isDisabled(), true);
+  assert.equal(await page.evaluate(() => window.waterfrontSharedMatchActive()), false);
+
+  await share.uncheck();
+  await waitForText(page, '#waterfront-companion-matches', 'Hop vs Wave · win');
+  assert.equal(await accept.count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('two Waterfront players see selected companion artwork and individually opted-in explorers', { timeout: 45_000 }, async t => {
   const { env, sqlite } = fixture();
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
@@ -603,19 +797,34 @@ test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork 
   });
   t.after(async () => { await browser.close(); sqlite.close(); });
   for (const migration of ['131_waterfront_seats.sql', '144_moonpet_devices.sql',
-    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql']) {
+    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql', '155_waterfront_shared_explorers.sql']) {
     sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + migration, import.meta.url), 'utf8'));
   }
   const other = '987654321';
   const factions = { [ID]: 'all-city-bulls', [other]: 'nomad-bears' };
   const time = 1_800_000_000;
-  sqlite.prepare(`INSERT INTO moonpet_devices
-    (device_id, token_hash, telegram_id, created_at, pair_expires_at, paired_at) VALUES (?, ?, ?, 1, 20, 2)`)
-    .run('player-a-board', 'fixture-token', ID);
-  sqlite.prepare(`INSERT INTO telegram_pet_active_slots (telegram_id, pet_id, season_key)
-    VALUES (?, 'original-pet', 'existing-season')`).run(ID);
-  sqlite.prepare(`INSERT INTO telegram_pet_lifecycle_by_pet
-    (pet_id, telegram_id, identity_seed, phase) VALUES ('original-pet', ?, 'fixture-egg', 'egg')`).run(ID);
+  sqlite.prepare('INSERT INTO telegram_users (telegram_id) VALUES (?)').run(other);
+  sqlite.prepare('INSERT INTO telegram_pet_profiles (telegram_id, pet_name) VALUES (?, ?)').run(other, 'Other Moonpet');
+  sqlite.prepare(`INSERT INTO telegram_pet_season_slots
+    (pet_id, telegram_id, season_key, slot_number, acquisition_type)
+    VALUES ('other-pet', ?, 'existing-season', 1, 'free')`).run(other);
+  sqlite.prepare(`INSERT INTO telegram_pet_instances
+    (pet_id, telegram_id, season_key, slot_number, source_profile_updated_at)
+    VALUES ('other-pet', ?, 'existing-season', 1, '2026-01-01')`).run(other);
+  for (const [ownerId, petId, species, stage, suffix] of [
+    [ID, 'original-pet', 'bubble_ram', 2, 'a'], [other, 'other-pet', 'vinyl_crab', 4, 'b'],
+  ]) {
+    sqlite.prepare(`INSERT INTO moonpet_devices
+      (device_id, token_hash, telegram_id, created_at, pair_expires_at, paired_at) VALUES (?, ?, ?, 1, 20, 2)`)
+      .run('board-' + suffix, 'fixture-token-' + suffix, ownerId);
+    sqlite.prepare(`INSERT INTO telegram_pet_active_slots (telegram_id, pet_id, season_key)
+      VALUES (?, ?, 'existing-season')`).run(ownerId, petId);
+    sqlite.prepare(`INSERT INTO telegram_pet_lifecycle_by_pet
+      (pet_id, telegram_id, identity_seed, phase, species_id) VALUES (?, ?, ?, 'adult', ?)`)
+      .run(petId, ownerId, 'fixture-seed-' + suffix, species);
+    sqlite.prepare(`INSERT INTO telegram_pet_evolutions_by_pet (pet_id, telegram_id, evolution_id, stage, unlock_event_key)
+      VALUES (?, ?, 'fixture-evolution', ?, 'fixture-unlock')`).run(petId, ownerId, stage);
+  }
 
   function exchange(pathname, body) {
     const proof = body.telegram_auth;
@@ -649,13 +858,13 @@ test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork 
         if (ms === 11000) window.pollCompanions = callback;
         return interval(callback, ms, ...args);
       };
-      window.MoonpetBotArtLoader = { loadMoonpetBotArt: async () => {
+      window.MoonpetBotArtLoader = { loadMoonpetBotArt: async ({ speciesId, evolutionStage }) => {
         const image = document.createElement('canvas');
         image.width = image.height = 24;
         const ctx = image.getContext('2d');
-        ctx.fillStyle = '#ee710b';
+        ctx.fillStyle = ({ 'bubble_ram:2': '#ee710b', 'vinyl_crab:4': '#55cc37' })[`${speciesId}:${evolutionStage}`] ?? '#000000';
         ctx.fillRect(0, 0, 24, 24);
-        return { roleMap: { idle: 'egg' }, assetsByRole: { egg: { image, frames: [{ x: 0, y: 0, w: 24, h: 24 }] } } };
+        return { roleMap: { idle: 'front_idle' }, assetsByRole: { front_idle: { image, frames: [{ x: 0, y: 0, w: 24, h: 24 }] } } };
       } };
     });
     await player.page.goto(origin + entrance);
@@ -679,20 +888,21 @@ test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork 
     await page.waitForFunction(() => document.querySelector('#waterfront-companion-source').value === 'pfp');
   }
   const toggle = player => player.page.getByRole('checkbox', { name: 'Show my companion to other players' });
+  const shareExplorer = player => player.page.getByRole('checkbox', { name: 'Also show my explorer' });
   const poll = async player => {
     const sent = player.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
       response.request().postDataJSON()?.op === 'share');
     await player.page.evaluate(() => window.pollCompanions());
     await sent;
   };
-  const watch = (player, faction, type, rgb, egg) => player.page.waitForFunction(({ faction, type, rgb, egg }) => {
-    const look = window.waterfrontDrawFixture?.shared.find(visitor => visitor.faction === faction)?.look;
+  const watch = (player, faction, type, rgb) => player.page.waitForFunction(({ faction, type, rgb }) => {
+    const draw = window.waterfrontDrawFixture;
+    const look = faction ? draw?.shared.find(visitor => visitor.faction === faction)?.look : draw?.appearance;
     if (!look || look.type !== type) return false;
-    if (type === 'esp32') return look.egg === egg;
     if (!window.paintedCompanionImages.has(look.image)) return false;
     const pixels = look.image.getContext('2d').getImageData(8, 8, 1, 1).data;
     return rgb.every((channel, i) => pixels[i] === channel);
-  }, { faction, type, rgb, egg });
+  }, { faction, type, rgb });
 
   await equipPortrait(b.page);
   await Promise.all([a, b].map(player => player.page.getByText('Other players’ companions', { exact: true }).click()));
@@ -706,6 +916,26 @@ test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork 
   await watch(a, 'nomad-bears', 'pfp', [20, 107, 201]);
   await poll(b);
   await watch(b, 'all-city-bulls', 'moonpet', [238, 113, 11]);
+  assert.equal(await shareExplorer(a).isChecked(), false);
+  assert.equal(await shareExplorer(b).isChecked(), false);
+  assert.equal(await b.page.evaluate(() => window.waterfrontDrawFixture.shared.some(({ look }) => look.type === 'explorer')), false);
+  const enablingExplorer = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+    Boolean(response.request().postDataJSON()?.explorer));
+  await shareExplorer(a).check();
+  const explorerResponse = await enablingExplorer;
+  assert.equal(explorerResponse.status(), 200);
+  const { explorer } = explorerResponse.request().postDataJSON();
+  await poll(b);
+  await b.page.waitForFunction(({ x, y }) => window.waterfrontDrawFixture.shared.some(visitor =>
+    visitor.look.type === 'explorer' && visitor.x === x && visitor.y === y), explorer);
+  assert.equal(await a.page.evaluate(() => window.waterfrontDrawFixture.shared.some(({ look }) => look.type === 'explorer')), false);
+  const disablingExplorer = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
+    response.request().postDataJSON()?.op === 'share' && !response.request().postDataJSON()?.explorer);
+  await shareExplorer(a).uncheck();
+  await disablingExplorer;
+  await poll(b);
+  await b.page.waitForFunction(() => window.waterfrontDrawFixture.shared.length === 1 &&
+    window.waterfrontDrawFixture.shared[0].look.type === 'moonpet');
   const changedPortrait = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
     response.request().postDataJSON()?.appearance === 'pfp');
   await equipPortrait(a.page);
@@ -713,12 +943,21 @@ test('two Waterfront players see selected Moonpet, PFP and paired ESP32 artwork 
   await poll(b);
   await watch(b, 'all-city-bulls', 'pfp', [20, 107, 201]);
 
-  const changedBoard = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
-    response.request().postDataJSON()?.art?.variant === 'egg');
-  await a.page.locator('#waterfront-companion-source').selectOption('esp32');
-  await changedBoard;
+  for (const player of [a, b]) {
+    const changedBoard = player.page.waitForResponse(response => {
+      if (response.url() !== origin + companionEndpoint) return false;
+      const share = response.request().postDataJSON();
+      return share?.appearance === 'esp32' && Boolean(share.art?.pixels);
+    });
+    await player.page.locator('#waterfront-companion-source').selectOption('esp32');
+    assert.equal((await changedBoard).status(), 200);
+  }
   await poll(b);
-  await watch(b, 'all-city-bulls', 'esp32', null, true);
+  await poll(a);
+  await Promise.all([
+    watch(a, null, 'esp32', [238, 113, 11]), watch(b, 'all-city-bulls', 'esp32', [238, 113, 11]),
+    watch(b, null, 'esp32', [85, 204, 55]), watch(a, 'nomad-bears', 'esp32', [85, 204, 55]),
+  ]);
 
   const stopped = a.page.waitForResponse(response => response.url() === origin + companionEndpoint &&
     response.request().postDataJSON()?.op === 'unshare');

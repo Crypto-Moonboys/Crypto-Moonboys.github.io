@@ -91,9 +91,9 @@ test('Waterfront companion reads the selected pet, follows Moonpet’s reveal st
   const initial = await call();
   assert.equal(initial.headers.get('Cache-Control'), 'private, no-store');
   assert.deepEqual(await initial.json(), {
-    ok: true, pet_eligible: true, pet_status: 'available', shared_art: true,
+    ok: true, pet_eligible: true, pet_status: 'available', shared_art: true, shared_explorer: true,
     pet: { name: 'Moonpet', species_id: null, art_identity_id: null, evolution: 1, phase: 'young' },
-    device: { appearance: 'esp32' },
+    device: { appearance: 'esp32', pet_art: true },
   });
   evolved.run('original-pet', ID, 'second', 2, 'second-event');
   const second = await (await call()).json();
@@ -111,14 +111,16 @@ test('Waterfront preserves pet membership and keeps ESP32 appearance independent
   const { call, env, options, sqlite } = setup(t);
   options.requireMembership = () => ({ ok: false, status: 403 });
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: false, pet_status: 'membership_required', pet: null, shared_art: true, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: false, pet_status: 'membership_required', pet: null, shared_art: true, shared_explorer: true,
+    device: { appearance: 'esp32', pet_art: false },
   });
   options.requireMembership = () => ({ ok: false, status: 503 });
   assert.equal((await (await call()).json()).pet_status, 'unavailable');
   options.requireMembership = () => ({ ok: true });
   env.MOONPET_PAUSED = 'true';
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: false, pet_status: 'unavailable', pet: null, shared_art: true, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: false, pet_status: 'unavailable', pet: null, shared_art: true, shared_explorer: true,
+    device: { appearance: 'esp32', pet_art: false },
   });
   delete env.MOONPET_PAUSED;
   sqlite.prepare("UPDATE telegram_pet_lifecycle_by_pet SET phase = 'egg' WHERE telegram_id = ?").run(ID);
@@ -127,7 +129,8 @@ test('Waterfront preserves pet membership and keeps ESP32 appearance independent
   });
   sqlite.prepare('DELETE FROM telegram_pet_active_slots WHERE telegram_id = ?').run(ID);
   assert.deepEqual(await (await call()).json(), {
-    ok: true, pet_eligible: true, pet_status: 'none', pet: null, shared_art: true, device: { appearance: 'esp32' },
+    ok: true, pet_eligible: true, pet_status: 'none', pet: null, shared_art: true, shared_explorer: true,
+    device: { appearance: 'esp32', pet_art: false },
   });
 });
 
@@ -144,7 +147,7 @@ test('Worker dispatch accepts a verified website Telegram proof for the active s
   const response = await call(ownerLease, data.telegram_auth);
   assert.equal(response.status, 200, await response.clone().text());
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), SITE);
-  assert.deepEqual((await response.json()).device, { appearance: 'esp32' });
+  assert.deepEqual((await response.json()).device, { appearance: 'esp32', pet_art: true });
   assert.equal((await call(ownerLease, { id: ID })).status, 401);
   assert.equal((await call(foreignLease, data.telegram_auth)).status, 403);
 });

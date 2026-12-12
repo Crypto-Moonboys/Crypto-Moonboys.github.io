@@ -1,4 +1,4 @@
-import { npcVoices } from '../../../games/block-topia/waterfront/npc-voices.mjs';
+import { projectWaterfrontExplorer, validateWaterfrontExplorer } from '../blocktopia/waterfront-shared-explorer.mjs';
 import { waterfrontCompanionOffers, waterfrontCompanionRole } from '../../../games/block-topia/waterfront/companion.mjs';
 import { normalizeSharedArt } from '../../../games/block-topia/waterfront/companion-shared-art.mjs';
 import { creatorClaim } from './moonboys-companion.js';
@@ -9,6 +9,8 @@ const LOOKS = new Set(['moonpet', 'esp32', 'pfp', 'sprite', 'walker', 'wiki']);
 const ID = /^[a-f0-9-]{36}$/u;
 const HEARTBEAT_SECONDS = 35;
 const MATCH_SECONDS = 180;
+const RESULT_SECONDS = 300;
+const EXPIRED_NOTICE_SECONDS = 45;
 const ALIVE = `JOIN waterfront_seats s ON s.telegram_id = p.owner AND s.lease_id = p.lease AND s.expires_at > ?`;
 
 async function journal(db, owner) {
@@ -29,8 +31,7 @@ async function journal(db, owner) {
 
 function validActivity(id, activity) {
   const role = waterfrontCompanionRole(id);
-  return Boolean(role && (role === 'leader' || Object.hasOwn(npcVoices, id.slice(7))) &&
-    Object.hasOwn(SKILL, activity) && waterfrontCompanionOffers(role, activity));
+  return Boolean(role && Object.hasOwn(SKILL, activity) && waterfrontCompanionOffers(role, activity));
 }
 
 async function ownWiki(env, owner) {
@@ -59,13 +60,16 @@ async function presence(db, owner, lease, now) {
 
 const nearby = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= 8;
 
-function projectMatch(row, owner) {
+function projectMatch(row, owner, now) {
   const host = row.inviter === owner;
   const mine = host ? row.inviter_moves : row.guest_moves;
   const theirs = host ? row.guest_moves : row.inviter_moves;
+  const faction = host ? row.guest_faction : row.inviter_faction;
+  const active = row.state === 'pending' || row.state === 'accepted';
   return {
-    id: row.id, incoming: !host, faction: host ? row.guest_faction : row.inviter_faction,
-    game: row.game, state: row.state, submitted: mine !== null,
+    id: row.id, incoming: !host, faction, game: row.game, submitted: mine !== null,
+    state: active && (row.expires_at <= now || !faction) ? 'expired' : row.state,
+    expires_at: row.expires_at, opponent_online: Boolean(faction && (host ? row.guest_present : row.inviter_present)),
     rounds: row.state === 'complete' ? [...mine].map((move, i) => ({
       mine: Number(move), theirs: Number(theirs[i]),
       result: ['tie', 'win', 'loss'][(Number(move) - Number(theirs[i]) + 3) % 3],
@@ -73,28 +77,40 @@ function projectMatch(row, owner) {
   };
 }
 
+async function sharedMatches(db, owner, now, lease = null) {
+  const { results } = await db.prepare(`SELECT m.*, a.faction_id AS inviter_faction, b.faction_id AS guest_faction,
+      p.public_id AS inviter_present, q.public_id AS guest_present
+    FROM waterfront_companion_matches m
+    LEFT JOIN waterfront_seats a ON a.telegram_id = m.inviter AND a.lease_id = m.inviter_lease AND a.expires_at > ?
+    LEFT JOIN waterfront_seats b ON b.telegram_id = m.guest AND b.lease_id = m.guest_lease AND b.expires_at > ?
+    LEFT JOIN waterfront_companion_presence p ON p.owner = m.inviter AND p.lease = m.inviter_lease AND p.expires_at > ?
+    LEFT JOIN waterfront_companion_presence q ON q.owner = m.guest AND q.lease = m.guest_lease AND q.expires_at > ?
+    WHERE (m.inviter = ? OR m.guest = ?) AND (
+      (m.state = 'complete' AND m.expires_at > ?) OR
+      (((m.inviter = ? AND m.inviter_lease = ?) OR (m.guest = ? AND m.guest_lease = ?))
+        AND (m.expires_at > ? OR (m.state IN ('pending', 'accepted') AND m.expires_at > ?)))
+    )
+    ORDER BY CASE WHEN m.state IN ('pending', 'accepted') AND m.expires_at > ? THEN 0 ELSE 1 END,
+      m.expires_at DESC, m.id LIMIT 48`)
+    .bind(now, now, now, now, owner, owner, now, owner, lease, owner, lease, now, now - EXPIRED_NOTICE_SECONDS, now).all();
+  return { matches: results.map(row => projectMatch(row, owner, now)), server_time: now };
+}
+
 async function sharedState(db, me, now, knownArt) {
   const wantsArt = Array.isArray(knownArt);
   const known = new Set(wantsArt ? knownArt.slice(0, 9).filter(id => typeof id === 'string' && ID.test(id)) : []);
   const cast = await db.prepare(`SELECT p.public_id AS id, s.faction_id AS faction, p.x, p.y, p.facing, p.appearance,
-      p.art, p.art_revision,
+      p.art, p.art_revision, p.explorer_x, p.explorer_y, p.explorer_facing, p.explorer_avatar,
       p.wave_to = ? AND p.wave_until > ? AS waving
     FROM waterfront_companion_presence p ${ALIVE}
     WHERE p.owner <> ? AND p.expires_at > ? ORDER BY faction`).bind(me.public_id, now, now, me.owner, now).all();
-  const matches = await db.prepare(`SELECT m.*, a.faction_id AS inviter_faction, b.faction_id AS guest_faction
-    FROM waterfront_companion_matches m
-    JOIN waterfront_seats a ON a.telegram_id = m.inviter AND a.lease_id = m.inviter_lease AND a.expires_at > ?
-    JOIN waterfront_seats b ON b.telegram_id = m.guest AND b.lease_id = m.guest_lease AND b.expires_at > ?
-    JOIN waterfront_companion_presence p ON p.owner = m.inviter AND p.lease = m.inviter_lease AND p.expires_at > ?
-    JOIN waterfront_companion_presence q ON q.owner = m.guest AND q.lease = m.guest_lease AND q.expires_at > ?
-    WHERE (m.inviter = ? OR m.guest = ?) AND m.expires_at > ? ORDER BY m.expires_at DESC LIMIT 9`)
-    .bind(now, now, now, now, me.owner, me.owner, now).all();
   return {
-    players: cast.results.map(({ art, art_revision, ...row }) => ({
+    players: cast.results.map(({ art, art_revision, explorer_x, explorer_y, explorer_facing, explorer_avatar, ...row }) => ({
       ...row, nearby: nearby(me, row),
+      ...projectWaterfrontExplorer({ explorer_x, explorer_y, explorer_facing, explorer_avatar }),
       ...(wantsArt && art_revision ? { art_revision, ...(!known.has(art_revision) ? { art: JSON.parse(art) } : {}) } : {}),
     })),
-    matches: matches.results.map(row => projectMatch(row, me.owner)),
+    ...await sharedMatches(db, me.owner, now, me.lease),
   };
 }
 
@@ -127,23 +143,31 @@ async function changeMatch(db, body, me, now) {
     .bind(body.id, now, me.owner, me.lease, me.owner, me.lease).first();
   if (!row) return false;
   const host = row.inviter === me.owner;
-  const other = await presence(db, host ? row.guest : row.inviter, host ? row.guest_lease : row.inviter_lease, now);
-  if (!other) return false;
-  if (['accept', 'decline'].includes(body.op)) {
-    if (host && body.op === 'accept' || body.op === 'accept' && !nearby(me, other)) return false;
+  if (body.op === 'accept' || body.op === 'decline') {
+    const accepting = body.op === 'accept';
+    if (accepting) {
+      if (host) return false;
+      const other = await presence(db, row.inviter, row.inviter_lease, now);
+      if (!other || !nearby(me, other)) return false;
+    }
     const result = await db.prepare(`UPDATE waterfront_companion_matches SET state = ?, expires_at = ?
       WHERE id = ? AND state = 'pending' AND expires_at > ?`)
-      .bind(body.op === 'accept' ? 'accepted' : 'declined', now + (body.op === 'accept' ? MATCH_SECONDS : 20), row.id, now).run();
+      .bind(accepting ? 'accepted' : 'declined', now + (accepting ? MATCH_SECONDS : 20), row.id, now).run();
     return result.meta.changes === 1;
   }
   if (!Array.isArray(body.moves) || body.moves.length !== 3 ||
       !body.moves.every(move => Number.isInteger(move) && move >= 0 && move <= 2)) return false;
   const own = host ? 'inviter_moves' : 'guest_moves';
   const theirs = host ? 'guest_moves' : 'inviter_moves';
+  const other = await presence(db, host ? row.guest : row.inviter, host ? row.guest_lease : row.inviter_lease, now);
+  if (!other) return false;
+  // The second submission frees the live pair slot and starts the result window atomically.
   const result = await db.prepare(`UPDATE waterfront_companion_matches SET ${own} = ?,
-    state = CASE WHEN ${theirs} IS NOT NULL THEN 'complete' ELSE state END
+    state = CASE WHEN ${theirs} IS NOT NULL THEN 'complete' ELSE state END,
+    expires_at = CASE WHEN ${theirs} IS NOT NULL THEN ? ELSE expires_at END,
+    pair_key = CASE WHEN ${theirs} IS NOT NULL THEN 'result:' || id ELSE pair_key END
     WHERE id = ? AND expires_at > ? AND state = 'accepted' AND ${own} IS NULL`)
-    .bind(body.moves.join(''), row.id, now).run();
+    .bind(body.moves.join(''), now + RESULT_SECONDS, row.id, now).run();
   return result.meta.changes === 1;
 }
 
@@ -152,6 +176,7 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
   const { op } = body;
   if (op === 'journal') return respond({ ok: true, journal: await journal(db, owner) });
   if (op === 'wiki') return respond({ ok: true, wiki: await ownWiki(env, owner) });
+  if (op === 'results') return respond({ ok: true, ...await sharedMatches(db, owner, now) });
   if (op === 'record') {
     if (!validActivity(body.npc, body.activity)) return respond({ error: 'invalid_activity' }, 400);
     const day = new Date(now * 1000).toISOString().slice(0, 10);
@@ -167,7 +192,7 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
       db.prepare('DELETE FROM waterfront_companion_presence WHERE owner = ? AND lease = ?').bind(owner, lease),
       db.prepare("DELETE FROM waterfront_companion_matches WHERE state IN ('pending', 'accepted') AND ((inviter = ? AND inviter_lease = ?) OR (guest = ? AND guest_lease = ?))").bind(owner, lease, owner, lease),
     ]);
-    return respond({ ok: true, players: [], matches: [] });
+    return respond({ ok: true, players: [], ...await sharedMatches(db, owner, now) });
   }
   if (op === 'share') {
     const { x, y, facing, appearance } = body;
@@ -175,20 +200,27 @@ export async function companionProfileOperation(env, { owner, lease, body, now, 
         !Number.isInteger(facing) || facing < 0 || facing > 3 || !LOOKS.has(appearance)) return respond({ error: 'invalid_position' }, 400);
     const art = normalizeSharedArt(appearance, body.art);
     if (Object.hasOwn(body, 'art') && !art) return respond({ error: 'invalid_companion_art' }, 400);
+    const explorer = validateWaterfrontExplorer(body.explorer);
+    if (Object.hasOwn(body, 'explorer') && !explorer) return respond({ error: 'invalid_explorer_position' }, 400);
     await db.batch([
       db.prepare('DELETE FROM waterfront_companion_presence WHERE expires_at <= ?').bind(now),
-      db.prepare('DELETE FROM waterfront_companion_matches WHERE expires_at <= ?').bind(now),
-      db.prepare(`INSERT INTO waterfront_companion_presence (owner,public_id,lease,x,y,facing,appearance,expires_at,art,art_revision)
-        VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET
+      db.prepare(`DELETE FROM waterfront_companion_matches WHERE expires_at <= ?
+        AND (state NOT IN ('pending', 'accepted') OR expires_at <= ?)`).bind(now, now - EXPIRED_NOTICE_SECONDS),
+      db.prepare(`INSERT INTO waterfront_companion_presence (owner,public_id,lease,x,y,facing,appearance,expires_at,art,art_revision,
+          explorer_x,explorer_y,explorer_facing,explorer_avatar)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET
           public_id=CASE WHEN lease=excluded.lease THEN public_id ELSE excluded.public_id END,
           wave_to=CASE WHEN lease=excluded.lease THEN wave_to ELSE NULL END,
           wave_until=CASE WHEN lease=excluded.lease THEN wave_until ELSE NULL END,
           art_revision=CASE WHEN lease=excluded.lease AND appearance=excluded.appearance AND art IS excluded.art
             THEN art_revision ELSE excluded.art_revision END,
           art=excluded.art,
+          explorer_x=excluded.explorer_x, explorer_y=excluded.explorer_y,
+          explorer_facing=excluded.explorer_facing, explorer_avatar=excluded.explorer_avatar,
           lease=excluded.lease,x=excluded.x,y=excluded.y,facing=excluded.facing,appearance=excluded.appearance,
           expires_at=excluded.expires_at`).bind(owner, crypto.randomUUID(), lease, x, y, facing, appearance,
-        now + HEARTBEAT_SECONDS, art ? JSON.stringify(art) : null, art ? crypto.randomUUID() : null),
+        now + HEARTBEAT_SECONDS, art ? JSON.stringify(art) : null, art ? crypto.randomUUID() : null,
+        explorer?.x ?? null, explorer?.y ?? null, explorer?.facing ?? null, explorer?.avatar ?? null),
     ]);
     const me = await presence(db, owner, lease, now);
     return respond({ ok: true, ...(me ? await sharedState(db, me, now, body.known_art) : { players: [], matches: [] }) });

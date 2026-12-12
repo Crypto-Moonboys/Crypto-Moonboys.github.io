@@ -8,7 +8,7 @@ function setup(t) {
   const { sqlite, env } = fixture();
   t.after(() => sqlite.close());
   for (const file of ['131_waterfront_seats.sql', '144_moonpet_devices.sql', '147_community_wiki_access.sql',
-    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql']) {
+    '149_waterfront_companion_profiles.sql', '153_waterfront_companion_art.sql', '155_waterfront_shared_explorers.sql']) {
     sqlite.exec(readFileSync(new URL('../workers/moonboys-api/migrations/' + file, import.meta.url), 'utf8'));
   }
   const now = 1_800_000_000;
@@ -31,7 +31,7 @@ function setup(t) {
     assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
     return { status: response.status, ...(await response.json()) };
   }
-  const share = (owner, x, time) => call(owner, 'share', { x, y: 3, facing: 0, appearance: 'esp32' }, time);
+  const share = (owner, x, time) => call(owner, 'share', { x, y: 3, facing: 0, appearance: 'pfp' }, time);
   return { call, share, leases, now, sqlite };
 }
 
@@ -72,6 +72,21 @@ test('companion journal persists by account, credits each activity once daily an
   assert.deepEqual((await call(2, 'journal')).journal.training, {});
 });
 
+test('guest roamers give journal credit for their playable activities', async t => {
+  const { call } = setup(t);
+  for (const [npc, activity] of [['captain', 'task'], ['basketball-cat', 'spar'], ['gk-niftyhead', 'play']]) {
+    const receipt = { npc: 'roamer:' + npc, activity };
+    assert.equal((await call(1, 'record', receipt)).saved, true);
+    assert.equal((await call(1, 'record', receipt)).saved, false);
+  }
+  assert.equal((await call(1, 'record', { npc: 'roamer:captain', activity: 'job' })).saved, true);
+  assert.equal((await call(1, 'record', { npc: 'roamer:gk-niftyhead', activity: 'spar' })).status, 400);
+  assert.equal((await call(1, 'record', { npc: 'roamer:made-up', activity: 'play' })).status, 400);
+  const { journal } = await call(1, 'journal');
+  assert.deepEqual(journal.skills, { scout: 2, performer: 1, sparring: 1 });
+  assert.deepEqual(journal.relationships, { 'roamer:captain': 2, 'roamer:basketball-cat': 1, 'roamer:gk-niftyhead': 1 });
+});
+
 test('two active seats opt in, wave, consent to a spar and see moves only after both submit', async t => {
   const { call, share } = setup(t);
   assert.deepEqual((await share(1, 1)).players, []);
@@ -99,9 +114,72 @@ test('two active seats opt in, wave, consent to a spar and see moves only after 
   assert.equal(finished.state, 'complete');
   assert.deepEqual(finished.rounds.map(round => round.result), ['loss', 'tie', 'win']);
   assert.deepEqual((await share(1, 1)).matches[0].rounds.map(round => round.result), ['win', 'tie', 'loss']);
-  await call(2, 'unshare');
+  assert.equal((await call(2, 'unshare')).matches[0].id, id);
   assert.equal((await share(1, 1)).players.some(player => player.id === guest.id), false);
-  assert.deepEqual((await share(1, 1)).matches, []);
+  assert.equal((await share(1, 1)).matches[0].id, id);
+  assert.equal((await call(2, 'results')).matches[0].id, id);
+});
+
+test('both players can recover a last-second result privately and start a new match immediately', async t => {
+  const { call, share, leases, now, sqlite } = setup(t);
+  sqlite.prepare('UPDATE waterfront_seats SET expires_at = ?').run(now + 600);
+  await share(1, 1);
+  await share(2, 3);
+  const [guest] = (await share(1, 1)).players;
+  const { matches: [invite], server_time: serverTime } = await call(1, 'invite', { target: guest.id, game: 'play' });
+  assert.equal(invite.expires_at, now + 180);
+  assert.equal(serverTime, now);
+  const [accepted] = (await call(2, 'accept', { id: invite.id }, now + 1)).matches;
+  assert.equal(accepted.expires_at, now + 181);
+
+  await share(1, 1, now + 170);
+  await share(2, 3, now + 170);
+  const submittedAt = now + 179;
+  const submitted = await Promise.all([
+    call(1, 'moves', { id: invite.id, moves: [0, 2, 1] }, submittedAt),
+    call(2, 'moves', { id: invite.id, moves: [1, 1, 1] }, submittedAt),
+  ]);
+  assert.ok(submitted.every(result => result.ok));
+  const [finished] = (await call(1, 'results', {}, submittedAt)).matches;
+  assert.equal(finished.state, 'complete');
+  assert.equal(finished.expires_at, submittedAt + 300);
+  assert.deepEqual(finished.rounds.map(round => round.result), ['loss', 'win', 'tie']);
+  const rematch = await call(2, 'invite', { target: (await share(2, 3, submittedAt)).players[0].id, game: 'spar' }, submittedAt);
+  assert.deepEqual(rematch.matches.map(match => match.state), ['pending', 'complete']);
+  assert.deepEqual((await call(3, 'results', {}, submittedAt)).matches, []);
+
+  const reconnectAt = submittedAt + 36;
+  assert.equal((await share(1, 1, reconnectAt)).players.length, 0);
+  assert.deepEqual((await call(1, 'results', {}, reconnectAt)).matches[0].rounds, finished.rounds);
+  const oldLease = leases[1];
+  leases[1] = '5645fa88-2ac3-4ac6-ae1b-5722ef69243f';
+  sqlite.prepare('UPDATE waterfront_seats SET lease_id = ? WHERE telegram_id = ?').run(leases[1], '2');
+  assert.equal((await call(2, 'results', { lease_id: oldLease }, reconnectAt)).status, 403);
+  const [recovered] = (await call(2, 'results', {}, reconnectAt)).matches;
+  assert.equal(recovered.id, invite.id);
+  assert.deepEqual(recovered.rounds.map(round => round.result), ['win', 'loss', 'tie']);
+  assert.deepEqual((await call(1, 'results', {}, finished.expires_at)).matches, []);
+});
+
+test('timed-out encounters stay visible briefly without revealing submitted moves', async t => {
+  const { call, share, now, sqlite } = setup(t);
+  sqlite.prepare('UPDATE waterfront_seats SET expires_at = ?').run(now + 360);
+  await share(1, 1);
+  await share(2, 3);
+  const [guest] = (await share(1, 1)).players;
+  const [{ id }] = (await call(1, 'invite', { target: guest.id, game: 'spar' })).matches;
+  await call(2, 'accept', { id });
+  await call(1, 'moves', { id, moves: [0, 1, 2] });
+  const [waiting] = (await share(2, 3, now + 179)).matches;
+  assert.equal(waiting.state, 'accepted');
+  assert.equal(waiting.opponent_online, false);
+  assert.deepEqual(waiting.rounds, []);
+  await share(1, 1, now + 179);
+  const [expired] = (await share(2, 3, now + 180)).matches;
+  assert.equal(expired.state, 'expired');
+  assert.deepEqual(expired.rounds, []);
+  assert.equal((await call(2, 'moves', { id, moves: [0, 1, 2] }, now + 180)).status, 409);
+  assert.deepEqual((await share(2, 3, now + 225)).matches, []);
 });
 
 test('presence expires independently of the Waterfront seat', async t => {
@@ -109,6 +187,28 @@ test('presence expires independently of the Waterfront seat', async t => {
   await share(1, 1);
   assert.equal((await share(2, 2, now + 20)).players.length, 1);
   assert.equal((await share(2, 2, now + 36)).players.length, 0);
+});
+
+test('explorer position requires separate opt-in and rejects points outside the live streets', async t => {
+  const { call, share } = setup(t);
+  const companion = { x: 3, y: 3, facing: 0, appearance: 'pfp' };
+  const explorer = { x: 22, y: 14, facing: 2, avatar: 0 };
+  await share(1, 3);
+  const [privateCompanion] = (await share(2, 2)).players;
+  assert.equal(Object.hasOwn(privateCompanion, 'explorer'), false);
+  for (const invalid of [{ x: -1 }, { y: 1000 }, { avatar: 9 }, { facing: 4 }]) {
+    const result = await call(1, 'share', { ...companion, explorer: { ...explorer, ...invalid } });
+    assert.equal(result.status, 400);
+    assert.equal(result.error, 'invalid_explorer_position');
+  }
+  assert.equal((await call(1, 'share', { ...companion, explorer })).status, 200);
+  const [visible] = (await share(2, 2)).players;
+  assert.deepEqual(visible.explorer, explorer);
+  assert.equal(Object.keys(visible).some(key => key.startsWith('explorer_')), false);
+  await share(1, 3);
+  const [withdrawn] = (await share(2, 2)).players;
+  assert.equal(withdrawn.id, visible.id);
+  assert.equal(Object.hasOwn(withdrawn, 'explorer'), false);
 });
 
 test('shared artwork is bounded, versioned and available only to active opted-in seats', async t => {
@@ -121,6 +221,7 @@ test('shared artwork is bounded, versioned and available only to active opted-in
   assert.equal((await call(1, 'share', { ...upload, art: { ...upload.art, width: 49 } })).status, 400);
   assert.equal((await call(1, 'share', { ...upload, art: { ...upload.art, pixels: 'broken' } })).status, 400);
   assert.equal((await call(1, 'share', { ...upload, appearance: 'esp32', art: { variant: 'egg' } })).status, 403);
+  assert.equal((await call(1, 'share', { ...upload, appearance: 'esp32' })).status, 403);
   assert.deepEqual((await call(1, 'share', upload)).players, []);
   const [first] = (await call(2, 'share', watch)).players;
   assert.deepEqual(first.art, { width: 1, height: 1, pixels: upload.art.pixels });
@@ -135,6 +236,19 @@ test('shared artwork is bounded, versioned and available only to active opted-in
   const [updated] = (await call(2, 'share', { ...watch, known_art: [first.art_revision] })).players;
   assert.notEqual(updated.art_revision, first.art_revision);
   assert.deepEqual(updated.art, newLook);
+  sqlite.prepare(`INSERT INTO moonpet_devices
+    (device_id, token_hash, telegram_id, created_at, pair_expires_at, paired_at)
+    VALUES ('paired-board', 'fixture-token', '1', 1, 20, 2)`).run();
+  const board = { ...upload, appearance: 'esp32' };
+  assert.equal((await call(1, 'share', { ...board, art: { ...newLook, variant: 'face' } })).status, 400);
+  assert.equal((await call(1, 'share', { ...board, art: { variant: 'face' } })).status, 200);
+  const [boardFace] = (await call(2, 'share', watch)).players;
+  assert.deepEqual(boardFace.art, { variant: 'face' });
+  assert.equal((await call(1, 'share', { ...board, art: newLook })).status, 200);
+  const [boardPet] = (await call(2, 'share', watch)).players;
+  assert.notEqual(boardPet.art_revision, boardFace.art_revision);
+  assert.equal(boardPet.appearance, 'esp32');
+  assert.deepEqual(boardPet.art, newLook);
   await call(1, 'unshare');
   assert.deepEqual((await call(2, 'share', watch)).players, []);
   assert.equal(sqlite.prepare('SELECT art FROM waterfront_companion_presence WHERE owner = ?').get('1'), undefined);

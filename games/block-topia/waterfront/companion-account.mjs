@@ -154,7 +154,8 @@ export function createWaterfrontCompanionAccount(session) {
   }
 
   function profile() {
-    return { options: Object.values(current.options), selected: current.selected, sharedArt: current.sharedArt };
+    return { options: Object.values(current.options), selected: current.selected,
+      sharedArt: current.sharedArt, sharedExplorer: current.sharedExplorer };
   }
 
   async function load({ signal } = {}) {
@@ -168,11 +169,8 @@ export function createWaterfrontCompanionAccount(session) {
       options.moonpet = {
         id: 'moonpet', type: 'moonpet', name: data.pet.name,
         description: 'Your selected Telegram Moonpet.', image: null,
-        egg: data.pet.phase === 'egg',
+        egg: data.pet.phase === 'egg', loadImage: () => petImage(data.pet),
       };
-      // Load the already-approved Moonpet atlas and leave the game responsive during sync.
-      const option = options.moonpet;
-      option.loadImage = () => petImage(data.pet);
     }
     const storedPortrait = readSetting(turn.owner, 'portrait');
     if (isPortrait(storedPortrait)) {
@@ -185,7 +183,12 @@ export function createWaterfrontCompanionAccount(session) {
       if (sheet?.naturalWidth === PORTRAIT_SIZE && sheet.naturalHeight === PORTRAIT_SIZE) addSprite(options, sheet);
     }
     if (data.device?.appearance === 'esp32') {
-      options.esp32 = { id: 'esp32', type: 'esp32', name: 'My ESP32 companion', description: 'The face from your paired board.', egg: data.pet?.phase === 'egg' };
+      const syncedPet = data.device.pet_art === true ? options.moonpet : null;
+      options.esp32 = {
+        id: 'esp32', type: 'esp32', name: 'My ESP32 companion',
+        description: syncedPet ? syncedPet.name + ' is synced to your paired board.' : 'The face from your paired board.',
+        egg: data.pet?.phase === 'egg', loadImage: syncedPet?.loadImage,
+      };
     }
     const stored = readSetting(turn.owner, 'choice');
     if (stored === 'wiki') {
@@ -200,7 +203,8 @@ export function createWaterfrontCompanionAccount(session) {
     if (!options.pfp && previous?.options.pfp) addPortrait(options, previous.options.pfp.image);
     if (!options.sprite && previous?.options.sprite) options.sprite = previous.options.sprite;
     const choice = previous?.selected ?? stored ?? (options.moonpet ? 'moonpet' : options.esp32 ? 'esp32' : 'off');
-    current = { ...turn, options, selected: Object.hasOwn(options, choice) ? choice : 'off', sharedArt: data.shared_art === true };
+    current = { ...turn, options, selected: Object.hasOwn(options, choice) ? choice : 'off',
+      sharedArt: data.shared_art === true, sharedExplorer: data.shared_explorer === true };
     return profile();
   }
 

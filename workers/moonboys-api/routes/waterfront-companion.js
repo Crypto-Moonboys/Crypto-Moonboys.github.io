@@ -82,7 +82,8 @@ export async function handleWaterfrontCompanion(request, env, {
     return respond({
       ok: true, pet_eligible: petEligible, pet_status: petStatus, pet,
       shared_art: true,
-      device: seat.paired_device === 1 ? { appearance: 'esp32' } : null,
+      shared_explorer: true,
+      device: seat.paired_device === 1 ? { appearance: 'esp32', pet_art: Boolean(pet) } : null,
     });
   } catch {
     return respond({ error: 'companion_unavailable' }, 503);

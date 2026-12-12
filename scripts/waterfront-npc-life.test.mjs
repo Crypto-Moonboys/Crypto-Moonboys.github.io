@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LEADERS } from '../js/waterfront-faction-identities.mjs';
+import { extendWaterfront } from '../games/block-topia/waterfront/nature-island.mjs';
+import harbor from '../workers/moonboys-api/blocktopia/waterfront-district.js';
 import {
   advanceWaterfrontLife, applyWaterfrontPlan, projectWaterfrontLife, waterfrontNextPlanner, waterfrontPlanOptions,
 } from '../workers/moonboys-api/blocktopia/waterfront-npc-life.mjs';
@@ -37,6 +39,9 @@ test('scheduled encounters are shared, reproducible, and remembered after restar
   const encounter = advanceWaterfrontLife(earlier, at(9));
   assert.equal(encounter.leaders[bulls].job.phase, 'Meeting');
   assert.equal(encounter.leaders[miners].job.location, encounter.leaders[bulls].job.location);
+  const workers = projectWaterfrontLife(encounter).leaders;
+  assert.deepEqual(workers[bulls].job.point, workers[miners].job.point);
+  assert.equal(workers[bulls].job.started_at, new Date(at(9)).toISOString());
   assert.match(encounter.leaders[bulls].timeline[0].text, /Jimmy Rugpull.*shift list/);
   assert.match(encounter.leaders[miners].timeline[0].text, /Jack the Bull.*shift list/);
   assert.equal(advanceWaterfrontLife(encounter, at(9, 1)), encounter);
@@ -45,6 +50,38 @@ test('scheduled encounters are shared, reproducible, and remembered after restar
   assert.deepEqual(resumed, advanceWaterfrontLife(earlier, at(10)));
   assert.deepEqual(projectWaterfrontLife(resumed).leaders[bulls].relationships,
     [{ id: miners, label: 'Getting acquainted · 1 meeting' }]);
+});
+
+test('every on-duty job projects a playable Waterfront location and a stable start time', () => {
+  const { rows, tiles, spawn } = extendWaterfront(harbor);
+  const reachable = new Set([spawn.x + ',' + spawn.y]);
+  const frontier = [spawn];
+  for (const { x, y } of frontier) {
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const next = { x: x + dx, y: y + dy };
+      const key = next.x + ',' + next.y;
+      if (!tiles[rows[next.y]?.[next.x]]?.walkable || reachable.has(key)) continue;
+      reachable.add(key);
+      frontier.push(next);
+    }
+  }
+  let state = null;
+  for (let minute = 0; minute < 24 * 60; minute += 15) {
+    const now = at(0, minute);
+    state = advanceWaterfrontLife(state, now);
+    const plans = Object.values(projectWaterfrontLife(state).leaders).map(leader => leader.job);
+    for (const job of plans) {
+      if (job.phase === 'Off duty') {
+        assert.equal(job.point, undefined);
+      } else {
+        assert.ok(job.point && reachable.has(job.point.x + ',' + job.point.y), job.location);
+        assert.ok(Date.parse(job.started_at) <= now, job.title);
+      }
+    }
+  }
+  const first = advanceWaterfrontLife(null, at(10));
+  const later = advanceWaterfrontLife(first, at(10, 30));
+  assert.equal(projectWaterfrontLife(later).leaders[bulls].job.started_at, new Date(at(10)).toISOString());
 });
 
 test('downtime catchup preserves earlier memory and simulates at most the latest UTC day', () => {

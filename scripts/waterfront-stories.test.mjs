@@ -42,6 +42,7 @@ test('the same seed replays and different runs settle, feud across days, or form
     if (!event.public) continue;
     const { x, y } = event.public.point;
     assert.ok(district.tiles[district.rows[y][x]].walkable, 'walkable public scene at ' + x + ',' + y);
+    assert.deepEqual(event.public.lines, event.lines.map(({ actor, text }) => ({ speaker: STORY_ROSTER[actor].name, text })));
   }
   const first = new Map(run.events.filter(event => event.kind === 'opening').map(event => [event.story, event.tick]));
   assert.ok(run.events.some(event => event.kind === 'settled' && event.tick - first.get(event.story) < 8));
@@ -64,7 +65,7 @@ test('witnesses and rumour recipients learn only their own evidence; public read
   const uninformed = Object.keys(STORY_ROSTER).find(actor => !later.memories[actor]);
   assert.ok(uninformed);
   const projection = publicWaterfrontStories(later, 2, at(1));
-  assert.deepEqual(Object.keys(projection), ['revision', 'serverTime', 'recent', 'scenes']);
+  assert.deepEqual(Object.keys(projection), ['revision', 'serverTime', 'recent', 'contribution', 'scenes']);
   assert.ok(!JSON.stringify(projection).includes(event.beliefs[recipient].text));
 });
 
@@ -142,13 +143,15 @@ test('journal and NPC memory roll back together if the snapshot write fails', as
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM waterfront_story_events').get().total, 2);
 });
 
+function storyRoute(from, to, canWalk) {
+  if (from.y !== to.y || !canWalk(to.x, to.y)) return null;
+  const direction = Math.sign(to.x - from.x);
+  return Array.from({ length: Math.abs(to.x - from.x) }, (_, index) =>
+    ({ x: from.x + (index + 1) * direction, y: from.y }));
+}
+
 test('story poses follow reachable routes and return to the patrol point after the scene', () => {
-  const motion = createStoryMotion((from, to, canWalk) => {
-    if (from.y !== to.y || !canWalk(to.x, to.y)) return null;
-    const direction = Math.sign(to.x - from.x);
-    return Array.from({ length: Math.abs(to.x - from.x) }, (_, index) =>
-      ({ x: from.x + (index + 1) * direction, y: from.y }));
-  });
+  const motion = createStoryMotion(storyRoute);
   const canWalk = (x, y) => y === 0 && x >= 0 && x <= 6;
   const rows = ['.......'];
   const base = { x: 0, y: 0, dx: 1, dy: 0 };
@@ -163,12 +166,59 @@ test('story poses follow reachable routes and return to the patrol point after t
   motion.update([scene], 4_000, rows, false);
   assert.equal(pose('leader:0').x, 4);
   assert.equal(pose('leader:1').x, 5);
+  assert.deepEqual(motion.turns(actors), []);
+  motion.update([scene], 9_000, rows, false);
   assert.equal(motion.turns(actors)[0].text, 'First.');
-  motion.update([scene], 10_000, rows, false);
+  motion.update([scene], 15_000, rows, false);
   assert.equal(motion.turns(actors)[0].text, 'Second.');
   motion.update([], 30_000, rows, false);
   assert.equal(pose('leader:0').x, 4);
   motion.update([], 35_000, rows, false);
   assert.equal(pose('leader:0').x, 0);
+  assert.equal(motion.holds('leader:0'), false);
+});
+
+test('late viewers, local inspections and reduced motion share the same story turn', () => {
+  const watch = createStoryMotion(storyRoute);
+  const late = createStoryMotion(storyRoute);
+  const rows = ['.......'];
+  const canWalk = (x, y) => y === 0 && x >= 0 && x <= 6;
+  const base = { x: 0, y: 0, dx: 1, dy: 0 };
+  const scene = { id: 1, startsAt: 0, endsAt: 30_000, place: { x: 4, y: 0 },
+    lines: [{ actor: 'leader:0', text: 'First.' }, { actor: 'leader:1', text: 'Second.' }] };
+  const seen = new Map([['leader:0', {}], ['leader:1', {}]]);
+  const partnerOnly = new Map([['leader:1', {}]]);
+  watch.update([scene], 0, rows, false);
+  watch.pose('leader:0', base, canWalk);
+  watch.pose('leader:1', base, canWalk);
+  watch.update([scene], 15_000, rows, false);
+  watch.pose('leader:1', base, canWalk, true);
+  late.update([scene], 15_000, rows, true);
+  assert.equal(late.pose('leader:1', base, canWalk, true).x, 5);
+  assert.deepEqual(late.turns(partnerOnly), watch.turns(seen));
+  assert.equal(late.turns(partnerOnly)[0].text, 'Second.');
+  late.hide('leader:1');
+  assert.deepEqual(late.turns(partnerOnly), []);
+});
+
+test('a worksite resumes after a shared scene and work does not hide ambient dialogue', () => {
+  const motion = createStoryMotion(storyRoute);
+  const rows = ['.......'];
+  const canWalk = (x, y) => y === 0 && x >= 0 && x <= 6;
+  const base = { x: 0, y: 0, dx: 1, dy: 0 };
+  const work = { x: 2, y: 0, startedAt: 0, slot: 0 };
+  const scene = { id: 1, startsAt: 10_000, endsAt: 40_000, place: { x: 4, y: 0 },
+    lines: [{ actor: 'leader:0', text: 'A working leader talks before returning.' }] };
+  const pose = held => motion.pose('leader:0', base, canWalk, held, work);
+  motion.update([], 5_000, rows, false);
+  assert.equal(pose(false).x, 2);
+  assert.equal(motion.holds('leader:0'), false);
+  motion.update([scene], 22_000, rows, false);
+  assert.equal(pose(true).x, 4);
+  assert.equal(motion.holds('leader:0'), true);
+  motion.update([scene], 29_000, rows, false);
+  assert.equal(pose(false).x, 4);
+  motion.update([scene], 32_000, rows, false);
+  assert.equal(pose(false).x, 2);
   assert.equal(motion.holds('leader:0'), false);
 });

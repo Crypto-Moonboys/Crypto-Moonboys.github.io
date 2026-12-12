@@ -1,5 +1,5 @@
 // GK-approved baseline (games/block-topia/AGENTS.md). Keep map-specific landmark art, fixture anchors, and rear tower placement.
-import { createScene, findRoute, neighbors } from './scenes.mjs?v=20-info-bot-posts';
+import { createScene, findRoute, neighbors } from './scenes.mjs?v=21-waterfront-audit';
 import { drawZcashFortress, fortressSize, loadZcashFortress, towerScale } from '../../zcash-fortress.mjs?v=5';
 import { loadSurvivalMiners } from './survival/miners.mjs?v=6';
 

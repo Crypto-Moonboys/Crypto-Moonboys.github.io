@@ -41,19 +41,24 @@ const GAMES = {
   spar: [{ id: 'tap', label: 'Tap' }, { id: 'guard', label: 'Guard' }, { id: 'feint', label: 'Feint' }],
 };
 
-function roamerRole(id) {
-  if (/^(?:police-|captain$|riot-cop$|sailor-bear$)/.test(id)) return 'patrol';
-  if (/^(?:electric-|wax-builder$|sticker-bot$)|-mech$/.test(id)) return 'technician';
-  if (/^(?:boombox|graff-bear|charlie-buster|bone-idol-ink|delicious-again-peter|dude-got-game)$/.test(id)) return 'performer';
-  if (/^(?:samurai|basketball-cat|muscle-mascot|camo-bear)$/.test(id)) return 'trainer';
-  return 'neighbor';
-}
+// Keep these encounter roles aligned with the roaming cast in harbor-art.js.
+const ROAMER_ROLES = new Map(Object.entries({
+  patrol: ['police-robot', 'police-car', 'police-bike', 'captain', 'riot-cop', 'sailor-bear'],
+  technician: ['electric-blue', 'electric-green', 'allcity-bulls-mech', 'blockstars-mech',
+    'blockchain-furies-mech', 'graffpunks-mech', 'hodl-mech', 'hard-fork-rockers-mech', 'moongirls-mech',
+    'nomad-bears-block-mech', 'no-ball-games-mech', 'graffiti-kings-mech', 'wax-builder', 'sticker-bot'],
+  performer: ['boombox', 'graff-bear', 'charlie-buster', 'bone-idol-ink', 'delicious-again-peter', 'dude-got-game'],
+  trainer: ['samurai', 'basketball-cat', 'muscle-mascot', 'camo-bear'],
+  neighbor: ['burglar-bear', 'jamaican-bear', 'gentleman-bear', 'posh-bear', 'st-patricks-bear',
+    'straight-outta-ghetto-bear', 'shamrock-cat', 'red-mask-cat', 'gk-niftyhead', 'joker', 'higher-purpose',
+    'gregz-robot-chef', 'graffiti-kings-crowned-robot', 'mypetspace-mascot', 'wuffi', 'wuffi-companion',
+    'laughing-rat', 'bratty', 'gold-winged-eyeball', 'purple-winged-eyeball'],
+}).flatMap(([role, ids]) => ids.map(id => ['roamer:' + id, role])));
 
 export function waterfrontCompanionRole(id) {
   if (typeof id !== 'string') return null;
   if (/^leader:[0-8]$/u.test(id)) return 'leader';
-  if (/^roamer:[a-z0-9-]+$/u.test(id)) return roamerRole(id.slice(7));
-  return null;
+  return ROAMER_ROLES.get(id) ?? null;
 }
 
 export function waterfrontCompanionOffers(role, action) {

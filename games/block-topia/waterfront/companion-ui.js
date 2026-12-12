@@ -1,4 +1,4 @@
-import { setupCompanionProfile } from './companion-profile-ui.mjs?v=3-animated-fx';
+import { setupCompanionProfile } from './companion-profile-ui.mjs?v=5-waterfront-audit';
 
 const byId = id => document.getElementById('waterfront-companion-' + id);
 const panel = document.getElementById('waterfront-companion');
@@ -31,6 +31,7 @@ const encounterTitle = byId('encounter-title');
 const reaction = byId('reaction');
 const companionReply = byId('reply');
 const objective = byId('objective');
+const track = byId('track');
 const choices = byId('choices');
 const dismiss = byId('dismiss');
 const activityTitles = { talk: 'Chat', task: 'Task', job: 'Job', play: 'Game', spar: 'Spar' };
@@ -38,6 +39,7 @@ const actionButtons = [...panel.querySelectorAll('[data-companion-action]')];
 const map = () => window.waterfrontCompanionMap;
 const account = () => window.waterfrontCompanionAccount;
 const accountReady = () => Boolean(session && !session.signal.aborted && window.waterfrontAccess?.canPlay());
+const inSandbox = () => panel.closest('.viewport').hasAttribute('data-sandbox');
 
 let session;
 let profile;
@@ -156,6 +158,7 @@ function renderEncounter(encounter, inRange, following) {
   if (updated === encounterKey) return;
   encounterKey = updated;
   encounterCard.hidden = !encounter;
+  track.hidden = !marker || marker.visited || encounter.complete;
   if (!encounter) {
     choices.replaceChildren();
     return;
@@ -257,6 +260,7 @@ const syncProfile = (manual = false) => updateProfile(signal => account().load({
 const progression = setupCompanionProfile({
   account, map, isActive: accountReady, appearance: () => appearance,
   canShareArt: () => profile?.sharedArt === true,
+  canShareExplorer: () => profile?.sharedExplorer === true,
   apply: result => applyProfile(result, session), speak,
 });
 
@@ -271,7 +275,7 @@ function cancelVoice() {
 
 function syncAccess() {
   const enabled = Boolean(window.waterfrontAccess?.canPlay() && map() && account());
-  trigger.hidden = !enabled;
+  trigger.hidden = !enabled || inSandbox();
   if (enabled && !session) {
     session = new AbortController();
     void syncProfile();
@@ -405,8 +409,9 @@ async function toggleTalk() {
 }
 
 trigger.addEventListener('click', () => {
-  if (!accountReady()) return;
+  if (!accountReady() || inSandbox()) return;
   if (panel.open) return panel.close();
+  panel.returnValue = '';
   panel.show();
   panel.scrollTop = 0;
   trigger.setAttribute('aria-expanded', 'true');
@@ -417,7 +422,9 @@ byId('close').addEventListener('click', () => panel.close());
 panel.addEventListener('close', () => {
   trigger.setAttribute('aria-expanded', 'false');
   cancelVoice();
-  if (accountReady()) trigger.focus({ preventScroll: true });
+  if (!accountReady() || inSandbox()) return;
+  if (panel.returnValue === 'task-map') map().showTaskMarker();
+  else trigger.focus({ preventScroll: true });
 });
 panel.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) {
@@ -471,6 +478,7 @@ choices.addEventListener('click', event => {
   const button = event.target.closest('[data-companion-choice]');
   if (button && !button.disabled) respond(map().advance(button.dataset.companionChoice));
 });
+track.addEventListener('click', () => panel.close('task-map'));
 dismiss.addEventListener('click', () => {
   map().dismiss();
   setText(encounterStatus, '');
@@ -495,5 +503,13 @@ mute.addEventListener('click', () => {
 document.getElementById('map').addEventListener('waterfront:map-painted', renderScene);
 window.addEventListener('waterfront:access', syncAccess);
 window.addEventListener('waterfront:companion-map-ready', syncAccess);
+window.addEventListener('waterfront:before-map-sandbox', event => {
+  if (progression.hasActiveMatch()) event.preventDefault();
+  else progression.unshareForSandbox();
+});
+window.addEventListener('waterfront:map-sandbox', () => {
+  if (inSandbox() && panel.open) panel.close();
+  syncAccess();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelVoice(); });
 syncAccess();
