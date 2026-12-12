@@ -482,6 +482,9 @@ async function verifyPiStalePlan(harness) {
     await pocket.page.goto(`${harness.origin}/moonpet-game.html?mode=pocket&desk=1`);
     const mute = pocket.page.locator('#moonpet-desk-mute');
     await pocket.page.getByRole('button', { name: 'Sync Now', exact: true }).waitFor();
+    await pocket.page.waitForFunction(() => Boolean(window.MoonpetPocketCare.petId()));
+    assert.equal(await pocket.page.locator('#moonpet-pocket-voice-status').textContent(),
+      'Ask about your pet or request recommended daily care.', 'Desk startup keeps the prompt for the first loaded pet');
     await mute.click();
     await submitCommand(pocket.page, remainingCommand);
     await pocket.page.waitForFunction(() => document.getElementById('moonpet-pocket-voice-status').textContent.includes('left today'));

@@ -61,10 +61,7 @@ export function applyPetFactionBonus(rewards = {}, factionKey, system) {
     if (output[key]) output[key] = integer(Number(output[key]) * (100 + pct) / 100);
   }
   if (bonus.effect.style_reward_pct && output.style_tokens) output.style_tokens = integer(Number(output.style_tokens) * (100 + bonus.effect.style_reward_pct) / 100);
-  const activeEffect = Object.fromEntries(Object.entries(bonus.effect).filter(([key]) => [
-    'training_xp_pct', 'run_reward_pct', 'event_reward_pct', 'style_reward_pct', 'arena_reward_pct', 'job_reward_pct',
-  ].includes(key)));
-  return { rewards: output, bonus: { faction, system: bonus.system, effect: activeEffect } };
+  return { rewards: output, bonus: { faction, ...bonus } };
 }
 
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, Number(value) || 0));
@@ -130,15 +127,20 @@ function districtMaterialReward(regionKey, mastery) {
   return materials[Math.floor(integer(mastery) / 25) % materials.length];
 }
 
+function nextDistrictCheckpoint(mastery) {
+  return (Math.floor(mastery / 100) + 1) * 100;
+}
+
 function getDistrictMission(telegramId, pet, region, today = dayKey()) {
   const content = PET_REGION_CONTENT[region.key];
   const mastery = integer(region.mastery_xp);
   const boss = mastery > 0 && mastery % 100 >= 70;
+  const checkpoint = boss ? nextDistrictCheckpoint(mastery) : null;
   const encounterKey = boss ? content.boss : content.encounters[stableLiveSystemRoll(telegramId, region.key, today, mastery) % content.encounters.length];
   const authored = boss ? {
     title: `${words(content.boss)} // Checkpoint`,
     intro: `${words(content.boss)} blocks the next district tier.`,
-    objective: 'Win the checkpoint and carry mastery across the line.',
+    objective: `Reach ${checkpoint} mastery on a successful approach to defeat the checkpoint boss.`,
     threat: 5,
     opponent: { name: words(content.boss), role: 'district boss', intro: 'A permanent street-memory checkpoint.' },
   } : PET_DISTRICT_ENCOUNTERS[encounterKey];
@@ -154,14 +156,16 @@ function getDistrictMission(telegramId, pet, region, today = dayKey()) {
   const relief = Math.min(12, Math.floor(getRuntimePetLevel(pet) / 10)) + Math.min(8, Math.floor(mastery / 25));
   const choices = Object.entries(PET_DISTRICT_APPROACHES).map(([key, approach]) => {
     const riskPercent = Math.round(clamp(12 + integer(encounter.threat) * 7 - relief + approach.risk_delta, 8, 70));
-    return { key, label: approach.label, detail: approach.detail, risk_percent: riskPercent, success_percent: 100 - riskPercent, mastery_success: approach.mastery_success, mastery_setback: approach.mastery_setback, reward_multiplier: approach.reward_multiplier };
+    return { key, label: approach.label, detail: approach.detail, mastery_after_clear: mastery + approach.mastery_success, materials_on_clear: checkpoint && mastery + approach.mastery_success >= checkpoint ? 3 : 1, risk_percent: riskPercent, success_percent: 100 - riskPercent, mastery_success: approach.mastery_success, mastery_setback: approach.mastery_setback, reward_multiplier: approach.reward_multiplier };
   });
   const materialReward = districtMaterialReward(region.key, mastery);
-  return { key: encounterKey, ...encounter, boss, choices, material_reward: materialReward };
+  return { key: encounterKey, ...encounter, boss, checkpoint_target: checkpoint, choices, material_reward: materialReward };
 }
 
 function districtPreviewKey(period, regionKey, mission) {
-  return [period, regionKey, mission.key, mission.complication?.key || '', mission.material_reward || '', mission.choices.map(choice => choice.risk_percent).join(',')].join(':');
+  const parts = [period, regionKey, mission.key, mission.complication?.key || '', mission.material_reward || '', mission.choices.map(choice => choice.risk_percent).join(',')];
+  if (mission.boss) parts.push(mission.checkpoint_target, mission.choices[0]?.mastery_after_clear);
+  return parts.join(':');
 }
 
 function raidPreviewKey(boss, today, level) {
@@ -496,7 +500,7 @@ export async function processPetDistrictMission(db, telegramId, regionKey, pet, 
     choice = mission.choices.find((entry) => entry.key === (payload.approach_key || 'tactical')) || choice;
     const currentMastery = integer(parse(liveProgression?.region_mastery_json, {})[region.key]);
     const succeeded = stableLiveSystemRoll(telegramId, region.key, period, mission.key, choice.key) % 100 >= choice.risk_percent;
-    const nextCheckpoint = (Math.floor(currentMastery / 100) + 1) * 100;
+    const nextCheckpoint = nextDistrictCheckpoint(currentMastery);
     const masteryGain = succeeded ? choice.mastery_success : Math.min(choice.mastery_setback, Math.max(0, nextCheckpoint - currentMastery - 1));
     const nextMastery = currentMastery + masteryGain;
     const bossVictory = succeeded && mission.boss && currentMastery < nextCheckpoint && nextMastery >= nextCheckpoint;
@@ -528,7 +532,10 @@ export async function processPetDistrictMission(db, telegramId, regionKey, pet, 
   const finish = async (decision) => {
     if (!decision) return { ...savedChoice, refresh_state: true };
     ({ mission, choice } = decision);
-    const { succeeded, masteryGain, nextMastery, bossVictory, adjusted, resultCopy } = decision;
+    const { succeeded, masteryGain, nextMastery, bossVictory, adjusted } = decision;
+    const resultCopy = mission.boss && succeeded && !bossVictory
+      ? `${choice.label} succeeded. +${masteryGain} ${region.title} mastery (${nextMastery}/${nextDistrictCheckpoint(nextMastery)}). The ${mission.opponent.name} checkpoint is still open. Ordinary clear reward.`
+      : decision.resultCopy;
     let awarded;
     try { awarded = await awardReward({
       telegram_id: telegramId, pet_id: authority.pet_id, season_key: authority.season_key, source: 'pet_district', idempotency_key: `district:${reservation.id}`, event_key: `district:${reservation.id}`,

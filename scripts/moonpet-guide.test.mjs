@@ -60,6 +60,22 @@ test('website guide and About blocks are exactly the shared in-game copy', () =>
   assert.equal((markup.match(/<details class="guide-step" open/g) || []).length, 2);
 });
 
+test('device help covers touchscreen and keyboard confirmation on all supported boards', () => {
+  const help = plain(section('devices'));
+  for (const board of ['CoreS3', 'Diymore', 'Waveshare ESP32-S3-Touch-LCD-3.5', 'Waveshare ESP32-S31-Touch-LCD-4.3C']) {
+    assert.ok(help.includes(board), board);
+  }
+  assert.match(help, /Cardputer-Adv.*Space.*three seconds.*Enter.*Backspace/);
+});
+
+test('Finale recovery distinguishes the saved quarter from the payout-day XP cap', () => {
+  const recovery = plain(section('recovery'));
+  assert.match(recovery, /competition quarter stays fixed.*after midnight UTC.*new day’s Pet XP cap.*zero Pet XP/);
+  assert.doesNotMatch(recovery, /Saved rewards keep the original pet and accounting window/);
+  assert.match(plain(section('bosses')), /Daily and weekly ranks use the payout date/);
+  assert.match(plain(guide.about.find(item => item.id === 'play').body), /daily Pet XP cap use the payout date/);
+});
+
 test('private beta deletion guide reflects free reset and paid repurchase', () => {
   const pets = plain(section('pets'));
   const about = plain(guide.about.find(s => s.id === 'ownership').body);
@@ -126,6 +142,7 @@ test('district and evolution guidance tells players which wins and mastery count
     }
   }
   assert.match(plain(section('districts')), /keep gaining mastery after.*100-mastery completion/);
+  assert.match(plain(section('districts')), /70 mastery.*90 and pays one material.*100 and pays three/);
   for (const stage of guide.stages.filter(stage => stage.bosses)) {
     assert.ok(section('evolution').includes(stage.bosses + ' Alley King victories (Official Daily Moon Run, room 10)'));
   }

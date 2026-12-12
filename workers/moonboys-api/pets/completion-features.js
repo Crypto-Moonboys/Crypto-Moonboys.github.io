@@ -124,7 +124,7 @@ function publicFinale(row) {
   const state = row.state_json ? JSON.parse(row.state_json) : null;
   return { pet_id: row.pet_id, season_key: row.season_key, competition_season_key: row.competition_season_key, slot_number: row.slot_number,
     playable: Boolean(row.playable), eligible: Boolean(row.qualified), status: row.status || 'not_started', attempt: row.attempt || 0, revision: row.revision || 0,
-    claimed: Boolean(row.claimed_at), defeated_at: row.defeated_at, state,
+    claimed: Boolean(row.claimed_at), payment_recorded: Boolean(row.claimed_at || row.payment_recorded), defeated_at: row.defeated_at, state,
     intent: state && row.playable && row.status === 'active' ? finaleIntent(state) : null,
     choices: state && row.playable && row.status === 'active' ? finaleChoices(state) : [] };
 }
@@ -134,6 +134,10 @@ export async function getSeasonFinales(db, owner, activePetId, now = new Date())
   // Project this quarter even when the pet already has an older saved battle.
   // History remains visible and playable/claimable under its original quarter.
   const projection = `SELECT i.pet_id,i.season_key,i.slot_number,f.status,f.attempt,f.revision,f.state_json,f.defeated_at,f.claimed_at,
+    CASE WHEN f.status='won' AND f.claimed_at IS NULL THEN EXISTS (
+      SELECT 1 FROM telegram_pet_reward_claims c WHERE c.telegram_id=i.telegram_id
+        AND c.source='pet_season_finale' AND c.idempotency_key=f.reward_key AND c.status='awarded'
+    ) END AS payment_recorded,
     COALESCE(f.competition_season_key,?) AS competition_season_key,(i.status='active' AND s.status='active') AS playable,${qualified} AS qualified
     FROM telegram_pet_instances i ${ownedSlots}`;
   try { rows = await db.prepare(`${projection}

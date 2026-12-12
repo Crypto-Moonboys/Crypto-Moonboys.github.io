@@ -191,7 +191,7 @@ export async function simulateWorkerCampaign({days=7,startAt=WORKER_YEAR_START,
       weeklyBoss.unavailableByReason.no_legal_move=(weeklyBoss.unavailableByReason.no_legal_move||0)+1;
       return {attempted:false,accepted:false};
     }
-    const result=await safeAction(day,minute,'weekly_boss',{move:move.key,pet_id:pet.petId});
+    const result=await safeAction(day,minute,'weekly_boss',{move:move.key,pet_id:pet.petId,preview_key:boss.preview_key});
     weeklyBoss.attempts++;
     if(result.accepted&&!result.duplicate)weeklyBoss.accepted++;
     else weeklyBoss.rejected++;

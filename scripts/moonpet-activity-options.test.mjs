@@ -84,6 +84,17 @@ assert.equal((await act('activity_start', { activity_type: 'explore' })).accepte
 const startingState = await hooks.buildPetMiniAppState(db, id, 'test-token');
 assertCareCooldowns(startingState, []);
 assert.equal(bountyRouteOptions(careBounty, startingState)[0].available, true);
+const itemBounty = PET_DAILY_BOUNTIES.find(bounty => bounty.key === 'item_user');
+const pizza = { key: 'street_pizza', count: 2, usable: true };
+const snack = { item_key: 'moon_snack', quantity: 1, kind: 'usable_item' };
+function itemRouteAvailable(items, remaining) {
+  return bountyRouteOptions(itemBounty, { ...startingState, inventory: items,
+    cooldowns: { entries: [null, { key: 'action:meal', remaining_seconds: remaining }] } })[0].available;
+}
+assert.equal(itemRouteAvailable([pizza], 45), false);
+assert.equal(itemRouteAvailable([pizza], 0), true);
+assert.equal(itemRouteAvailable([null, pizza, snack], 45), true);
+assert.equal(itemRouteAvailable([pizza, { ...snack, quantity: 0 }], 45), false);
 assert.equal(startingState.guidance.activity_options.length, 4);
 assert.ok(startingState.cooldowns.entries.some((entry) => entry.key === 'timed_activity_checkpoint'));
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM telegram_pet_events WHERE telegram_id=? AND event_type='activity_claim'").get(id).count, 0, 'viewing previews cannot claim a reward');

@@ -1946,9 +1946,11 @@
 
   function incubationTimingDetail(incubation) {
     incubation = incubation || {};
+    var limit = incubation.daily_cap > 0 && incubation.actions_today >= incubation.daily_cap
+      ? 'Daily signal limit reached. Signal care returns at 00:00 UTC.' : '';
     var timing = [incubation.age_days, incubation.earliest_hatch_days, incubation.guaranteed_hatch_days];
-    if (timing.some(function (value) { return value == null || !Number.isFinite(Number(value)) || Number(value) < 0; })) return '';
-    return 'Age ' + Number(incubation.age_days) + ' days. Earliest hatch: day ' + Number(incubation.earliest_hatch_days) + ' with a full signal and at least three care types; guaranteed hatch: day ' + Number(incubation.guaranteed_hatch_days) + '. Identity stays hidden until Stage 3.';
+    if (timing.some(function (value) { return value == null || !Number.isFinite(Number(value)) || Number(value) < 0; })) return limit;
+    return (limit ? limit + ' ' : '') + 'Age ' + Number(incubation.age_days) + ' days. Earliest hatch: day ' + Number(incubation.earliest_hatch_days) + ' with a full signal and at least three care types; guaranteed hatch: day ' + Number(incubation.guaranteed_hatch_days) + '. Identity stays hidden until Stage 3.';
   }
 
   function homeNextLine(next) {
@@ -2036,6 +2038,15 @@
     if (!phase || phase === 'egg') return [];
     return (snapshot.live_systems && snapshot.live_systems.crafting || []).filter(function (recipe) { return recipe.unlocked === true; });
   }
+  // Bag and Home must keep working while an older or missing options script reloads.
+  function bagMealCooldown(snapshot, item) {
+    var options = window.MoonpetPlayOptions;
+    if (options && options.itemMealCooldown) return options.itemMealCooldown(snapshot, item);
+    if (!['street_pizza', 'moon_burger', 'garden_veggies'].includes(item.key || item.item_key)) return null;
+    return (snapshot.cooldowns && snapshot.cooldowns.entries || []).find(function (entry) {
+      return entry && entry.key === 'action:meal' && Number(entry.remaining_seconds) > 0;
+    }) || null;
+  }
   // TEST-EXPORT: unlockedCraftingRecipes:end
 
   // These use the existing signed inventory/crafting handlers. Bag food is
@@ -2044,18 +2055,15 @@
     var egg = state.lifecycle && state.lifecycle.phase === 'egg';
     var foodKeys = ['street_pizza', 'moon_burger', 'garden_veggies', 'moon_snack'];
     var food = (state.inventory || []).filter(function (item) {
-      return foodKeys.includes(item.key || item.item_key) && Number(item.count || item.quantity || 0) > 0;
+      return item && foodKeys.includes(item.key || item.item_key) && Number(item.count || item.quantity || 0) > 0;
     });
-    var mealCooldown = (state && state.cooldowns && state.cooldowns.entries || []).find(function (entry) {
-      return entry && entry.key === 'action:meal' && Number(entry.remaining_seconds) > 0;
-    }) || null;
     var controls = food.map(function (item) {
-      var isCookedMeal = ['street_pizza', 'moon_burger', 'garden_veggies'].includes(item.key || item.item_key);
+      var mealCooldown = bagMealCooldown(state, item);
       return button('EAT ' + (item.title || words(item.key)) + ' ×' + number(item.count || item.quantity),
         'use_item', { item_key: item.key || item.item_key }, {
-          disabled: isCookedMeal && !!mealCooldown,
-          cooldown: isCookedMeal ? mealCooldown : null,
-          statusLabel: isCookedMeal && mealCooldown ? 'MEAL COOLDOWN' : '',
+          disabled: !!mealCooldown,
+          cooldown: mealCooldown,
+          statusLabel: mealCooldown ? 'MEAL COOLDOWN' : '',
           detail: item.description
         });
     }).join('');
@@ -2073,12 +2081,13 @@
 
   // TEST-EXPORT: homeStationsPanel:start
   function renderHomeStations() {
+    var spaceFor = window.MoonpetPlayOptions && window.MoonpetPlayOptions.bagStackSpace;
     var recipes = state && state.live_systems && Array.isArray(state.live_systems.crafting)
       ? state.live_systems.crafting.filter(function (recipe) {
           return ['pizza_night','moon_grill','veggie_patch'].includes(recipe.key);
         }) : [];
     var kitchenBody = '<div class="line muted">This dedicated Kitchen room uses the existing Crafting recipes and material costs. Cooking adds the same saved meal items already used by the Food Counter; changing rooms adds no duplicate recipe or reward path.</div>';
-    if (stateNeedsFullHydration(state)) {
+    if (stateNeedsFullHydration(state) || !spaceFor) {
       kitchenBody += '<div class="line muted">KITCHEN RECIPES SYNCING…</div><div class="button-grid one">' +
         routeButton('OPEN FULL CRAFTING', { screen:'economy', focus:'crafting' }, 'Load every existing recipe and material balance.') + '</div>';
     } else {
@@ -2086,9 +2095,11 @@
         var cost = Object.entries(recipe.cost || {}).map(function (entry) {
           return number(entry[1]) + ' ' + words(entry[0]);
         }).join(' + ');
+        var outputKnown = recipe.output && recipe.output.item_key && Number(recipe.output.quantity) > 0;
+        var full = outputKnown && spaceFor(state, recipe.output.item_key) < recipe.output.quantity;
         return button('COOK ' + String(recipe.title || words(recipe.key)).toUpperCase(), 'craft', { recipe_key: recipe.key }, {
-          disabled: !recipe.unlocked || !recipe.affordable,
-          statusLabel: !recipe.unlocked ? 'LEVEL LOCKED' : !recipe.affordable ? 'MATERIALS NEEDED' : '',
+          disabled: !recipe.unlocked || !recipe.affordable || !outputKnown || full,
+          statusLabel: !recipe.unlocked ? 'LEVEL LOCKED' : !outputKnown ? 'RECIPE OUTPUT UNAVAILABLE' : full ? 'OUTPUT STACK FULL' : !recipe.affordable ? 'MATERIALS NEEDED' : '',
           detail: String(recipe.detail || '') + (cost ? ' Cost: ' + cost + '.' : '')
         });
       }).join('') + '</div>';
@@ -2111,8 +2122,12 @@
     } else if (garden.status === 'growing') {
       gardenBody += '<div class="line complete">CROP GROWING // ' + countdownMarkup({ expires_at:garden.ready_at }, 'READY IN ') + '</div>';
     } else if (garden.status === 'ready') {
+      var checkingBag = stateNeedsFullHydration(state) || !spaceFor;
+      var full = !checkingBag && spaceFor(state, 'garden_veggies') < 1;
       gardenBody += '<div class="line complete">CROP READY // 1 GARDEN VEGGIE BOX</div><div class="button-grid one">' +
-        button('HARVEST VEGGIES', 'garden_harvest', {}, { detail:'Add one existing Garden Veggie Box to your Bag and reset this plot.' }) + '</div>';
+        button('HARVEST VEGGIES', 'garden_harvest', {}, { disabled: checkingBag || full,
+          statusLabel: checkingBag ? 'CHECKING BAG SPACE' : full ? 'OUTPUT STACK FULL' : '',
+          detail: full ? 'Use a Garden Veggie Box from the Bag to make room for this crop.' : 'Add one Garden Veggie Box to your Bag and reset this plot.' }) + '</div>';
     } else {
       gardenBody += '<div class="line muted">HARVEST SETTLING. REFRESH IF THIS MESSAGE REMAINS.</div>';
     }
@@ -2243,8 +2258,10 @@
     var incubation = lifecycle.incubation || {};
     if (lifecycle.phase === 'egg') {
       var signals = incubation.signals || {};
+      var signalOptions = incubation.daily_cap > 0 && incubation.actions_today >= incubation.daily_cap
+        ? { disabled: true, statusLabel: 'DAILY LIMIT', detail: 'Signal care returns at 00:00 UTC.' } : {};
       return '<div class="ticker"><span>SECRET BOT // SIGNAL ' + number(incubation.progress) + '/' + number(incubation.target) + ' // IDENTITY FORMING //</span></div>' +
-        panel('SECRET BOT CHAMBER', '<div class="line complete">THE SECRET BOT REMEMBERS HOW YOU TREAT IT.</div><div class="line muted">NEXT // ' + escapeHtml(homeNextLine()) + '</div><div class="line muted">Use at least three types of care to build the breakout signal. Identity stays hidden until Stage 3.</div>' + meter('BREAKOUT SIGNAL', Number(incubation.progress || 0) / Math.max(1, Number(incubation.target || 12)) * 100) + '<div class="line">WARM ' + number(signals.warm) + ' // TALK ' + number(signals.talk) + ' // INSPIRATION ' + number(signals.music) + ' // REST ' + number(signals.rest) + '</div><div class="button-grid">' + button('WARM BOT', 'incubate', { care_type: 'warm' }) + button('TALK TO BOT', 'incubate', { care_type: 'talk' }) + button('INSPIRE BOT', 'incubate', { care_type: 'music' }) + button('LET IT REST', 'incubate', { care_type: 'rest' }) + '</div><div class="button-grid one">' + button('HATCH BOT', 'hatch', {}, { disabled: !incubation.ready, statusLabel: incubation.ready ? '' : 'HATCH NOT READY' }) + '</div><div class="line muted">DAILY SIGNALS ' + number(incubation.actions_today) + '/' + number(incubation.daily_cap) + '</div>', 'incubation') +
+        panel('SECRET BOT CHAMBER', '<div class="line complete">THE SECRET BOT REMEMBERS HOW YOU TREAT IT.</div><div class="line muted">NEXT // ' + escapeHtml(homeNextLine()) + '</div><div class="line muted">Use at least three types of care to build the breakout signal. Identity stays hidden until Stage 3.</div>' + meter('BREAKOUT SIGNAL', Number(incubation.progress || 0) / Math.max(1, Number(incubation.target || 12)) * 100) + '<div class="line">WARM ' + number(signals.warm) + ' // TALK ' + number(signals.talk) + ' // INSPIRATION ' + number(signals.music) + ' // REST ' + number(signals.rest) + '</div><div class="button-grid">' + button('WARM BOT', 'incubate', { care_type: 'warm' }, signalOptions) + button('TALK TO BOT', 'incubate', { care_type: 'talk' }, signalOptions) + button('INSPIRE BOT', 'incubate', { care_type: 'music' }, signalOptions) + button('LET IT REST', 'incubate', { care_type: 'rest' }, signalOptions) + '</div><div class="button-grid one">' + button('HATCH BOT', 'hatch', {}, { disabled: !incubation.ready, statusLabel: incubation.ready ? '' : 'HATCH NOT READY' }) + '</div><div class="line muted">DAILY SIGNALS ' + number(incubation.actions_today) + '/' + number(incubation.daily_cap) + '</div>', 'incubation') +
         panel('SECRET BOT ACTIONS', '<div class="button-grid">' + button('ENERGY DRINK', 'energy_drink') + button('DANCE', 'dance') + button('CUDDLES', 'cuddles') + '</div><div class="line muted">Stat-only care. Does not advance incubation or award XP.</div>', 'care') +
         renderPlayNow() + renderFoodCounter() + renderPetEmotes() + renderRadioRequestPanel() +
         '<div class="button-grid one">' + routeButton('CUSTOMIZE HOME', { screen:'profile', focus:'pet-house' }, 'Edit the Home shown behind this pet. No cost.') + '</div>' + renderSeasonSlots();
@@ -2756,9 +2773,16 @@
       '<div class="pet-instance-grid"><div><span>IDENTITY</span><strong>' + escapeHtml(pet.display_name || 'UNKNOWN') + '</strong></div>' + variant +
       '<div><span>LIFECYCLE</span><strong>' + escapeHtml(moonpetStageLabel({}, pet)) + '</strong></div><div><span>LEVEL</span><strong>' + number(pet.level || 1) + '</strong></div>' +
       '<div><span>PET XP</span><strong>' + number(pet.pet_xp) + '</strong></div><div><span>HEALTH</span><strong>' + number(pet.health) + '</strong></div>' +
-      '<div><span>STAGE</span><strong>' + number(lifecycle.current_stage || 1) + '/' + number(lifecycle.total_stages || 6) + '</strong></div><div><span>GROWTH</span><strong>' + number(growth.earned) + '/' + number(growth.required) + '</strong></div>' +
+      '<div><span>STAGE</span><strong>' + evolutionStageProgressText(lifecycle) + '</strong></div><div><span>GROWTH</span><strong>' + number(growth.earned) + '/' + number(growth.required) + '</strong></div>' +
       '<div><span>CRESTS</span><strong>' + number(crests.earned) + '/' + number(crests.required) + '</strong></div><div><span>ENERGY</span><strong>' + number(pet.energy) + '</strong></div><div><span>HUNGER</span><strong>' + number(pet.hunger) + '</strong></div>' +
       '<div><span>FUN</span><strong>' + number(pet.happiness) + '</strong></div><div><span>CLEAN</span><strong>' + number(pet.cleanliness) + '</strong></div></div>' + completion + '</div>';
+  }
+
+  function evolutionStageProgressText(lifecycle) {
+    // The progression record counts unlocked stages from 1. Evolution starts at Stage 0.
+    if (!Number.isInteger(lifecycle.current_stage) || !Number.isInteger(lifecycle.total_stages) ||
+        lifecycle.current_stage < 1 || lifecycle.current_stage > lifecycle.total_stages) return '?';
+    return number(lifecycle.current_stage - 1) + '/' + number(lifecycle.total_stages - 1);
   }
 
   function renderPetSpaces(summary) {
@@ -2834,7 +2858,7 @@
     var journeyStatus = journey.lifetime_complete || journey.season_complete ? 'LIFETIME JOURNEY COMPLETE'
       : journey.legendary ? 'LEGENDARY // JOURNEY STILL INCOMPLETE' : 'ROAD TO LEGENDARY';
     var lifecycleRequirement = journeyLifecycle.next_evolution ? 'LEVEL // ' + number(levelRequirement.current) + '/' + number(levelRequirement.required) + ' // EVOLUTION READY ' + (journeyLifecycle.evolution_ready ? 'YES' : 'NO // ' + words(journeyLifecycle.authority_reason || 'requirements not met')) : 'FINAL FORM REACHED';
-    var journeyPanel = journey.pet_id ? '<div class="progression-split"><div><strong>LIFECYCLE // STAGE ' + number(journeyLifecycle.current_stage) + '/' + number(journeyLifecycle.total_stages) + '</strong><span>NEXT // ' + escapeHtml(nextEvolution.name || 'FINAL FORM REACHED') + '</span><span>' + lifecycleRequirement + '</span></div><div><strong>LIFETIME PET JOURNEY // WEEK ' + (lifetime.current_week == null ? '?' : number(lifetime.current_week)) + '</strong><span>GROWTH MARKS // ' + number(journeyGrowth.earned) + '/' + number(journeyGrowth.required) + '</span><span>WEEKLY CRESTS // ' + number(journeyCrests.earned) + '/' + number(journeyCrests.required) + '</span><span>' + journeyStatus + '</span></div></div>' : '<div class="line muted"><strong>PROGRESSION UNAVAILABLE</strong></div>';
+    var journeyPanel = journey.pet_id ? '<div class="progression-split"><div><strong>LIFECYCLE // STAGE ' + evolutionStageProgressText(journeyLifecycle) + '</strong><span>NEXT // ' + escapeHtml(nextEvolution.name || 'FINAL FORM REACHED') + '</span><span>' + lifecycleRequirement + '</span></div><div><strong>LIFETIME PET JOURNEY // WEEK ' + (lifetime.current_week == null ? '?' : number(lifetime.current_week)) + '</strong><span>GROWTH MARKS // ' + number(journeyGrowth.earned) + '/' + number(journeyGrowth.required) + '</span><span>WEEKLY CRESTS // ' + number(journeyCrests.earned) + '/' + number(journeyCrests.required) + '</span><span>' + journeyStatus + '</span></div></div>' : '<div class="line muted"><strong>PROGRESSION UNAVAILABLE</strong></div>';
     var timingCopy = timing.status === 'UNAVAILABLE'
       ? '<div class="line muted">RUNTIME SEASON TIMING UNAVAILABLE.</div>'
       : '<div class="season-status-grid"><div><span>PHASE</span><strong>' + timing.status + '</strong></div><div><span>POSITION</span><strong>DAY ' + number(timing.day) + ' / ' + number(timing.totalDays) + '</strong></div><div><span>REMAINING</span><strong>' + countdownMarkup({ expires_at: season.end_at }, '') + '</strong></div><div><span>CYCLE</span><strong>' + 'CALENDAR QUARTER' + '</strong></div></div>' + meter('SEASON', timing.percent);
@@ -2913,7 +2937,7 @@
   function dailyObjectiveMarkup() {
     var objectives = state && state.daily_journey && state.daily_journey.objectives;
     if (!Array.isArray(objectives) || !objectives.length) return '<div class="line muted">Objective details unavailable. Refresh after the Worker update.</div>';
-    return '<div class="line muted">These are the server-tracked Growth Mark goals, separate from the seven daily missions. Official run goals do not count contracts or endless runs.</div>' + objectives.map(function (goal) {
+    return '<div class="line muted">These are the server-tracked Growth Mark goals, separate from the seven daily missions. Official run goals do not count Contracts or Standard Moon Runs.</div>' + objectives.map(function (goal) {
       return '<div class="line ' + (goal.completed ? 'complete' : '') + '">' + (goal.completed ? '✅ Completed // ' : '[ ] ') + escapeHtml(goal.description || words(goal.challenge_id)) + ' // ' + number(goal.progress) + '/' + number(goal.target) + '</div>' + (goal.completed ? '' : objectiveRouteButton(goal.challenge_id));
     }).join('');
   }
@@ -3114,9 +3138,22 @@
       if (pet.state) section += '<div class="line">ATTEMPT ' + number(pet.attempt) + ' // ROUND ' + number(pet.state.round) + ' // ' + escapeHtml(words(pet.state.build)) + '</div>' +
         meter('BATTLE HP', pet.state.health / pet.state.max_health * 100) + meter('BOSS HP', pet.state.boss_health / pet.state.boss_max_health * 100) +
         '<div class="line">YOU ' + number(pet.state.health) + '/' + number(pet.state.max_health) + ' // BOSS ' + number(pet.state.boss_health) + '/' + number(pet.state.boss_max_health) + ' // CHARGE ' + number(pet.state.charge) + ' // KITS ' + number(pet.state.supplies) + '</div><div class="line">' + escapeHtml(pet.state.last) + '</div>';
-      if (pet.status === 'won') return section + '<div class="line complete">✅ Completed // FINALE VICTOR // ACHIEVEMENT SAVED</div>' + (pet.claimed
-        ? '<div class="line complete">VICTORY REWARD CLAIMED</div>'
-        : '<div class="button-grid one">' + button('CLAIM FINALE REWARD', 'finale_claim', payload, { detail: 'Your victory is saved. Retry this claim without fighting again.' }) + '</div>');
+      if (pet.status === 'won') {
+        section += '<div class="line complete">✅ Completed // FINALE VICTOR // ACHIEVEMENT SAVED</div>';
+        if (pet.claimed) return section + '<div class="line complete">VICTORY REWARD CLAIMED</div>';
+        var guidance = state.guidance || {};
+        var xp = Number.isInteger(guidance.daily_pet_xp_remaining)
+          ? Math.min(board.reward.pet_xp, guidance.daily_pet_xp_remaining) : null;
+        var xpEstimate = xp === null ? 'Refresh to check the remaining Pet XP cap.'
+          : 'The last sync showed ' + (xp ? 'up to ' : '') + number(xp) + ' Pet XP available.';
+        var detail = pet.payment_recorded
+          ? 'Payment already recorded. Confirm the saved receipt to clear this claim.'
+          : 'The winning pet in slot ' + number(pet.slot_number) + ' keeps the XP for ' + pet.competition_season_key
+            + '. ' + xpEstimate + ' The base reward includes '
+            + number(board.reward.moon_gold) + ' Gold and ' + number(board.reward.style_tokens)
+            + ' Style, subject to wallet space. The UTC payment date sets the XP cap and daily and weekly ranks.';
+        return section + '<div class="button-grid one">' + button(pet.payment_recorded ? 'CONFIRM PAID FINALE REWARD' : 'CLAIM FINALE REWARD', 'finale_claim', payload, { detail: detail }) + '</div>';
+      }
       if (pet.status === 'active') return section + '<div class="combat-intent"><strong>NEXT // ' + escapeHtml(pet.intent.title) + (pet.intent.enraged ? ' // ENRAGED' : '') + '</strong><span>' + number(pet.intent.damage) + ' base incoming damage. ' + (pet.intent.multiplier > 1 ? 'Strike and Surge deal double damage this turn.' : 'Guard reduces damage and builds charge.') + '</span></div><div class="button-grid">' + pet.choices.map(function (choice) {
         return button(choice.title, 'finale_step', Object.assign({}, payload, { move: choice.key }), { disabled: choice.disabled, detail: choice.detail });
       }).join('') + '</div>';
@@ -3320,6 +3357,10 @@
       var playableRun = playOptionsReady() ? window.MoonpetPlayOptions.runAvailability(state) : { step: false, extract: false };
       var opponent = runRoom.opponent || {};
       var unbankedSummary = number(run.unbanked_pet_xp) + ' XP // ' + number(run.unbanked_moon_gold) + ' GOLD // ' + number(run.unbanked_moon_crystals) + ' GEMS // ' + number(run.unbanked_style_tokens) + ' STYLE';
+      var unbankedItems = Object.entries(run.unbanked_items || {}).filter(function (entry) {
+        return Number(entry[1]) > 0;
+      }).map(function (entry) { return words(entry[0]) + ' ×' + number(entry[1]); });
+      if (unbankedItems.length) unbankedSummary += ' // ' + unbankedItems.join(' // ');
       var roomBrief = '<div class="run-brief"><div class="line complete">ROOM SIGNAL // ' + escapeHtml(words(runRoom.title || run.checkpoint || 'street')) + '</div>' +
         (runRoom.description ? '<div class="line">' + escapeHtml(runRoom.description) + '</div>' : '') +
         (runRoom.objective ? '<div class="line muted">OBJECTIVE // ' + escapeHtml(runRoom.objective) + '</div>' : '') +
@@ -3341,9 +3382,9 @@
       else if (run.settlement_pending) runPetCopy += '<div class="line complete">FINAL BOSS ROOM SAVED</div><div class="line muted">Reward delivery or completion is pending. Refresh or finish below to retry the saved result without another fight.</div>';
       else if (!playOptionsReady()) runPetCopy += '<div class="line locked">Your run is saved. Run controls are unavailable. Tap Refresh to retry loading them.</div>';
       else if (!playableRun.step) runPetCopy += '<div class="line locked">Your original run pet has no energy for another room. ' + (playableRun.extract ? 'Extract below to bank this run, or recover that pet first.' : 'Recover that pet to continue. Contracts remain available while you wait.') + '</div>';
-      runBody = '<div class="line complete">' + (run.daily ? 'OFFICIAL DAILY MOON RUN' : 'ENDLESS MOON RUN // DISTRICT TIER ' + number(run.difficulty)) + '</div><div class="line">ROOM ' + number(run.settlement_pending ? run.max_room : Number(run.current_room != null ? run.current_room : run.depth || 0) + 1) + '/' + number(run.max_room || run.max_depth) + ' // SCORE ' + number(run.score) + (run.daily ? '' : ' // NEXT CHECKPOINT ' + number(run.next_checkpoint)) + '</div>' +
+      runBody = '<div class="line complete">' + (run.daily ? 'OFFICIAL DAILY MOON RUN' : 'STANDARD MOON RUN // DISTRICT TIER ' + number(run.difficulty)) + '</div><div class="line">ROOM ' + number(run.settlement_pending ? run.max_room : Number(run.current_room != null ? run.current_room : run.depth || 0) + 1) + '/' + number(run.max_room || run.max_depth) + ' // SCORE ' + number(run.score) + (run.daily ? '' : ' // NEXT CHECKPOINT ' + number(run.next_checkpoint)) + '</div>' +
         runPetCopy + roomBrief + tacticCopy +
-        (run.settlement_pending ? '<div class="run-stakes"><strong>FINAL RESULT SAVED</strong> <span>Finish delivery of the saved boss reward and completion. No second fight, extra room or new daily attempt.</span></div>' : run.daily ? '<div class="run-stakes"><strong>ONE OFFICIAL ATTEMPT / UTC DAY</strong><span>Choices change run score and clear chance; they do not buy items, heal or spend pet currency. Room progress counts toward Daily Journey. Extraction ends this attempt; it does not bank the endless-run XP bag. Boss drops settle separately through the server.</span></div>' : '<div class="run-stakes"><strong>UNBANKED // ' + escapeHtml(unbankedSummary) + '</strong><span>EXTRACT TO SECURE IT. A FAILED ROOM LOSES THE BAG.</span></div>') +
+        (run.settlement_pending ? '<div class="run-stakes"><strong>FINAL RESULT SAVED</strong> <span>Finish delivery of the saved boss reward and completion. No second fight, extra room or new daily attempt.</span></div>' : run.daily ? '<div class="run-stakes"><strong>ONE OFFICIAL ATTEMPT / UTC DAY</strong><span>Choices change run score and clear chance; they do not buy items, heal or spend pet currency. Room progress counts toward Daily Journey. Extraction ends this attempt; it does not bank the Standard Moon Run bag. Boss drops settle separately through the server.</span></div>' : '<div class="run-stakes"><strong>UNBANKED // ' + escapeHtml(unbankedSummary) + '</strong><span>EXTRACT TO SECURE IT. A FAILED ROOM LOSES THE BAG.</span></div>') +
         '<div class="button-grid run-decisions">' + runDecisionButtons +
         button(run.settlement_pending ? 'FINISH SAVED DAILY RUN' : run.daily ? 'EXTRACT DAILY RUN' : 'EXTRACT & BANK', 'run_extract', { run_id: run.run_id }, { disabled: !playableRun.extract, danger: !run.settlement_pending, detail: run.settlement_pending ? 'Retry saved boss rewards and completion. No new attempt or room.' : run.source_available === false ? 'Saved run pet unavailable.' : !playableRun.extract ? 'Clear one room before extracting.' : run.daily ? 'End the official attempt. You cannot restart it today.' : 'END RUN AND SECURE ' + unbankedSummary }) + '</div>';
     } else {
@@ -3432,9 +3473,13 @@
       var mission = region.mission || {};
       var opponent = mission.opponent || {};
       var decisions = (mission.choices || []).map(function (choice) {
+        var checkpoint = mission.checkpoint_target && choice.materials_on_clear
+          ? ' // ON CLEAR: ' + number(choice.mastery_after_clear) + '/' + number(mission.checkpoint_target) + ' MASTERY // '
+            + (choice.materials_on_clear === 3 ? 'CHECKPOINT CLEARED' : 'CHECKPOINT STILL OPEN') + ' // ' + number(choice.materials_on_clear) + ' × ' + words(mission.material_reward) + ' BEFORE CAPS'
+          : '';
         return button(choice.label, 'district_mission', { region_key: region.key, approach_key: choice.key, preview_key: region.preview_key }, {
           disabled: !region.available || Number(state.pet.energy) < 10,
-          detail: (region.settling ? 'SETTLEMENT IN PROGRESS // ' : '') + '10 ENERGY // ' + number(choice.success_percent) + '% CLEAR // +' + number(choice.mastery_success) + ' MASTERY // ' + number(Math.round(Number(choice.reward_multiplier) * 100)) + '% REWARD // ' + choice.detail,
+          detail: (region.settling ? 'SETTLEMENT IN PROGRESS // ' : '') + '10 ENERGY // ' + number(choice.success_percent) + '% CLEAR // +' + number(choice.mastery_success) + ' MASTERY // ' + number(Math.round(Number(choice.reward_multiplier) * 100)) + '% REWARD' + checkpoint + ' // ' + choice.detail,
         });
       }).join('');
       if (region.pending_choice_key) decisions = button('RESUME SAVED DISTRICT CHOICE', 'district_mission', { region_key: region.key, approach_key: region.pending_choice_key, preview_key: region.preview_key }, { disabled: !region.available || !region.retry_energy_charged && Number(state.pet.energy) < 10, detail: region.retry_energy_charged ? 'Energy already paid. Resume the original decision and reward.' : '10 energy. Resume the original decision.' });
@@ -3478,7 +3523,7 @@
       var detail = number(choice.energy) + ' ENERGY';
       if (choice.minimum_damage != null) detail += ' // ' + number(choice.minimum_damage) + '–' + number(choice.maximum_damage) + (participationChallenge ? ' CHALLENGE SCORE' : ' DAMAGE') + (choice.weakness_bonus ? ' // WEAKNESS +' + number(choice.weakness_bonus) + ' INCLUDED' : '') + (choice.personality_bonus ? ' // PERSONALITY +' + number(choice.personality_bonus) + ' INCLUDED' : '');
       if (participationChallenge) detail += ' // THIS PET’S WEEKLY JOURNEY ATTEMPT ONLY. NO EXTRA VICTORY PAYOUT.';
-      return button((participationChallenge ? 'CHALLENGE // ' : '') + choice.title, 'weekly_boss', { move: choice.key, pet_id: state.pet.pet_id }, { disabled: !boss.available, statusLabel: bossStatusLabel, cooldown: boss.defeated ? null : boss.cooldown, detail: detail });
+      return button((participationChallenge ? 'CHALLENGE // ' : '') + choice.title, 'weekly_boss', { move: choice.key, pet_id: state.pet.pet_id, preview_key: boss.preview_key }, { disabled: !boss.available || !boss.preview_key, statusLabel: boss.available && !boss.preview_key ? 'REFRESH BOSS BOARD' : bossStatusLabel, cooldown: boss.defeated ? null : boss.cooldown, detail: detail });
     }).join('');
     var weeklyClaims = savedWeeklyBossButtons(boss);
     var bossBody = '<div class="line">' + (participationChallenge ? 'TARGET DEFEATED. COMPLETE THIS PET’S PARTICIPATION CHALLENGE.' : boss.defeated ? 'TARGET DEFEATED. THIS PET’S ATTEMPT IS RECORDED.' : boss.attempt_used ? 'DAILY ATTEMPT USED.' : 'SELECT AN ATTACK ROUTINE.') + '</div>' +
@@ -3615,18 +3660,15 @@
     var shop = (guidance.shop_items || []).filter(function (item) { return item.unlocked; }).map(function (item) {
       return button((item.owned && !item.equipped ? 'EQUIP FREE // ' : '') + item.title, item.owned ? 'equip' : 'buy', { item_key: item.key, pet_id: state.pet.pet_id }, { disabled: !item.unlocked || (!item.owned && !item.affordable) || item.equipped, statusLabel: item.equipped ? 'EQUIPPED' : !item.unlocked ? 'LEVEL ' + number(item.min_level) + ' REQUIRED' : item.owned ? 'OWNED' : item.affordable ? 'CAN BUY NOW' : '', resourceRequired: item.unlocked && !item.owned && !item.affordable && !item.equipped, cost: item.owned ? {} : item.cost, missing: !item.owned && !item.affordable ? missingCostText(item.cost) : '', detail: 'UNLOCK LEVEL ' + number(item.min_level) + ' // YOUR LEVEL ' + number(state.pet.level) + ' // ' + (item.description || '') + (item.owned ? ' // FREE SWITCH. Keeps upgrades and mastery; no XP or daily shopping credit.' : ' // Buy once; permanent gear survives resets.') });
     }).join('');
-    var mealCooldown = (state && state.cooldowns && state.cooldowns.entries || []).find(function (entry) {
-      return entry && entry.key === 'action:meal' && Number(entry.remaining_seconds) > 0;
-    }) || null;
-    var inventory = (state.inventory || []).filter(function (item) { return Number(item.count || item.quantity || 0) > 0; }).map(function (item) {
-      var isCookedMeal = ['street_pizza', 'moon_burger', 'garden_veggies'].includes(item.key || item.item_key);
+    var inventory = (state.inventory || []).filter(function (item) { return item && Number(item.count || item.quantity || 0) > 0; }).map(function (item) {
+      var mealCooldown = bagMealCooldown(state, item);
       return '<div class="line">' + escapeHtml(words(item.title || item.key || item.item_key)) + ' x' + number(item.count || item.quantity) + '</div>' +
         (item.description ? '<div class="line muted">' + escapeHtml(item.description) + '</div>' : '') +
         ((item.kind === 'usable_item' || item.usable) ? '<div class="button-grid one">' +
           button('USE ' + (item.title || item.key), 'use_item', { item_key: item.key || item.item_key }, {
-            disabled: isCookedMeal && !!mealCooldown,
-            cooldown: isCookedMeal ? mealCooldown : null,
-            statusLabel: isCookedMeal && mealCooldown ? 'MEAL COOLDOWN' : '',
+            disabled: !!mealCooldown,
+            cooldown: mealCooldown,
+            statusLabel: mealCooldown ? 'MEAL COOLDOWN' : '',
           }) + '</div>' : '');
     }).join('');
     var expeditionOptions = economy.expedition_options;
@@ -4092,7 +4134,8 @@
     var journey = activeScreen === 'missions' && state.weekly_journey && state.weekly_journey.cooldown;
     var body = '<div class="line muted">' + copy + '</div>' +
       '<div class="line">DAILY RESET // 00:00 UTC' + (daily ? ' // ' + countdownMarkup(daily, 'in ') : '') + '</div>' +
-      '<div class="line">WEEKLY ROTATION // MONDAY 00:00 UTC' + (weekly ? ' // ' + countdownMarkup(weekly, 'in ') : '') + '</div>' +
+      '<div class="line">WEEKLY BOSS AND COMPETITION // MONDAY 00:00 UTC' + (weekly ? ' // ' + countdownMarkup(weekly, 'in ') : '') + '</div>' +
+      '<div class="line">SEASONAL RAID // THURSDAY 00:00 UTC</div>' +
       (journey ? '<div class="line">THIS PET’S WEEKLY JOURNEY RESET // ' + countdownMarkup(journey, 'in ') + '</div>' : '') +
       '<div class="line muted">The server opens new boards and limits automatically. Your pet, XP, owned items and saved sessions persist. A countdown reaching zero only requests fresh state; it does not award anything.</div>';
     return panel('REWARDS // ENDINGS & RESETS', body, 'reward-lifecycle', 'When play ends, what is paid, and what resets. Open or close this help.');
@@ -4426,6 +4469,8 @@
       expedition_state_changed: 'another action changed your expedition state; review the refreshed choices before trying again.',
       expedition_daily_limit: 'all three account attempts are used today. Contracts remain available.',
       weekly_boss_pet_changed: 'your active pet changed; review its boss choices.',
+      weekly_boss_attempt_recorded: 'the original Weekly Boss attack was already saved.',
+      weekly_boss_preview_changed: 'the Weekly Boss board changed. Review the current encounter and choose again.',
       weekly_boss_state_changed: 'your pet or boss state changed; review the refreshed choices.',
       street_event_audit_required: 'this saved event needs review because its original outcome could not be verified.',
       street_event_unaffordable: 'the saved outcome was unaffordable. Nothing was spent and its reward slot was released.',

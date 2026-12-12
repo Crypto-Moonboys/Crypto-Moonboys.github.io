@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { __petMediaTestHooks as hooks } from '../workers/moonboys-api/worker.js';
 import { previewEncounterChoice } from '../workers/moonboys-api/pets/choice-preview.js';
 import { PET_MARKET_OFFERS } from '../workers/moonboys-api/pets/economy-expansion.js';
+import { fixture } from './moonpet-audit-regression-fixture.mjs';
 const guide = createRequire(import.meta.url)('../js/moonpet-guide.js');
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const source = read('js/moonpet-mini-app.js');
@@ -562,6 +563,60 @@ test('PR2 navigation prioritizes verified Home readiness and new claim boards wi
   assert.equal(play.options(s).some(x=>x.key==='garden_plant'),false);
   s.lifecycle.phase='egg';
   assert.equal(play.options(s).some(x=>x.key==='garden_plant'||x.key==='room_furniture'),false);
+});
+
+test('Kitchen, Garden and Play Now apply the same saved bag capacity before offering a harvest or recipe', () => {
+  const ctx = context(), s = ctx.state;
+  const play = createRequire(import.meta.url)('../js/moonpet-play-options.js');
+  Object.assign(ctx, { savedHomeLayout: () => s.pet_house.layout, stateNeedsFullHydration: state => !state.hydration.full, panel: (_, body) => body });
+  ctx.window.MoonpetPlayOptions = play;
+  vm.runInContext(block('homeStationsPanel'), ctx);
+  s.hydration = { full: true };
+  s.pet_house = { available: true, pet_id: s.pet.pet_id, layout: { room: 'kitchen' } };
+  s.pet_garden = { available: true, pet_id: s.pet.pet_id, status: 'ready' };
+  s.live_systems = { crafting: [{ key: 'veggie_patch', output: { item_key: 'garden_veggies', quantity: 2 }, cost: {}, affordable: true, unlocked: true }] };
+  const veggies = { item_key: 'garden_veggies', quantity: 0 };
+  s.inventory = [veggies];
+  for (const [quantity, canHarvest, canCook] of [[999999, false, false], [999998, true, false], [999997, true, true]]) {
+    veggies.quantity = quantity;
+    const choices = play.options(s);
+    assert.equal(choices.some(option => option.key === 'garden_harvest'), canHarvest);
+    assert.equal(choices.some(option => option.key === 'kitchen_ready'), canCook);
+    for (const [room, action, enabled] of [['garden', 'garden_harvest', canHarvest], ['kitchen', 'craft', canCook]]) {
+      s.pet_house.layout.room = room;
+      const html = ctx.renderHomeStations();
+      const control = html.match(new RegExp('<button\\b[^>]*data-action="' + action + '"[^>]*>'));
+      assert.ok(control);
+      assert.equal(control[0].includes(' disabled'), !enabled);
+      assert.equal(html.includes('OUTPUT STACK FULL'), !enabled);
+    }
+  }
+  delete s.live_systems.crafting[0].output;
+  s.pet_house.layout.room = 'kitchen';
+  assert.match(ctx.renderHomeStations(), /<button\b[^>]*data-action="craft"[^>]* disabled[^>]*>[\s\S]*?RECIPE OUTPUT UNAVAILABLE/);
+  assert.equal(play.options(s).some(option => option.key === 'kitchen_ready'), false);
+});
+
+test('core and full state guide a capped egg to emotes and keep hatch available when ready', async t => {
+  const f = fixture('egg-signal-budget');
+  t.after(() => f.sql.close());
+  f.sql.prepare("UPDATE telegram_pet_lifecycle_by_pet SET phase='egg', species_id=NULL").run();
+  for (let i = 0; i < 8; i++) {
+    const result = await f.act({ action: 'incubate', care_type: ['warm','talk','rest'][i % 3], request_id: 'signal-' + i });
+    assert.equal(result.accepted, true, JSON.stringify(result));
+  }
+  for (const ready of [false, true]) {
+    if (ready) f.sql.prepare("UPDATE telegram_pet_lifecycle_by_pet SET created_at=datetime('now','-15 days')").run();
+    for (const state of [await hooks.buildPetMiniAppCoreState(f.db, f.owner), await f.state()]) {
+      assert.equal(state.lifecycle.incubation.actions_today, 8);
+      assert.equal(state.lifecycle.incubation.ready, ready);
+      if (ready) assert.equal(state.next.action, 'hatch');
+      else {
+        assert.equal(state.next.key, 'egg_emotes');
+        assert.match(state.next.detail, /00:00 UTC/);
+      }
+    }
+  }
 });
 test('PR2 Kitchen/Gym recommendations require ready data and respect existing gates', () => {
   const play=createRequire(import.meta.url)('../js/moonpet-play-options.js');

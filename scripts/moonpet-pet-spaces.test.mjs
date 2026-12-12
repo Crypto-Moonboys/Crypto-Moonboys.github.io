@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
+import play from '../js/moonpet-play-options.js';
 
 const source = fs.readFileSync(new URL('../js/moonpet-mini-app.js', import.meta.url), 'utf8');
 const between = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
@@ -79,6 +80,33 @@ for (const full of [false, true]) for (const screen of ['home', 'profile']) {
     assert.equal((html.match(/data-season-slot="1"/g) || []).length, 1, 'the roster is rendered once');
   });
 }
+
+test('Pet Spaces and Lifetime Journey use the same 0–5 evolution scale', () => {
+  const ctx = context(true);
+  const slot = ctx.state.season_slots.slots[2];
+  for (let ordinal = 1; ordinal <= 6; ordinal++) {
+    slot.pet.progression.lifecycle.current_stage = ordinal;
+    const html = ctx.renderSeasonSlots();
+    assert.ok(ctx.renderPetInstanceCard(slot).includes('<span>STAGE</span><strong>' + (ordinal - 1) + '/5</strong>'));
+    assert.ok(html.includes('LIFECYCLE // STAGE ' + (ordinal - 1) + '/5'));
+  }
+});
+
+test('egg buttons and recommendations distinguish the daily signal cap and hatch readiness', () => {
+  const ctx = context(true);
+  const incubation = ctx.state.lifecycle.incubation;
+  Object.assign(incubation, { actions_today: 7, daily_cap: 8, progress: 12, target: 12, ready: false });
+  for (const [used, ready, next] of [[7, false, 'incubate'], [8, false, 'egg_emotes'], [8, true, 'hatch'], [0, false, 'incubate']]) {
+    Object.assign(incubation, { actions_today: used, ready });
+    const home = ctx.renderHome();
+    const signals = [...home.matchAll(/<button\b[^>]*data-action="incubate"[^>]*>/g)];
+    assert.equal(signals.length, 4);
+    for (const signal of signals) assert.equal(signal[0].includes(' disabled'), used === 8);
+    assert.equal(home.match(/<button\b[^>]*data-action="hatch"[^>]*>/)[0].includes(' disabled'), !ready);
+    assert.equal(play.recommendations(ctx.state)[0].key, next);
+    if (next === 'egg_emotes') assert.equal(play.recommendations(ctx.state)[0].focus, 'pet-emotes');
+  }
+});
 
 test('locked paid slot 3 explains that slot 2 must be purchased first', () => {
   const ctx = context(true);

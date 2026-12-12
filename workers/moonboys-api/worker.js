@@ -10698,6 +10698,14 @@ async function readPocketDailyCare(db, telegramId, petId, dayKey) {
   return { utc_day: dayKey, completed: rows.results.map(row => row.event_type) };
 }
 
+function eggNextAction(incubation = {}) {
+  if (incubation.ready) return { key: 'incubate', title: 'Start EGGYONE BREAKOUT', detail: 'The Secret Bot is answering. Start BREAKOUT when ready.', action: 'hatch', destination: 'home' };
+  if (incubation.daily_cap > 0 && incubation.actions_today >= incubation.daily_cap) {
+    return { key: 'egg_emotes', title: 'Play Pet Emotes', detail: 'Signal care returns at 00:00 UTC. Play a free animation while your egg grows.', destination: 'home', focus: 'pet-emotes' };
+  }
+  return { key: 'incubate', title: 'Awaken EGGYONE', detail: `Build ${incubation.target || 12} signal with at least three kinds of care.`, action: 'incubate', destination: 'home' };
+}
+
 async function buildPetMiniAppCoreState(db, telegramId, options = {}) {
   const now = options.now || new Date();
   const timings = options.timings || NO_PET_STATE_TIMINGS;
@@ -10787,8 +10795,10 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
     await assertPetProjectionSource(db, telegramId, petRaw, seasonSlots, lifecycleScope);
     if (!options.economy) await assertPetEconomy(db, telegramId, economy);
   });
+  const dailyPetXpRemaining = Math.max(0, PETS_DAILY_PET_XP_CAP - Number(dailyPetXpRow?.pet_xp || 0));
   const guidance = {
     pet: canonicalPet,
+    daily_pet_xp_remaining: dailyPetXpRemaining,
     identity: identityProxy,
     activity: activitySummary,
     special_actions: specialActions,
@@ -10798,7 +10808,7 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
       syncing: false,
       rewards: { pet_xp: 40, moon_gold: 40, style_tokens: 2 },
       ...(dailyPetXpRow?.withheld_today > 0 ? { withheld_today: Number(dailyPetXpRow.withheld_today) } : {}),
-      available_pet_xp: Math.min(40, Math.max(0, PETS_DAILY_PET_XP_CAP - Math.max(0, Number(dailyPetXpRow?.pet_xp || 0)))),
+      available_pet_xp: Math.min(40, dailyPetXpRemaining),
       receipt: dailyCache ? {
         pet_id: dailyCache.pet_id,
         event_key: dailyCache.event_key,
@@ -10808,15 +10818,7 @@ async function projectPetMiniAppCoreState(db, telegramId, options, now, timings)
     },
   };
   const next = lifecycle?.phase === 'egg'
-    ? {
-        key: 'incubate',
-        title: lifecycle.incubation?.ready ? 'Start EGGYONE BREAKOUT' : 'Awaken EGGYONE',
-        detail: lifecycle.incubation?.ready
-          ? 'The Secret Bot is answering. Start BREAKOUT when ready.'
-          : `Build ${lifecycle.incubation?.target || 12} signal with at least three kinds of care.`,
-        action: lifecycle.incubation?.ready ? 'hatch' : 'incubate',
-        destination: 'home',
-      }
+    ? eggNextAction(lifecycle.incubation)
     : lifecycle?.rare?.ready
       ? { key: 'rare_morph', title: 'Answer the hidden signal', detail: 'Your companion history has opened a morph path.', action: 'rare_morph', destination: 'profile' }
       : { key: 'care', title: 'Keep your Moonpet moving', detail: 'Care is ready now. Open another module when you want missions, runs, economy or profile detail.', action: 'care', destination: 'home' };
@@ -11178,14 +11180,14 @@ async function projectPetMiniAppState(db, telegramId, botToken, options, now, ti
   const liveNext = affordableUpgrade
       ? { key: 'gear_upgrade', title: `Upgrade ${String(affordableUpgrade.item_key).replaceAll('_', ' ')}`, detail: `Cost: ${Object.entries(affordableUpgrade.cost).map(([key, value]) => `${value} ${key.replaceAll('_', ' ')}`).join(' + ')}. Reward: gear level ${affordableUpgrade.target_level}.`, action: 'gear_upgrade', destination: 'economy' }
       : liveSystems.seasonal_boss.available
-        ? { key: 'seasonal_boss', title: `Raid ${liveSystems.seasonal_boss.title}`, detail: `Requires Level ${liveSystems.seasonal_boss.min_level}. Cost: 18 Energy. Defeat reward: 150 XP, 250 Gold, 8 Gems, 8 ${String(liveSystems.seasonal_boss.reward).replaceAll('_', ' ')} and 1 Mastery Token.`, action: 'seasonal_boss', destination: 'explore' }
+        ? { key: 'seasonal_boss', title: `Raid ${liveSystems.seasonal_boss.title}`, detail: `Requires Level ${liveSystems.seasonal_boss.min_level}. Energy costs: ${liveSystems.seasonal_boss.choices.map(choice => `${choice.label} ${choice.energy}`).join(' / ')}. Defeat reward: 150 XP, 250 Gold, 8 Gems, 8 ${String(liveSystems.seasonal_boss.reward).replaceAll('_', ' ')} and 1 Mastery Token.`, action: 'seasonal_boss', destination: 'explore' }
         : districtMission || (affordableCosmetic
             ? { key: 'cosmetic_unlock', title: `Unlock ${String(affordableCosmetic.key).replaceAll('_', ' ')}`, detail: `Cost: ${Object.entries(affordableCosmetic.cost).map(([key, value]) => `${value} ${key.replaceAll('_', ' ')}`).join(' + ')}. Reward: permanent Style Lab unlock${affordableCosmetic.repeatable ? ' that may be collected again' : ''}.`, action: 'cosmetic_unlock', destination: 'economy' }
             : activeChain
               ? { key: 'event_chain', title: `Continue ${String(activeChain.key).replaceAll('_', ' ')}`, detail: `Current step ${activeChain.step_index + 1}/${activeChain.steps.length}: ${String(activeChain.current_step).replaceAll('_', ' ')}. Choose one of two authored routes; each choice adds its shown bonus to the protected base reward.`, action: 'event_chain', destination: 'explore' }
               : null);
   let next = lifecycle?.phase === 'egg'
-    ? { key: 'incubate', title: lifecycle.incubation.ready ? 'Start EGGYONE BREAKOUT' : 'Awaken EGGYONE', detail: lifecycle.incubation.ready ? 'The Secret Bot is answering. Start BREAKOUT when ready.' : `Build ${lifecycle.incubation.target} signal with at least three kinds of care.`, action: lifecycle.incubation.ready ? 'hatch' : 'incubate', destination: 'home' }
+    ? eggNextAction(lifecycle.incubation)
     : lifecycle?.rare?.ready
       ? { key: 'rare_morph', title: 'Answer the hidden signal', detail: 'Your companion history has opened a one-of-one morph path.', action: 'rare_morph', destination: 'profile' }
       : guidedNext?.key && guidedNext.key !== 'maintain' ? guidedNext : liveNext || guidedNext;
@@ -11716,7 +11718,7 @@ async function dispatchPetMiniAppAction(db, telegramId, user, body, botToken) {
   if (action === 'gear_upgrade') return processPetEquipmentUpgrade(db, telegramId, body.item_key, eventKey, body);
   if (action === 'craft') return processPetCraftRecipe(db, telegramId, body.recipe_key, eventKey);
   if (action === 'cosmetic_unlock') return processPetCosmeticUnlock(db, telegramId, body.cosmetic_key, eventKey);
-  if (action === 'weekly_boss') return processPetWeeklyBoss(db, telegramId, body.move, eventKey, body.pet_id);
+  if (action === 'weekly_boss') return processPetWeeklyBoss(db, telegramId, body.move, eventKey, body.pet_id, body.preview_key || '');
   if (action === 'weekly_boss_claim') return claimPetWeeklyBossReward(db, telegramId, body);
   if (action === 'season_claim') return claimPetSeasonReward(db, telegramId, body.tier_id, eventKey, { season_key: body.season_key, require_source_season: true });
   if (action === 'evolve') {
@@ -17029,7 +17031,13 @@ async function handleTelegramUpdate(update, env) {
       if (payload === 'season') { await answerTelegramCallback(tok, query.id, '/petseason'); await cmdPetSeason(db, tok, chatId, telegramId, '', eventKey); return; }
       if (payload.startsWith('season:claim:')) { const [tierId, seasonKey] = payload.slice(13).split(':'); await answerTelegramCallback(tok, query.id, 'Claim season reward'); await cmdPetSeason(db, tok, chatId, telegramId, tierId, eventKey, { season_key: seasonKey, require_source_season: true }); return; }
       if (payload === 'boss') { await answerTelegramCallback(tok, query.id, '/petboss'); await cmdPetWeeklyBoss(db, tok, chatId, telegramId, '', eventKey); return; }
-      if (payload.startsWith('boss:')) { const action = payload.slice(5); await answerTelegramCallback(tok, query.id, 'Weekly boss'); await cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey); return; }
+      if (payload.startsWith('boss:')) {
+        const choice = payload.slice(5);
+        const [move, previewKey = ''] = choice.split(':');
+        await answerTelegramCallback(tok, query.id, 'Weekly boss');
+        await cmdPetWeeklyBoss(db, tok, chatId, telegramId, move === 'claim' ? choice : move, eventKey, previewKey);
+        return;
+      }
       if (payload === 'evolve') { await answerTelegramCallback(tok, query.id, '/petevolve'); await cmdPetEvolve(db, tok, chatId, telegramId, '', eventKey); return; }
       if (payload === 'leaderboard') { await answerTelegramCallback(tok, query.id, '/petleaderboard'); await cmdPetLeaderboard(db, tok, chatId, buildPetProgressMenuReplyMarkup()); return; }
       if (payload === 'streak') { await answerTelegramCallback(tok, query.id, 'Streak'); await cmdPetStreak(db, tok, chatId, telegramId); return; }
@@ -18270,10 +18278,12 @@ async function buildPetGuidanceState(db, telegramId, petRaw = null, options = {}
   await op('guidance_ownership', assertPetProjectionSource, db, telegramId, sourcePet, null, projectionScope,
     { achievements, achievement_scope: achievementProvenance }, trace ? { trace, operation: 'guidance_ownership' } : null);
   if (!options.economy) await assertPetEconomy(db, telegramId, economicSnapshot);
+  const dailyPetXpRemaining = Math.max(0, PETS_DAILY_PET_XP_CAP - dailyTotals.day.pet_xp);
   return {
     pet,
     day_key: dayKey,
     week_key: weekKey,
+    daily_pet_xp_remaining: dailyPetXpRemaining,
     identity,
     activity: buildPetActivitySummary(activity, now),
     activity_options: buildPetActivityOptions(),
@@ -18281,7 +18291,7 @@ async function buildPetGuidanceState(db, telegramId, petRaw = null, options = {}
       available: !dailyCache && Boolean(identity?.lifecycle && identity.lifecycle.phase !== 'egg'), claimed: Boolean(dailyCache),
       rewards: { pet_xp: 40, moon_gold: 40, style_tokens: 2 },
       ...(dailyTotals.day.withheld_today > 0 ? { withheld_today: dailyTotals.day.withheld_today } : {}),
-      available_pet_xp: Math.min(40, Math.max(0, PETS_DAILY_PET_XP_CAP - dailyTotals.day.pet_xp)),
+      available_pet_xp: Math.min(40, dailyPetXpRemaining),
       receipt: dailyCache ? { pet_id: dailyCache.pet_id, event_key: dailyCache.event_key, pet_xp_awarded: dailyCache.pet_xp_awarded } : null,
       cooldown: normalizePetCooldownWindow(getNextPetUtcDayResetAt(now), now),
     },
@@ -18304,6 +18314,7 @@ async function buildPetGuidanceState(db, telegramId, petRaw = null, options = {}
       recovery_history: weeklyRecoveryHistory.results,
       week_key: weekKey,
       boss_id: boss.boss_id,
+      preview_key: await weeklyBossPreviewKey(sourcePet, dayKey, weekKey, boss, weeklyBossDefeated),
       title: boss.title,
       hp: boss.hp,
       damage: Math.max(0, Number(weeklyProgress?.damage) || 0),
@@ -18724,7 +18735,14 @@ async function recordWeeklyBossVictoryCrest(db, telegramId, weekKey, bossId, eve
   }
 }
 
-async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '', expectedPetId = '') {
+// A compact encounter identity also fits Telegram's 64-byte callback limit.
+async function weeklyBossPreviewKey(pet, day, week, boss, defeated) {
+  const encounter = [pet.pet_id, pet.season_key, day, week, boss.boss_id, defeated ? 'participation' : 'fight'];
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(encounter)));
+  return bytesToHex(digest).slice(0, 24);
+}
+
+async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '', expectedPetId = '', previewKey) {
   const action = ['strike', 'outsmart', 'endure'].includes(String(actionRaw || '').trim().toLowerCase()) ? String(actionRaw).trim().toLowerCase() : null;
   const now = new Date();
   const weekKey = getPetWeekKey(now);
@@ -18747,17 +18765,41 @@ async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '',
     : null;
   // A replay retains its original source even after a Journey/calendar reset.
   // It cannot spend energy on the newly selected pet or fabricate another attempt.
-  const previousParticipation = eventKeyRaw ? await db.prepare(`SELECT pet_id,season_key,event_key,week_key,metadata
+  const requestKey = String(eventKeyRaw || '').slice(0, 180);
+  const receipt = requestKey ? await db.prepare(`SELECT pet_id,season_key,event_key,day_key,week_key,reason
     FROM telegram_pet_events WHERE telegram_id=? AND event_key=? AND event_type='weekly_boss'
-      AND status='accepted' AND reason='weekly_boss_participation' LIMIT 1`)
-    .bind(telegramId, String(eventKeyRaw).slice(0, 180)).first().then(requirePetFirstReadResult) : null;
-  if (previousParticipation) {
-    if (expectedPetId && expectedPetId !== previousParticipation.pet_id) return { accepted: false, reason: 'weekly_boss_pet_changed' };
-    const committed = { accepted: true, duplicate: true, reason: 'weekly_boss_participation_recorded', participation_only: true,
-      pet_id: previousParticipation.pet_id, season_key: previousParticipation.season_key, week_key: previousParticipation.week_key,
-      damage: 0, energy_cost: 0, reward: null, rewards: {}, boss, progress: progressBefore };
+      AND status='accepted' AND reason IN ('weekly_boss_participation','weekly_boss_attempt')
+    UNION ALL SELECT NULL,NULL,event_key,day_key,week_key,'weekly_boss_attempt'
+      FROM telegram_pet_weekly_boss_events WHERE telegram_id=? AND event_key=? LIMIT 1`)
+    .bind(telegramId, requestKey, telegramId, requestKey).first().then(requirePetFirstReadResult) : null;
+  if (receipt?.pet_id && expectedPetId && expectedPetId !== receipt.pet_id) return { accepted: false, reason: 'weekly_boss_pet_changed' };
+  if (receipt && (receipt.reason === 'weekly_boss_participation' || receipt.day_key !== dayKey)) {
+    const participationOnly = receipt.reason === 'weekly_boss_participation';
+    const originalBoss = getPetWeeklyBoss(receipt.week_key);
+    const committed = { accepted: true, duplicate: true, attempt_replayed: true,
+      reason: participationOnly ? 'weekly_boss_participation_recorded' : 'weekly_boss_attempt_recorded', participation_only: participationOnly,
+      pet_id: receipt.pet_id, season_key: receipt.season_key, week_key: receipt.week_key, day_key: receipt.day_key,
+      damage: 0, energy_cost: 0, reward: null, rewards: {}, boss: originalBoss, progress: null };
     return preserveCommittedPetActionResult(committed, async () => {
-      await recordWeeklyJourneyFromAcceptedPetEvent(db, telegramId, previousParticipation.event_key);
+      committed.progress = receipt.week_key === weekKey ? progressBefore : await db.prepare(
+        'SELECT * FROM telegram_pet_weekly_boss_progress WHERE telegram_id=? AND week_key=?'
+      ).bind(telegramId, receipt.week_key).first().then(requirePetFirstReadResult);
+      if (participationOnly) await recordWeeklyJourneyFromAcceptedPetEvent(db, telegramId, receipt.event_key);
+      else {
+        await recordWeeklyJourneyFromAcceptedWeeklyBossEvent(db, telegramId, receipt.week_key, receipt.day_key, originalBoss, receipt);
+        if (committed.progress?.defeated_at) {
+          const victory = await readWeeklyBossVictoryPetAttribution(db, telegramId, receipt.week_key, originalBoss.boss_id);
+          if (victory?.victory_event_key === receipt.event_key) {
+            if (committed.progress.reward_claimed_at) {
+              await finishPetWeeklyBossVictory(db, telegramId, receipt.week_key, originalBoss, victory);
+            } else {
+              committed.reward_pending = true;
+              committed.reward = await claimPetWeeklyBossReward(db, telegramId, { week_key: receipt.week_key, boss_id: originalBoss.boss_id, pet_id: victory.pet_id });
+              committed.reward_pending = !committed.reward.accepted || Boolean(committed.reward.refresh_state);
+            }
+          }
+        }
+      }
       return committed;
     });
   }
@@ -18793,6 +18835,11 @@ async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '',
     return { accepted: false, reason: 'weekly_boss_pet_authority_missing', boss, progress: progressBefore, week_key: weekKey, pet };
   }
   if (expectedPetId && expectedPetId !== bossPetAuthority.pet_id) return { accepted: false, reason: 'weekly_boss_pet_changed' };
+  if (previewKey !== undefined) {
+    if (!previewKey) return { accepted: false, reason: 'reload_game_to_review_encounter', refresh_state: true };
+    const currentKey = await weeklyBossPreviewKey(bossPetAuthority, dayKey, weekKey, boss, participationNeeded);
+    if (previewKey !== currentKey) return { accepted: false, reason: 'weekly_boss_preview_changed', refresh_state: true };
+  }
   const [activeIdentity, lifecycle] = await Promise.all([
     getMoonpetIdentityWithLifecycle(db, telegramId, { required: true }),
     db.prepare('SELECT phase FROM telegram_pet_lifecycle_by_pet WHERE pet_id=? AND telegram_id=?').bind(bossPetAuthority.pet_id, telegramId).first().then(requirePetFirstReadResult),
@@ -18816,7 +18863,7 @@ async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '',
     const eventKey = String(eventKeyRaw || `pet:weekly_participation:${bossPetAuthority.pet_id}:${participation.qualification_week}`).slice(0, 180);
     const saved = await commitPetWeeklyBossParticipation(db, { telegram_id: telegramId, pet: { ...pet, ...bossPetAuthority },
       participation, boss, week_key: weekKey, day_key: dayKey, now, action, damage, event_key: eventKey });
-    if (!saved.accepted) return { ...saved, boss, week_key: weekKey };
+    if (!saved.accepted) return { ...saved, boss, week_key: weekKey, refresh_state: true };
     const committed = { accepted: true, duplicate: saved.duplicate, reason: 'weekly_boss_participation_recorded',
       participation_only: true, participation_qualification_week: participation.qualification_week,
       pet_id: bossPetAuthority.pet_id, season_key: bossPetAuthority.season_key, boss, progress: progressBefore,
@@ -18882,7 +18929,7 @@ async function processPetWeeklyBoss(db, telegramId, actionRaw, eventKeyRaw = '',
   ]);
   if (!results?.[0]?.meta?.changes) {
     const used = await db.prepare('SELECT action,damage FROM telegram_pet_weekly_boss_events WHERE telegram_id=? AND week_key=? AND day_key=?').bind(telegramId, weekKey, dayKey).first().then(requirePetFirstReadResult);
-    if (!used) return { accepted: false, reason: 'weekly_boss_state_changed', boss };
+    if (!used) return { accepted: false, reason: 'weekly_boss_state_changed', boss, refresh_state: true };
     const progress = await db.prepare('SELECT * FROM telegram_pet_weekly_boss_progress WHERE telegram_id=? AND week_key=?').bind(telegramId, weekKey).first().then(requirePetFirstReadResult);
     return { accepted: true, duplicate: true, reason: 'daily_attempt_used', boss, progress, ...used, week_key: weekKey,
       pet: await getPetInstanceWithAtomicDecay(db, bossPetAuthority.pet_id) };
@@ -19153,7 +19200,7 @@ async function cmdPetAchievements(db, tok, chatId, telegramId) {
   await sendTelegramMessage(tok, chatId, copy, { reply_markup: buildPetProgressMenuReplyMarkup() });
 }
 
-async function cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey = '') {
+async function cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey = '', previewKey = '') {
   if (String(action || '').startsWith('claim:')) {
     const weekKey = String(action).slice(6);
     const boss = getPetWeeklyBoss(weekKey);
@@ -19164,7 +19211,9 @@ async function cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey = 
       : formatPetBlockedCopy('weekly reward', claimed.reason, claimed));
     return;
   }
-  const result = await processPetWeeklyBoss(db, telegramId, action, eventKey).catch((error) => ({ accepted: false, reason: error?.message || 'weekly_boss_failed' }));
+  let result = await processPetWeeklyBoss(db, telegramId, action, eventKey, '', previewKey).catch((error) => ({ accepted: false, reason: error?.message || 'weekly_boss_failed' }));
+  const needsReview = ['reload_game_to_review_encounter', 'weekly_boss_preview_changed', 'weekly_boss_state_changed'].includes(result.reason);
+  if (needsReview) result = await processPetWeeklyBoss(db, telegramId, '', '', '', '').catch((error) => ({ accepted: false, reason: error?.message || 'weekly_boss_failed' }));
   if (!result.accepted) {
     await sendTelegramMessage(tok, chatId, formatPetBlockedCopy('weekly boss', result.reason, result));
     return;
@@ -19183,6 +19232,8 @@ async function cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey = 
   let guidanceUnavailable = false;
   try {
     board = (await buildPetGuidanceState(db, telegramId))?.weekly_boss;
+    // A historical receipt or rollover must not attach a different boss's payable buttons.
+    if (board && (board.week_key !== result.week_key || board.defeated !== Boolean(result.progress?.defeated_at))) board = { ...board, available: false, choices: [], participation_available: false };
   } catch (error) {
     guidanceUnavailable = true;
     logApiFailure('telegram_pet_boss_guidance_read_failed', {
@@ -19192,9 +19243,13 @@ async function cmdPetWeeklyBoss(db, tok, chatId, telegramId, action, eventKey = 
   const reaction = await selectMoonpetReaction(db, telegramId, 'boss', identity || {}, { pet: result.pet, activity_label: `${boss.title} boss fight` }).catch(() => buildMoonpetReaction('boss', identity || {}));
   const previews = (board?.choices || []).map((choice) => `${choice.title}: ${choice.minimum_damage}–${choice.maximum_damage} ${board?.participation_available ? 'challenge score' : 'damage'} · ${choice.energy} Energy${choice.weakness_bonus ? ' · weakness bonus included' : ''}`).join('\n');
   const participationLine = board?.participation_available ? '\nParticipation challenge available: spend 12 Energy to record this pet’s own attempt for its Journey week. Shared boss damage and victory rewards stay unchanged.' : '';
-  const bossText = `<b>👑 Weekly Boss: ${escapeHtml(boss.title)}</b>\nWeek ${escapeHtml(result.week_key || getPetWeekKey(new Date()))}\nWeakness: ${escapeHtml(boss.weakness)}\nStatus: <b>${escapeHtml(status)}</b>\nShared attacks: ${Number(progress.attempts || 0)}/7${actionLine}${duplicateLine}${rewardLine}${participationLine}\n\n${escapeHtml(previews)}\nLevel 5 after hatching. One shared boss attack per account per UTC day. After victory, each pet without its own Journey-week attempt can take a participation challenge. Endure does not heal.\n\n<i>${escapeHtml(reaction)}</i>${guidanceUnavailable ? `\n\n<i>${TELEGRAM_PET_GUIDANCE_RETRY_COPY}</i>` : ''}`;
+  const bossText = `${needsReview ? 'Review the current encounter and choose a move below.\n' : ''}<b>👑 Weekly Boss: ${escapeHtml(boss.title)}</b>\nWeek ${escapeHtml(result.week_key || getPetWeekKey(new Date()))}\nWeakness: ${escapeHtml(boss.weakness)}\nStatus: <b>${escapeHtml(status)}</b>\nShared attacks: ${Number(progress.attempts || 0)}/7${actionLine}${duplicateLine}${rewardLine}${participationLine}\n\n${escapeHtml(previews)}\nLevel 5 after hatching. One shared boss attack per account per UTC day. After victory, each pet without its own Journey-week attempt can take a participation challenge. Endure does not heal.\n\n<i>${escapeHtml(reaction)}</i>${guidanceUnavailable ? `\n\n<i>${TELEGRAM_PET_GUIDANCE_RETRY_COPY}</i>` : ''}`;
   const bossMarkup = { inline_keyboard: [
-      ...(board?.available ? [[{ text: '⚔️ Strike', callback_data: 'pet:boss:strike' }, { text: '🧠 Outsmart', callback_data: 'pet:boss:outsmart' }, { text: '🛡 Endure', callback_data: 'pet:boss:endure' }]] : []),
+      ...(board?.available ? [[
+        { text: '⚔️ Strike', callback_data: `pet:boss:strike:${board.preview_key}` },
+        { text: '🧠 Outsmart', callback_data: `pet:boss:outsmart:${board.preview_key}` },
+        { text: '🛡 Endure', callback_data: `pet:boss:endure:${board.preview_key}` },
+      ]] : []),
       ...(board?.pending_rewards || []).map((claim) => [{ text: `Recover ${claim.week_key} reward`, callback_data: `pet:boss:claim:${claim.week_key}` }]),
       [{ text: '⬅️ Adventure', callback_data: 'pet:menu:adventure' }],
     ] };

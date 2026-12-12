@@ -231,6 +231,7 @@
   const cell = 160;
   const frameCount = 12;
   const maximumVisible = 5;
+  const spriteLoadTimeoutMs = 15000;
   const labels = { win: 'Victory', loss: 'Defeat', draw: 'Draw' };
   const matchCues = { win: 'victory', loss: 'defeat', draw: 'guard' };
   const wonReasons = new Set([
@@ -254,11 +255,18 @@
     if (!loaded.has(id)) {
       loaded.set(id, new Promise(resolve => {
         const art = new Image();
-        art.onload = () => resolve(art);
-        art.onerror = () => {
-          loaded.delete(id);
-          resolve(null);
-        };
+        const timer = setTimeout(() => {
+          finish(null);
+          art.removeAttribute('src');
+        }, spriteLoadTimeoutMs);
+        function finish(image) {
+          clearTimeout(timer);
+          art.onload = art.onerror = null;
+          if (!image) loaded.delete(id);
+          resolve(image);
+        }
+        art.onload = () => finish(art);
+        art.onerror = () => finish(null);
         art.src = '/art/moonpet-fx/' + id + '-sprite-runtime.webp';
       }));
     }
@@ -324,10 +332,8 @@
     (fullscreen?.contains(app) ? fullscreen : document.body).append(fx);
     // A quiet fallback acknowledges a first tap while its sprite is loading.
     if (options.anchor) fx.classList.add('moonpet-vfx-loading');
-    timer = setTimeout(job.clear, 1100);
     sprite(id).then(art => {
       if (!fx.isConnected) return;
-      clearTimeout(timer);
       if (!art || document.hidden) {
         job.clear();
         return;

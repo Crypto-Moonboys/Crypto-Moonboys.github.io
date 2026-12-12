@@ -1999,7 +1999,7 @@ assert.match(client, /data-focus=/);
 assert.match(client, /setInterval\(refreshLiveState, 5000\)/);
 assert.match(worker, /buildPetMiniAppLaunchReplyMarkup\(alert\.destination/);
 assert.doesNotMatch(worker, /Notifications: \/petnotify off\nStatus: \/pet/);
-assert.match(client, /filter\(function \(item\) \{ return Number\(item\.count \|\| item\.quantity \|\| 0\) > 0;/);
+assert.match(client, /filter\(function \(item\) \{ return item && Number\(item\.count \|\| item\.quantity \|\| 0\) > 0;/);
 assert.doesNotMatch(html, /id="moonpet-app"[^>]*aria-live/);
 assert.match(worker, /mini_app_action_failed[\s\S]*503/);
 
@@ -2440,7 +2440,7 @@ assert.match(worker, /hidden_route:[\s\S]*?elite:[\s\S]*?boss:/);
 assert.match(worker, /current_room = \?/);
 assert.match(worker, /score = score \+ \?/);
 assert.match(rankingSource, /period === 'run_depth'/);
-assert.match(client, /ENDLESS MOON RUN/);
+assert.match(client, /STANDARD MOON RUN/);
 assert.match(client, /NEXT CHECKPOINT/);
 assert.match(client, /\['daily', 'weekly', 'seasonal', 'all_time', 'run_depth'\]\.includes\(period\)/);
 assert.match(client, /number\(entry\.pet_xp\) \+ \(period === 'run_depth' \? ' ROOMS' : period === 'seasonal' \? ' SEASON XP' : ' PET XP'\)/);

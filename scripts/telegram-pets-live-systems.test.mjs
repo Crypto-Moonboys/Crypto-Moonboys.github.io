@@ -375,6 +375,14 @@ runtimeDb.prepare("UPDATE blocktopia_progression SET faction='graff-punks' WHERE
 const aliasRuntime = runtimeDb.prepare("SELECT * FROM telegram_pet_progression_state WHERE telegram_id='alias-state'").get();
 const aliasState = await buildPetLiveSystemsState(d1, 'alias-state', livePet('alias-state', { level: 14, pet_xp: 1300 }), aliasRuntime, [{ item_key: 'test_gear', item_level: 1 }], [{ material_key: 'scrap_metal', quantity: 100 }]);
 assert.equal(aliasState.faction.key, 'graffpunks', 'live state must serialize canonical faction keys');
+const supported = ['training_xp_pct', 'run_reward_pct', 'event_reward_pct', 'style_reward_pct', 'arena_reward_pct', 'job_reward_pct'];
+for (const [faction, definition] of Object.entries(PET_FACTION_BONUSES)) {
+  runtimeDb.prepare("UPDATE blocktopia_progression SET faction=? WHERE telegram_id='alias-state'").run(faction);
+  const profile = await buildPetLiveSystemsState(d1, 'alias-state', livePet('alias-state'), aliasRuntime);
+  const receipt = applyPetFactionBonus({ moon_gold: 100 }, faction, definition.system);
+  assert.deepEqual(profile.faction.bonus.effect, receipt.bonus.effect);
+  assert.ok(Object.keys(profile.faction.bonus.effect).every(key => supported.includes(key)), faction + ' Profile lists only implemented perks');
+}
 assert.equal(aliasState.upgrades[0].unlocked, false);
 assert.equal(aliasState.upgrades[0].affordable, false, 'Level 15 server gate must be reflected in upgrade availability');
 
@@ -685,6 +693,31 @@ const invalidStory = await processPetEventChain(d1, 'invalid-story-choice', 'los
 assert.equal(invalidStory.reason, 'event_chain_choice_invalid');
 assert.equal(runtimeDb.prepare("SELECT COUNT(*) AS count FROM telegram_pet_system_events WHERE telegram_id='invalid-story-choice'").get().count, 0);
 
+// With 70 mastery, only a +30 approach can clear the 100 checkpoint.
+for (const [approach, expectedMastery, expectedCount] of [['careful', 90, 1], ['bold', 100, 3]]) {
+  let cleared = false;
+  for (let attempt = 0; attempt < 64 && !cleared; attempt++) {
+    const owner = 'district-preview-' + approach + '-' + attempt;
+    seedPlayer(owner);
+    seedLiveProgression(owner, { region_mastery_json: { moon_alley: 70 } });
+    const pet = livePet(owner);
+    const { regions } = await buildPetLiveSystemsState(d1, owner, pet, {});
+    const region = regions.find(entry => entry.key === 'moon_alley');
+    const choice = region.mission.choices.find(entry => entry.key === approach);
+    assert.equal(region.mission.checkpoint_target, 100);
+    assert.equal(choice.mastery_after_clear, expectedMastery);
+    assert.equal(choice.materials_on_clear, expectedCount);
+    const result = await processPetDistrictMission(d1, owner, region.key, pet, {}, reward, null, approach, null, new Date(), region.preview_key);
+    if (result.outcome.success) {
+      cleared = true;
+      assert.equal(result.region.mastery_xp, expectedMastery);
+      assert.equal(result.reason, expectedCount === 3 ? 'district_boss_defeated' : 'district_mission_complete');
+      assert.match(result.result_copy, expectedCount === 3 ? /checkpoint cleared/i : /90\/100.*checkpoint is still open/i);
+      assert.equal(result.rewards.materials[region.mission.material_reward], expectedCount);
+    }
+  }
+  assert.ok(cleared, approach + ' should exercise a successful attempt');
+}
 let checkpointSetback = null;
 for (let index = 0; index < 64 && !checkpointSetback; index += 1) {
   const telegramId = `checkpoint-setback-${index}`;
